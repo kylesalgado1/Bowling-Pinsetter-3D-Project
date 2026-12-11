@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bowlingsim2027.local/schemas/probability_config.schema.json",
+  "title": "Fault probability configuration",
+  "description": "Structure of data/probabilities/*.json (Track 1). All values are gameplay values per eligible machine event, never Brunswick failure rates. The engine raises an error when the eligible sum exceeds 1; it never normalizes.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": 1 },
+    "source": { "$ref": "common.schema.json#/$defs/gameplay_assumption" },
+    "label": {
+      "description": "Text shown in data and UI, e.g. 'Gameplay values, not real Brunswick failure rates'.",
+      "type": "string",
+      "minLength": 1
+    },
+    "base_probabilities": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/error_code" },
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 },
+      "minProperties": 1
+    },
+    "mode_multipliers": {
+      "type": "object",
+      "propertyNames": { "enum": ["free_bowling", "center_operations", "mechanic_training", "expert_challenge", "sandbox"] },
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "training_multipliers": {
+      "description": "Optional per-code multipliers for practice.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/error_code" },
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    }
+  },
+  "required": ["schema_version", "source", "label", "base_probabilities", "mode_multipliers"],
+  "additionalProperties": false
+}

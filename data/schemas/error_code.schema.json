@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bowlingsim2027.local/schemas/error_code.schema.json",
+  "title": "Error code registry",
+  "description": "Structure of data/error_codes/error_codes.json. The SPEC section 7 fields Track 1 fills in later are declared here as optional, so adding them does not change this contract.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "part_number": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "local_path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "page_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "doc_id",
+        "title",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "codes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/code_entry"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "document",
+    "codes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "switch_position": {
+      "enum": [
+        "open",
+        "closed"
+      ]
+    },
+    "state_signature": {
+      "description": "One row of Table 6-2 (Invalid Machine States), column by column.",
+      "type": "object",
+      "properties": {
+        "st_switch": {
+          "$ref": "#/$defs/switch_position"
+        },
+        "table_position": {
+          "enum": [
+            "home",
+            "not_home"
+          ]
+        },
+        "a_switch": {
+          "$ref": "#/$defs/switch_position"
+        },
+        "g_switch": {
+          "$ref": "#/$defs/switch_position"
+        },
+        "sweep_position": {
+          "enum": [
+            "up",
+            "down"
+          ]
+        },
+        "sm_switch": {
+          "$ref": "#/$defs/switch_position"
+        },
+        "sweep_forward": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "st_switch",
+        "table_position",
+        "a_switch",
+        "g_switch",
+        "sweep_position",
+        "sm_switch",
+        "sweep_forward"
+      ],
+      "additionalProperties": false
+    },
+    "code_entry": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/error_code",
+          "description": "Registry key used across the simulator. Equals standard_code when one exists."
+        },
+        "standard_code": {
+          "description": "Standard display code exactly as Table 6-1 prints it, or null when the manual gives none (BA is Nexgen-only and has only an extended code).",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extended_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "operational",
+            "diagnostic_only"
+          ]
+        },
+        "machine_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "electronics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "probability_source": {
+          "$ref": "common.schema.json#/$defs/gameplay_assumption"
+        },
+        "causes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "root_cause.schema.json"
+          }
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/citation"
+        },
+        "extraction_status": {
+          "description": "verified = checked against the cited page of the file whose sha256 is in document.sha256.",
+          "enum": [
+            "needs_page_check",
+            "verified"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "enable_condition": {
+          "type": "string"
+        },
+        "state_signature": {
+          "$ref": "#/$defs/state_signature"
+        },
+        "state_table_ref": {
+          "type": "string"
+        },
+        "applicability": {
+          "type": "string"
+        },
+        "eligible_states": {
+          "description": "SPEC 7 (Track 1). State ids from data/machine_states.json.",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/snake_id"
+          }
+        },
+        "sensor_conditions": {
+          "description": "SPEC 7 (Track 1).",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/predicate"
+          }
+        },
+        "expected_mechanical_behavior": {
+          "description": "SPEC 7 (Track 1).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "$ref": "common.schema.json#/$defs/provenance_or_unverified"
+              }
+            },
+            "required": [
+              "description",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "generation_conditions": {
+          "description": "SPEC 7 (Track 1).",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/predicate"
+          }
+        },
+        "diagnostic_procedure": {
+          "description": "SPEC 7 (Track 1). Ordered inspection steps.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "component_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/component_id"
+                }
+              },
+              "source": {
+                "$ref": "common.schema.json#/$defs/provenance_or_unverified"
+              }
+            },
+            "required": [
+              "step",
+              "description",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "safety_prerequisites": {
+          "description": "SPEC 7 (Track 1).",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/predicate"
+          }
+        },
+        "repair_procedure_ids": {
+          "description": "SPEC 7 (Track 1). Ids in data/repair_procedures/.",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/snake_id"
+          }
+        },
+        "verification_conditions": {
+          "description": "SPEC 7 (Track 1).",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/predicate"
+          }
+        },
+        "doc_refs": {
+          "description": "SPEC 7 (Track 1). Further citations beyond source.",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/citation"
+          }
+        }
+      },
+      "required": [
+        "code",
+        "standard_code",
+        "extended_code",
+        "title",
+        "type",
+        "machine_model",
+        "electronics",
+        "base_probability",
+        "probability_source",
+        "causes",
+        "source",
+        "extraction_status"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

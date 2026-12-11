@@ -1,0 +1,747 @@
+{
+  "schema_version": 1,
+  "source_documents": [
+    "GS-TS-47-902739-000"
+  ],
+  "notes": [
+    "Only states and transitions that GS Section 6 documents are cited. Section 6 is a troubleshooting section and does not describe the normal operating cycle, so the order of the running phases (waiting_for_ball, ready_to_sweep, table_lowered, table_home) and the transitions between them are TODO(UNVERIFIED).",
+    "Switch states use 'closed' for a made/actuated switch and 'open' otherwise, matching Table 6-2's wording.",
+    "Trigger events are defined in docs/EVENTS.md. Faults are evaluated only on these events, never per frame."
+  ],
+  "switches": [
+    {
+      "switch_id": "a",
+      "component_id": "table.switch_a",
+      "detects": "Closed when the table is home (fully raised). The sweep motor needs it made to run.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "switch_id": "b",
+      "component_id": "switch_cluster.switch_b",
+      "detects": "Made when the table lowers to detect or set pins.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      }
+    },
+    {
+      "switch_id": "c",
+      "component_id": "switch_cluster.switch_c",
+      "detects": "Actuated by a magnetic switch activator during the pinsetter cycle.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      }
+    },
+    {
+      "switch_id": "d",
+      "component_id": "switch_cluster.switch_d",
+      "detects": "Made when the table lowers to detect or set pins.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      }
+    },
+    {
+      "switch_id": "sm",
+      "component_id": "sweep.switch_sm",
+      "detects": "Made with the sweep forward. The table motor needs it made to run.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "switch_id": "g",
+      "component_id": "sweep.switch_g",
+      "detects": "Open with the sweep up ('waiting for a ball'); closed with the sweep down ('ready to sweep').",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "switch_id": "st",
+      "component_id": "table.switch_st",
+      "detects": "Spotting tong switch; actuated means the tongs are open. Expected with the tongs fully open.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      }
+    },
+    {
+      "switch_id": "oor",
+      "component_id": "tower.switch_oor",
+      "detects": "Out-of-range switch on the tower, actuated by its cam. P0 means it was not actuated because the table could not lower to its normal detecting height.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      }
+    },
+    {
+      "switch_id": "ts1",
+      "component_id": "table.switch_ts1",
+      "detects": "Jam/safety switch: made when the rear pin holder swing shaft cannot return to horizontal.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "switch_id": "ts2",
+      "component_id": "tower.switch_ts2",
+      "detects": "Jam/safety switch: made when the table is prevented from rising home.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "switch_id": "pin_count",
+      "component_id": "shark.pin_count_switch",
+      "detects": "Pin count switch at the shark; must not stay closed for 5 seconds (EL).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-5",
+        "section": "Section 6: Table 6-1. Error Display",
+        "pdf_page": 5
+      }
+    },
+    {
+      "switch_id": "ec",
+      "component_id": "elevator.switch_ec",
+      "detects": "Pulsed by an elevator pin shovel at least once every 6 seconds (EJ).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "switch_id": "photocell",
+      "component_id": "ball_detector.photocell",
+      "detects": "Ball detector; a camera flash can make the pinsetter cycle on its own.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-14",
+        "section": "Section 6: Problem/Cause/Corrective Action",
+        "pdf_page": 14
+      }
+    }
+  ],
+  "interlocks": [
+    {
+      "interlock_id": "table_motor_needs_sm",
+      "description": "The table motor runs only while the sweep makes switch SM (sweep forward).",
+      "actuator_component_id": "table.motor",
+      "requires": {
+        "component_id": "sweep.switch_sm",
+        "field": "sensor_state",
+        "op": "eq",
+        "value": "closed"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "interlock_id": "sweep_motor_needs_a",
+      "description": "The sweep motor runs only while the table is up making switch A.",
+      "actuator_component_id": "sweep.motor",
+      "requires": {
+        "component_id": "table.switch_a",
+        "field": "sensor_state",
+        "op": "eq",
+        "value": "closed"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    }
+  ],
+  "states": [
+    {
+      "state_id": "running",
+      "display_name": "Running",
+      "kind": "operating",
+      "description": "Bowling in progress: STOP/RUN at RUN and the pinsetter cycling. The order of the cycle phases inside this state is TODO(UNVERIFIED) pending the operating-cycle documentation.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "state_id": "waiting_for_ball",
+      "display_name": "Waiting for a ball",
+      "kind": "operating",
+      "description": "Sweep up in the raised 'waiting for a ball' position (a phase of running).",
+      "switch_signature": {
+        "g": "open"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      }
+    },
+    {
+      "state_id": "ready_to_sweep",
+      "display_name": "Sweep down, ready to sweep",
+      "kind": "operating",
+      "description": "Sweep lowered all the way to the guarding 'ready to sweep' position (a phase of running).",
+      "switch_signature": {
+        "g": "closed"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      }
+    },
+    {
+      "state_id": "table_lowered",
+      "display_name": "Table lowered to detect or set pins",
+      "kind": "operating",
+      "description": "Table lowered to detect or to set pins; switches B and D are made (a phase of running).",
+      "switch_signature": {
+        "b": "closed",
+        "d": "closed"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      }
+    },
+    {
+      "state_id": "table_home",
+      "display_name": "Table home (up)",
+      "kind": "operating",
+      "description": "Table fully raised to its home position; switch A made.",
+      "switch_signature": {
+        "a": "closed"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      }
+    },
+    {
+      "state_id": "stopped_fault",
+      "display_name": "Stopped by the CPU",
+      "kind": "stopped",
+      "description": "The Pinsetter CPU shut the pinsetter down, turned on the flashing red trouble light on the elevator assembly, and usually shows a code on the diagnostic display.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "state_id": "stopped_by_operator",
+      "display_name": "Stopped by the mechanic",
+      "kind": "stopped",
+      "description": "STOP/RUN set to STOP (front) or the rear mechanic's stop switch turned off (rear).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "state_id": "clearing",
+      "display_name": "Clearing after a stop",
+      "kind": "clearing",
+      "description": "The mechanic follows the clearing procedure: look for jammed pins at the shark switch assembly or distributor, read the display, clear, repair or adjust.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "state_id": "machine_cycling_diagnostics",
+      "display_name": "Machine Cycling diagnostics",
+      "kind": "diagnostic",
+      "description": "Diagnostic cycling mode. With setup option 'Enable 50 Err' = Y, a standing pin that is not detected stops the pinsetter with code 50-59.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      }
+    },
+    {
+      "state_id": "invalid_0",
+      "display_name": "Invalid machine state 0 (Invld 0)",
+      "kind": "invalid",
+      "description": "The CPU cannot tell where the table, sweep and spotting tongs are; most often an incomplete clearing of a table or sweep jam.",
+      "error_code": "90",
+      "switch_signature": {
+        "st": "closed",
+        "a": "closed",
+        "g": "open",
+        "sm": "open"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "state_id": "invalid_1",
+      "display_name": "Invalid machine state 1 (Invld 1)",
+      "kind": "invalid",
+      "description": "The CPU cannot tell where the table, sweep and spotting tongs are; most often an incomplete clearing of a table or sweep jam.",
+      "error_code": "91",
+      "switch_signature": {
+        "st": "closed",
+        "a": "open",
+        "g": "open",
+        "sm": "open"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "state_id": "invalid_2",
+      "display_name": "Invalid machine state 2 (Invld 2)",
+      "kind": "invalid",
+      "description": "The CPU cannot tell where the table, sweep and spotting tongs are; most often an incomplete clearing of a table or sweep jam.",
+      "error_code": "92",
+      "switch_signature": {
+        "st": "closed",
+        "a": "open",
+        "g": "closed",
+        "sm": "open"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "state_id": "invalid_3",
+      "display_name": "Invalid machine state 3 (Invld 3)",
+      "kind": "invalid",
+      "description": "The CPU cannot tell where the table, sweep and spotting tongs are; most often an incomplete clearing of a table or sweep jam.",
+      "error_code": "93",
+      "switch_signature": {
+        "st": "open",
+        "a": "closed",
+        "g": "open",
+        "sm": "open"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "state_id": "invalid_4",
+      "display_name": "Invalid machine state 4 (Invld 4)",
+      "kind": "invalid",
+      "description": "The CPU cannot tell where the table, sweep and spotting tongs are; most often an incomplete clearing of a table or sweep jam.",
+      "error_code": "94",
+      "switch_signature": {
+        "st": "open",
+        "a": "open",
+        "g": "open",
+        "sm": "open"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "state_id": "invalid_5",
+      "display_name": "Invalid machine state 5 (Invld 5)",
+      "kind": "invalid",
+      "description": "The CPU cannot tell where the table, sweep and spotting tongs are; most often an incomplete clearing of a table or sweep jam.",
+      "error_code": "95",
+      "switch_signature": {
+        "st": "open",
+        "a": "open",
+        "g": "closed",
+        "sm": "open"
+      },
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "transition_id": "cpu_stop",
+      "from": "running",
+      "to": "stopped_fault",
+      "trigger_event": "fault_raised",
+      "description": "The diagnostic engine derived a code; the CPU stops the pinsetter and turns on the trouble light.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "transition_id": "operator_stop_front",
+      "from": "running",
+      "to": "stopped_by_operator",
+      "trigger_event": "stop_run_changed",
+      "description": "STOP/RUN switched to STOP.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "transition_id": "operator_stop_rear",
+      "from": "running",
+      "to": "stopped_by_operator",
+      "trigger_event": "mechanic_stop_switch_changed",
+      "description": "Rear mechanic's stop switch turned off.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "transition_id": "begin_clearing_front",
+      "from": "stopped_fault",
+      "to": "clearing",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 1 from the front: STOP/RUN to STOP.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "transition_id": "begin_clearing_rear",
+      "from": "stopped_fault",
+      "to": "clearing",
+      "trigger_event": "mechanic_stop_switch_changed",
+      "description": "Clearing step 1 from the rear: rear stop switch off.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "transition_id": "restart",
+      "from": "clearing",
+      "to": "running",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 5: STOP/RUN to RUN. Restarts only with the table up (A made) and the sweep forward (SM made), the home positions in step 6.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      },
+      "guard": {
+        "all": [
+          {
+            "component_id": "table.switch_a",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          },
+          {
+            "component_id": "sweep.switch_sm",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "transition_id": "restart_from_operator_stop",
+      "from": "stopped_by_operator",
+      "to": "running",
+      "trigger_event": "stop_run_changed",
+      "description": "STOP/RUN back to RUN with the table and sweep home.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      },
+      "guard": {
+        "all": [
+          {
+            "component_id": "table.switch_a",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          },
+          {
+            "component_id": "sweep.switch_sm",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "transition_id": "restart_refused_0",
+      "from": "clearing",
+      "to": "invalid_0",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 6: the machine will not restart and the display shows invalid state 0 (switch states per Table 6-2).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "return_home_0",
+      "from": "invalid_0",
+      "to": "clearing",
+      "trigger_event": "switch_changed",
+      "description": "The mechanic returns the table (up) or the sweep (forward) to its home position.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "restart_refused_1",
+      "from": "clearing",
+      "to": "invalid_1",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 6: the machine will not restart and the display shows invalid state 1 (switch states per Table 6-2).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "return_home_1",
+      "from": "invalid_1",
+      "to": "clearing",
+      "trigger_event": "switch_changed",
+      "description": "The mechanic returns the table (up) or the sweep (forward) to its home position.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "restart_refused_2",
+      "from": "clearing",
+      "to": "invalid_2",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 6: the machine will not restart and the display shows invalid state 2 (switch states per Table 6-2).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "return_home_2",
+      "from": "invalid_2",
+      "to": "clearing",
+      "trigger_event": "switch_changed",
+      "description": "The mechanic returns the table (up) or the sweep (forward) to its home position.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "restart_refused_3",
+      "from": "clearing",
+      "to": "invalid_3",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 6: the machine will not restart and the display shows invalid state 3 (switch states per Table 6-2).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "return_home_3",
+      "from": "invalid_3",
+      "to": "clearing",
+      "trigger_event": "switch_changed",
+      "description": "The mechanic returns the table (up) or the sweep (forward) to its home position.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "restart_refused_4",
+      "from": "clearing",
+      "to": "invalid_4",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 6: the machine will not restart and the display shows invalid state 4 (switch states per Table 6-2).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "return_home_4",
+      "from": "invalid_4",
+      "to": "clearing",
+      "trigger_event": "switch_changed",
+      "description": "The mechanic returns the table (up) or the sweep (forward) to its home position.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "restart_refused_5",
+      "from": "clearing",
+      "to": "invalid_5",
+      "trigger_event": "stop_run_changed",
+      "description": "Clearing step 6: the machine will not restart and the display shows invalid state 5 (switch states per Table 6-2).",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "return_home_5",
+      "from": "invalid_5",
+      "to": "clearing",
+      "trigger_event": "switch_changed",
+      "description": "The mechanic returns the table (up) or the sweep (forward) to its home position.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-6",
+        "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+        "pdf_page": 6
+      }
+    },
+    {
+      "transition_id": "enter_diagnostics",
+      "from": "stopped_by_operator",
+      "to": "machine_cycling_diagnostics",
+      "trigger_event": "diagnostic_mode_changed",
+      "description": "How Machine Cycling diagnostics is entered is in the Nexgen section, not in Section 6.",
+      "source": "TODO(UNVERIFIED)"
+    },
+    {
+      "transition_id": "leave_diagnostics",
+      "from": "machine_cycling_diagnostics",
+      "to": "stopped_by_operator",
+      "trigger_event": "diagnostic_mode_changed",
+      "description": "How Machine Cycling diagnostics is left is in the Nexgen section, not in Section 6.",
+      "source": "TODO(UNVERIFIED)"
+    },
+    {
+      "transition_id": "diagnostics_detect_stop",
+      "from": "machine_cycling_diagnostics",
+      "to": "stopped_fault",
+      "trigger_event": "fault_raised",
+      "description": "A standing pin was not detected with 'Enable 50 Err' = Y: the pinsetter stops and shows the code for that pin.",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      }
+    },
+    {
+      "transition_id": "controller_reset",
+      "from": "stopped_fault",
+      "to": "stopped_fault",
+      "trigger_event": "controller_reset",
+      "description": "SPEC hard rule: a controller reset clears only the display. The machine stays stopped while the fault is unresolved and the code comes back.",
+      "source": "gameplay_assumption"
+    }
+  ]
+}

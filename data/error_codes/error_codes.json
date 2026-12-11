@@ -1,0 +1,3634 @@
+{
+  "schema_version": 1,
+  "document": {
+    "doc_id": "GS-TS-47-902739-000",
+    "title": "Brunswick GS-Series Service Manual — Section 6: Troubleshooting",
+    "part_number": "47-902739-000 (from file name; not printed on the pages)",
+    "url": "https://brunswickbowling.nyc3.cdn.digitaloceanspaces.com/production/document-library/Service-Manuals/Pinsetters/GS/BB_Service_Service-Manuals_GS-Service-Manual-Troubleshooting_47-902739-000.pdf",
+    "local_path": "data/documentation/GS-TS-47-902739-000.pdf",
+    "sha256": "3731e987bd2dff6091c38a1132acff4439f155db28023e47e22e17616a2e9569",
+    "page_count": 21
+  },
+  "notes": [
+    "Every entry was checked against the rendered page it cites (printed label 6-N = PDF page N), on 2026-12-10, by two independent readers plus a third reconciliation. Changes are listed in docs/VERIFICATION_LOG.md.",
+    "Descriptions are paraphrased from the manual. manual_items gives the manual's numbered POSSIBLE CAUSES item behind each cause.",
+    "standard_code and extended_code follow Table 6-1 (p.6-5), the display table. Where the code pages print a code differently, the note says so.",
+    "electronics: the simulator models Nexgen electronics. The manual marks extended codes, and BA as a whole, as Nexgen Electronics only (p.6-12).",
+    "Component IDs come from data/components/components.json.",
+    "base_probability values are gameplay assumptions, not Brunswick statistics.",
+    "Only the source citation and causes are filled so far. The other SPEC section 7 fields (eligible states, procedures, verification) are Track 1's work."
+  ],
+  "codes": [
+    {
+      "code": "01",
+      "standard_code": "01",
+      "extended_code": "Pin1 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 1 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.01",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.01",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.01"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 1'."
+    },
+    {
+      "code": "02",
+      "standard_code": "02",
+      "extended_code": "Pin2 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 2 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.02",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.02",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.02"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 2'."
+    },
+    {
+      "code": "03",
+      "standard_code": "03",
+      "extended_code": "Pin3 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 3 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.03",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.03",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.03"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 3'."
+    },
+    {
+      "code": "04",
+      "standard_code": "04",
+      "extended_code": "Pin4 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 4 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.04",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.04",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.04"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 4'."
+    },
+    {
+      "code": "05",
+      "standard_code": "05",
+      "extended_code": "Pin5 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 5 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.05",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.05",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.05"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 5'."
+    },
+    {
+      "code": "06",
+      "standard_code": "06",
+      "extended_code": "Pin6 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 6 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.06",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.06",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.06"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 6'."
+    },
+    {
+      "code": "07",
+      "standard_code": "07",
+      "extended_code": "Pin7 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 7 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.07",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.07",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.07"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 7'."
+    },
+    {
+      "code": "08",
+      "standard_code": "08",
+      "extended_code": "Pin8 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 8 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.08",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.08",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.08"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 8'."
+    },
+    {
+      "code": "09",
+      "standard_code": "09",
+      "extended_code": "Pin9 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 9 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.09",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.09",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.09"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 9'."
+    },
+    {
+      "code": "10",
+      "standard_code": "10",
+      "extended_code": "Pin10 Ld",
+      "title": "Pin loading time out: no pin loaded into pin holder 10 within 90 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0015,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "distributor_jam",
+          "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+          "component_ids": [
+            "distributor.assembly",
+            "distributor.pin_station"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pinholder_switch",
+          "description": "Pin holder switch not working properly; check for a broken switch or wiring.",
+          "component_ids": [
+            "table.pinholder_switch.10",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "pinholder_solenoid",
+          "description": "Pin holder solenoid not energizing; check the solenoid, its wiring and the Nexgen Controller.",
+          "component_ids": [
+            "table.pinholder_solenoid.10",
+            "wiring.table_harness",
+            "nexgen.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "table_too_high",
+          "description": "Table height too high, so the pin does not drop properly into the pin holder to make the switch.",
+          "component_ids": [
+            "table.height_adjustment"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_too_low",
+          "description": "Table height too low, so the pin holder's open gripper cannot push up the pin release lever to drop the pin. Also check each pin release lever for proper positioning.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.pin_release_lever.10"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "pin_count_switch",
+          "description": "Pin count switch not functioning properly.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "cpu_or_cables",
+          "description": "For Nexgen Electronics: swap the CPU PCB, and swap the interconnecting cables, to isolate the problem.",
+          "component_ids": [
+            "nexgen.cpu_pcb",
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            7
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Shared row 01-10 on p.6-8; the pin number comes from the code and extended code. Table 6-1 description: 'Pin Loading Time Out Pin 10'."
+    },
+    {
+      "code": "P0",
+      "standard_code": "P0",
+      "extended_code": "Pin OOR",
+      "title": "Table can't pick up pins (out of range): the table could not lower to its normal detecting height",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.001,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "pin_off_spot",
+          "description": "The ball knocked a pin off its spot and the table came down resting on top of it. Turn the power off, clear fallen pins from the playing surface, and turn the power back on.",
+          "component_ids": [
+            "lane.playing_surface",
+            "table.assembly"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "oor_switch_not_actuated",
+          "description": "The OOR switch on the tower is not being actuated. Check the switch and its actuating cam adjustment, and the wiring and connections between the switch and P-1/P-23 on the Nexgen Controller.",
+          "component_ids": [
+            "tower.switch_oor",
+            "tower.oor_cam",
+            "wiring.switch_oor",
+            "nexgen.connector_p1",
+            "nexgen.connector_p23"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_not_lowering",
+          "description": "The table is not lowering properly: binds in the table racks or the chain lowering mechanism.",
+          "component_ids": [
+            "table.rack",
+            "table.lowering_chain"
+          ],
+          "manual_items": [
+            3
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      },
+      "extraction_status": "verified",
+      "note": "Table 6-1 (p.6-5) prints the standard code 'P0' with a digit zero; p.6-8 prints 'PO' with a letter O. The display code adopted is P0 from Table 6-1. Table 6-1 description: 'Out-of-Range'."
+    },
+    {
+      "code": "50",
+      "standard_code": "50",
+      "extended_code": "Detect10",
+      "title": "Pin 10 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'",
+      "note": "Code 50 is pin 10; codes 51-59 are pins 1-9 (p.6-5, p.6-9)."
+    },
+    {
+      "code": "51",
+      "standard_code": "51",
+      "extended_code": "Detect1",
+      "title": "Pin 1 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "52",
+      "standard_code": "52",
+      "extended_code": "Detect2",
+      "title": "Pin 2 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "53",
+      "standard_code": "53",
+      "extended_code": "Detect3",
+      "title": "Pin 3 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "54",
+      "standard_code": "54",
+      "extended_code": "Detect4",
+      "title": "Pin 4 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "55",
+      "standard_code": "55",
+      "extended_code": "Detect5",
+      "title": "Pin 5 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "56",
+      "standard_code": "56",
+      "extended_code": "Detect6",
+      "title": "Pin 6 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "57",
+      "standard_code": "57",
+      "extended_code": "Detect7",
+      "title": "Pin 7 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "58",
+      "standard_code": "58",
+      "extended_code": "Detect8",
+      "title": "Pin 8 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "59",
+      "standard_code": "59",
+      "extended_code": "Detect9",
+      "title": "Pin 9 not detected in Machine Cycling diagnostics: a standing pin was not detected, so the pinsetter stops and shows this code",
+      "type": "diagnostic_only",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "detector_plate",
+          "description": "Pin detector plate position; check that it is level from left to right.",
+          "component_ids": [
+            "table.pin_detector_plate"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "stroke_limiter",
+          "description": "Stroke limiter height adjustment.",
+          "component_ids": [
+            "table.stroke_limiter"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "table_level",
+          "description": "Setting table levelness.",
+          "component_ids": [
+            "table.assembly"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "angle_adjust",
+          "description": "Angle \"1\" and \"2\" adjustment.",
+          "component_ids": [
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified",
+      "enable_condition": "Machine Cycling diagnostics only, with the setup option 'Enable 50 Err' set to 'Y'"
+    },
+    {
+      "code": "60",
+      "standard_code": "60",
+      "extended_code": "A Found",
+      "title": "Switch A not expected but found: the CPU asked the table to lower but switch A is still held closed",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective, preventing the table from being lowered.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "Wiring between the switch and P-1/P-23 on the Nexgen Controller is defective.",
+          "component_ids": [
+            "wiring.switch_a",
+            "nexgen.connector_p1",
+            "nexgen.connector_p23"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "hv_pcb",
+          "description": "Bad connection on the H.V. PCB, or bad H.V. PCB (Nexgen).",
+          "component_ids": [
+            "nexgen.hv_pcb"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "switch",
+          "description": "Faulty A switch.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "61",
+      "standard_code": "61",
+      "extended_code": "B Found",
+      "title": "Switch B not expected but found: switch B was actuated at the wrong time or continuously",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "switch_shorted",
+          "description": "Switch \"B\" on the switch cluster is shorted; check the wiring and the switch.",
+          "component_ids": [
+            "switch_cluster.switch_b",
+            "wiring.switch_b"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            2
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "62",
+      "standard_code": "62",
+      "extended_code": "C Found",
+      "title": "Switch C not expected but found: switch C was actuated at the wrong time or continuously",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "switch_shorted",
+          "description": "Switch \"C\" on the switch cluster is shorted; check the wiring and the switch.",
+          "component_ids": [
+            "switch_cluster.switch_c",
+            "wiring.switch_c"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "Nexgen CPU defective; check the wiring and swap the PCBs with a working lane pair (printed under item 1).",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            2
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "63",
+      "standard_code": "63",
+      "extended_code": "D Found",
+      "title": "Switch D not expected but found: switch D was actuated at the wrong time or continuously",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "switch_shorted",
+          "description": "Switch \"D\" on the switch cluster is shorted; check the wiring and the switch.",
+          "component_ids": [
+            "switch_cluster.switch_d",
+            "wiring.switch_d"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "Nexgen CPU defective; check the wiring and swap the PCBs with a working lane pair.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            3
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "64",
+      "standard_code": "64",
+      "extended_code": "SMFound",
+      "title": "Switch SM not expected but found: the sweep motor switch is actuated when it should not have been",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "sweep_motor",
+          "description": "Sweep motor defective.",
+          "component_ids": [
+            "sweep.motor"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "sweep_brake",
+          "description": "Sweep motor brake defective or stuck on the motor shaft.",
+          "component_ids": [
+            "sweep.motor_brake"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "no_power",
+          "description": "No power to the sweep motor and/or brake; check the wiring for damage and proper hookup.",
+          "component_ids": [
+            "sweep.motor",
+            "sweep.motor_brake",
+            "wiring.sweep_motor"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "switch_shorted",
+          "description": "\"SM\" switch shorted, or the wiring between the Nexgen Controller and the switch shorted.",
+          "component_ids": [
+            "sweep.switch_sm",
+            "wiring.switch_sm"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "wagon_bind",
+          "description": "Sweep wagon or sweep arms binding, or roller out of adjustment.",
+          "component_ids": [
+            "sweep.wagon",
+            "sweep.arms",
+            "sweep.wagon_guide_roller"
+          ],
+          "manual_items": [
+            5
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "65",
+      "standard_code": "65",
+      "extended_code": "G Found",
+      "title": "Switch G not expected but found: the sweep is down when it should be up in the raised 'waiting for a ball' position",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "table_motor_reversed",
+          "description": "Replacement table motor wired so the table runs backwards.",
+          "component_ids": [
+            "table.motor"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "release_defective",
+          "description": "Sweep release assembly defective: broken parts, missing spring, or sticky solenoid plunger.",
+          "component_ids": [
+            "sweep.release",
+            "sweep.release_solenoid"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "release_misaligned",
+          "description": "Sweep release assembly out of alignment, so it misses the sweep during the clockwise rotation of the table shaft.",
+          "component_ids": [
+            "sweep.release",
+            "table.shaft"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "wagon_forward_adjust",
+          "description": "Sweep wagon's forward position out of adjustment; check both sweep arms and that both sweep crank links on the sweep shaft are tight.",
+          "component_ids": [
+            "sweep.wagon",
+            "sweep.arms",
+            "sweep.crank_links",
+            "sweep.shaft"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "switch_shorted",
+          "description": "\"G\" switch shorted, or the wiring between the Nexgen Controller and the switch shorted (unnumbered line printed under item 4).",
+          "component_ids": [
+            "sweep.switch_g",
+            "wiring.switch_g"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "66",
+      "standard_code": "66",
+      "extended_code": "STFound",
+      "title": "Switch ST not expected but found: the spotting tong switch is actuated, meaning the tongs are open when they should have closed",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "solenoid",
+          "description": "Spotting tong solenoid not energizing; check the fuses on the Nexgen CPU PCB.",
+          "component_ids": [
+            "table.tong_solenoid",
+            "nexgen.cpu_fuse"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "clutch_slip",
+          "description": "Spotting tong clutch slipping; clean, reset tension and readjust.",
+          "component_ids": [
+            "table.tong_clutch"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "tongs_bind",
+          "description": "One or more sets of spotting tongs damaged or binding.",
+          "component_ids": [
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "drive_gears",
+          "description": "Drive gears on the square shaft out of adjustment.",
+          "component_ids": [
+            "table.tong_drive_gears",
+            "table.square_shaft"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "switch_or_wiring",
+          "description": "\"ST\" shorted, or the wiring on the table damaged.",
+          "component_ids": [
+            "table.switch_st",
+            "wiring.table_harness"
+          ],
+          "manual_items": [
+            5
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "67",
+      "standard_code": "67",
+      "extended_code": "OORFound",
+      "title": "Switch OOR not expected but found: the Out-of-Range switch on the tower is actuated when it should not have been",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "switch",
+          "description": "The \"OOR\" switch is shorted or damaged.",
+          "component_ids": [
+            "tower.switch_oor"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "The wiring from the switch to the Nexgen Controller is faulty.",
+          "component_ids": [
+            "wiring.switch_oor"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "The Nexgen Controller CPU may be defective.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            3
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "70",
+      "standard_code": "70",
+      "extended_code": "A Ntfnd",
+      "title": "Switch A expected but not found: the table is not at the fully raised home position",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "switch",
+          "description": "\"A\" switch defective or out of adjustment.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "Wiring connections, or the motor and brake connections, faulty.",
+          "component_ids": [
+            "wiring.switch_a",
+            "wiring.table_motor"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "hv_fuses",
+          "description": "Reversing fuses on the Nexgen High Voltage PCB blown.",
+          "component_ids": [
+            "nexgen.reversing_fuse"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "71",
+      "standard_code": "71",
+      "extended_code": "B Ntfnd",
+      "title": "Switch B expected but not found: switch B was not made when the table lowered to detect or set pins",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "switch",
+          "description": "Switch \"B\" defective or out of adjustment.",
+          "component_ids": [
+            "switch_cluster.switch_b"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "The wiring from the switch to the Nexgen Controller is faulty.",
+          "component_ids": [
+            "wiring.switch_b"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "The Nexgen Controller CPU PCB may be defective.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "hv_fuses",
+          "description": "Reversing fuses on the Nexgen High Voltage PCB blown.",
+          "component_ids": [
+            "nexgen.reversing_fuse"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            5
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      },
+      "extraction_status": "verified",
+      "note": "Extended code from Table 6-1 ('B Ntfnd'); p.6-10 prints 'BNtfnd'."
+    },
+    {
+      "code": "72",
+      "standard_code": "72",
+      "extended_code": "C Ntfnd",
+      "title": "Switch C expected but not found: switch C is not actuated as expected during a pinsetter cycle",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective (items 1 and 7 say the same thing).",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            1,
+            7
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "Check the wiring from the Nexgen Controller H.V. PCB to the table motor and brake.",
+          "component_ids": [
+            "wiring.table_motor"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "motor_reversed",
+          "description": "Table motor wired to run backward; reverse any two of the \"hot\" leads at the motor terminal block.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_terminal_block"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "switch",
+          "description": "Switch \"C\" defective or set too far from the magnetic switch activator.",
+          "component_ids": [
+            "switch_cluster.switch_c",
+            "switch_cluster.magnetic_activator"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "The Nexgen Controller CPU PCB may be defective.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "hv_fuses",
+          "description": "Reversing fuses on the Nexgen High Voltage PCB blown.",
+          "component_ids": [
+            "nexgen.reversing_fuse"
+          ],
+          "manual_items": [
+            6
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "73",
+      "standard_code": "73",
+      "extended_code": "D Ntfnd",
+      "title": "Switch D expected but not found: switch D was not made when the table lowered to detect or set pins",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "switch",
+          "description": "Switch \"D\" defective or out of adjustment.",
+          "component_ids": [
+            "switch_cluster.switch_d"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "The wiring from the switch to the Nexgen box is shorted.",
+          "component_ids": [
+            "wiring.switch_d"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "The Nexgen Controller CPU PCB may be defective.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "hv_fuses",
+          "description": "Reversing fuses on the Nexgen High Voltage PCB blown.",
+          "component_ids": [
+            "nexgen.reversing_fuse"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "table_motor_brake",
+          "description": "Table motor or brake defective.",
+          "component_ids": [
+            "table.motor",
+            "table.motor_brake"
+          ],
+          "manual_items": [
+            5
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "74",
+      "standard_code": "74",
+      "extended_code": "SM Ntfnd",
+      "title": "Switch SM expected but not found: the sweep is not forward or cannot stop at the forward position",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "brake_coasting",
+          "description": "Sweep motor brake not preventing the motor from coasting.",
+          "component_ids": [
+            "sweep.motor_brake"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "switch",
+          "description": "\"SM\" switch not being actuated.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "The Nexgen Controller CPU PCB may be defective.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "hv_pcb",
+          "description": "Defective Nexgen High Voltage PCB.",
+          "component_ids": [
+            "nexgen.hv_pcb"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "75",
+      "standard_code": "75",
+      "extended_code": "G Ntfnd",
+      "title": "Switch G expected but not found: the sweep did not lower all the way to the guarding 'ready to sweep' position",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "obstruction",
+          "description": "Sweep down on top of a pin or ball.",
+          "component_ids": [
+            "sweep.assembly"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "solenoid",
+          "description": "Sweep release solenoid defective.",
+          "component_ids": [
+            "sweep.release_solenoid"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "mechanism",
+          "description": "Sweep release mechanism damaged or defective.",
+          "component_ids": [
+            "sweep.release"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "switch_adjust",
+          "description": "Switch \"G\" out of adjustment.",
+          "component_ids": [
+            "sweep.switch_g"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "The wiring between the Nexgen Controller and the sweep release solenoid or \"G\" switch is defective.",
+          "component_ids": [
+            "wiring.sweep_release",
+            "wiring.switch_g"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "The Nexgen Controller CPU PCB may be defective.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            6
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "76",
+      "standard_code": "76",
+      "extended_code": "STNtfnd",
+      "title": "Switch ST expected but not found: the spotting tongs are not all the way open",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "clutch",
+          "description": "Spotting tong clutch; clean and adjust.",
+          "component_ids": [
+            "table.tong_clutch"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "switch",
+          "description": "Spotting tong switch damaged or out of adjustment.",
+          "component_ids": [
+            "table.switch_st"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "solenoid",
+          "description": "Spotting tong solenoid not working properly.",
+          "component_ids": [
+            "table.tong_solenoid"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "The wiring between the Nexgen Controller and the switch is loose or damaged.",
+          "component_ids": [
+            "wiring.switch_st"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "tongs_bind",
+          "description": "Spotting tongs not working properly: damaged or binding.",
+          "component_ids": [
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "out_of_time",
+          "description": "A replacement set of tongs could have been installed out of time with the other tongs (printed under item 5).",
+          "component_ids": [
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            5
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      },
+      "extraction_status": "verified",
+      "note": "Extended code from Table 6-1 ('STNtfnd'); p.6-11 prints 'STNfnd'."
+    },
+    {
+      "code": "90",
+      "standard_code": "90",
+      "extended_code": "Invld 0",
+      "title": "Invalid machine state 0: the Pinsetter CPU cannot determine where the table, sweep and spotting tongs are; most often caused by incomplete clearing of a table or sweep jam by the mechanic",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "position_check",
+          "description": "Table, sweep or spotting tongs out of position; check their positions. Moving the sweep to the fully forward position will normally let the pinsetter restart.",
+          "component_ids": [
+            "table.assembly",
+            "sweep.assembly",
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "sm_not_made",
+          "description": "The sweep is not making the \"SM\" switch, which the table motor needs to run.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "a_not_made",
+          "description": "The table is not \"up\" making the \"A\" switch, which the sweep motor needs to run.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "sm_switch_check",
+          "description": "Check the \"SM\" switch with the sweep forward.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "g_switch_check",
+          "description": "Check the \"G\" switch with the sweep up.",
+          "component_ids": [
+            "sweep.switch_g"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "a_switch_check",
+          "description": "Check the \"A\" switch with the table up.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "st_switch_check",
+          "description": "Check the \"ST\" switch with the tongs fully open.",
+          "component_ids": [
+            "table.switch_st"
+          ],
+          "manual_items": [
+            7
+          ]
+        },
+        {
+          "cause_id": "cpu_cables",
+          "description": "Check the Nexgen Controller CPU PCB cables for proper connections, both internally and externally.",
+          "component_ids": [
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            8
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "state_signature": {
+        "st_switch": "closed",
+        "table_position": "home",
+        "a_switch": "closed",
+        "g_switch": "open",
+        "sweep_position": "up",
+        "sm_switch": "open",
+        "sweep_forward": false
+      },
+      "state_table_ref": "Table 6-2, p.6-6",
+      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means."
+    },
+    {
+      "code": "91",
+      "standard_code": "91",
+      "extended_code": "Invld 1",
+      "title": "Invalid machine state 1: the Pinsetter CPU cannot determine where the table, sweep and spotting tongs are; most often caused by incomplete clearing of a table or sweep jam by the mechanic",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "position_check",
+          "description": "Table, sweep or spotting tongs out of position; check their positions. Moving the sweep to the fully forward position will normally let the pinsetter restart.",
+          "component_ids": [
+            "table.assembly",
+            "sweep.assembly",
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "sm_not_made",
+          "description": "The sweep is not making the \"SM\" switch, which the table motor needs to run.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "a_not_made",
+          "description": "The table is not \"up\" making the \"A\" switch, which the sweep motor needs to run.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "sm_switch_check",
+          "description": "Check the \"SM\" switch with the sweep forward.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "g_switch_check",
+          "description": "Check the \"G\" switch with the sweep up.",
+          "component_ids": [
+            "sweep.switch_g"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "a_switch_check",
+          "description": "Check the \"A\" switch with the table up.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "st_switch_check",
+          "description": "Check the \"ST\" switch with the tongs fully open.",
+          "component_ids": [
+            "table.switch_st"
+          ],
+          "manual_items": [
+            7
+          ]
+        },
+        {
+          "cause_id": "cpu_cables",
+          "description": "Check the Nexgen Controller CPU PCB cables for proper connections, both internally and externally.",
+          "component_ids": [
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            8
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "state_signature": {
+        "st_switch": "closed",
+        "table_position": "not_home",
+        "a_switch": "open",
+        "g_switch": "open",
+        "sweep_position": "up",
+        "sm_switch": "open",
+        "sweep_forward": false
+      },
+      "state_table_ref": "Table 6-2, p.6-6",
+      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means."
+    },
+    {
+      "code": "92",
+      "standard_code": "92",
+      "extended_code": "Invld 2",
+      "title": "Invalid machine state 2: the Pinsetter CPU cannot determine where the table, sweep and spotting tongs are; most often caused by incomplete clearing of a table or sweep jam by the mechanic",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "position_check",
+          "description": "Table, sweep or spotting tongs out of position; check their positions. Moving the sweep to the fully forward position will normally let the pinsetter restart.",
+          "component_ids": [
+            "table.assembly",
+            "sweep.assembly",
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "sm_not_made",
+          "description": "The sweep is not making the \"SM\" switch, which the table motor needs to run.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "a_not_made",
+          "description": "The table is not \"up\" making the \"A\" switch, which the sweep motor needs to run.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "sm_switch_check",
+          "description": "Check the \"SM\" switch with the sweep forward.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "g_switch_check",
+          "description": "Check the \"G\" switch with the sweep up.",
+          "component_ids": [
+            "sweep.switch_g"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "a_switch_check",
+          "description": "Check the \"A\" switch with the table up.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "st_switch_check",
+          "description": "Check the \"ST\" switch with the tongs fully open.",
+          "component_ids": [
+            "table.switch_st"
+          ],
+          "manual_items": [
+            7
+          ]
+        },
+        {
+          "cause_id": "cpu_cables",
+          "description": "Check the Nexgen Controller CPU PCB cables for proper connections, both internally and externally.",
+          "component_ids": [
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            8
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "state_signature": {
+        "st_switch": "closed",
+        "table_position": "not_home",
+        "a_switch": "open",
+        "g_switch": "closed",
+        "sweep_position": "down",
+        "sm_switch": "open",
+        "sweep_forward": false
+      },
+      "state_table_ref": "Table 6-2, p.6-6",
+      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means."
+    },
+    {
+      "code": "93",
+      "standard_code": "93",
+      "extended_code": "Invld 3",
+      "title": "Invalid machine state 3: the Pinsetter CPU cannot determine where the table, sweep and spotting tongs are; most often caused by incomplete clearing of a table or sweep jam by the mechanic",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "position_check",
+          "description": "Table, sweep or spotting tongs out of position; check their positions. Moving the sweep to the fully forward position will normally let the pinsetter restart.",
+          "component_ids": [
+            "table.assembly",
+            "sweep.assembly",
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "sm_not_made",
+          "description": "The sweep is not making the \"SM\" switch, which the table motor needs to run.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "a_not_made",
+          "description": "The table is not \"up\" making the \"A\" switch, which the sweep motor needs to run.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "sm_switch_check",
+          "description": "Check the \"SM\" switch with the sweep forward.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "g_switch_check",
+          "description": "Check the \"G\" switch with the sweep up.",
+          "component_ids": [
+            "sweep.switch_g"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "a_switch_check",
+          "description": "Check the \"A\" switch with the table up.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "st_switch_check",
+          "description": "Check the \"ST\" switch with the tongs fully open.",
+          "component_ids": [
+            "table.switch_st"
+          ],
+          "manual_items": [
+            7
+          ]
+        },
+        {
+          "cause_id": "cpu_cables",
+          "description": "Check the Nexgen Controller CPU PCB cables for proper connections, both internally and externally.",
+          "component_ids": [
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            8
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "state_signature": {
+        "st_switch": "open",
+        "table_position": "home",
+        "a_switch": "closed",
+        "g_switch": "open",
+        "sweep_position": "up",
+        "sm_switch": "open",
+        "sweep_forward": false
+      },
+      "state_table_ref": "Table 6-2, p.6-6",
+      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means."
+    },
+    {
+      "code": "94",
+      "standard_code": "94",
+      "extended_code": "Invld 4",
+      "title": "Invalid machine state 4: the Pinsetter CPU cannot determine where the table, sweep and spotting tongs are; most often caused by incomplete clearing of a table or sweep jam by the mechanic",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "position_check",
+          "description": "Table, sweep or spotting tongs out of position; check their positions. Moving the sweep to the fully forward position will normally let the pinsetter restart.",
+          "component_ids": [
+            "table.assembly",
+            "sweep.assembly",
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "sm_not_made",
+          "description": "The sweep is not making the \"SM\" switch, which the table motor needs to run.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "a_not_made",
+          "description": "The table is not \"up\" making the \"A\" switch, which the sweep motor needs to run.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "sm_switch_check",
+          "description": "Check the \"SM\" switch with the sweep forward.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "g_switch_check",
+          "description": "Check the \"G\" switch with the sweep up.",
+          "component_ids": [
+            "sweep.switch_g"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "a_switch_check",
+          "description": "Check the \"A\" switch with the table up.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "st_switch_check",
+          "description": "Check the \"ST\" switch with the tongs fully open.",
+          "component_ids": [
+            "table.switch_st"
+          ],
+          "manual_items": [
+            7
+          ]
+        },
+        {
+          "cause_id": "cpu_cables",
+          "description": "Check the Nexgen Controller CPU PCB cables for proper connections, both internally and externally.",
+          "component_ids": [
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            8
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "state_signature": {
+        "st_switch": "open",
+        "table_position": "not_home",
+        "a_switch": "open",
+        "g_switch": "open",
+        "sweep_position": "up",
+        "sm_switch": "open",
+        "sweep_forward": false
+      },
+      "state_table_ref": "Table 6-2, p.6-6",
+      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means."
+    },
+    {
+      "code": "95",
+      "standard_code": "95",
+      "extended_code": "Invld 5",
+      "title": "Invalid machine state 5: the Pinsetter CPU cannot determine where the table, sweep and spotting tongs are; most often caused by incomplete clearing of a table or sweep jam by the mechanic",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.0002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "position_check",
+          "description": "Table, sweep or spotting tongs out of position; check their positions. Moving the sweep to the fully forward position will normally let the pinsetter restart.",
+          "component_ids": [
+            "table.assembly",
+            "sweep.assembly",
+            "table.spotting_tongs"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "sm_not_made",
+          "description": "The sweep is not making the \"SM\" switch, which the table motor needs to run.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "a_not_made",
+          "description": "The table is not \"up\" making the \"A\" switch, which the sweep motor needs to run.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "sm_switch_check",
+          "description": "Check the \"SM\" switch with the sweep forward.",
+          "component_ids": [
+            "sweep.switch_sm"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "g_switch_check",
+          "description": "Check the \"G\" switch with the sweep up.",
+          "component_ids": [
+            "sweep.switch_g"
+          ],
+          "manual_items": [
+            5
+          ]
+        },
+        {
+          "cause_id": "a_switch_check",
+          "description": "Check the \"A\" switch with the table up.",
+          "component_ids": [
+            "table.switch_a"
+          ],
+          "manual_items": [
+            6
+          ]
+        },
+        {
+          "cause_id": "st_switch_check",
+          "description": "Check the \"ST\" switch with the tongs fully open.",
+          "component_ids": [
+            "table.switch_st"
+          ],
+          "manual_items": [
+            7
+          ]
+        },
+        {
+          "cause_id": "cpu_cables",
+          "description": "Check the Nexgen Controller CPU PCB cables for proper connections, both internally and externally.",
+          "component_ids": [
+            "nexgen.cables"
+          ],
+          "manual_items": [
+            8
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "state_signature": {
+        "st_switch": "open",
+        "table_position": "not_home",
+        "a_switch": "open",
+        "g_switch": "closed",
+        "sweep_position": "down",
+        "sm_switch": "open",
+        "sweep_forward": false
+      },
+      "state_table_ref": "Table 6-2, p.6-6",
+      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means."
+    },
+    {
+      "code": "EL",
+      "standard_code": "EL",
+      "extended_code": "Pin Cnt",
+      "title": "Pin count switch closed continuously (Table 6-1: pin count switch shorted for 5 seconds)",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.002,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "shark_jam",
+          "description": "Pin jam at the Shark assembly pin guides.",
+          "component_ids": [
+            "shark.pin_guide"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "switch_stuck",
+          "description": "Pin count switch stuck in the closed position.",
+          "component_ids": [
+            "shark.pin_count_switch"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "The wiring between the Nexgen Controller and the switch is shorted.",
+          "component_ids": [
+            "wiring.pin_count_switch"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "cpu",
+          "description": "The Nexgen Controller CPU PCB is defective.",
+          "component_ids": [
+            "nexgen.cpu_pcb"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "EJ",
+      "standard_code": "EJ",
+      "extended_code": "ElevJam",
+      "title": "Elevator jam: elevator shovels not rotating properly; switch EC on the elevator not pulsed by a pin shovel at least once every 6 seconds",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.004,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "shovel_wedged",
+          "description": "Elevator pin shovel flipped and wedged in the elevator.",
+          "component_ids": [
+            "elevator.shovel"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "pin_caught",
+          "description": "Pin caught in the elevator, preventing rotation of the shovels.",
+          "component_ids": [
+            "elevator.assembly",
+            "elevator.shovel"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "transport_bind",
+          "description": "A bind in the transport drive keeps the rear distributor shaft from turning the elevator fast enough to keep pulsing the \"EC\" switch.",
+          "component_ids": [
+            "distributor.transport_drive",
+            "distributor.rear_shaft"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "distributor_motor",
+          "description": "Distributor motor defective.",
+          "component_ids": [
+            "distributor.motor"
+          ],
+          "manual_items": [
+            4
+          ]
+        },
+        {
+          "cause_id": "belt_loose",
+          "description": "Belt drive from the motor to the distributor shafts too loose.",
+          "component_ids": [
+            "distributor.motor_belt"
+          ],
+          "manual_items": [
+            5
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "note": "Extended code from Table 6-1 ('ElevJam'); p.6-12 prints 'Elev Jam'."
+    },
+    {
+      "code": "J1",
+      "standard_code": "J1",
+      "extended_code": "TS1 Jam",
+      "title": "Jam switch TS1: the switch is made when the rear pin holder swing shaft cannot return to horizontal after setting pins",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.005,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "foreign_object",
+          "description": "A pin, broken part or tool is stuck in the table, preventing rotation of the swing shafts.",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "description": "The TS1 jam mechanism is out of adjustment, so the switch is made during proper rotation of the swing shafts.",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "description": "The TS1 switch or its wiring to the Nexgen Controller is shorted.",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ],
+          "manual_items": [
+            3
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "J2",
+      "standard_code": "J2",
+      "extended_code": "TS2 Jam",
+      "title": "Jam switch TS2 (tower): the switch is made when the table is prevented from rising to its home position",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.003,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "wedged_object",
+          "description": "A pin, broken part or tool is wedged between the table and the distributor.",
+          "component_ids": [
+            "table.assembly",
+            "distributor.assembly"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "table_height",
+          "description": "Table height adjustment wrong, letting the table be pulled up against the distributor; check the table's Angle \"1\" and \"2\" adjustments and the raised-position table height.",
+          "component_ids": [
+            "table.height_adjustment",
+            "table.angle_adjustment.01",
+            "table.angle_adjustment.02"
+          ],
+          "manual_items": [
+            2
+          ]
+        },
+        {
+          "cause_id": "ts2_spring",
+          "description": "TS2 adjustment: spring tension not set properly.",
+          "component_ids": [
+            "tower.switch_ts2",
+            "tower.ts2_spring"
+          ],
+          "manual_items": [
+            3
+          ]
+        },
+        {
+          "cause_id": "wiring",
+          "description": "The wiring to the Nexgen Controller is possibly shorted.",
+          "component_ids": [
+            "wiring.switch_ts2"
+          ],
+          "manual_items": [
+            4
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified"
+    },
+    {
+      "code": "BA",
+      "standard_code": null,
+      "extended_code": "BA",
+      "title": "Ball accelerator: thermal protection activated or accelerator cable not connected (Table 6-1: Accelerator Motor (overload))",
+      "type": "operational",
+      "machine_model": "GS-Series",
+      "electronics": "Nexgen",
+      "base_probability": 0.001,
+      "probability_source": "gameplay_assumption",
+      "causes": [
+        {
+          "cause_id": "stuck_object",
+          "description": "Ball or pin stuck in the accelerator; clear the obstruction.",
+          "component_ids": [
+            "ball_accelerator.assembly"
+          ],
+          "manual_items": [
+            1
+          ]
+        },
+        {
+          "cause_id": "as_cable",
+          "description": "Accelerator (AS) cable broken or disconnected; check the accelerator cable.",
+          "component_ids": [
+            "ball_accelerator.as_cable"
+          ],
+          "manual_items": [
+            2
+          ]
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      },
+      "extraction_status": "verified",
+      "applicability": "Nexgen Electronics only",
+      "note": "No standard code: Table 6-1 leaves the Std. Code cell blank and p.6-12 prints '*' (Nexgen Electronics only) in the CODE column. 'BA' is the extended code and is used as the registry key. p.6-6: the CPU may not detect some ball accelerator problems."
+    }
+  ]
+}

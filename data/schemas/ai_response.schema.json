@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bowlingsim2027.local/schemas/ai_response.schema.json",
+  "title": "AI assistant response",
+  "description": "Mirror of the Pydantic response model (SPEC section 18). Command types are a closed set. Citations use the shared citation shape (page = printed label string, optional pdf_page) instead of the integer page in the SPEC sketch. There is no 'confirmed' highlight role: only the diagnostic engine can mark a component red.",
+  "type": "object",
+  "properties": {
+    "message": { "type": "string" },
+    "citations": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/citation" }
+    },
+    "commands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/command" }
+    },
+    "provider": {
+      "description": "Which provider answered; the UI shows it.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": ["message", "citations", "commands"],
+  "additionalProperties": false,
+  "$defs": {
+    "command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": { "type": { "const": "focus_camera" }, "component_id": { "$ref": "common.schema.json#/$defs/component_id" } },
+          "required": ["type", "component_id"], "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "highlight" },
+            "component_ids": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/component_id" } },
+            "role": { "enum": ["suspected", "repair_step", "selected"] }
+          },
+          "required": ["type", "component_ids", "role"], "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "type": { "const": "show_info" }, "component_id": { "$ref": "common.schema.json#/$defs/component_id" } },
+          "required": ["type", "component_id"], "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "type": { "const": "show_repair_step" }, "step_id": { "$ref": "common.schema.json#/$defs/snake_id" } },
+          "required": ["type", "step_id"], "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "type": { "const": "demonstrate_normal_operation" }, "component_id": { "$ref": "common.schema.json#/$defs/component_id" } },
+          "required": ["type", "component_id"], "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "show_doc_reference" },
+            "doc_id": { "type": "string", "minLength": 1 },
+            "page": { "$ref": "common.schema.json#/$defs/page_label" }
+          },
+          "required": ["type", "doc_id", "page"], "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": { "type": { "const": "clear_highlights" } },
+          "required": ["type"], "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

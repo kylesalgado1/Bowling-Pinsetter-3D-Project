@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bowlingsim2027.local/schemas/component.schema.json",
+  "title": "Component registry",
+  "description": "Structure of data/components/components.json, the single source of component IDs for Blender, Godot, the logic core and the backend.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id_grammar": { "type": "string" },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/component" }
+    }
+  },
+  "required": ["schema_version", "components"],
+  "additionalProperties": false,
+  "$defs": {
+    "component": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/component_id" },
+        "display_name": {
+          "description": "Name as the manual writes it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "subsystem": {
+          "description": "Must equal the first segment of id.",
+          "$ref": "common.schema.json#/$defs/snake_id"
+        },
+        "parent_id": {
+          "description": "Mechanical parent; null only for top-level assemblies.",
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/component_id" },
+            { "type": "null" }
+          ]
+        },
+        "movable": { "type": "boolean" },
+        "kind": {
+          "enum": ["assembly", "part", "switch", "sensor", "solenoid", "motor", "brake", "clutch", "belt", "shaft", "gear", "linkage", "pcb", "fuse", "cable", "connector", "wiring", "control", "display", "light"]
+        },
+        "status": {
+          "description": "documented = named on a cited page; TODO(UNVERIFIED) = expected to exist but no available page names it yet.",
+          "enum": ["documented", "TODO(UNVERIFIED)"]
+        },
+        "doc_refs": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/citation" }
+        },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "display_name", "subsystem", "parent_id", "movable", "kind", "status", "doc_refs"],
+      "additionalProperties": false,
+      "if": { "properties": { "status": { "const": "documented" } } },
+      "then": { "properties": { "doc_refs": { "minItems": 1 } } }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bowlingsim2027.local/schemas/common.schema.json",
+  "title": "Shared definitions",
+  "description": "Definitions every other schema references. Owned by Track 0; changing this file needs the owner's approval.",
+  "$defs": {
+    "component_id": {
+      "description": "<subsystem>.<component>[.<index>], lowercase, manual terminology. A whole assembly is <subsystem>.assembly. Hierarchy is expressed by parent_id, never by extra segments.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*(\\.[0-9]{2})?$"
+    },
+    "error_code": {
+      "description": "Error code identifier, always a string so leading zeros survive (\"01\").",
+      "type": "string",
+      "pattern": "^([0-9]{2}|P0|J1|J2|EL|EJ|BA)$"
+    },
+    "page_label": {
+      "description": "Printed page label as it appears on the page footer, e.g. \"6-8\".",
+      "type": "string",
+      "pattern": "^[0-9]+-[0-9]+$"
+    },
+    "citation": {
+      "description": "Where a fact comes from. page is the printed label; pdf_page is the optional 1-based index into the PDF file.",
+      "type": "object",
+      "properties": {
+        "doc_id": { "type": "string", "minLength": 1 },
+        "page": { "$ref": "#/$defs/page_label" },
+        "section": { "type": "string", "minLength": 1 },
+        "pdf_page": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["doc_id", "page", "section"],
+      "additionalProperties": false
+    },
+    "gameplay_assumption": {
+      "description": "Marks a value that is a gameplay choice, not a Brunswick fact.",
+      "const": "gameplay_assumption"
+    },
+    "unverified": {
+      "description": "Marks a fact that no available document supports yet.",
+      "const": "TODO(UNVERIFIED)"
+    },
+    "provenance": {
+      "description": "Every fact carries a citation or is explicitly a gameplay assumption.",
+      "oneOf": [
+        { "$ref": "#/$defs/citation" },
+        { "$ref": "#/$defs/gameplay_assumption" }
+      ]
+    },
+    "provenance_or_unverified": {
+      "description": "Like provenance, but also allows TODO(UNVERIFIED) for placeholders awaiting documentation.",
+      "oneOf": [
+        { "$ref": "#/$defs/citation" },
+        { "$ref": "#/$defs/gameplay_assumption" },
+        { "$ref": "#/$defs/unverified" }
+      ]
+    },
+    "snake_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "component_field": {
+      "description": "Per-component state fields from SPEC section 6.",
+      "enum": [
+        "position",
+        "rotation",
+        "operational_status",
+        "sensor_state",
+        "obstruction",
+        "mechanical_condition",
+        "electrical_condition",
+        "connection_status",
+        "fault_status"
+      ]
+    },
+    "predicate": {
+      "description": "A condition Godot evaluates against component or safety state. Composite predicates nest.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "component_id": { "$ref": "#/$defs/component_id" },
+            "field": { "$ref": "#/$defs/component_field" },
+            "op": { "enum": ["eq", "neq", "lt", "lte", "gt", "gte"] },
+            "value": { "type": ["string", "number", "boolean"] }
+          },
+          "required": ["component_id", "field", "op", "value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "safety_flag": { "$ref": "#/$defs/snake_id" },
+            "value": { "type": "boolean" }
+          },
+          "required": ["safety_flag", "value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/predicate" } }
+          },
+          "required": ["all"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/predicate" } }
+          },
+          "required": ["any"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

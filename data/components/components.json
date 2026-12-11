@@ -1,0 +1,5238 @@
+{
+  "schema_version": 1,
+  "id_grammar": "<subsystem>.<component>[.<index>]; regex ^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*(\\.[0-9]{2})?$; whole assembly = <subsystem>.assembly; hierarchy via parent_id",
+  "notes": [
+    "Names follow GS-Series Service Manual Section 6 (GS-TS-47-902739-000). Every 'documented' entry cites the pages that name it.",
+    "TODO(UNVERIFIED) entries are expected parts that no available page names yet (lane items from SPEC section 4). They need a source before their geometry or behavior is treated as fact.",
+    "Mounting locations that Section 6 does not state are flagged in notes. The ID subsystem then follows the function the manual describes, not a guessed location.",
+    "Pins are not registry components: they move through the machine (22 pins per machine, p.6-19)."
+  ],
+  "components": [
+    {
+      "id": "pinsetter.assembly",
+      "display_name": "GS-Series pinsetter",
+      "subsystem": "pinsetter",
+      "parent_id": null,
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        }
+      ]
+    },
+    {
+      "id": "lane.assembly",
+      "display_name": "Lane",
+      "subsystem": "lane",
+      "parent_id": null,
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        }
+      ],
+      "notes": "One lane is simulated (SPEC section 4)."
+    },
+    {
+      "id": "lane.playing_surface",
+      "display_name": "Playing surface of the lane",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        }
+      ]
+    },
+    {
+      "id": "lane.capping",
+      "display_name": "Capping",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ],
+      "notes": "Removed to retrieve a ball that fell off the transition track (p.6-13)."
+    },
+    {
+      "id": "lane.gutter_adapter_block",
+      "display_name": "Gutter adapter blocks",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ]
+    },
+    {
+      "id": "lane.gutter.01",
+      "display_name": "Gutter (left)",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Dimensions need a regulation source."
+    },
+    {
+      "id": "lane.gutter.02",
+      "display_name": "Gutter (right)",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Dimensions need a regulation source."
+    },
+    {
+      "id": "lane.approach",
+      "display_name": "Approach",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Needs a regulation or Brunswick source."
+    },
+    {
+      "id": "lane.foul_line",
+      "display_name": "Foul line",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Needs a regulation or Brunswick source."
+    },
+    {
+      "id": "lane.pin_deck",
+      "display_name": "Pin deck",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Needs a regulation or Brunswick source."
+    },
+    {
+      "id": "lane.pit",
+      "display_name": "Pit",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Needs a regulation or Brunswick source."
+    },
+    {
+      "id": "lane.ball_rack",
+      "display_name": "Ball rack",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Needs a regulation or Brunswick source."
+    },
+    {
+      "id": "lane.masking_unit",
+      "display_name": "Masking unit",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Needs a regulation or Brunswick source."
+    },
+    {
+      "id": "lane.mechanic_walkway",
+      "display_name": "Rear mechanic walkway",
+      "subsystem": "lane",
+      "parent_id": "lane.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in SPEC section 4, not in GS Section 6. Needs a regulation or Brunswick source."
+    },
+    {
+      "id": "table.assembly",
+      "display_name": "Setting table",
+      "subsystem": "table",
+      "parent_id": "pinsetter.assembly",
+      "movable": true,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "The manual says 'table' and 'setting table' for the same assembly. It raises to home (up) and lowers to detect or set pins (p.6-6, p.6-10)."
+    },
+    {
+      "id": "table.height_adjustment",
+      "display_name": "Table height adjustment",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Covers the setting height and the raised-position height (p.6-12)."
+    },
+    {
+      "id": "table.angle_adjustment.01",
+      "display_name": "Angle \"1\" adjustment",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "table.angle_adjustment.02",
+      "display_name": "Angle \"2\" adjustment",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "table.rack",
+      "display_name": "Table racks",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        }
+      ],
+      "notes": "Mounting location not stated in Section 6."
+    },
+    {
+      "id": "table.lowering_chain",
+      "display_name": "Chain lowering mechanism",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        }
+      ],
+      "notes": "Section 6 does not say where the chain is mounted."
+    },
+    {
+      "id": "table.motor",
+      "display_name": "Table motor",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": false,
+      "kind": "motor",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Mounting location not stated in Section 6."
+    },
+    {
+      "id": "table.motor_brake",
+      "display_name": "Table motor brake",
+      "subsystem": "table",
+      "parent_id": "table.motor",
+      "movable": false,
+      "kind": "brake",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "table.motor_terminal_block",
+      "display_name": "Table motor terminal block",
+      "subsystem": "table",
+      "parent_id": "table.motor",
+      "movable": false,
+      "kind": "connector",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "table.shaft",
+      "display_name": "Table shaft",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ],
+      "notes": "Rotates clockwise; the sweep release must catch the sweep during this rotation (p.6-10)."
+    },
+    {
+      "id": "table.gears",
+      "display_name": "Table gears",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "gear",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.spring",
+      "display_name": "Table spring",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.switch_a",
+      "display_name": "Switch \"A\"",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Closed when the table is home (Table 6-2). Mounting location TODO(UNVERIFIED): Table 6-2 groups it with the table, and p.6-21 lists it apart from the switch cluster's B, C, D. Actuated by a cam (p.6-17)."
+    },
+    {
+      "id": "table.switch_a_actuator",
+      "display_name": "Switch \"A\" actuator / cam",
+      "subsystem": "table",
+      "parent_id": "table.switch_a",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "p.6-17: a missing screw on the switch actuator, or a misadjusted cam."
+    },
+    {
+      "id": "table.switch_st",
+      "display_name": "Spotting tong switch \"ST\"",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Its open/closed state is the first column of Table 6-2."
+    },
+    {
+      "id": "table.spotting_tongs",
+      "display_name": "Spotting tongs",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The manual speaks of sets of tongs (p.6-10, p.6-11); per-position count TODO(UNVERIFIED)."
+    },
+    {
+      "id": "table.tong_solenoid",
+      "display_name": "Spotting tong solenoid",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.tong_clutch",
+      "display_name": "Spotting tong clutch (tong drive shaft clutch)",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "clutch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.square_shaft",
+      "display_name": "Square shaft (spotting tong drive shaft)",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "shaft",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.tong_drive_gears",
+      "display_name": "Spotting tong drive gears",
+      "subsystem": "table",
+      "parent_id": "table.square_shaft",
+      "movable": true,
+      "kind": "gear",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.tong_insert",
+      "display_name": "Tong insert",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pin_detector_plate",
+      "display_name": "Pin detector plate",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pin_detect_switch",
+      "display_name": "Pin detect switch",
+      "subsystem": "table",
+      "parent_id": "table.pin_detector_plate",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        }
+      ],
+      "notes": "p.6-16: the switch or its actuator can stick (score wrong). p.6-18: pin detectors must move freely."
+    },
+    {
+      "id": "table.stroke_limiter",
+      "display_name": "Stroke limiter",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Sets the pin detection height; long and short stroke (p.6-18)."
+    },
+    {
+      "id": "table.stroke_limiter_solenoid",
+      "display_name": "Stroke limiter solenoid",
+      "subsystem": "table",
+      "parent_id": "table.stroke_limiter",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        }
+      ]
+    },
+    {
+      "id": "table.swing_shaft",
+      "display_name": "Pin holder swing shafts",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "J1 watches the rear pin holder swing shaft returning to horizontal after setting pins."
+    },
+    {
+      "id": "table.ts1_mechanism",
+      "display_name": "TS1 jam mechanism",
+      "subsystem": "table",
+      "parent_id": "table.swing_shaft",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "table.switch_ts1",
+      "display_name": "Jam switch TS1",
+      "subsystem": "table",
+      "parent_id": "table.ts1_mechanism",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ],
+      "notes": "Also a safety switch (p.6-14, p.6-15). Mounting: on the table side by its function; exact location TODO(UNVERIFIED)."
+    },
+    {
+      "id": "table.pinholder_shaft_latch",
+      "display_name": "Pin holder shaft latch",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.01",
+      "display_name": "Pin holder 1",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.01",
+      "display_name": "Pin holder switch 1",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.01",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.01",
+      "display_name": "Pin holder switch actuator 1",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.01",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.01",
+      "display_name": "Pin holder switch finger 1",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.01",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.01",
+      "display_name": "Pin holder solenoid 1",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.01",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.01",
+      "display_name": "Pin release lever 1",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.01",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.02",
+      "display_name": "Pin holder 2",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.02",
+      "display_name": "Pin holder switch 2",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.02",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.02",
+      "display_name": "Pin holder switch actuator 2",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.02",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.02",
+      "display_name": "Pin holder switch finger 2",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.02",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.02",
+      "display_name": "Pin holder solenoid 2",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.02",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.02",
+      "display_name": "Pin release lever 2",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.02",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.03",
+      "display_name": "Pin holder 3",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.03",
+      "display_name": "Pin holder switch 3",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.03",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.03",
+      "display_name": "Pin holder switch actuator 3",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.03",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.03",
+      "display_name": "Pin holder switch finger 3",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.03",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.03",
+      "display_name": "Pin holder solenoid 3",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.03",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.03",
+      "display_name": "Pin release lever 3",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.03",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.04",
+      "display_name": "Pin holder 4",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.04",
+      "display_name": "Pin holder switch 4",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.04",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.04",
+      "display_name": "Pin holder switch actuator 4",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.04",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.04",
+      "display_name": "Pin holder switch finger 4",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.04",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.04",
+      "display_name": "Pin holder solenoid 4",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.04",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.04",
+      "display_name": "Pin release lever 4",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.04",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.05",
+      "display_name": "Pin holder 5",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.05",
+      "display_name": "Pin holder switch 5",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.05",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.05",
+      "display_name": "Pin holder switch actuator 5",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.05",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.05",
+      "display_name": "Pin holder switch finger 5",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.05",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.05",
+      "display_name": "Pin holder solenoid 5",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.05",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.05",
+      "display_name": "Pin release lever 5",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.05",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.06",
+      "display_name": "Pin holder 6",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.06",
+      "display_name": "Pin holder switch 6",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.06",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.06",
+      "display_name": "Pin holder switch actuator 6",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.06",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.06",
+      "display_name": "Pin holder switch finger 6",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.06",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.06",
+      "display_name": "Pin holder solenoid 6",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.06",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.06",
+      "display_name": "Pin release lever 6",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.06",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.07",
+      "display_name": "Pin holder 7",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.07",
+      "display_name": "Pin holder switch 7",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.07",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.07",
+      "display_name": "Pin holder switch actuator 7",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.07",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.07",
+      "display_name": "Pin holder switch finger 7",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.07",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.07",
+      "display_name": "Pin holder solenoid 7",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.07",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.07",
+      "display_name": "Pin release lever 7",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.07",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.08",
+      "display_name": "Pin holder 8",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.08",
+      "display_name": "Pin holder switch 8",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.08",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.08",
+      "display_name": "Pin holder switch actuator 8",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.08",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.08",
+      "display_name": "Pin holder switch finger 8",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.08",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.08",
+      "display_name": "Pin holder solenoid 8",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.08",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.08",
+      "display_name": "Pin release lever 8",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.08",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.09",
+      "display_name": "Pin holder 9",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.09",
+      "display_name": "Pin holder switch 9",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.09",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.09",
+      "display_name": "Pin holder switch actuator 9",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.09",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.09",
+      "display_name": "Pin holder switch finger 9",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.09",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.09",
+      "display_name": "Pin holder solenoid 9",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.09",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.09",
+      "display_name": "Pin release lever 9",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.09",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder.10",
+      "display_name": "Pin holder 10",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Has an open gripper that pushes up the pin release lever (p.6-8). Must be plumb (p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch.10",
+      "display_name": "Pin holder switch 10",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.10",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Also called pinholder microswitch (p.6-18, p.6-19)."
+    },
+    {
+      "id": "table.pinholder_switch_actuator.10",
+      "display_name": "Pin holder switch actuator 10",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.10",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_switch_finger.10",
+      "display_name": "Pin holder switch finger 10",
+      "subsystem": "table",
+      "parent_id": "table.pinholder_switch.10",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "table.pinholder_solenoid.10",
+      "display_name": "Pin holder solenoid 10",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.10",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "table.pin_release_lever.10",
+      "display_name": "Pin release lever 10",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.10",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "tower.assembly",
+      "display_name": "Setting table guide tower",
+      "subsystem": "tower",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "tower.switch_oor",
+      "display_name": "Out-of-Range switch \"OOR\"",
+      "subsystem": "tower",
+      "parent_id": "tower.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Mounted on the tower (p.6-8, p.6-10), 'on the setting table guide tower' (p.6-21)."
+    },
+    {
+      "id": "tower.oor_cam",
+      "display_name": "OOR switch actuating cam",
+      "subsystem": "tower",
+      "parent_id": "tower.switch_oor",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "tower.switch_ts2",
+      "display_name": "Jam switch TS2 (tower)",
+      "subsystem": "tower",
+      "parent_id": "tower.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ],
+      "notes": "Made when the table is prevented from rising home. Also a safety switch."
+    },
+    {
+      "id": "tower.ts2_spring",
+      "display_name": "TS2 spring",
+      "subsystem": "tower",
+      "parent_id": "tower.switch_ts2",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "switch_cluster.assembly",
+      "display_name": "Switch cluster",
+      "subsystem": "switch_cluster",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Mounting location not stated in Section 6."
+    },
+    {
+      "id": "switch_cluster.switch_b",
+      "display_name": "Switch \"B\"",
+      "subsystem": "switch_cluster",
+      "parent_id": "switch_cluster.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Made when the table lowers to detect or set pins (p.6-10)."
+    },
+    {
+      "id": "switch_cluster.switch_c",
+      "display_name": "Switch \"C\"",
+      "subsystem": "switch_cluster",
+      "parent_id": "switch_cluster.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Actuated by a magnetic switch activator during the pinsetter cycle (p.6-11)."
+    },
+    {
+      "id": "switch_cluster.switch_d",
+      "display_name": "Switch \"D\"",
+      "subsystem": "switch_cluster",
+      "parent_id": "switch_cluster.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Made when the table lowers to detect or set pins (p.6-11)."
+    },
+    {
+      "id": "switch_cluster.magnetic_activator",
+      "display_name": "Magnetic switch activator",
+      "subsystem": "switch_cluster",
+      "parent_id": "switch_cluster.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "switch_cluster.cam",
+      "display_name": "Switch cam (B, C, D)",
+      "subsystem": "switch_cluster",
+      "parent_id": "switch_cluster.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "p.6-21: adjust the switches or the cam for B, C, D and OOR."
+    },
+    {
+      "id": "sweep.assembly",
+      "display_name": "Sweep assembly",
+      "subsystem": "sweep",
+      "parent_id": "pinsetter.assembly",
+      "movable": true,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Home position is forward (p.6-6). Up = 'waiting for a ball'; down = guarding 'ready to sweep' (p.6-10, p.6-11)."
+    },
+    {
+      "id": "sweep.board",
+      "display_name": "Sweep board",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ]
+    },
+    {
+      "id": "sweep.wagon",
+      "display_name": "Sweep wagon",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ]
+    },
+    {
+      "id": "sweep.wagon_guide_roller",
+      "display_name": "Sweep wagon guide rollers",
+      "subsystem": "sweep",
+      "parent_id": "sweep.wagon",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ]
+    },
+    {
+      "id": "sweep.arms",
+      "display_name": "Sweep arms",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ],
+      "notes": "The manual refers to both sweep arms."
+    },
+    {
+      "id": "sweep.crank_links",
+      "display_name": "Sweep crank links",
+      "subsystem": "sweep",
+      "parent_id": "sweep.shaft",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ],
+      "notes": "Both crank links on the sweep shaft must be tight."
+    },
+    {
+      "id": "sweep.shaft",
+      "display_name": "Sweep shaft",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ]
+    },
+    {
+      "id": "sweep.motor",
+      "display_name": "Sweep motor",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": false,
+      "kind": "motor",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "sweep.motor_brake",
+      "display_name": "Sweep motor brake",
+      "subsystem": "sweep",
+      "parent_id": "sweep.motor",
+      "movable": false,
+      "kind": "brake",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "sweep.drive_belt",
+      "display_name": "Sweep drive belt",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "belt",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ]
+    },
+    {
+      "id": "sweep.middle_pulley",
+      "display_name": "Sweep middle pulley",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Turned by hand to move the sweep forward."
+    },
+    {
+      "id": "sweep.attenuator_stop_screw",
+      "display_name": "Sweep attenuator stop screw",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ]
+    },
+    {
+      "id": "sweep.pickup_chain",
+      "display_name": "Sweep pick-up chain",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ]
+    },
+    {
+      "id": "sweep.release",
+      "display_name": "Sweep release assembly",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Contains a spring and a solenoid plunger (p.6-10)."
+    },
+    {
+      "id": "sweep.release_solenoid",
+      "display_name": "Sweep release solenoid",
+      "subsystem": "sweep",
+      "parent_id": "sweep.release",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "sweep.switch_sm",
+      "display_name": "Sweep motor switch \"SM\"",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ],
+      "notes": "Made with the sweep forward; the table motor needs it to run (p.6-12)."
+    },
+    {
+      "id": "sweep.switch_g",
+      "display_name": "Switch \"G\"",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ],
+      "notes": "Open with the sweep up, closed with the sweep down (Table 6-2)."
+    },
+    {
+      "id": "distributor.assembly",
+      "display_name": "Distributor",
+      "subsystem": "distributor",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "distributor.motor",
+      "display_name": "Distributor motor",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": false,
+      "kind": "motor",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "distributor.motor_belt",
+      "display_name": "Belt drive from the motor to the distributor shafts",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "belt",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "distributor.rear_shaft",
+      "display_name": "Rear distributor shaft",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "Drives the elevator fast enough to keep pulsing EC (p.6-12)."
+    },
+    {
+      "id": "distributor.transport_drive",
+      "display_name": "Transport drive",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "Placement under the distributor follows p.6-12 cause 3; mounting TODO(UNVERIFIED)."
+    },
+    {
+      "id": "distributor.belt",
+      "display_name": "Distributor belts",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "belt",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "distributor.belt_rail",
+      "display_name": "Distributor belt rail",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "distributor.pulley",
+      "display_name": "Distributor pulleys",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "distributor.front_gear",
+      "display_name": "Front distributor gear",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "gear",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "distributor.idler_gear",
+      "display_name": "Distributor idler gear",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "gear",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "distributor.pin_station",
+      "display_name": "Distributor pin station",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "Pin stations receive pins from the distributor lanes (p.6-8). Count TODO(UNVERIFIED)."
+    },
+    {
+      "id": "distributor.pin_slider",
+      "display_name": "Pin slider",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "distributor.guide_tab",
+      "display_name": "Pin distributor guide tabs",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "distributor.overflow_chute",
+      "display_name": "Pin overflow chute",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Mounting location TODO(UNVERIFIED)."
+    },
+    {
+      "id": "shark.assembly",
+      "display_name": "Shark assembly (shark switch assembly)",
+      "subsystem": "shark",
+      "parent_id": "pinsetter.assembly",
+      "movable": true,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ],
+      "notes": "Flips to load pins on the right pin side (p.6-16)."
+    },
+    {
+      "id": "shark.pin_guide",
+      "display_name": "Shark assembly pin guides",
+      "subsystem": "shark",
+      "parent_id": "shark.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "shark.pin_count_switch",
+      "display_name": "Pin count switch",
+      "subsystem": "shark",
+      "parent_id": "shark.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ],
+      "notes": "Placed on the shark from p.6-3 ('shark switch assembly'), p.6-12 (EL) and p.6-16 (shark switch flip)."
+    },
+    {
+      "id": "shark.solenoid",
+      "display_name": "Shark solenoid",
+      "subsystem": "shark",
+      "parent_id": "shark.assembly",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "elevator.assembly",
+      "display_name": "Pin elevator",
+      "subsystem": "elevator",
+      "parent_id": "pinsetter.assembly",
+      "movable": true,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ]
+    },
+    {
+      "id": "elevator.shovel",
+      "display_name": "Elevator pin shovels",
+      "subsystem": "elevator",
+      "parent_id": "elevator.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "elevator.switch_ec",
+      "display_name": "Elevator switch \"EC\"",
+      "subsystem": "elevator",
+      "parent_id": "elevator.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Pulsed by a pin shovel at least once every 6 seconds (p.6-12)."
+    },
+    {
+      "id": "elevator.trouble_light",
+      "display_name": "Trouble light",
+      "subsystem": "elevator",
+      "parent_id": "elevator.assembly",
+      "movable": false,
+      "kind": "light",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        }
+      ],
+      "notes": "Flashing red light on top of the elevator assembly, turned on at a stop."
+    },
+    {
+      "id": "ball_return.assembly",
+      "display_name": "Ball return",
+      "subsystem": "ball_return",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ]
+    },
+    {
+      "id": "ball_return.transport_band",
+      "display_name": "Transport band",
+      "subsystem": "ball_return",
+      "parent_id": "ball_return.assembly",
+      "movable": true,
+      "kind": "belt",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ]
+    },
+    {
+      "id": "ball_return.transport_band_drive_belt",
+      "display_name": "Transport band drive belt",
+      "subsystem": "ball_return",
+      "parent_id": "ball_return.transport_band",
+      "movable": true,
+      "kind": "belt",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ]
+    },
+    {
+      "id": "ball_return.ball_door",
+      "display_name": "Ball door",
+      "subsystem": "ball_return",
+      "parent_id": "ball_return.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ]
+    },
+    {
+      "id": "ball_return.ball_door_solenoid",
+      "display_name": "Ball door solenoid",
+      "subsystem": "ball_return",
+      "parent_id": "ball_return.ball_door",
+      "movable": true,
+      "kind": "solenoid",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ]
+    },
+    {
+      "id": "ball_return.ball_cushion",
+      "display_name": "Ball cushion (board)",
+      "subsystem": "ball_return",
+      "parent_id": "ball_return.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ]
+    },
+    {
+      "id": "ball_return.transition_track",
+      "display_name": "Transition track",
+      "subsystem": "ball_return",
+      "parent_id": "ball_return.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        }
+      ]
+    },
+    {
+      "id": "ball_accelerator.assembly",
+      "display_name": "Ball accelerator",
+      "subsystem": "ball_accelerator",
+      "parent_id": "ball_return.assembly",
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "BA is Nexgen Electronics only (p.6-12)."
+    },
+    {
+      "id": "ball_accelerator.motor",
+      "display_name": "Accelerator motor",
+      "subsystem": "ball_accelerator",
+      "parent_id": "ball_accelerator.assembly",
+      "movable": false,
+      "kind": "motor",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-5",
+          "section": "Section 6: Table 6-1. Error Display",
+          "pdf_page": 5
+        }
+      ],
+      "notes": "Table 6-1: 'Accelerator Motor (overload)'."
+    },
+    {
+      "id": "ball_accelerator.flat_belt",
+      "display_name": "Accelerator flat belt",
+      "subsystem": "ball_accelerator",
+      "parent_id": "ball_accelerator.assembly",
+      "movable": true,
+      "kind": "belt",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "ball_accelerator.front_pulley",
+      "display_name": "Accelerator front pulley",
+      "subsystem": "ball_accelerator",
+      "parent_id": "ball_accelerator.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "ball_accelerator.front_yoke",
+      "display_name": "Accelerator front yoke",
+      "subsystem": "ball_accelerator",
+      "parent_id": "ball_accelerator.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "ball_accelerator.as_cable",
+      "display_name": "Accelerator (AS) cable",
+      "subsystem": "ball_accelerator",
+      "parent_id": "ball_accelerator.assembly",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "ball_detector.assembly",
+      "display_name": "Ball detector",
+      "subsystem": "ball_detector",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ],
+      "notes": "Mounting location TODO(UNVERIFIED)."
+    },
+    {
+      "id": "ball_detector.photocell",
+      "display_name": "Photocell",
+      "subsystem": "ball_detector",
+      "parent_id": "ball_detector.assembly",
+      "movable": false,
+      "kind": "sensor",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "ball_detector.reflector",
+      "display_name": "Reflector",
+      "subsystem": "ball_detector",
+      "parent_id": "ball_detector.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        }
+      ]
+    },
+    {
+      "id": "nexgen.assembly",
+      "display_name": "Nexgen Controller (Nexgen box)",
+      "subsystem": "nexgen",
+      "parent_id": null,
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ],
+      "notes": "One controller serves a lane pair (Figure 6-1 shows LEFT LANE and RIGHT LANE controls). The simulator models one lane."
+    },
+    {
+      "id": "nexgen.cpu_pcb",
+      "display_name": "Nexgen CPU PCB",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "pcb",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "nexgen.cpu_fuse",
+      "display_name": "Fuses on Nexgen CPU PCB",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.cpu_pcb",
+      "movable": false,
+      "kind": "fuse",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ]
+    },
+    {
+      "id": "nexgen.hv_pcb",
+      "display_name": "Nexgen H.V. (High Voltage) PCB",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "pcb",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "nexgen.reversing_fuse",
+      "display_name": "Reversing fuses on the H.V. PCB",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.hv_pcb",
+      "movable": false,
+      "kind": "fuse",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ]
+    },
+    {
+      "id": "nexgen.connector_p1",
+      "display_name": "Connector P-1",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "connector",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        }
+      ]
+    },
+    {
+      "id": "nexgen.connector_p23",
+      "display_name": "Connector P-23",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "connector",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        }
+      ]
+    },
+    {
+      "id": "nexgen.cables",
+      "display_name": "Nexgen CPU PCB cables (interconnecting cables)",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.cpu_pcb",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-7",
+          "section": "Section 6: Cable Repair",
+          "pdf_page": 7
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "nexgen.diagnostic_display",
+      "display_name": "Diagnostic display",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "display",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        }
+      ]
+    },
+    {
+      "id": "nexgen.stop_run_switch",
+      "display_name": "STOP/RUN switch",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        }
+      ],
+      "notes": "Figure 6-1 shows one per lane of the pair."
+    },
+    {
+      "id": "nexgen.set_button",
+      "display_name": "SET button",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "id": "nexgen.reset_button",
+      "display_name": "RESET button",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "id": "nexgen.mode_key",
+      "display_name": "MODE key",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "id": "nexgen.enter_key",
+      "display_name": "ENTER key",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "id": "nexgen.arrow_keys",
+      "display_name": "UP/DOWN arrow keys",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-4",
+          "section": "Section 6: Figure 6-1. Top of Nexgen Controller",
+          "pdf_page": 4
+        }
+      ]
+    },
+    {
+      "id": "nexgen.main_switch",
+      "display_name": "Nexgen Controller main switch",
+      "subsystem": "nexgen",
+      "parent_id": "nexgen.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        }
+      ]
+    },
+    {
+      "id": "controls.mechanic_stop_switch",
+      "display_name": "Rear mechanic's stop switch",
+      "subsystem": "controls",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-3",
+          "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+          "pdf_page": 3
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        }
+      ]
+    },
+    {
+      "id": "controls.rear_control_box",
+      "display_name": "Mechanic's rear control box",
+      "subsystem": "controls",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ]
+    },
+    {
+      "id": "controls.rear_set_switch",
+      "display_name": "\"SET\" switch on the rear control box",
+      "subsystem": "controls",
+      "parent_id": "controls.rear_control_box",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ]
+    },
+    {
+      "id": "controls.bowler_reset_button",
+      "display_name": "Bowler's reset button",
+      "subsystem": "controls",
+      "parent_id": null,
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ]
+    },
+    {
+      "id": "controls.manager_remote",
+      "display_name": "Manager's remote control unit",
+      "subsystem": "controls",
+      "parent_id": null,
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ],
+      "notes": "Stand-alone pinsetters only."
+    },
+    {
+      "id": "power.main_cable",
+      "display_name": "Main power cable",
+      "subsystem": "power",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        }
+      ]
+    },
+    {
+      "id": "power.house_breaker",
+      "display_name": "Main house breaker box",
+      "subsystem": "power",
+      "parent_id": null,
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ]
+    },
+    {
+      "id": "power.supply_connections",
+      "display_name": "Power supply connections",
+      "subsystem": "power",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "connector",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-14",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 14
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-15",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 15
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_a",
+      "display_name": "Wiring: switch \"A\" to P-1/P-23",
+      "subsystem": "wiring",
+      "parent_id": "table.switch_a",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_b",
+      "display_name": "Wiring: switch \"B\" to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "switch_cluster.switch_b",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_c",
+      "display_name": "Wiring: switch \"C\"",
+      "subsystem": "wiring",
+      "parent_id": "switch_cluster.switch_c",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_d",
+      "display_name": "Wiring: switch \"D\" to Nexgen box",
+      "subsystem": "wiring",
+      "parent_id": "switch_cluster.switch_d",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_sm",
+      "display_name": "Wiring: switch \"SM\" to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "sweep.switch_sm",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_g",
+      "display_name": "Wiring: switch \"G\" to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "sweep.switch_g",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_st",
+      "display_name": "Wiring: switch \"ST\" to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "table.switch_st",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_oor",
+      "display_name": "Wiring: OOR switch to P-1/P-23",
+      "subsystem": "wiring",
+      "parent_id": "tower.switch_oor",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_ts1",
+      "display_name": "Wiring: TS1 switch to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "table.switch_ts1",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_ts2",
+      "display_name": "Wiring: TS2 switch to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "tower.switch_ts2",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ]
+    },
+    {
+      "id": "wiring.pin_count_switch",
+      "display_name": "Wiring: pin count switch to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "shark.pin_count_switch",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "id": "wiring.table_motor",
+      "display_name": "Wiring: H.V. PCB to table motor and brake",
+      "subsystem": "wiring",
+      "parent_id": "table.motor",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "wiring.sweep_motor",
+      "display_name": "Wiring: sweep motor and brake",
+      "subsystem": "wiring",
+      "parent_id": "sweep.motor",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        }
+      ]
+    },
+    {
+      "id": "wiring.sweep_release",
+      "display_name": "Wiring: sweep release solenoid to Nexgen Controller",
+      "subsystem": "wiring",
+      "parent_id": "sweep.release_solenoid",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        }
+      ]
+    },
+    {
+      "id": "wiring.table_harness",
+      "display_name": "Table harness (wiring on the table, pin holder switch wires)",
+      "subsystem": "wiring",
+      "parent_id": "table.assembly",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ]
+    },
+    {
+      "id": "wiring.stroke_limiter_solenoid",
+      "display_name": "Wiring: stroke limiter solenoid",
+      "subsystem": "wiring",
+      "parent_id": "table.stroke_limiter_solenoid",
+      "movable": false,
+      "kind": "wiring",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-18",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 18
+        }
+      ]
+    },
+    {
+      "id": "wiring.switch_cluster_cable",
+      "display_name": "Switch cluster cable",
+      "subsystem": "wiring",
+      "parent_id": "switch_cluster.assembly",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "wiring.trouble_light_cable",
+      "display_name": "Trouble light cable",
+      "subsystem": "wiring",
+      "parent_id": "elevator.trouble_light",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "wiring.ball_door_cable",
+      "display_name": "Ball door cable",
+      "subsystem": "wiring",
+      "parent_id": "ball_return.ball_door",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "wiring.ball_lift_cable",
+      "display_name": "Ball lift cable",
+      "subsystem": "wiring",
+      "parent_id": "ball_return.assembly",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    },
+    {
+      "id": "wiring.foul_optical_trigger_cable",
+      "display_name": "Foul and optical trigger cable",
+      "subsystem": "wiring",
+      "parent_id": "pinsetter.assembly",
+      "movable": false,
+      "kind": "cable",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-21",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 21
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bowlingsim2027.local/schemas/repair_procedure.schema.json",
+  "title": "Repair procedure file",
+  "description": "One file per error code under data/repair_procedures/ (Track 1). Each procedure repairs one documented cause through ordered physical steps that Godot validates.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": 1 },
+    "code": { "$ref": "common.schema.json#/$defs/error_code" },
+    "procedures": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/procedure" }
+    }
+  },
+  "required": ["schema_version", "code", "procedures"],
+  "additionalProperties": false,
+  "$defs": {
+    "interaction_type": {
+      "enum": [
+        "inspect", "clear_obstruction", "remove", "reinstall", "attach", "detach",
+        "connect", "disconnect", "adjust", "replace", "measure", "operate_control", "run_test_cycle"
+      ]
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "step_id": { "$ref": "common.schema.json#/$defs/snake_id" },
+        "order": { "type": "integer", "minimum": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "precondition": { "$ref": "common.schema.json#/$defs/predicate" },
+        "tool": {
+          "description": "Tool id, or null when the step needs no tool.",
+          "oneOf": [ { "$ref": "common.schema.json#/$defs/snake_id" }, { "type": "null" } ]
+        },
+        "target_component_id": { "$ref": "common.schema.json#/$defs/component_id" },
+        "interaction_type": { "$ref": "#/$defs/interaction_type" },
+        "validation": { "$ref": "common.schema.json#/$defs/predicate" },
+        "source": { "$ref": "common.schema.json#/$defs/provenance_or_unverified" }
+      },
+      "required": ["step_id", "order", "description", "precondition", "tool", "target_component_id", "interaction_type", "validation", "source"],
+      "additionalProperties": false
+    },
+    "procedure": {
+      "type": "object",
+      "properties": {
+        "procedure_id": { "$ref": "common.schema.json#/$defs/snake_id" },
+        "cause_id": { "$ref": "common.schema.json#/$defs/snake_id" },
+        "title": { "type": "string", "minLength": 1 },
+        "safety_prerequisites": {
+          "description": "Must all hold before any step can run (e.g. rear stop switch off, STOP/RUN at STOP).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/predicate" }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "verification": {
+          "description": "Conditions that prove the fault is gone after the test cycle. A controller reset alone never satisfies them.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/predicate" }
+        },
+        "source": { "$ref": "common.schema.json#/$defs/provenance_or_unverified" }
+      },
+      "required": ["procedure_id", "cause_id", "title", "safety_prerequisites", "steps", "verification", "source"],
+      "additionalProperties": false
+    }
+  }
+}

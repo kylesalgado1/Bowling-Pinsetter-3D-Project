@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bowlingsim2027.local/schemas/root_cause.schema.json",
+  "title": "Root cause",
+  "description": "One documented cause of an error code. A code can have several causes, and the same code can need different repairs.",
+  "type": "object",
+  "properties": {
+    "cause_id": {
+      "description": "Unique within its error code.",
+      "$ref": "common.schema.json#/$defs/snake_id"
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "component_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/component_id" }
+    },
+    "manual_items": {
+      "description": "The manual's numbered POSSIBLE CAUSES item(s) this cause comes from.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "integer", "minimum": 1 }
+    },
+    "repair_procedure_id": {
+      "description": "Filled by Track 1 once a procedure exists in data/repair_procedures/.",
+      "$ref": "common.schema.json#/$defs/snake_id"
+    }
+  },
+  "required": ["cause_id", "description", "component_ids"],
+  "additionalProperties": false
+}
