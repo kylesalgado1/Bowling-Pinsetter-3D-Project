@@ -51,6 +51,12 @@ One-time exception: on Kyle's instruction, Track 0 also edited `data/error_codes
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ```
 
+Official Brunswick PDFs are kept out of git (`data/documentation/*.pdf` is ignored; Kyle's decision, 2026-12-10). On a fresh clone, download the GS manual. Its URL and sha256 are in the `document` block of `data/error_codes/error_codes.json`:
+
+```bash
+curl -fL -o data/documentation/GS-TS-47-902739-000.pdf "https://brunswickbowling.nyc3.cdn.digitaloceanspaces.com/production/document-library/Service-Manuals/Pinsetters/GS/BB_Service_Service-Manuals_GS-Service-Manual-Troubleshooting_47-902739-000.pdf"
+```
+
 ```bash
 .venv/bin/python -m unittest discover -s tests/contract -t . -v
 ```
