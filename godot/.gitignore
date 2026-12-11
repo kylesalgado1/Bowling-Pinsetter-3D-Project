@@ -1,0 +1,9 @@
+# Track 3 (Godot). The repository root .gitignore already ignores .godot/.
+# Copies of Track 2's exported assets, refreshed by tools/sync_assets.sh. Godot writes its
+# .import files next to these copies, never into the repository's assets/ folder.
+/assets/
+# GUT is installed from the pinned cache by tools/setup.sh and tests/run_tests.sh.
+/addons/gut/
+# The macOS app (tools/build_app.sh) and the data copy it packs (removed after each build).
+/build/
+/data/

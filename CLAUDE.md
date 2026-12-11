@@ -87,4 +87,10 @@ tools/blender/build_all.sh
 .venv/bin/python -m unittest discover -s tools/blender/tests -v
 ```
 
+Track 3 (Godot game). The runner copies Track 2's GLBs, installs GUT, and starts the backend from the venv, so the assistant is tested with the backend on and off. Set `BOWLINGSIM_NO_BACKEND=1` to skip the backend-on tests; they are then reported as pending:
+
+```bash
+godot/tests/run_tests.sh
+```
+
 Supported error codes (the full generate → diagnose → repair → verify → recover chain is tested): **J1** only. The list is `supported_codes()` in `godot/scripts/core/fault_effects.gd`. Design decisions are in `docs/adr/0001`–`0003`.

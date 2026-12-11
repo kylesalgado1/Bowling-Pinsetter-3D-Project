@@ -1,0 +1,260 @@
+extends GutTest
+## Game modes and assistance levels (SPEC sections 19 and 20) through GameSession, on a bare
+## LaneController (machine events are emitted on the EventBus as the scene would).
+## Tests may read lane.sim to assert; GameSession itself never does.
+
+var lane: LaneController = null
+var session: GameSession = null
+var started: Array = []
+
+
+func before_each() -> void:
+	ComponentRegistry.clear()
+	Config.set_game_mode(Config.MODE_FREE_BOWLING)
+	Config.set_assistance_level(&"beginner")
+	started = []
+	lane = LaneController.new()
+	add_child_autofree(lane)
+	session = GameSession.new()
+	add_child_autofree(session)
+	EventBus.session_started.connect(_on_session_started)
+
+
+func after_each() -> void:
+	EventBus.session_started.disconnect(_on_session_started)
+	lane = null
+	session = null
+	await wait_physics_frames(1)
+	Config.set_game_mode(Config.MODE_FREE_BOWLING)
+	Config.set_assistance_level(&"beginner")
+
+
+func _on_session_started(mode: StringName, level: StringName, scenario: String) -> void:
+	started.append([mode, level, scenario])
+
+
+## One ball's machine events (the evaluation events of the core: ball_detected, pins_settled and
+## the reported motions).
+func _machine_ball(standing: int) -> void:
+	EventBus.ball_released.emit(&"ball_14lb", 14.0)
+	EventBus.ball_detected.emit()
+	EventBus.pins_settled.emit(standing)
+	EventBus.motion_completed.emit(&"sweep.assembly", &"sweep_once")
+	EventBus.motion_completed.emit(&"table.assembly", &"lower_to_set")
+
+
+func test_free_bowling_draws_no_fault_over_many_machine_events() -> void:
+	assert_eq(session.start(Config.MODE_FREE_BOWLING, &"beginner", 20261211), "")
+	assert_eq(started, [[Config.MODE_FREE_BOWLING, &"beginner", ""]])
+	assert_eq(lane.sim.mode, Config.MODE_FREE_BOWLING)
+	assert_eq(lane.sim.faults.probability_of("J1"), 0.0, "free bowling multiplier 0 (data/probabilities)")
+	for game: int in 15:
+		lane.new_game()
+		for ball: int in 20:
+			_machine_ball(1023)
+	assert_eq(lane.sim.draw_log.size(), 15 * 20 * 4, "every machine event was evaluated")
+	for draw: Variant in lane.sim.draw_log:
+		assert_eq(str((draw as Dictionary).get("code", "")), "", "no fault drawn")
+	assert_eq(lane.displayed_code(), "")
+	assert_eq(lane.machine_state(), &"running")
+	assert_eq(lane.scoring.total(), 0)
+	assert_true(lane.scoring.is_complete())
+
+
+func test_bad_starts_are_refused_and_change_nothing() -> void:
+	assert_eq(session.start(Config.MODE_FREE_BOWLING, &"beginner", 1), "")
+	var sim_before: LaneSimulation = lane.sim
+	assert_string_contains(session.start(&"bowling_on_mars", &"beginner", 2), "unknown game mode")
+	assert_string_contains(session.start(Config.MODE_FREE_BOWLING, &"wizard", 2), "unknown assistance level")
+	assert_string_contains(session.start(Config.MODE_FREE_BOWLING, &"beginner", 2, "J1"), "has no scenario")
+	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2), "pick a code")
+	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2, "J2"), "not supported")
+	assert_string_contains(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 2, "01"), "not supported")
+	assert_same(lane.sim, sim_before, "the lane was not restarted")
+	assert_eq(Config.game_mode, Config.MODE_FREE_BOWLING)
+	assert_eq(session.mode, Config.MODE_FREE_BOWLING)
+	assert_eq(started.size(), 1)
+
+
+func test_mechanic_training_raises_the_picked_supported_code() -> void:
+	assert_eq(GameSession.training_codes(), FaultEffects.supported_codes())
+	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "J2"), "not supported")
+	assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "J1"), "")
+	assert_eq(started, [[Config.MODE_MECHANIC_TRAINING, &"intermediate", "J1"]])
+	assert_eq(session.visible_state()["scenario"], "J1", "training shows its scenario")
+	assert_eq(Config.assistance_level, &"intermediate")
+	assert_eq(lane.machine_state(), &"running", "drawn on the next machine event, not at once")
+	EventBus.ball_detected.emit()
+	assert_eq(lane.machine_state(), &"stopped_fault")
+	assert_eq(lane.displayed_code(), "J1")
+	assert_eq(lane.case_code(), "J1")
+
+
+func test_levels_change_assistance_only() -> void:
+	var runs: Array = []
+	for level: StringName in Config.LEVELS:
+		assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, level, 777, "J1"), "")
+		assert_eq(Config.assistance_level, level)
+		_machine_ball(1023)
+		EventBus.mechanic_stop_switch_changed.emit(false)
+		lane.interact(&"table.swing_shaft", &"inspect")
+		lane.interact(&"table.ts1_mechanism", &"inspect")
+		lane.interact(&"table.switch_ts1", &"measure")
+		runs.append({
+			"log": JSON.stringify(lane.sim.event_log),
+			"snapshot": JSON.stringify(lane.sim.snapshot()),
+			"display": lane.displayed_code(),
+			"state": lane.machine_state(),
+		})
+	assert_eq(runs[0]["display"], "J1")
+	for i: int in range(1, runs.size()):
+		assert_eq(runs[i], runs[0], "level %s: same simulation as %s" % [Config.LEVELS[i], Config.LEVELS[0]])
+	# Changing the level mid-session changes Config only.
+	var snapshot: String = JSON.stringify(lane.sim.snapshot())
+	var sim_before: LaneSimulation = lane.sim
+	assert_eq(session.set_level(&"beginner"), "")
+	assert_eq(session.set_reveal_root_cause(true), "")
+	assert_true(Config.reveal_root_cause)
+	assert_eq(session.set_level(&"expert"), "")
+	assert_false(Config.reveal_root_cause, "reveal is beginner only")
+	assert_string_contains(session.set_reveal_root_cause(true), "beginner")
+	assert_same(lane.sim, sim_before)
+	assert_eq(JSON.stringify(lane.sim.snapshot()), snapshot, "the simulation did not change")
+
+
+func test_expert_challenge_hides_its_scenario_and_scores_the_repair() -> void:
+	# A seed whose hidden J1 draws the foreign-object cause (tests may read the hidden fault).
+	var found: bool = false
+	for seed_value: int in range(1, 60):
+		assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"beginner", seed_value), "")
+		EventBus.ball_detected.emit()
+		var actual: ActiveFault = lane.sim.diagnostics.actual_fault
+		if actual != null and actual.cause_id == "foreign_object":
+			found = true
+			break
+	assert_true(found, "a seed draws the foreign object")
+	if not found:
+		return
+	assert_eq(Config.assistance_level, &"expert", "the challenge runs at the expert level")
+	assert_eq(session.level, &"expert")
+	assert_eq(started[started.size() - 1], [Config.MODE_EXPERT_CHALLENGE, &"expert", ""], "the scenario is not announced")
+	assert_eq(session.scenario_label(), "")
+	assert_true(bool(session.visible_state()["scenario_hidden"]))
+	assert_string_contains(session.set_level(&"beginner"), "expert level")
+	assert_eq(lane.displayed_code(), "J1")
+	var challenge: Dictionary = session.visible_state()["challenge"]
+	assert_true(bool(challenge["running"]), "the clock starts with the fault")
+	assert_eq(challenge["code"], "J1", "the displayed code")
+	await wait_physics_frames(30)
+	# A blocked action (no isolation yet): safety compliance.
+	var blocked: InteractionResult = lane.interact(&"table.swing_shaft", &"clear_obstruction")
+	assert_false(blocked.allowed)
+	EventBus.mechanic_stop_switch_changed.emit(false)
+	assert_true(lane.interact(&"table.swing_shaft", &"inspect").allowed)
+	assert_true(lane.interact(&"table.swing_shaft", &"clear_obstruction").validated)
+	EventBus.mechanic_stop_switch_changed.emit(true)
+	EventBus.stop_run_changed.emit(true)
+	assert_eq(lane.verification_status(), &"passed")
+	challenge = session.visible_state()["challenge"]
+	assert_false(bool(challenge["running"]))
+	assert_true(bool(challenge["completed"]))
+	assert_eq(challenge["blocked_actions"], 1)
+	assert_eq(challenge["failed_verifications"], 0)
+	var elapsed: float = float(challenge["elapsed_s"])
+	assert_gt(elapsed, 0.0, "the clock ran")
+	var score: int = int(challenge["score"])
+	assert_eq(score, maxi(0, roundi(float(SessionChallenge.BASE_SCORE) - elapsed * SessionChallenge.SECOND_PENALTY - float(SessionChallenge.BLOCKED_PENALTY))))
+	assert_lt(score, SessionChallenge.BASE_SCORE)
+	await wait_physics_frames(10)
+	assert_eq(float(session.visible_state()["challenge"]["elapsed_s"]), elapsed, "the clock stopped")
+
+
+## The challenge's hidden J1 can be any modelled cause (GameSession forces the code only), so each
+## one is completed with its documented step (data/repair_procedures, the step whose target the
+## drawn variant changed). The scene-level runs of the same causes are in test_j1_causes.gd.
+func test_expert_challenge_completes_with_every_j1_cause() -> void:
+	for cause_id: String in FaultEffects.cause_ids("J1"):
+		var found: bool = false
+		for seed_value: int in range(1, 200):
+			assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"beginner", seed_value), "")
+			EventBus.ball_detected.emit()
+			var drawn: ActiveFault = lane.sim.diagnostics.actual_fault
+			if drawn != null and drawn.cause_id == cause_id:
+				found = true
+				break
+		assert_true(found, "a seed draws %s" % cause_id)
+		if not found:
+			continue
+		var actual: ActiveFault = lane.sim.diagnostics.actual_fault
+		var faulted: String = str((FaultEffects.variants("J1", cause_id)[actual.variant_index][0] as Dictionary)["component_id"])
+		var step: Dictionary = {}
+		for procedure: Variant in lane.procedures("J1"):
+			if str((procedure as Dictionary)["cause_id"]) != cause_id:
+				continue
+			for candidate: Variant in (procedure as Dictionary)["steps"]:
+				if str((candidate as Dictionary)["target_component_id"]) == faulted:
+					step = candidate
+		assert_false(step.is_empty(), "%s: a documented step repairs %s" % [cause_id, faulted])
+		if step.is_empty():
+			continue
+		var target: StringName = StringName(faulted)
+		assert_eq(lane.displayed_code(), "J1", cause_id)
+		assert_true(bool(session.visible_state()["challenge"]["running"]), cause_id)
+		EventBus.mechanic_stop_switch_changed.emit(false)
+		# The observation the core tests use (CoreTestSupport.J1_CASES): measure needs the ohmmeter.
+		var electrical: bool = cause_id == "ts1_short"
+		var seen: InteractionResult = lane.interact(target, &"measure" if electrical else &"inspect", &"ohmmeter" if electrical else &"")
+		assert_true(seen.allowed, "%s: %s" % [cause_id, seen.reason])
+		assert_eq(lane.confirmed_root_cause(), {"code": "J1", "cause_id": cause_id}, cause_id)
+		var tool: StringName = &"" if step["tool"] == null else StringName(str(step["tool"]))
+		var fixed: InteractionResult = lane.interact(target, StringName(str(step["interaction_type"])), tool)
+		assert_true(fixed.allowed and fixed.validated, "%s: %s" % [cause_id, fixed.reason])
+		EventBus.mechanic_stop_switch_changed.emit(true)
+		EventBus.stop_run_changed.emit(true)
+		assert_eq(lane.verification_status(), &"passed", cause_id)
+		assert_eq(lane.machine_state(), &"running", cause_id)
+		var challenge: Dictionary = session.visible_state()["challenge"]
+		assert_true(bool(challenge["completed"]), "%s: the challenge is completed" % cause_id)
+		assert_eq(challenge["failed_verifications"], 0, cause_id)
+
+
+func test_hidden_scenario_never_reaches_the_visible_state_before_it_shows() -> void:
+	assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 31), "")
+	assert_true(FaultEffects.supported_codes().has(GameSession.pick_hidden_scenario(31)))
+	assert_eq(GameSession.pick_hidden_scenario(31), GameSession.pick_hidden_scenario(31), "deterministic")
+	var visible: String = JSON.stringify(session.visible_state())
+	for code: String in FaultEffects.supported_codes():
+		assert_false(visible.contains('"%s"' % code), "%s not visible before the controller shows it" % code)
+	assert_true(lane.sim.faults.has_forced(), "the hidden scenario waits in the core")
+
+
+func test_center_operations_injects_a_scheduled_customer_incident() -> void:
+	var seed_value: int = 4040
+	assert_eq(session.start(Config.MODE_CENTER_OPERATIONS, &"beginner", seed_value), "")
+	assert_eq(lane.sim.faults.probability_of("J1"), 0.005, "the data's probabilities")
+	var due_at: int = session.incidents.next_at
+	assert_between(due_at, SessionIncidentSchedule.MIN_DELIVERIES, SessionIncidentSchedule.MAX_DELIVERIES)
+	assert_eq(SessionIncidentSchedule.new(seed_value).next_at, due_at, "seeded")
+	for ball: int in due_at - 1:
+		EventBus.ball_released.emit(&"ball_14lb", 14.0)
+		EventBus.pins_settled.emit(1023)
+	await wait_physics_frames(1)
+	assert_eq(session.incidents.injected_count, 0, "not due yet")
+	assert_eq(lane.displayed_code(), "", "no random fault on this seed either")
+	EventBus.ball_released.emit(&"ball_14lb", 14.0)
+	EventBus.pins_settled.emit(1023)
+	await wait_physics_frames(1)
+	assert_eq(session.incidents.injected_count, 1, "the incident was applied")
+	assert_eq(lane.displayed_code(), "J1")
+	assert_eq(lane.machine_state(), &"stopped_fault")
+	var incident_entries: int = 0
+	for entry: Variant in lane.sim.event_log:
+		if bool((entry as Dictionary).get("incident", false)):
+			incident_entries += 1
+	assert_eq(incident_entries, 1, "logged by the core, so a replay reproduces it")
+	var replayed: LaneSimulation = LaneSimulation.replay(lane.data, lane.sim.rng_seed, lane.sim.mode, lane.sim.initial_state, lane.sim.event_log)
+	assert_eq(JSON.stringify(replayed.snapshot()), JSON.stringify(lane.sim.snapshot()))
+	assert_eq(session.visible_state()["incidents"], {"incidents": 1}, "a count, never the cause")
+	var catalog: Array[Dictionary] = SessionIncidentSchedule.available()
+	assert_eq(catalog.size(), 1)
+	assert_eq(catalog[0]["cause_source"]["page"], "6-12", "the cause is cited")

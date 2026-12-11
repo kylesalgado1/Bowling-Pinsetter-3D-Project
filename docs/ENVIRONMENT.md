@@ -25,6 +25,17 @@ The checksum must be `38aa16e5bba2083941fc5b3e54be0089bd4cc35e32415f5b9fd9a8a6a7
 ```bash
 unzip -q -o ~/.cache/bowlingsim2027/dl/Godot_v4.7.2-stable_macos.universal.zip -d ~/.cache/bowlingsim2027/godot-4.7.2
 ```
+For the macOS app (Track 3, `godot/tools/build_app.sh`), install the macOS export template from the same release:
+```bash
+curl -fL -o ~/.cache/bowlingsim2027/dl/Godot_v4.7.2-stable_export_templates.tpz https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+```
+```bash
+shasum -a 512 ~/.cache/bowlingsim2027/dl/Godot_v4.7.2-stable_export_templates.tpz
+```
+The checksum must be `ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079` (the release's `SHA512-SUMS.txt`).
+```bash
+mkdir -p ~/Library/Application\ Support/Godot/export_templates/4.7.2.stable && unzip -q -o -j ~/.cache/bowlingsim2027/dl/Godot_v4.7.2-stable_export_templates.tpz templates/macos.zip templates/version.txt -d ~/Library/Application\ Support/Godot/export_templates/4.7.2.stable
+```
 On Linux, unpack `Godot_v4.7.2-stable_linux.x86_64.zip` to the same folder. Alternatively, point `GODOT=/path/to/godot` at any 4.7.2 binary.
 
 ## Python
@@ -44,6 +55,18 @@ godot/tests/core/run_tests.sh
 Backend (Track 1). No network or API key needed:
 ```bash
 .venv/bin/python -m unittest discover -s backend/tests -t . -v
+```
+Game, GDScript, headless GUT (Track 3). Runs in `godot/` itself (it calls `godot/tools/setup.sh` first) and starts the backend from the repo venv on a free localhost port with the offline provider, so the assistant is tested with the backend on and off. `BOWLINGSIM_NO_BACKEND=1` skips the backend-on tests (they are reported as pending, never passed):
+```bash
+godot/tests/run_tests.sh
+```
+The macOS app (universal, ad-hoc signed, written to `godot/build/BowlingSim2027.app`; needs the export template above):
+```bash
+godot/tools/build_app.sh
+```
+Rendered views of the main scene (opens a window; writes PNGs to the given folder, nothing is asserted):
+```bash
+"$(godot/tools/setup.sh | tail -n1)" --path godot --resolution 1280x720 res://tools/capture_views.tscn -- /tmp/bowlingsim-captures
 ```
 The assistant-context fixture shared by both suites (`backend/tests/fixtures/godot_context_snapshots.json`) is regenerated as described in `godot/tests/core/test_context_fixture.gd` (ADR 0004).
 
