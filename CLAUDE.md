@@ -62,3 +62,19 @@ curl -fL -o data/documentation/GS-TS-47-902739-000.pdf "https://brunswickbowling
 ```
 
 The contract tests validate every JSON file in `data/` against its schema (a new data file must be mapped to a schema in `tests/contract/test_contracts.py`), check every component ID referenced in data and contract docs, check error codes against Table 6-1, and check the manual's sha256. That last test is skipped if the PDF is absent. Later tracks add their own test commands here.
+
+Track 1 (logic). Godot 4.7.2 and GUT 9.7.1 are pinned; install steps are in `docs/ENVIRONMENT.md`. The core runner builds a throwaway project outside the repo, so it never touches Track 3's `godot/project.godot`. It fails on any script that does not load:
+
+```bash
+.venv/bin/pip install -r backend/requirements.txt
+```
+
+```bash
+godot/tests/core/run_tests.sh
+```
+
+```bash
+.venv/bin/python -m unittest discover -s backend/tests -t . -v
+```
+
+Supported error codes (the full generate → diagnose → repair → verify → recover chain is tested): **J1** only. The list is `supported_codes()` in `godot/scripts/core/fault_effects.gd`. Design decisions are in `docs/adr/0001`–`0003`.

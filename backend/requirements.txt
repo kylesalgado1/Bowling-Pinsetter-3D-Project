@@ -1,0 +1,7 @@
+# Backend runtime dependencies, pinned to the versions tested in .venv.
+fastapi==0.167.0
+uvicorn==0.56.0
+pydantic==2.14.4
+google-genai==3.9.0
+pypdf==7.3.1
+httpx==0.29.0

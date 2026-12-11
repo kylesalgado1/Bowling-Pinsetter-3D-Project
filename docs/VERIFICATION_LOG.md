@@ -153,7 +153,7 @@ These steps become the shared safety and recovery wrapper around every repair pr
 
 **Figure 6-1 (p.6-4), top of the Nexgen Controller:** one controller serves a lane pair (LEFT LANE / RIGHT LANE). It has a diagnostic display, RUN/STOP, SET and RESET per lane, a MODE key, UP/DOWN arrow keys and an ENTER key.
 
-**Cable Repair (p.6-7):** swap a suspect cable with a spare or with one from another pinsetter. To repair one, inspect both ends for bent or broken pins, loose crimps and hold-down springs; ribbon cables usually must be replaced. Check continuity with an ohmmeter or the Nexgen box's "SW DIAG" mode, and on long cables jumper two pins at one end. Cable drawings are in the Nexgen section, which this PDF doesn't include.
+**Cable Repair (p.6-7):** swap a suspect cable with a spare or with one from another pinsetter. To repair one, inspect both ends for bent or broken pins, loose crimps and hold-down springs; ribbon cables generally cannot be repaired and must be replaced. Check continuity with an ohmmeter or the Nexgen box's "SW DIAG" mode, and on long cables jumper two pins at one end. Cable drawings are in the Nexgen section, which this PDF doesn't include.
 
 ## Problem / Cause / Corrective Action (pp. 6-13 to 6-21)
 These problems show **no error code**. The rows are paraphrased: one reader extracted them and a second checked them against the pages, and the second reader's four wording fixes are applied. The manual numbers problem 6 as 6a and 6b. 29 rows in all.
@@ -449,6 +449,52 @@ These problems show **no error code**. The rows are paraphrased: one reader extr
 - The Nexgen "table delay" setting must be "Y" (p.6-17, problem 16).
 - The stroke limiter gives a long and a short table stroke (p.6-18, problems 19 and 20).
 
+## Track 1 (logic), 2026-12-10
+
+### Supported codes
+A code is supported only when its generate -> diagnose -> repair -> verify -> recover workflow passes automated tests (CLAUDE.md). The authoritative list is `supported_codes()` in `godot/scripts/core/fault_effects.gd`; this table mirrors it.
+
+| Code | Proved by |
+|---|---|
+| J1 | `godot/tests/core/test_j1_end_to_end.gd` (every cause and variant, by seeded draw and by force) |
+
+### Condition fields and their provenance (`data/error_codes/error_codes.json`)
+| Field | Codes | Provenance |
+|---|---|---|
+| `sensor_conditions` | J1, J2 | p.6-12 (TS1 / TS2 made) |
+| `sensor_conditions` | 90-95 | Table 6-2, p.6-6 |
+| `generation_conditions` (TS1 open) | J1 | `gameplay_assumption`, inferred from p.6-12 (TS1 is made when the swing shaft cannot return to horizontal) |
+| `verification_conditions` (TS1 open / TS2 open) | J1 / J2 | `gameplay_assumption`, inferred from p.6-12 |
+| `verification_conditions` (A and SM both closed) | 90-95 | `gameplay_assumption`: the home state after the test cycle. Not a page-stated restart condition (see below) |
+
+**TODO(UNVERIFIED):** codes 01-10, EL and EJ (timer codes) and 60-76 ("found" / "not found") have no `sensor_conditions`, `generation_conditions` or `verification_conditions`. Section 6 does not document the operating cycle or its timer sequence, which those fields need. They stay absent until the rest of the GS service manual is available (see "Documents still needed").
+
+### J1 fault model (`godot/scripts/core/fault_effects.gd`, `sensor_model.gd`)
+A fault changes only the root condition below. Switch TS1 is made by the sensor model, and the diagnostic engine derives J1 from that (ADR 0003).
+
+| Cause (p.6-12 item) | Variants: root condition set by the fault engine | Why TS1 reads closed | Repair procedure |
+|---|---|---|---|
+| `foreign_object` (1) | `table.swing_shaft.obstruction` = `pin` / `broken_part` / `tool` ("a pin, broken part or tool") | The object stops the swing shafts rotating, so the rear swing shaft cannot return to horizontal | `j1_foreign_object`: clear the obstruction |
+| `ts1_adjust` (2) | `table.ts1_mechanism.mechanical_condition` = `out_of_adjustment` | The switch is made during proper rotation | `j1_ts1_adjust`: adjust. The adjustment method is TODO(UNVERIFIED) |
+| `ts1_short` (3) | `table.switch_ts1.electrical_condition` = `shorted`, **or** `wiring.switch_ts1.electrical_condition` = `shorted` | A short reads as made | `j1_ts1_short`: replace the switch **or** repair the wiring (alternative steps, ADR 0001; cable repair p.6-7) |
+
+`gameplay_assumption`s in this model:
+- Cause and variant are picked uniformly.
+- Inspecting reveals position, obstruction, mechanical condition and connection. Measuring with the ohmmeter (p.6-7) reveals electrical condition.
+- In-machine work needs a stop flag set and no diagnostic cycling. Section 6 gives only the two stop switches (p.6-3); the lockout steps in the Safety Guidelines are not in this PDF.
+- The display latches until the next restart attempt after a controller reset.
+
+### Text layer used for retrieval (`backend/retrieval/build_index.py`)
+Raw PDF text is indexed for pages 6-1, 6-3, 6-4 and 6-7, and for 6-6 with its reversed lines dropped. Page 6-2 is blank. Page 6-5 is skipped because its table text is not paired. Pages 6-8 to 6-21 are skipped because their text layer is reversed and has lost its spaces. Facts from those pages reach the assistant only through the verified registry and this log.
+
+### Restart guard vs the manual (decided: keep)
+The Track 0 guards on `restart` and `restart_from_operator_stop` (`data/machine_states.json`) require A made **and** SM made, citing p.6-6. The manual does not state that:
+- p.6-6 step 6: return the table (up) **or** the sweep (forward) to its home position.
+- p.6-12 (90-95, item 1): moving the sweep fully forward will normally let the pinsetter restart itself. Item 2: the table motor needs SM made.
+- Every Table 6-2 row has SM open, so with SM made no invalid state matches.
+
+So the manual implies that SM made alone is normally enough, and the table rises once the machine runs. Under the current guard, clearing with ST closed, A open, G open and SM closed, then RUN, leaves the machine in `clearing` with a refusal. Track 1 treats the AND as `gameplay_assumption` / TODO(UNVERIFIED) and attributes it to the contract guard, not to p.6-6. Kyle's decision (2026-12-10): keep the AND guard as a gameplay assumption. See ADR 0003.
+
 ## Documents still needed (not in this PDF; contents not invented)
 - **Safety Guidelines and the Servicing section:** lockout and isolation steps (SPEC §11), plus belt welding and other servicing procedures referenced on p.6-13.
 - **The rest of the GS service manual:** the normal operating cycle and its timing, which `data/machine_states.json` needs for anything beyond the documented states. It should also have the adjustment procedures: Angle 1/2, table height, stroke limiter, tong clutch tension and timing, sweep release, ball cushion, transport band, OOR cam and the switch-cluster cam.
@@ -458,4 +504,4 @@ These problems show **no error code**. The rows are paraphrased: one reader extr
 - **Lane and regulation dimensions:** approach, foul line, gutters, pin deck, pit, masking unit (SPEC §4). These are not Brunswick GS documents.
 
 ## Probability note
-The brief's values add up to about 4.0% per event if every operational code were eligible at once. In practice only a few codes are eligible in any one state, so the real rate per event is much lower. Treat this as a balancing knob, not Brunswick data.
+The brief's values add up to about 4.2% per event (0.0417) if every operational code were eligible at once. In practice only a few codes are eligible in any one state, so the real rate per event is much lower. Treat this as a balancing knob, not Brunswick data.

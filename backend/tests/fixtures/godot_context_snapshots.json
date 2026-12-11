@@ -1,0 +1,2837 @@
+[
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "stopped_j1/beginner"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": true,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "stopped_j1/beginner+reveal"
+  },
+  {
+    "context": {
+      "assistance_level": "intermediate",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "stopped_j1/intermediate"
+  },
+  {
+    "context": {
+      "assistance_level": "expert",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": false,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "stopped_j1/expert"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "measured_switch_ok/beginner"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": true,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "measured_switch_ok/beginner+reveal"
+  },
+  {
+    "context": {
+      "assistance_level": "intermediate",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "measured_switch_ok/intermediate"
+  },
+  {
+    "context": {
+      "assistance_level": "expert",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": false,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": true,
+      "verification_status": "none"
+    },
+    "stage": "measured_switch_ok/expert"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "wrong_alternative_done/beginner"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": true,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "wrong_alternative_done/beginner+reveal"
+  },
+  {
+    "context": {
+      "assistance_level": "intermediate",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "wrong_alternative_done/intermediate"
+  },
+  {
+    "context": {
+      "assistance_level": "expert",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": false,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "wrong_alternative_done/expert"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "failed"
+    },
+    "stage": "verification_failed/beginner"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": true,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "failed"
+    },
+    "stage": "verification_failed/beginner+reveal"
+  },
+  {
+    "context": {
+      "assistance_level": "intermediate",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "failed"
+    },
+    "stage": "verification_failed/intermediate"
+  },
+  {
+    "context": {
+      "assistance_level": "expert",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        }
+      ],
+      "confirmed_root_cause": null,
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "stopped_fault",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": false,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "closed",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": true,
+      "verification_status": "failed"
+    },
+    "stage": "verification_failed/expert"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "both_alternatives_done/beginner"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": true,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "both_alternatives_done/beginner+reveal"
+  },
+  {
+    "context": {
+      "assistance_level": "intermediate",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "both_alternatives_done/intermediate"
+  },
+  {
+    "context": {
+      "assistance_level": "expert",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "J1",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "clearing",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": false,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": true,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": true,
+      "verification_status": "pending"
+    },
+    "stage": "both_alternatives_done/expert"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "running",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": false,
+      "verification_status": "passed"
+    },
+    "stage": "recovered/beginner"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "running",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": true,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": false,
+      "verification_status": "passed"
+    },
+    "stage": "recovered/beginner+reveal"
+  },
+  {
+    "context": {
+      "assistance_level": "intermediate",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "running",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [
+        {
+          "cause_id": "foreign_object",
+          "code": "J1",
+          "component_ids": [
+            "table.assembly",
+            "table.swing_shaft"
+          ]
+        },
+        {
+          "cause_id": "ts1_adjust",
+          "code": "J1",
+          "component_ids": [
+            "table.ts1_mechanism"
+          ]
+        },
+        {
+          "cause_id": "ts1_short",
+          "code": "J1",
+          "component_ids": [
+            "table.switch_ts1",
+            "wiring.switch_ts1"
+          ]
+        }
+      ],
+      "trouble_light": false,
+      "verification_status": "passed"
+    },
+    "stage": "recovered/intermediate"
+  },
+  {
+    "context": {
+      "assistance_level": "expert",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "replace_ts1_switch"
+        },
+        {
+          "procedure_id": "j1_ts1_short",
+          "step_id": "repair_ts1_wiring"
+        }
+      ],
+      "confirmed_root_cause": {
+        "cause_id": "ts1_short",
+        "code": "J1"
+      },
+      "displayed_code": "",
+      "inspected_components": [
+        {
+          "component_id": "table.switch_ts1",
+          "observed": {
+            "electrical_condition": "ok"
+          }
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "observed": {
+            "electrical_condition": "shorted"
+          }
+        }
+      ],
+      "lane_id": "lane_01",
+      "machine_state": "running",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": false,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [
+        {
+          "completed": 0,
+          "procedure_id": "j1_foreign_object",
+          "total": 1
+        },
+        {
+          "completed": 0,
+          "procedure_id": "j1_ts1_adjust",
+          "total": 1
+        },
+        {
+          "completed": 1,
+          "procedure_id": "j1_ts1_short",
+          "total": 1
+        }
+      ],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": false
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": false,
+      "verification_status": "passed"
+    },
+    "stage": "recovered/expert"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "machine_cycling_diagnostics",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": false,
+      "verification_status": "none"
+    },
+    "stage": "cycling_in_diagnostics/beginner"
+  },
+  {
+    "context": {
+      "assistance_level": "beginner",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "machine_cycling_diagnostics",
+      "permissions": {
+        "auto_camera": true,
+        "highlight_suspects": true,
+        "reveal_root_cause": true,
+        "step_guidance": true
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": false,
+      "verification_status": "none"
+    },
+    "stage": "cycling_in_diagnostics/beginner+reveal"
+  },
+  {
+    "context": {
+      "assistance_level": "intermediate",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "machine_cycling_diagnostics",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": true,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": false,
+      "verification_status": "none"
+    },
+    "stage": "cycling_in_diagnostics/intermediate"
+  },
+  {
+    "context": {
+      "assistance_level": "expert",
+      "available_docs": [
+        "GS-TS-47-902739-000"
+      ],
+      "camera_target": "table.switch_ts1",
+      "completed_steps": [],
+      "confirmed_root_cause": null,
+      "displayed_code": "",
+      "inspected_components": [],
+      "lane_id": "lane_01",
+      "machine_state": "machine_cycling_diagnostics",
+      "permissions": {
+        "auto_camera": false,
+        "highlight_suspects": false,
+        "reveal_root_cause": false,
+        "step_guidance": false
+      },
+      "player_location": "mechanic_area",
+      "repair_progress": [],
+      "revealed_fault": null,
+      "safety": {
+        "isolated": false,
+        "mechanic_stop_switch_off": false,
+        "stop_run_at_stop": true
+      },
+      "selected_tool": "ohmmeter",
+      "sensor_readings": {
+        "ball_detector.photocell": "open",
+        "elevator.switch_ec": "open",
+        "shark.pin_count_switch": "open",
+        "sweep.switch_g": "open",
+        "sweep.switch_sm": "closed",
+        "switch_cluster.switch_b": "open",
+        "switch_cluster.switch_c": "open",
+        "switch_cluster.switch_d": "open",
+        "table.pin_detect_switch": "open",
+        "table.pinholder_switch.01": "open",
+        "table.pinholder_switch.02": "open",
+        "table.pinholder_switch.03": "open",
+        "table.pinholder_switch.04": "open",
+        "table.pinholder_switch.05": "open",
+        "table.pinholder_switch.06": "open",
+        "table.pinholder_switch.07": "open",
+        "table.pinholder_switch.08": "open",
+        "table.pinholder_switch.09": "open",
+        "table.pinholder_switch.10": "open",
+        "table.switch_a": "closed",
+        "table.switch_st": "open",
+        "table.switch_ts1": "open",
+        "tower.switch_oor": "open",
+        "tower.switch_ts2": "open"
+      },
+      "suspected_causes": [],
+      "trouble_light": false,
+      "verification_status": "none"
+    },
+    "stage": "cycling_in_diagnostics/expert"
+  }
+]

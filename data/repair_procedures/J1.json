@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "code": "J1",
+  "procedures": [
+    {
+      "procedure_id": "j1_foreign_object",
+      "cause_id": "foreign_object",
+      "title": "Remove the pin, broken part or tool stuck in the table",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "remove_stuck_object",
+          "order": 1,
+          "description": "Remove the pin, broken part or tool that is stuck in the table and prevents rotation of the swing shafts.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "table.swing_shaft",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "table.swing_shaft",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.switch_ts1",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "table.swing_shaft",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "j1_ts1_adjust",
+      "cause_id": "ts1_adjust",
+      "title": "Adjust the TS1 jam mechanism",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "adjust_ts1_mechanism",
+          "order": 1,
+          "description": "Adjust the TS1 jam mechanism so the switch is no longer made during proper rotation of the swing shafts. Section 6 does not give the adjustment method: TODO(UNVERIFIED) pending the GS adjustment procedures.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "table.ts1_mechanism",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "table.ts1_mechanism",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.switch_ts1",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "table.ts1_mechanism",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "j1_ts1_short",
+      "cause_id": "ts1_short",
+      "title": "Replace the shorted TS1 switch or repair its wiring",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_ts1_switch",
+          "order": 1,
+          "description": "If the TS1 switch is shorted, replace it.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "table.switch_ts1",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "table.switch_ts1",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        },
+        {
+          "step_id": "repair_ts1_wiring",
+          "order": 1,
+          "description": "If the TS1 wiring to the Nexgen Controller is shorted, repair or replace it: inspect the connections on each end for bent or broken pins and loose crimped connections; ribbon cables generally cannot be repaired and must be replaced.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "wiring.switch_ts1",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "wiring.switch_ts1",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-7",
+            "section": "Section 6: Cable Repair",
+            "pdf_page": 7
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.switch_ts1",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "table.switch_ts1",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        },
+        {
+          "component_id": "wiring.switch_ts1",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    }
+  ]
+}

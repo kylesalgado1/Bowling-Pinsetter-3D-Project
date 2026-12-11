@@ -1,0 +1,3 @@
+# The chunk index contains manual text; official documents stay out of git (CLAUDE.md).
+*.sqlite
+*.sqlite-*

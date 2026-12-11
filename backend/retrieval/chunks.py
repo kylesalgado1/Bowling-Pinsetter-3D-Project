@@ -1,0 +1,75 @@
+"""Chunk record shared by the index builder and the store (SPEC section 17)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+ChunkKind = Literal[
+    "error_code",
+    "cause",
+    "problem",
+    "switch",
+    "state",
+    "procedure_step",
+    "sop",
+    "component",
+    "page_text",
+    "context",
+]
+SourceKind = Literal["verified_registry", "verification_log", "pdf_text", "context_snapshot"]
+
+# Pseudo-chunk that lets a statement cite the player's own game state (from the
+# context snapshot). It is never stored in the index and never becomes a
+# document citation. gameplay_assumption: statements about the current game
+# state are not Brunswick facts, so they cite the snapshot instead.
+CONTEXT_CHUNK_ID = "context:snapshot"
+
+KIND_PRIORITY: dict[str, int] = {
+    "error_code": 0,
+    "cause": 1,
+    "procedure_step": 2,
+    "switch": 3,
+    "state": 4,
+    "sop": 5,
+    "component": 6,
+    "problem": 7,
+    "page_text": 8,
+    "context": 9,
+}
+
+
+@dataclass(frozen=True)
+class Chunk:
+    chunk_id: str
+    doc_id: str
+    title: str
+    version: str
+    page: str
+    pdf_page: int | None
+    section: str
+    machine_model: str
+    codes: tuple[str, ...]
+    component_ids: tuple[str, ...]
+    kind: ChunkKind
+    source_kind: SourceKind
+    text: str
+    # Free-form keys used to scope retrieval (e.g. "cause:J1:foreign_object",
+    # "procedure:j1_foreign_object"). Stored in the index, not shown to providers.
+    tags: tuple[str, ...] = field(default=())
+
+    @property
+    def is_document_chunk(self) -> bool:
+        return self.kind != "context"
+
+    def citation(self) -> dict[str, str | int]:
+        out: dict[str, str | int] = {"doc_id": self.doc_id, "page": self.page, "section": self.section}
+        if self.pdf_page is not None:
+            out["pdf_page"] = self.pdf_page
+        return out
+
+
+@dataclass(frozen=True)
+class RetrievedChunk:
+    chunk: Chunk
+    score: float
