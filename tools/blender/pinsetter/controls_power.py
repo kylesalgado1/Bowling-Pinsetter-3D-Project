@@ -24,6 +24,7 @@ from pinsetter.nexgen import nexgen_box, p14_point
 
 # Lane surface to the L15-20R / L15-20P joint: 40 in (1016 mm), printed in PREINST p.26 Detail A.
 # Not yet a key in assets/dimensions.json (requested); the value is the printed one.
+LABEL_H = 0.004  # capital height of the lettering on the rear control box (figure estimate)
 REAR_BOX = (0.05, 0.09, 0.17)  # rear control box x (depth), y, z: gameplay_assumption, Figure 2-5 proportions
 
 
@@ -52,13 +53,26 @@ def build(ctx: Ctx) -> None:
                  note="Mounted on the ball-return side of the elevator (OSM p.2-7) at Layout.rear_box_center (figure estimate); "
                       f"a stand-off bracket reaches the elevator side at Layout.elevator_half_x (x {cx:.2f} against the scout's 0.38, so "
                       "the box clears the elevator side plate). Size is a gameplay_assumption "
-                      "from Figure 2-5's proportions. Controls on the +X face, top to bottom: SET, RESET (mesh_01), RUN/STOP.")
+                      "from Figure 2-5's proportions. Controls on the +X face, top to bottom: SET, RESET (mesh_01), RUN/STOP. "
+                      "The words SET, RESET, RUN and STOP that Figure 2-5 letters on the box are mesh_03 (thin raised text; "
+                      "typeface, size and colour are gameplay assumptions).")
     reset = Geo().cylinder(0.014, 0.003, "X", (xb + 0.0015, cy, cz), segments=24)
     reset.cylinder(0.011, 0.008, "X", (xb + 0.004, cy, cz), segments=24)
     b.extra_mesh(box, 1, reset, "button_grey")
     stub = Geo().polyline_tube([(cx, cy, cz + dz / 2), (cx, cy, cz + dz / 2 + 0.05), (cx - 0.03, cy, cz + dz / 2 + 0.09)], 0.005, 8)
     stub.cylinder(0.008, 0.012, "Z", (cx, cy, cz + dz / 2 + 0.006), segments=12)
     b.extra_mesh(box, 2, stub, "wire_black")
+    # Lettering on the control face, as OSM Figure 2-5 prints it on the box: SET to the right of the top
+    # button, RESET to the right of the second, RUN above the toggle and STOP below it (four separate
+    # words). The +X face is read from outside, so the text runs along +Y. Typeface, size and colour are
+    # gameplay assumptions.
+    lab = Geo()
+    y_dir, z_dir = (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+    lab.text("SET", LABEL_H, (xb, cy + 0.018, cz + 0.05), y_dir, z_dir, 0.0005, "LEFT")
+    lab.text("RESET", LABEL_H, (xb, cy + 0.018, cz), y_dir, z_dir, 0.0005, "LEFT")
+    lab.text("RUN", LABEL_H, (xb, cy, cz - 0.030), y_dir, z_dir, 0.0005)
+    lab.text("STOP", LABEL_H, (xb, cy, cz - 0.073), y_dir, z_dir, 0.0005)
+    b.extra_mesh(box, 3, lab, "label_light")
 
     set_c = (xb, cy, cz + 0.05)  # top of the three controls (Figure 2-5): figure estimate
     sg = Geo().cylinder(0.014, 0.003, "X", (xb + 0.0015, set_c[1], set_c[2]), segments=24)
@@ -96,7 +110,8 @@ def build(ctx: Ctx) -> None:
                  note="GS-TS p.6-14 ('faulty power supply connections') does not say which connections it means. Modelled, as an "
                       "inference, as the incoming power connections: the LEMA L15-20R / L15-20P joint 40 in above the lane "
                       "(PREINST 10-095400-041 p.26 Detail A, printed) and, as mesh_01, the P14 AC power-in receptacle with the "
-                      "adapter plug on the Nexgen box (OSM p.3-5 Figure 3-3 item 14; p.3-6 item 14). The joint hangs 0.06 m in "
+                      "adapter plug on the Nexgen box (OSM p.3-5 Figure 3-3 item 14; p.3-6 item 14; the 'P14' lettered above it "
+                      "is part of the Nexgen box's lettering). The joint hangs 0.06 m in "
                       "front of the box, directly under the junction box (x = Layout.junction_box), so it sits ~0.15 m ahead of "
                       "and ~0.07 m left of the scout point at the box. Plug sizes are gameplay assumptions.")
     px, pyy, pz = p14_point(L)

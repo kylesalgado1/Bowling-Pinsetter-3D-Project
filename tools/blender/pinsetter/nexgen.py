@@ -9,6 +9,13 @@ manual's own drawings of the box onto that size:
   keys either side of the MODE / ENTER / UP-DOWN keypad, one RUN/STOP toggle at each end. The
   simulator models the odd lane, so the single registry IDs (set, reset, stop/run) are the LEFT LANE
   controls; the right-lane twins are static detail on the assembly.
+* lettering, as the figures print it on the hardware: on the top (TS Figure 6-1) the separate words
+  RUN (behind each toggle) and STOP (in front of it), LEFT LANE and RIGHT LANE over the key groups,
+  and SET, RESET, MODE and ENTER on the key faces; on the sides (OSM Figures 3-3 and 3-4) the headings
+  LEFT MACHINE and RIGHT MACHINE, the number P1 to P28 above each connector, and OFF / ON at the main
+  switch. "RUN/STOP" and "STOP/RUN" with a slash are callout wording only and are not modelled. The
+  function captions under the connectors, CLASS 2 CIRCUITS / HAZARDOUS VOLTAGE, S2 MAIN POWER and
+  POWER IN are not modelled. The LCD is its own material, ``nexgen_lcd``, for Track 3 to drive.
 * left side (OSM p.3-5 Figure 3-3, "LEFT MACHINE"): connectors P1-P13, SW2 main power switch, P14
   AC power-in (P14 itself is power.supply_connections, built by controls_power.py).
 * right side (OSM p.3-7 Figure 3-4, "RIGHT MACHINE"): connectors P15-P28.
@@ -39,6 +46,14 @@ STANDOFF = 0.015        # board standoff from the back wall (gameplay_assumption
 KEY_H = 0.004           # membrane key / button height above the bezel (gameplay_assumption)
 BEZEL_H = 0.005         # raised keypad bezel on the top (gameplay_assumption)
 TRANSFORMER_H = 0.07   # transformer height under the box (gameplay_assumption)
+LABEL_T = 0.0005        # raised lettering thickness (gameplay_assumption)
+P_LABEL_H = 0.005       # capital height of the P-numbers on the side faces (figure estimate, OSM Figures 3-3, 3-4)
+HEADING_H = 0.008       # LEFT MACHINE / RIGHT MACHINE (figure estimate: about twice the P-numbers)
+TOGGLE_LABEL_H = 0.006  # RUN and STOP on the box top (figure estimate, TS Figure 6-1)
+LANE_LABEL_H = 0.002    # LEFT LANE / RIGHT LANE on the keypad (figure estimate, TS Figure 6-1)
+LETTERING = (" Lettering is thin raised geometry in Blender's built-in font (materials label_light / label_dark), so it "
+             "needs no texture: the wording and where each word sits come from the figure, the typeface, size and colour "
+             "are gameplay assumptions.")
 PLACED = (" Position: figure estimate, the manual's drawing scaled onto the Layout box envelope; size is a "
           "gameplay_assumption.")
 
@@ -222,7 +237,10 @@ def build(ctx: Ctx) -> None:
                       "(left) pinsetter (OSM p.3-3). Origin: bottom centre. Box envelope = Layout.nexgen_center/nexgen_size "
                       "(figure estimate); proportions of the top and sides follow TS Figure 6-1 and OSM Figures 3-3/3-4. "
                       "Open at the front: the cover is nexgen.assembly__mesh_01. Hanger straps to the drive frame and wall "
-                      "thickness are gameplay assumptions. " + height_note)
+                      "thickness are gameplay assumptions. Lettering on the case (mesh_09, mesh_10): RUN and STOP at both "
+                      "toggles, LEFT LANE / RIGHT LANE and the right-lane SET / RESET (TS p.6-4 Figure 6-1); LEFT MACHINE with "
+                      "P2-P14 and OFF / ON (OSM p.3-5 Figure 3-3); RIGHT MACHINE with P15-P22 and P24-P28 (OSM p.3-7 "
+                      "Figure 3-4)." + LETTERING + " " + height_note)
 
     # 01: front cover (removable by the game to reach the PCBs)
     cover = Geo().box_between((x0, y0 - WALL, z0), (x1, y0, z1))
@@ -238,12 +256,46 @@ def build(ctx: Ctx) -> None:
     b.extra_mesh(asm, 2, bezel, "plastic_black")
     zb = z1 + BEZEL_H
 
+    # Lettering. Top face: reads left to right along +X with the letter tops toward the back (+Y), as
+    # in TS Figure 6-1. Left (-X) face: reads toward the front (-Y); right (+X) face: toward the back.
+    X_AXIS, Y_AXIS, Z_AXIS = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
+    light = Geo()   # 09: light lettering on the case and the bezel (no registry owner of its own)
+    dark = Geo()    # 10: dark lettering on the right-lane key faces
+
+    def top_text(g: Geo, body: str, height: float, px: float, py: float, z: float) -> None:
+        x, y = bx.top_xy(px, py)
+        g.text(body, height, (x, y, z), X_AXIS, Y_AXIS, LABEL_T)
+
+    def key_text_height(body: str, key_width: float) -> float:
+        """Capital height that keeps the word inside the key face (built-in font: ~0.72 of the height per letter)."""
+        return min(0.0032, 0.78 * key_width / (0.72 * len(body)))
+
+    def side_text(g: Geo, side: float, body: str, height: float, y: float, z: float, align: str = "CENTER") -> None:
+        if side < 0:
+            g.text(body, height, (x0, y, z), (0.0, -1.0, 0.0), Z_AXIS, LABEL_T, align)
+        else:
+            g.text(body, height, (x1, y, z), Y_AXIS, Z_AXIS, LABEL_T, align)
+
+    def p_label(g: Geo, side: float, number: int, pxa: float, pxb: float, pya: float) -> None:
+        """'Pnn' centred just above a connector, as lettered on the box in OSM Figures 3-3 / 3-4."""
+        ya, za = (bx.left_yz if side < 0 else bx.right_yz)(pxa, pya)
+        yb, _ = (bx.left_yz if side < 0 else bx.right_yz)(pxb, pya)
+        side_text(g, side, f"P{number}", P_LABEL_H, (ya + yb) / 2, za + 0.002 + P_LABEL_H / 2)
+
     # 03: right-lane SET and RESET keys (not registry components: the simulator models the odd lane)
     rk = Geo()
-    for px, py in ((940, 345), (940, 400)):
+    for (px, py), word in zip(((940, 345), (940, 400)), ("SET", "RESET")):
         x, y = bx.top_xy(px, py)
         rk.cylinder(0.008, KEY_H, "Z", (x, y, zb + KEY_H / 2), segments=20)
+        top_text(dark, word, key_text_height(word, 0.016), px, py, zb + KEY_H)
     b.extra_mesh(asm, 3, rk, "button_grey")
+    # RUN behind and STOP in front of each toggle (two separate words, on the box top); LEFT LANE and
+    # RIGHT LANE at the back of each key group, between the LCD and the SET key (on the bezel).
+    for tpx in (677, 1037):
+        top_text(light, "RUN", TOGGLE_LABEL_H, tpx, 288, z1)
+        top_text(light, "STOP", TOGGLE_LABEL_H, tpx, 401, z1)
+    top_text(light, "LEFT LANE", LANE_LABEL_H, 773, 327, zb)
+    top_text(light, "RIGHT LANE", LANE_LABEL_H, 940, 327, zb)
 
     # 04/05: right-lane RUN/STOP toggle (plate and bat)
     rx, ry = bx.top_xy(1037, 340)
@@ -253,21 +305,28 @@ def build(ctx: Ctx) -> None:
 
     # 06: side connectors other than P1, P23 (registry components) and P14 (power.supply_connections)
     con = Geo()
+    hy, hz = bx.left_yz(744, 563)
+    side_text(light, -1.0, "LEFT MACHINE", HEADING_H, hy, hz)
+    hy, hz = bx.right_yz(672, 273)
+    side_text(light, 1.0, "RIGHT MACHINE", HEADING_H, hy, hz)
     left = [(793, 810, 590, 610), (725, 745, 662, 680), (783, 803, 662, 680), (705, 775, 740, 757),  # P2 P3 P4 P5
             (723, 763, 810, 825), (783, 810, 810, 825), (712, 752, 862, 878), (773, 810, 862, 878),  # P6 P7 P8 P9
             (668, 718, 993, 1010), (745, 795, 993, 1010), (673, 713, 1040, 1055), (712, 752, 1090, 1120)]  # P10-P13
-    for pxa, pxb, pya, pyb in left:
+    for number, (pxa, pxb, pya, pyb) in zip(range(2, 14), left):
         ya, za = bx.left_yz(pxa, pya)
         yb, zb2 = bx.left_yz(pxb, pyb)
         _side_connector(con, bx, -1.0, (ya + yb) / 2, (za + zb2) / 2, abs(ya - yb), abs(za - zb2))
+        p_label(light, -1.0, number, pxa, pxb, pya)
     right = [(575, 620, 345, 362), (648, 692, 345, 362), (575, 620, 410, 425), (636, 690, 410, 425),   # P15-P18
              (617, 688, 480, 497), (577, 615, 595, 612), (654, 686, 595, 612), (577, 595, 672, 692),   # P19-P22
              (592, 655, 838, 852), (686, 752, 838, 852), (607, 645, 893, 915), (696, 745, 895, 912),   # P24-P27
              (648, 700, 960, 998)]                                                                      # P28
-    for pxa, pxb, pya, pyb in right:
+    right_numbers = (15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28)   # P23 is a registry component, below
+    for number, (pxa, pxb, pya, pyb) in zip(right_numbers, right, strict=True):
         ya, za = bx.right_yz(pxa, pya)
         yb, zb2 = bx.right_yz(pxb, pyb)
         _side_connector(con, bx, 1.0, (ya + yb) / 2, (za + zb2) / 2, abs(ya - yb), abs(za - zb2))
+        p_label(light, 1.0, number, pxa, pxb, pya)
     b.extra_mesh(asm, 6, con, "connector")
 
     # 07: the two I/O PCBs, on the inside of the side walls (OSM Figure 3-7 item 1)
@@ -295,26 +354,50 @@ def build(ctx: Ctx) -> None:
     # -- top controls (TS Figure 6-1) -------------------------------------------------------------
     dxa, dya = bx.top_xy(770, 322)
     dxb, dyb = bx.top_xy(945, 262)
-    disp = Geo().box_between((dxa, dya, zb), (dxb, dyb, zb + 0.004))
     dc = ((dxa + dxb) / 2, (dya + dyb) / 2, zb)
-    b.part("nexgen.diagnostic_display", disp, dc, asm, "display", collision="box", source=fig61,
-           note="LCD on top of the box, centred between the LEFT LANE and RIGHT LANE keys (TS Figure 6-1; OSM p.3-12 item 7). "
-                "The text it shows is Track 3's job (a material/texture slot)." + PLACED)
+    lcd_w, lcd_d = abs(dxb - dxa), abs(dyb - dya)
+    # The screen is one slab whose top face carries UVs 0-1 (U along +X, V toward the back), so a texture
+    # reads the way TS Figure 6-1 prints the LCD text: left to right, tops of the letters toward the back.
+    disp = Geo().panel((dc[0], dc[1], zb + 0.004), X_AXIS, Y_AXIS, lcd_w - 0.004, lcd_d - 0.004, 0.004)
+    dsp = b.part("nexgen.diagnostic_display", disp, dc, asm, "nexgen_lcd", collision="box", source=fig61,
+                 note="LCD on top of the box, centred between the LEFT LANE and RIGHT LANE keys (TS Figure 6-1; OSM p.3-12 item 7: "
+                      "it shows the frame count, error codes and setup information for both pinsetters). Its screen is the only "
+                      "user of the material nexgen_lcd, with UVs 0-1 across the window, so Track 3 can swap the texture or "
+                      "the emission to show text; the figures draw two lines of text. The frame is mesh_01." + PLACED)
+    frame_g = Geo()
+    for (xa_, ya_, xb_, yb_) in ((dxa, dya, dxb, dya + 0.002), (dxa, dyb - 0.002, dxb, dyb),
+                                 (dxa, dya + 0.002, dxa + 0.002, dyb - 0.002), (dxb - 0.002, dya + 0.002, dxb, dyb - 0.002)):
+        frame_g.box_between((xa_, ya_, zb), (xb_, yb_, zb + 0.0045))
+    b.extra_mesh(dsp, 1, frame_g, "plastic_black")
+    b.drive_material("nexgen_lcd", dsp, "screen",
+                     uv="U 0 to 1 left to right along +X, V 0 to 1 from the front edge to the back edge: a texture's top "
+                        "edge is at the back of the box, as TS Figure 6-1 prints the LCD text",
+                     size_m=[round(lcd_w - 0.004, 4), round(lcd_d - 0.004, 4)],
+                     source=fig61,
+                     note="Two lines of text in the figures (TS Figure 6-1 'FRMWRX < FRMWRX' over '0000000  0000000'); the "
+                          "parts catalog LCD module inset (PARTS p.13M) draws 2 rows of 16 character cells, counted by eye "
+                          "(figure estimate). Track 3 owns what it shows; the base colour is a gameplay_assumption.")
 
-    def key(cid: str, px: float, py: float, mat: str, shape: str = "round") -> None:
+    def key(cid: str, word: str, px: float, py: float, mat: str, shape: str = "round") -> None:
         x, y = bx.top_xy(px, py)
         c = (x, y, zb)
         if shape == "round":
             kg = Geo().cylinder(0.008, KEY_H, "Z", (x, y, zb + KEY_H / 2), segments=20)
+            face = 0.016
         else:
             kg = Geo().box((0.014, 0.014, KEY_H), (x, y, zb + KEY_H / 2))
-        b.part(cid, kg, c, asm, mat, collision="box", source=R(cid, "6-4"),
-               note="Membrane key on the keypad bezel (TS Figure 6-1)." + PLACED)
+            face = 0.014
+        ko = b.part(cid, kg, c, asm, mat, collision="box", source=R(cid, "6-4"),
+                    note=f"Membrane key on the keypad bezel, lettered {word} on its face (TS Figure 6-1; the lettering is "
+                         "mesh_01)." + PLACED + LETTERING)
+        lg = Geo()
+        top_text(lg, word, key_text_height(word, face), px, py, zb + KEY_H)
+        b.extra_mesh(ko, 1, lg, "label_dark")
 
-    key("nexgen.set_button", 773, 345, "button_grey")
-    key("nexgen.reset_button", 773, 400, "button_grey")
-    key("nexgen.mode_key", 820, 372, "button_grey", "square")
-    key("nexgen.enter_key", 895, 372, "button_grey", "square")
+    key("nexgen.set_button", "SET", 773, 345, "button_grey")
+    key("nexgen.reset_button", "RESET", 773, 400, "button_grey")
+    key("nexgen.mode_key", "MODE", 820, 372, "button_grey", "square")
+    key("nexgen.enter_key", "ENTER", 895, 372, "button_grey", "square")
     ax, ay_up = bx.top_xy(858, 347)
     _, ay_dn = bx.top_xy(858, 395)
     arrows = Geo()
@@ -337,11 +420,15 @@ def build(ctx: Ctx) -> None:
     p1 = Geo()
     _side_connector(p1, bx, -1.0, (p1ya + p1yb) / 2, (p1za + p1zb) / 2, abs(p1ya - p1yb), abs(p1za - p1zb))
     p1c = (x0, (p1ya + p1yb) / 2, (p1za + p1zb) / 2)
-    b.part("nexgen.connector_p1", p1, p1c, asm, "connector", collision="box",
+    p1o = b.part("nexgen.connector_p1", p1, p1c, asm, "connector", collision="box",
            source=doc(OSM, "3-5", "Section 3 Nexgen Electronics, Nexgen Controller Box, Figure 3-3 Left Side View, item 1"),
            note="P1 (right side function switches, trouble light and ball door of the odd-lane pinsetter), top of the LEFT "
                 "MACHINE side (OSM p.3-6 item 1). GS-TS names 'P-1/P-23 on the Nexgen Controller' for the OOR switch wiring "
-                "(p.6-8, code P0 cause 2) and the A switch wiring (p.6-9, code 60 cause 2), which matches OSM P1/P23." + PLACED)
+                "(p.6-8, code P0 cause 2) and the A switch wiring (p.6-9, code 60 cause 2), which matches OSM P1/P23. "
+                "The 'P1' lettered above it on the box (Figure 3-3) is mesh_01." + PLACED + LETTERING)
+    p1l = Geo()
+    p_label(p1l, -1.0, 1, 715, 790, 600)
+    b.extra_mesh(p1o, 1, p1l, "label_light")
 
     swy, swz = bx.left_yz(733, 1190)
     sw = Geo().box_between((x0 - 0.006, swy - 0.040, swz - 0.040), (x0, swy + 0.040, swz + 0.040))
@@ -354,15 +441,25 @@ def build(ctx: Ctx) -> None:
                       "Registry movable: false, so no pivot: Godot switches state." + PLACED)
     handle = Geo().box_between((x0 - 0.034, swy - 0.034, swz - 0.007), (x0 - 0.026, swy + 0.004, swz + 0.007))
     b.extra_mesh(msw, 1, handle, "switch_actuator")
+    # OFF above the switch plate and ON on its front side, as lettered on the box in OSM Figure 3-3
+    side_text(light, -1.0, "OFF", 0.004, swy, swz + 0.040 + 0.003 + 0.002)
+    side_text(light, -1.0, "ON", 0.004, swy - 0.040 - 0.004, swz, "LEFT")
+    # P14 above the AC power-in inlet (the inlet itself is power.supply_connections__mesh_01, controls_power.py)
+    _, p14y, p14z = p14_point(L)
+    side_text(light, -1.0, "P14", P_LABEL_H, p14y, p14z + 0.028 + 0.002 + P_LABEL_H / 2)
 
     # -- right (RIGHT MACHINE) side: P23 --------------------------------------------------------
     p23ya, p23za = bx.right_yz(622, 672)
     p23yb, p23zb = bx.right_yz(688, 692)
     p23 = Geo()
     _side_connector(p23, bx, 1.0, (p23ya + p23yb) / 2, (p23za + p23zb) / 2, abs(p23ya - p23yb), abs(p23za - p23zb))
-    b.part("nexgen.connector_p23", p23, (x1, (p23ya + p23yb) / 2, (p23za + p23zb) / 2), asm, "connector", collision="box",
+    p23o = b.part("nexgen.connector_p23", p23, (x1, (p23ya + p23yb) / 2, (p23za + p23zb) / 2), asm, "connector", collision="box",
            source=doc(OSM, "3-7", "Section 3 Nexgen Electronics, Nexgen Controller Box, Figure 3-4 Right Side View, item 9"),
-           note="P23 (right side function solenoids and switches of the even-lane pinsetter), RIGHT MACHINE side (OSM p.3-8 item 9)." + PLACED)
+           note="P23 (right side function solenoids and switches of the even-lane pinsetter), RIGHT MACHINE side (OSM p.3-8 item 9). "
+                "The 'P23' lettered above it on the box (Figure 3-4) is mesh_01." + PLACED + LETTERING)
+    p23l = Geo()
+    p_label(p23l, 1.0, 23, 622, 688, 672)
+    b.extra_mesh(p23o, 1, p23l, "label_light")
 
     # -- CPU PCB (upper) with its fuses and cables ----------------------------------------------
     yf_pcb = bx.pcb_front_y
@@ -470,5 +567,9 @@ def build(ctx: Ctx) -> None:
            note="Interconnecting cables from the CPU PCB: J15 to the HV PCB J3 (motor/pin light control), J4/J8/J13 and "
                 "J5/J9/J14 to the two I/O PCBs, J1-J3 up to the LCD, keypad and stop/run switches on the top (OSM p.3-16, "
                 "p.3-19 item 1). Routes are gameplay assumptions. Non-collidable (asset_manifest).")
+
+    # 09 / 10: the lettering that sits on the case, the bezel and the right-lane keys
+    b.extra_mesh(asm, 9, light, "label_light")
+    b.extra_mesh(asm, 10, dark, "label_dark")
 
     ctx.notes.append(f"nexgen: box x {x0:.3f}..{x1:.3f}, y {y0:.3f}..{y1:.3f}, z {z0:.3f}..{z1:.3f}")

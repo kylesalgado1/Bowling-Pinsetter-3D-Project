@@ -678,7 +678,427 @@
           "pdf_page": 20
         }
       ],
-      "notes": "The manual speaks of sets of tongs (p.6-10, p.6-11); per-position count TODO(UNVERIFIED)."
+      "notes": "Group of the ten tongs table.spotting_tong.01 to .10 (count: OSM 47-902735-000 p.1-24). The manual speaks of sets of tongs (p.6-10, p.6-11)."
+    },
+    {
+      "id": "table.spotting_tong.01",
+      "display_name": "Spotting tong 1",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 1. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.02",
+      "display_name": "Spotting tong 2",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 2. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.03",
+      "display_name": "Spotting tong 3",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 3. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.04",
+      "display_name": "Spotting tong 4",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 4. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.05",
+      "display_name": "Spotting tong 5",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 5. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.06",
+      "display_name": "Spotting tong 6",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 6. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.07",
+      "display_name": "Spotting tong 7",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 7. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.08",
+      "display_name": "Spotting tong 8",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 8. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.09",
+      "display_name": "Spotting tong 9",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 9. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
+    },
+    {
+      "id": "table.spotting_tong.10",
+      "display_name": "Spotting tong 10",
+      "subsystem": "table",
+      "parent_id": "table.spotting_tongs",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-6",
+          "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+          "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-10",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 10
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-11",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 11
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "The tong at pin 10. One ID for both arms: the second arm is the mirror helper described in docs/ASSET_CONTRACT.md section 3."
     },
     {
       "id": "table.tong_solenoid",
@@ -834,7 +1254,368 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 20
         }
-      ]
+      ],
+      "notes": "Group of the ten plates table.pin_detector_plate.01 to .10, one hanging under each pin holder (OSM 47-902735-000 p.5-33, p.5-36). Section 6 writes 'the pin detector plate' (p.6-9) and 'pin detectors' (p.6-18)."
+    },
+    {
+      "id": "table.pin_detector_plate.01",
+      "display_name": "Pin detector plate 1",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.01",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 1 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.02",
+      "display_name": "Pin detector plate 2",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.02",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 2 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.03",
+      "display_name": "Pin detector plate 3",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.03",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 3 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.04",
+      "display_name": "Pin detector plate 4",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.04",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 4 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.05",
+      "display_name": "Pin detector plate 5",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.05",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 5 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.06",
+      "display_name": "Pin detector plate 6",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.06",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 6 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.07",
+      "display_name": "Pin detector plate 7",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.07",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 7 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.08",
+      "display_name": "Pin detector plate 8",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.08",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 8 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.09",
+      "display_name": "Pin detector plate 9",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.09",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 9 and moves with it."
+    },
+    {
+      "id": "table.pin_detector_plate.10",
+      "display_name": "Pin detector plate 10",
+      "subsystem": "table",
+      "parent_id": "table.pinholder.10",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-9",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 9
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-20",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 20
+        }
+      ],
+      "notes": "Hangs under pin holder 10 and moves with it."
     },
     {
       "id": "table.pin_detect_switch",
@@ -858,7 +1639,7 @@
           "pdf_page": 18
         }
       ],
-      "notes": "p.6-16: the switch or its actuator can stick (score wrong). p.6-18: pin detectors must move freely."
+      "notes": "Alias kept for Track 1: there is no separate switch. Each pin holder has one switch, table.pinholder_switch.01 to .10, worked by its gripper and by its detector plate (OSM 47-902735-000 p.2-10 Figure 2-8). p.6-16: the switch or its actuator can stick (score wrong). p.6-18: pin detectors must move freely."
     },
     {
       "id": "table.stroke_limiter",
@@ -952,7 +1733,7 @@
       "id": "table.switch_ts1",
       "display_name": "Jam switch TS1",
       "subsystem": "table",
-      "parent_id": "table.ts1_mechanism",
+      "parent_id": "table.assembly",
       "movable": false,
       "kind": "switch",
       "status": "documented",
@@ -982,7 +1763,18 @@
           "pdf_page": 15
         }
       ],
-      "notes": "Also a safety switch (p.6-14, p.6-15). Mounting: on the table side by its function; exact location TODO(UNVERIFIED)."
+      "notes": "Also a safety switch (p.6-14, p.6-15). Fixed to the frame and worked by table.ts1_mechanism, the lever on the swing shaft (OSM 47-902735-000 p.5-39 Figure 5-45); it does not ride the table."
+    },
+    {
+      "id": "table.ts1_actuator_arm",
+      "display_name": "TS1 actuator arm",
+      "subsystem": "table",
+      "parent_id": "table.assembly",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "OSM 47-902735-000 p.5-39 Figure 5-45 item 5 (at home position ('A' Switch) the arm should push upward approximately 20 mm and be located squarely on the table roller), p.2-13 Figure 2-11 item 5 (spring tensioned actuator arm that the rear swing shaft roller overpowers to close TS1), p.1-23 ('TS1 Jam Assembly Arm'); parts catalog 47-902712-000 p.6F item 39 (in item 44; figure p.7F; both pages titled 'GS-10 - GS-98 Setting Table Swing Shafts', inset 'FOR UNITS SO EQUIPPED'). Mounted with table.switch_ts1 (PARTS item 44). Not in data/documentation, so TODO(UNVERIFIED) until Track 1 adds them."
     },
     {
       "id": "table.pinholder_shaft_latch",
@@ -1152,7 +1944,7 @@
       "id": "table.pin_release_lever.01",
       "display_name": "Pin release lever 1",
       "subsystem": "table",
-      "parent_id": "table.pinholder.01",
+      "parent_id": "distributor.pin_station.01",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -1169,7 +1961,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.02",
@@ -1316,7 +2109,7 @@
       "id": "table.pin_release_lever.02",
       "display_name": "Pin release lever 2",
       "subsystem": "table",
-      "parent_id": "table.pinholder.02",
+      "parent_id": "distributor.pin_station.02",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -1333,7 +2126,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.03",
@@ -1480,7 +2274,7 @@
       "id": "table.pin_release_lever.03",
       "display_name": "Pin release lever 3",
       "subsystem": "table",
-      "parent_id": "table.pinholder.03",
+      "parent_id": "distributor.pin_station.03",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -1497,7 +2291,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.04",
@@ -1644,7 +2439,7 @@
       "id": "table.pin_release_lever.04",
       "display_name": "Pin release lever 4",
       "subsystem": "table",
-      "parent_id": "table.pinholder.04",
+      "parent_id": "distributor.pin_station.04",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -1661,7 +2456,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.05",
@@ -1808,7 +2604,7 @@
       "id": "table.pin_release_lever.05",
       "display_name": "Pin release lever 5",
       "subsystem": "table",
-      "parent_id": "table.pinholder.05",
+      "parent_id": "distributor.pin_station.05",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -1825,7 +2621,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.06",
@@ -1972,7 +2769,7 @@
       "id": "table.pin_release_lever.06",
       "display_name": "Pin release lever 6",
       "subsystem": "table",
-      "parent_id": "table.pinholder.06",
+      "parent_id": "distributor.pin_station.06",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -1989,7 +2786,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.07",
@@ -2136,7 +2934,7 @@
       "id": "table.pin_release_lever.07",
       "display_name": "Pin release lever 7",
       "subsystem": "table",
-      "parent_id": "table.pinholder.07",
+      "parent_id": "distributor.pin_station.07",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -2153,7 +2951,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.08",
@@ -2300,7 +3099,7 @@
       "id": "table.pin_release_lever.08",
       "display_name": "Pin release lever 8",
       "subsystem": "table",
-      "parent_id": "table.pinholder.08",
+      "parent_id": "distributor.pin_station.08",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -2317,7 +3116,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.09",
@@ -2464,7 +3264,7 @@
       "id": "table.pin_release_lever.09",
       "display_name": "Pin release lever 9",
       "subsystem": "table",
-      "parent_id": "table.pinholder.09",
+      "parent_id": "distributor.pin_station.09",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -2481,7 +3281,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "table.pinholder.10",
@@ -2628,7 +3429,7 @@
       "id": "table.pin_release_lever.10",
       "display_name": "Pin release lever 10",
       "subsystem": "table",
-      "parent_id": "table.pinholder.10",
+      "parent_id": "distributor.pin_station.10",
       "movable": true,
       "kind": "linkage",
       "status": "documented",
@@ -2645,7 +3446,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 21
         }
-      ]
+      ],
+      "notes": "Mounted on the distributor pin station, pushed up by the pin holder's open gripper (p.6-8; OSM 47-902735-000 p.1-15). The ID keeps its table prefix."
     },
     {
       "id": "tower.assembly",
@@ -2725,6 +3527,17 @@
       "notes": "Mounted on the tower (p.6-8, p.6-10), 'on the setting table guide tower' (p.6-21)."
     },
     {
+      "id": "tower.oor_lever",
+      "display_name": "Out-of-Range switch lever",
+      "subsystem": "tower",
+      "parent_id": "tower.switch_oor",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.2-9 Figure 2-7 (the switch lever the out-of-range cam deflects). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
       "id": "tower.oor_cam",
       "display_name": "OOR switch actuating cam",
       "subsystem": "tower",
@@ -2799,6 +3612,50 @@
           "pdf_page": 12
         }
       ]
+    },
+    {
+      "id": "tower.ts2_lever",
+      "display_name": "TS2 actuator lever",
+      "subsystem": "tower",
+      "parent_id": "tower.assembly",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.2-14 Figure 2-12 item 3 (actuator lever on the sprocket shaft, held by the tension spring). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "tower.sprocket",
+      "display_name": "Guide tower sprocket",
+      "subsystem": "tower",
+      "parent_id": "tower.assembly",
+      "movable": true,
+      "kind": "gear",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-35 Figure 1-32 item 1 (the sprocket the table chain rides on). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "tower.chain_gear",
+      "display_name": "Guide tower chain gear",
+      "subsystem": "tower",
+      "parent_id": "tower.assembly",
+      "movable": true,
+      "kind": "gear",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.40G item 37 (Chain Gear). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "tower.cross_shaft",
+      "display_name": "Guide tower cross shaft",
+      "subsystem": "tower",
+      "parent_id": "tower.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.40G item 35 and OSM 47-902735-000 p.1-35 Figure 1-32 (the shaft across to the left-hand tower). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
     },
     {
       "id": "switch_cluster.assembly",
@@ -3103,6 +3960,28 @@
       "notes": "The manual refers to both sweep arms."
     },
     {
+      "id": "sweep.pusher_rod.01",
+      "display_name": "Sweep pusher rod 1 (left)",
+      "subsystem": "sweep",
+      "parent_id": "sweep.arms",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-28 Figure 1-25 item 7 (Pusher Rod) and parts catalog 47-902712-000 (L.H. and R.H. Pusher Rod). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "sweep.pusher_rod.02",
+      "display_name": "Sweep pusher rod 2 (right)",
+      "subsystem": "sweep",
+      "parent_id": "sweep.arms",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-28 Figure 1-25 item 7 (Pusher Rod) and parts catalog 47-902712-000 (L.H. and R.H. Pusher Rod). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
       "id": "sweep.crank_links",
       "display_name": "Sweep crank links",
       "subsystem": "sweep",
@@ -3119,6 +3998,39 @@
         }
       ],
       "notes": "Both crank links on the sweep shaft must be tight."
+    },
+    {
+      "id": "sweep.drive_shaft",
+      "display_name": "Sweep drive shaft",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-29 Figure 1-26 item 4 (the motor-driven shaft that carries the crank arms). Section 6 p.6-10 says 'both sweep crank links on the sweep shaft', which may mean this shaft; the registry reads sweep.shaft as the pendulum shaft, so this entry cites no page. That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "sweep.crank.01",
+      "display_name": "Sweep crank arm 1 (left)",
+      "subsystem": "sweep",
+      "parent_id": "sweep.drive_shaft",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-29 (the sweep crank arms on the sweep drive shaft). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "sweep.crank.02",
+      "display_name": "Sweep crank arm 2 (right)",
+      "subsystem": "sweep",
+      "parent_id": "sweep.drive_shaft",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-29 (the cam that closes switch SM is on the right side crank arm). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
     },
     {
       "id": "sweep.shaft",
@@ -3286,7 +4198,36 @@
           "pdf_page": 17
         }
       ],
-      "notes": "Contains a spring and a solenoid plunger (p.6-10)."
+      "notes": "Contains a spring and a solenoid plunger (p.6-10). The assembly is lifted with the pick-up chain when the table motor raises the sweep (OSM 47-902735-000 p.1-30); the part that swings to drop the sweep is sweep.release_tipper."
+    },
+    {
+      "id": "sweep.release_tipper",
+      "display_name": "Sweep release tipper",
+      "subsystem": "sweep",
+      "parent_id": "sweep.release",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-27 Figure 1-24 item 3 (the tipper rotates to drop the sweep wagon when the solenoid pulls the swing lever). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "sweep.attenuator",
+      "display_name": "Sweep attenuator",
+      "subsystem": "sweep",
+      "parent_id": "sweep.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-17",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "p.6-17 names the sweep attenuator stop screw. OSM 47-902735-000 p.1-27: with its shock absorber it controls the drop speed and actuates switch G when the sweep is fully down."
     },
     {
       "id": "sweep.release_solenoid",
@@ -3513,6 +4454,61 @@
       "notes": "Drives the elevator fast enough to keep pulsing EC (p.6-12)."
     },
     {
+      "id": "distributor.middle_shaft",
+      "display_name": "Distributor middle shaft",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.3J item 76 (Middle Shaft). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.crossover_shaft.01",
+      "display_name": "Distributor crossover shaft 1",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.3J item 75; the crossover lanes are drawn in OSM 47-902735-000 p.1-13 Figure 1-8. That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.crossover_shaft.02",
+      "display_name": "Distributor crossover shaft 2",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.3J item 75; the crossover lanes are drawn in OSM 47-902735-000 p.1-13 Figure 1-8. That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.crossover_shaft.03",
+      "display_name": "Distributor crossover shaft 3",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.3J item 75; the crossover lanes are drawn in OSM 47-902735-000 p.1-13 Figure 1-8. That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.crossover_shaft.04",
+      "display_name": "Distributor crossover shaft 4",
+      "subsystem": "distributor",
+      "parent_id": "distributor.assembly",
+      "movable": true,
+      "kind": "shaft",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.3J item 75; the crossover lanes are drawn in OSM 47-902735-000 p.1-13 Figure 1-8. That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
       "id": "distributor.transport_drive",
       "display_name": "Transport drive",
       "subsystem": "distributor",
@@ -3643,7 +4639,527 @@
           "pdf_page": 19
         }
       ],
-      "notes": "Pin stations receive pins from the distributor lanes (p.6-8). Count TODO(UNVERIFIED)."
+      "notes": "Group of the ten pin stations distributor.pin_station.01 to .10, one per pin (count: OSM 47-902735-000 p.1-13). Pin stations receive pins from the distributor lanes (p.6-8)."
+    },
+    {
+      "id": "distributor.pin_station.01",
+      "display_name": "Distributor pin station 1",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 1."
+    },
+    {
+      "id": "distributor.retaining_bow.01",
+      "display_name": "Retaining bow 1",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.01",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.01",
+      "display_name": "Ejector flap 1",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.01",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.02",
+      "display_name": "Distributor pin station 2",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 2."
+    },
+    {
+      "id": "distributor.retaining_bow.02",
+      "display_name": "Retaining bow 2",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.02",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.02",
+      "display_name": "Ejector flap 2",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.02",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.03",
+      "display_name": "Distributor pin station 3",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 3."
+    },
+    {
+      "id": "distributor.retaining_bow.03",
+      "display_name": "Retaining bow 3",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.03",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.03",
+      "display_name": "Ejector flap 3",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.03",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.04",
+      "display_name": "Distributor pin station 4",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 4."
+    },
+    {
+      "id": "distributor.retaining_bow.04",
+      "display_name": "Retaining bow 4",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.04",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.04",
+      "display_name": "Ejector flap 4",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.04",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.05",
+      "display_name": "Distributor pin station 5",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 5."
+    },
+    {
+      "id": "distributor.retaining_bow.05",
+      "display_name": "Retaining bow 5",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.05",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.05",
+      "display_name": "Ejector flap 5",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.05",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.06",
+      "display_name": "Distributor pin station 6",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 6."
+    },
+    {
+      "id": "distributor.retaining_bow.06",
+      "display_name": "Retaining bow 6",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.06",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.06",
+      "display_name": "Ejector flap 6",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.06",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.07",
+      "display_name": "Distributor pin station 7",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 7."
+    },
+    {
+      "id": "distributor.retaining_bow.07",
+      "display_name": "Retaining bow 7",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.07",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.07",
+      "display_name": "Ejector flap 7",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.07",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.08",
+      "display_name": "Distributor pin station 8",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 8."
+    },
+    {
+      "id": "distributor.retaining_bow.08",
+      "display_name": "Retaining bow 8",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.08",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.08",
+      "display_name": "Ejector flap 8",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.08",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.09",
+      "display_name": "Distributor pin station 9",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 9."
+    },
+    {
+      "id": "distributor.retaining_bow.09",
+      "display_name": "Retaining bow 9",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.09",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.09",
+      "display_name": "Ejector flap 9",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.09",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.pin_station.10",
+      "display_name": "Distributor pin station 10",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station",
+      "movable": false,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-8",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-19",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "The pin station above pin holder 10."
+    },
+    {
+      "id": "distributor.retaining_bow.10",
+      "display_name": "Retaining bow 10",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.10",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 3 (the pivoting bow that holds the waiting pin). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
+    },
+    {
+      "id": "distributor.ejector_flap.10",
+      "display_name": "Ejector flap 10",
+      "subsystem": "distributor",
+      "parent_id": "distributor.pin_station.10",
+      "movable": true,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-15 Figure 1-10 item 1 (pushes a pin off the belts into the empty station). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
     },
     {
       "id": "distributor.pin_slider",
@@ -3841,7 +5357,271 @@
           "section": "Section 6: Error Code Description and Causes",
           "pdf_page": 12
         }
-      ]
+      ],
+      "notes": "Group of the 14 shovels elevator.shovel.01 to .14 (count: OSM 47-902735-000 p.1-10; Section 6 speaks only of 'the shovels', p.6-12)."
+    },
+    {
+      "id": "elevator.shovel.01",
+      "display_name": "Elevator pin shovel 1",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.02",
+      "display_name": "Elevator pin shovel 2",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.03",
+      "display_name": "Elevator pin shovel 3",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.04",
+      "display_name": "Elevator pin shovel 4",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.05",
+      "display_name": "Elevator pin shovel 5",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.06",
+      "display_name": "Elevator pin shovel 6",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.07",
+      "display_name": "Elevator pin shovel 7",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.08",
+      "display_name": "Elevator pin shovel 8",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.09",
+      "display_name": "Elevator pin shovel 9",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.10",
+      "display_name": "Elevator pin shovel 10",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.11",
+      "display_name": "Elevator pin shovel 11",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.12",
+      "display_name": "Elevator pin shovel 12",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.13",
+      "display_name": "Elevator pin shovel 13",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.shovel.14",
+      "display_name": "Elevator pin shovel 14",
+      "subsystem": "elevator",
+      "parent_id": "elevator.shovel",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-12",
+          "section": "Section 6: Error Code Description and Causes",
+          "pdf_page": 12
+        }
+      ],
+      "notes": "One of the shovels of p.6-12. The count of 14 and the chain path come from OSM 47-902735-000 p.1-10; the numbering is a gameplay_assumption."
+    },
+    {
+      "id": "elevator.chain",
+      "display_name": "Elevator chains",
+      "subsystem": "elevator",
+      "parent_id": "elevator.assembly",
+      "movable": true,
+      "kind": "linkage",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in OSM 47-902735-000 p.1-10 (two parallel chains carry the shovels) and parts catalog 47-902712-000 p.8A item 33 (5/8\" Chain w/Shovel Pins). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
     },
     {
       "id": "elevator.switch_ec",
@@ -3957,7 +5737,7 @@
       "id": "ball_return.ball_door_solenoid",
       "display_name": "Ball door solenoid",
       "subsystem": "ball_return",
-      "parent_id": "ball_return.ball_door",
+      "parent_id": "ball_accelerator.assembly",
       "movable": true,
       "kind": "solenoid",
       "status": "documented",
@@ -3968,7 +5748,8 @@
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 13
         }
-      ]
+      ],
+      "notes": "The locking unit is fixed to the ball accelerator frame, not to the door (OSM 47-902735-000 p.5-12 Figure 5-13)."
     },
     {
       "id": "ball_return.ball_cushion",
@@ -4045,6 +5826,17 @@
         }
       ],
       "notes": "BA is Nexgen Electronics only (p.6-12)."
+    },
+    {
+      "id": "ball_accelerator.box",
+      "display_name": "Ball Accelerator Box",
+      "subsystem": "ball_accelerator",
+      "parent_id": "ball_accelerator.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "TODO(UNVERIFIED)",
+      "doc_refs": [],
+      "notes": "Named in parts catalog 47-902712-000 p.4D/5D item 1 (the box the accelerator drive frame hangs in). That document is not in data/documentation, so this entry cites no page and stays TODO(UNVERIFIED) until Track 1 adds it."
     },
     {
       "id": "ball_accelerator.motor",

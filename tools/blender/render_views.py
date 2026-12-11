@@ -7,6 +7,14 @@
 It imports the GLB (what Godot will see), hides collision helpers, and renders orthographic
 Workbench views coloured by material. ``--focus`` frames a Blender-space box instead of the whole
 model. ``--section-x`` hides everything whose centre is at x < value, for an internal view.
+
+In motion, from a build's .blend (an imported GLB renames its actions): ``--blend`` opens the build
+output instead of a GLB, ``--play`` activates every action ending in ``__<verb>`` (as clash_check.py
+does) and ``--frame`` picks the frame to render. ``--only-prefix`` shows only the objects whose names
+start with one of the prefixes, to look at one part without its neighbours.
+
+    blender --background --python tools/blender/render_views.py -- --blend assets/blender/pinsetter.blend \
+        --play lower_to_set swing_to_set --frame 30 --out /tmp/views --views left,iso
 """
 
 from __future__ import annotations
@@ -39,7 +47,11 @@ VIEWS: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] 
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--glb", type=Path, required=True)
+    p.add_argument("--glb", type=Path)
+    p.add_argument("--blend", type=Path, help="open this build output instead of importing a GLB")
+    p.add_argument("--play", nargs="*", default=[], help="action verbs to pose (with --blend)")
+    p.add_argument("--frame", type=int, default=0, help="frame to render with --play (0 is the rest pose)")
+    p.add_argument("--only-prefix", default="", help="comma-separated name prefixes: show nothing else")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--views", default="front,rear,left,top,iso,iso_rear")
     p.add_argument("--focus", default="")
@@ -48,15 +60,30 @@ def main() -> None:
     p.add_argument("--size", default="1400x900")
     p.add_argument("--prefix", default="")
     a = p.parse_args(script_args())
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(a.glb.resolve()))
+    if (a.glb is None) == (a.blend is None):
+        raise SystemExit("give exactly one of --glb and --blend")
+    if a.play and a.blend is None:
+        raise SystemExit("--play needs --blend (imported GLBs rename their actions)")
+    if a.blend is not None:
+        bpy.ops.wm.open_mainfile(filepath=str(a.blend.resolve()))
+        if a.play:
+            from clash_check import activate
+            used = activate(a.play)
+            print(f"posing {len(used)} actions at frame {a.frame}: {', '.join(sorted(used))}")
+        bpy.context.scene.frame_set(a.frame)
+    else:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(a.glb.resolve()))
     hide = tuple(x for x in a.hide_prefix.split(",") if x)
+    only = tuple(x for x in a.only_prefix.split(",") if x)
     shown = []
     for obj in bpy.context.scene.objects:
         if obj.type != "MESH":
             continue
         name = obj.name
-        hidden = "__col" in name or bool(hide and name.startswith(hide))
+        hidden = "__col" in name or "colonly" in name or bool(hide and name.startswith(hide))
+        if only and not name.startswith(only):
+            hidden = True
         if not hidden and a.section_x is not None:
             centre = sum((obj.matrix_world @ Vector(c) for c in obj.bound_box), Vector()) / 8
             hidden = centre.x < a.section_x

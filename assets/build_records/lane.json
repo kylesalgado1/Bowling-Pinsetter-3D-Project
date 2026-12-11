@@ -298,11 +298,11 @@
       "bounds": {
         "min": [
           -0.78859,
-          17.91652,
+          17.14752,
           -0.4818
         ],
         "max": [
-          0.78859,
+          1.14,
           20.46589,
           0.5207
         ]
@@ -314,7 +314,7 @@
         "page": "42",
         "section": "Kickbacks items 1-3; Pit (p.43-45)"
       },
-      "note": "Kickbacks bound the pit, so they are part of lane.pit; the ball-return kickback has the ball door opening (OSM p.5-11). No back wall: the ball cushion and elevator close it. Floor at the GS pinsetter-area floor (17 in below the lane, Brunswick 10-095400-041 p.26-27)."
+      "note": "Kickbacks bound the pit, so they are part of lane.pit; the ball-return kickback has the ball door opening (OSM p.5-11) and the opening for the ball detector's photocell, the division kickback the pocket for its reflector (OSM p.3-32, p.5-3 Figure 5-1; sizes from tools/blender/pinsetter/ball_detector.py). No back wall: the ball cushion and elevator close it. Floor at the GS pinsetter-area floor (17 in below the lane, Brunswick 10-095400-041 p.26-27), also under the ball return channel outboard of the ball-return kickback (extent a gameplay_assumption)."
     },
     "lane.playing_surface": {
       "origin": [
@@ -409,9 +409,10 @@
     "lane.kickback_lead",
     "lane.pit_back_wall_offset",
     "lane.pit_to_cushion_min",
+    "pinsetter.photocell_above_capping",
+    "lane.capping_top_height",
     "lane.gs_pit_curtain_distance",
     "lane.capping_width",
-    "lane.capping_top_height",
     "lane.capping_thickness",
     "lane.masking_bottom_height",
     "lane.masking_top_height",
@@ -423,5 +424,7 @@
     "lane.ball_rack_length",
     "lane.ball_rack_height",
     "lane.ball_rack_front_from_foul_line"
-  ]
+  ],
+  "driven_materials": {},
+  "paths": {}
 }

@@ -34,7 +34,9 @@ MODULES: list[tuple[str, tuple[str, ...]]] = [
     ("tower", ("tower.",)),
     ("switch_cluster", ("switch_cluster.",)),
     ("sweep", ("sweep.",)),
-    ("distributor", ("distributor.",)),
+    # The pin release levers keep their table. ID but sit on the distributor pin stations (registry parent
+    # distributor.pin_station.NN), which exist only once the distributor is built.
+    ("distributor", ("distributor.", "table.pin_release_lever.")),
     ("shark", ("shark.",)),
     ("elevator", ("elevator.",)),
     ("ball_return", ("ball_return.", "ball_accelerator.")),
@@ -46,10 +48,15 @@ MODULES: list[tuple[str, tuple[str, ...]]] = [
 
 
 def owner_module(component_id: str) -> str:
+    """The module that builds ``component_id``: the one with the longest matching prefix."""
+    best: tuple[int, str] | None = None
     for name, prefixes in MODULES:
-        if any(component_id.startswith(p) for p in prefixes):
-            return name
-    raise KeyError(f"no pinsetter module owns {component_id}")
+        for p in prefixes:
+            if component_id.startswith(p) and (best is None or len(p) > best[0]):
+                best = (len(p), name)
+    if best is None:
+        raise KeyError(f"no pinsetter module owns {component_id}")
+    return best[1]
 
 
 def main() -> None:

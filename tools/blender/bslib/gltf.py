@@ -43,6 +43,32 @@ def read_glb(path: Path) -> dict[str, Any]:
     return gltf
 
 
+def read_glb_bin(path: Path) -> bytes:
+    """Return the binary chunk of a GLB (empty if it has none)."""
+    data = path.read_bytes()
+    json_length = struct.unpack_from("<I", data, 12)[0]
+    offset = 20 + json_length
+    if offset + 8 > len(data):
+        return b""
+    chunk_length, chunk_type = struct.unpack_from("<II", data, offset)
+    if chunk_type != CHUNK_BIN:
+        raise ValueError(f"{path}: second chunk is not BIN")
+    return data[offset + 8 : offset + 8 + chunk_length]
+
+
+def read_vec2_accessor(gltf: dict[str, Any], blob: bytes, accessor_index: int) -> list[tuple[float, float]]:
+    """A float VEC2 accessor (texture coordinates) of a GLB whose data is in its own BIN chunk."""
+    acc: dict[str, Any] = gltf["accessors"][accessor_index]
+    if acc.get("type") != "VEC2" or acc.get("componentType") != 5126 or "sparse" in acc:
+        raise ValueError(f"accessor {accessor_index} is not a plain float VEC2")
+    view: dict[str, Any] = gltf["bufferViews"][acc["bufferView"]]
+    if view.get("buffer", 0) != 0:
+        raise ValueError(f"accessor {accessor_index} is not in the GLB's own buffer")
+    stride = view.get("byteStride") or 8
+    start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    return [struct.unpack_from("<ff", blob, start + i * stride) for i in range(acc["count"])]
+
+
 def sha256_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

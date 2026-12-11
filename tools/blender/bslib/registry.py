@@ -6,7 +6,8 @@ import it from Blender's bundled Python and from the project venv alike.
 Naming rules come from docs/ASSET_CONTRACT.md section 3:
   * a component object is named exactly its component ID (``sweep.switch_sm``);
   * a helper object is ``<component_id>__<suffix>`` with suffix ``col-colonly``,
-    ``col-convcolonly``, ``mesh_NN`` or ``pivot``.
+    ``col-convcolonly``, ``mesh_NN``, ``pivot`` or ``mirror`` (and ``mirror_col-convcolonly`` /
+    ``mirror_col-colonly``, the collision shape of a ``mirror``).
 Non-registry assets (pins, balls, environment props) use prop names from
 ``assets/asset_manifest.json``. A prop name has no dot, so it can never be mistaken for a
 component ID.
@@ -32,8 +33,13 @@ PALETTE_PATH: Path = ASSETS_DIR / "materials" / "palette.json"
 
 COMPONENT_ID_RE: re.Pattern[str] = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*(\.[0-9]{2})?$")
 PROP_ID_RE: re.Pattern[str] = re.compile(r"^[a-z][a-z0-9_]*$")
-HELPER_SUFFIX_RE: re.Pattern[str] = re.compile(r"^(col-colonly|col-convcolonly|mesh_[0-9]{2}|pivot)$")
+HELPER_SUFFIX_RE: re.Pattern[str] = re.compile(
+    r"^(col-colonly|col-convcolonly|mesh_[0-9]{2}|pivot|mirror|mirror_col-colonly|mirror_col-convcolonly)$")
 COLLISION_SUFFIXES: frozenset[str] = frozenset({"col-colonly", "col-convcolonly"})
+# ``<id>__mirror`` is the second half of a part made of two mirrored halves that turn opposite ways on their own
+# hinges (ASSET_CONTRACT section 3). Its collision shape is its own child, so it moves with it.
+MIRROR_SUFFIX = "mirror"
+MIRROR_COLLISION_SUFFIXES: frozenset[str] = frozenset({"mirror_col-colonly", "mirror_col-convcolonly"})
 ANIMATION_NAME_RE: re.Pattern[str] = re.compile(r"^(?P<owner>[a-z][a-z0-9_.]*)__(?P<action>[a-z][a-z0-9_]*)$")
 # Godot's glTF importer reads these action-name suffixes as a loop hint and removes them
 # (verified: sweep.arms__sweep_cycle imported as sweep_arms__sweep).
@@ -61,6 +67,14 @@ class ParsedName:
     def is_pivot(self) -> bool:
         return self.suffix == "pivot"
 
+    @property
+    def is_mirror(self) -> bool:
+        return self.suffix == MIRROR_SUFFIX
+
+    @property
+    def is_mirror_collision(self) -> bool:
+        return self.suffix in MIRROR_COLLISION_SUFFIXES
+
 
 def parse_object_name(name: str) -> ParsedName:
     """Split ``owner__suffix``. Raises ValueError for a malformed helper name."""
@@ -68,7 +82,8 @@ def parse_object_name(name: str) -> ParsedName:
         return ParsedName(owner=name, suffix=None)
     owner, _, suffix = name.partition("__")
     if not HELPER_SUFFIX_RE.match(suffix):
-        raise ValueError(f"{name!r}: helper suffix {suffix!r} is not one of col-colonly, col-convcolonly, mesh_NN, pivot")
+        raise ValueError(f"{name!r}: helper suffix {suffix!r} is not one of col-colonly, col-convcolonly, mesh_NN, pivot, "
+                         "mirror, mirror_col-colonly, mirror_col-convcolonly")
     return ParsedName(owner=owner, suffix=suffix)
 
 

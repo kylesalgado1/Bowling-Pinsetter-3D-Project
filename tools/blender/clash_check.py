@@ -17,7 +17,8 @@ In motion, from a build's .blend (its actions keep their names): ``--play`` acti
 whose name ends in ``__<verb>`` for the listed verbs (all other actions are muted), samples every frame
 (or ``--frames``), and reports the pairs that do not intersect at rest, plus the pairs that touch at
 rest and overlap more than ``--grow`` times as much in motion. Actions play in groups, not as a
-machine cycle; loops and pigtails do not move.
+machine cycle; loops and pigtails do not move. ``--hold`` poses other verbs at their last frame first, for
+a group that runs after another has finished (``--hold lower_guard --play sweep_once``).
 
     blender --background --factory-startup --python tools/blender/clash_check.py -- \\
         --blend assets/blender/pinsetter.blend --glb assets/models/lane.glb \\
@@ -38,7 +39,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bslib import registry as reg  # noqa: E402
-from bslib.build import script_args  # noqa: E402
+from bslib.build import _action_fcurves, script_args  # noqa: E402
 from bslib.cli import run  # noqa: E402
 
 
@@ -107,11 +108,33 @@ def activate(verbs: list[str]) -> list[str]:
     return used
 
 
+def hold(verbs: list[str]) -> list[str]:
+    """Pose every object that has an action ending in ``__<verb>`` at that action's last frame and leave it there
+    (no active action), so another group can play from that state: ``--hold lower_guard --play sweep_once`` is the
+    sweep running after the board has dropped (OSM p.1-29), where ``--play sweep_once lower_guard`` starts both on
+    frame 1. An object that also has a played action keeps the played one. Returns the held actions' names."""
+    held: list[str] = []
+    for act in bpy.data.actions:
+        if not any(act.name.endswith(f"__{v}") for v in verbs):
+            continue
+        end = act.frame_range[1]
+        for obj in bpy.data.objects:
+            ad = obj.animation_data
+            if ad is None or ad.action is not None or not any(s.action == act for t in ad.nla_tracks for s in t.strips):
+                continue
+            for fc in _action_fcurves(act):
+                getattr(obj, fc.data_path)[fc.array_index] = fc.evaluate(end)
+            held.append(act.name)
+    return held
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--glb", type=Path, nargs="*", default=[])
     ap.add_argument("--blend", type=Path, help="open this build output first (needed for --play)")
     ap.add_argument("--play", nargs="*", default=[], help="action verbs to play (with --blend)")
+    ap.add_argument("--hold", nargs="*", default=[],
+                    help="action verbs posed at their last frame while --play runs (with --blend and --play)")
     ap.add_argument("--frames", default="", help="comma-separated frames to sample with --play (default: every frame)")
     ap.add_argument("--grow", type=float, default=1.5, help="report rest-touching pairs whose overlap grows by this factor")
     ap.add_argument("--top", type=int, default=80)
@@ -132,6 +155,11 @@ def main() -> int:
     used = activate(args.play) if args.play else []
     bpy.context.scene.frame_set(0)             # keys start at frame 1 with zero offset: frame 0 is the rest pose
     rest = clashes(meshes, parents, args.all_pairs)
+    if args.hold:                              # after the rest list, so pairs are still judged against the true rest
+        if not args.play:
+            raise SystemExit("--hold needs --play")
+        held = hold(args.hold)
+        print(f"holding {len(held)} actions at their last frame: {', '.join(sorted(held))}")
     if not args.play:
         hits = sorted(((n, a, b) for (a, b), n in rest.items()), reverse=True)
         print(f"{len(meshes)} meshes, {len(hits)} intersecting pairs at rest "

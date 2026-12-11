@@ -24,10 +24,12 @@ def role_of(name: str) -> str:
         return "invalid"
     if parsed.suffix is None:
         return "component" if reg.COMPONENT_ID_RE.match(parsed.owner) else "prop"
-    if parsed.is_collision:
+    if parsed.is_collision or parsed.is_mirror_collision:
         return "collision"
     if parsed.is_pivot:
         return "pivot"
+    if parsed.is_mirror:
+        return "mirror"
     return "mesh_part"
 
 

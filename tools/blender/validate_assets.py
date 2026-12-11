@@ -23,6 +23,10 @@ Checks (ASSET_CONTRACT section 9, plus the Track 2 rules in assets/README.md):
              every visual primitive has a material
   coverage   every registry component homed in this asset is present or deferred with a reason
   animation  names are ``<component_id>__<action>``, recorded with a source, and target their owner
+  driven     every material the build record lists under ``driven_materials`` (scrolling loops,
+             screens) is on the recorded node and nowhere else, with texture coordinates; a
+             scrolling loop has a repeating base-colour texture and its U spans the recorded
+             whole number of tiles; a screen's UVs fill 0 to 1; a ``scroll_*`` material is recorded
   export     no cameras, lights or Draco; the sidecar matches the GLB byte for byte (sha256)
 """
 
@@ -31,6 +35,7 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+from struct import error as struct_error
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -176,7 +181,12 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
         movable = (p.owner in registry and registry[p.owner].get("movable")) and p.suffix in (None, "pivot")
         if not movable and not is_identity_rotation(info.rotation):
             rep.err(f"{info.name}: static node has rotation {info.rotation}; apply rotation")
-        if p.suffix and p.suffix != "pivot":
+        if p.is_mirror:
+            pass  # a sibling of its owner with its own hinge origin; its rest rotation is checked just above
+        elif p.is_mirror_collision:
+            if any(abs(t) > 1e-6 for t in info.translation) or not is_identity_rotation(info.rotation):
+                rep.err(f"{info.name}: a mirror's collision shape must sit at the mirror's origin (identity local transform)")
+        elif p.suffix and p.suffix != "pivot":
             if any(abs(t) > 1e-6 for t in info.translation) or not is_identity_rotation(info.rotation):
                 rep.err(f"{info.name}: helper must sit at its owner's origin (identity local transform)")
 
@@ -206,11 +216,40 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
                     continue  # a fixture may contain a sub-tree without its registry ancestors
                 if actual != expected_parent:
                     rep.err(f"{info.name}: nearest component ancestor is {actual}, registry parent_id is {expected_parent}")
+        elif p.is_mirror or p.is_mirror_collision:
+            continue  # checked below, once every owner node is known
         else:
             parent = nodes[info.parent] if info.parent is not None else None
             parent_p = parsed.get(parent.index) if parent else None
             if parent_p is None or parent_p.owner != p.owner or parent_p.suffix is not None:
                 rep.err(f"{info.name}: a helper must be a direct child of its owner {p.owner}")
+
+    # A __mirror is the owner's twin: a sibling with its own hinge, never a child (it would inherit the owner's
+    # turn). Only a movable component can have one, and its collision shape is its own child.
+    mirror_nodes: dict[str, g.NodeInfo] = {}
+    for info in nodes.values():
+        p = parsed.get(info.index)
+        if p is None or not p.is_mirror:
+            continue
+        if p.owner in mirror_nodes:
+            rep.err(f"{info.name}: {p.owner} has more than one __mirror")
+        mirror_nodes[p.owner] = info
+        owner_info = owner_nodes.get(p.owner)
+        if owner_info is None:
+            rep.err(f"{info.name}: its owner {p.owner} is not in this GLB")
+        elif info.parent != owner_info.parent:
+            rep.err(f"{info.name}: a __mirror must be a sibling of its owner {p.owner} (same parent node)")
+        if not (p.owner in registry and registry[p.owner].get("movable")):
+            rep.err(f"{info.name}: only a movable component can have a __mirror")
+        if info.mesh is None:
+            rep.err(f"{info.name}: a __mirror must have a mesh")
+    for info in nodes.values():
+        p = parsed.get(info.index)
+        if p is None or not p.is_mirror_collision:
+            continue
+        parent_p = parsed.get(info.parent) if info.parent is not None else None
+        if parent_p is None or parent_p.owner != p.owner or not parent_p.is_mirror:
+            rep.err(f"{info.name}: a mirror's collision shape must be a direct child of {p.owner}__mirror")
 
     # -- meshes ---------------------------------------------------------------------------------
     mesh_owners: dict[int, set[str]] = {}
@@ -225,7 +264,7 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
         extents = [hi[i] - lo[i] for i in range(3)]
         if min(extents) < MIN_EXTENT:
             rep.err(f"{info.name}: mesh is flat (extents {tuple(round(e, 6) for e in extents)} m)")
-        if p.suffix in (None, ) or (p.suffix or "").startswith("mesh_"):
+        if p.suffix in (None, ) or (p.suffix or "").startswith("mesh_") or p.is_mirror:
             has_geometry.add(p.owner)
             box = g.world_bounds(gltf, info)
             if box:
@@ -259,7 +298,23 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
     for owner in col_children:
         if owner not in has_geometry:
             rep.err(f"{owner}: has a collision helper but no visual mesh")
-    rep.stats["collision_shapes"] = sum(len(v) for v in col_children.values())
+    mirror_cols: dict[str, list[str]] = {}
+    for info in nodes.values():
+        p = parsed.get(info.index)
+        if p is not None and p.is_mirror_collision:
+            mirror_cols.setdefault(p.owner, []).append(info.name)
+            if info.mesh is None:
+                rep.err(f"{info.name}: collision helper has no mesh")
+    for owner in sorted(set(mirror_nodes) | set(mirror_cols)):
+        cols = mirror_cols.get(owner, [])
+        if owner not in mirror_nodes:
+            rep.err(f"{owner}: has {cols} but no __mirror")
+        elif owner in non_collidable:
+            if cols:
+                rep.err(f"{owner}: listed as non_collidable but its mirror has {cols}")
+        elif len(cols) != 1:
+            rep.err(f"{owner}__mirror: needs exactly one __mirror_col-colonly or __mirror_col-convcolonly child, has {len(cols)}")
+    rep.stats["collision_shapes"] = sum(len(v) for v in col_children.values()) + sum(len(v) for v in mirror_cols.values())
 
     # -- descendants' boxes, for movable assemblies without their own mesh -----------------------
     def subtree_boxes(info: g.NodeInfo) -> list[tuple[g.Vec3, g.Vec3]]:
@@ -269,7 +324,7 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
             idx = stack.pop()
             n = nodes[idx]
             p = parsed.get(idx)
-            if n.mesh is not None and p is not None and not p.is_collision:
+            if n.mesh is not None and p is not None and not p.is_collision and not p.is_mirror_collision:
                 box = g.world_bounds(gltf, n)
                 if box:
                     out.append(box)
@@ -302,8 +357,32 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
         axis_world = g.normalize(g.mat4_dir(target.world, axis_expected))
         if sum(a * b for a, b in zip(axis_world, axis_expected)) < 0.9999:
             rep.err(f"{owner}: rotation axis now points {axis_world}, recorded {axis_expected}")
+        if abs(math.sqrt(sum(c * c for c in rec["axis_vector"])) - 1.0) > 1e-4:
+            rep.err(f"{owner}: axis_vector {rec['axis_vector']} is not a unit vector")
         if rec["motion"] not in ("rotary", "linear"):
             rep.err(f"{owner}: pivot motion {rec['motion']!r} is not rotary or linear")
+        if "path" in rec and rec["path"] not in records.get("paths", {}):
+            rep.err(f"{owner}: pivot refers to path {rec['path']!r}, which the build record does not have")
+        mirror = mirror_nodes.get(owner)
+        mirror_rec = rec.get("mirror")
+        if (mirror is None) != (mirror_rec is None):
+            rep.err(f"{owner}: a __mirror node and the pivot record's mirror entry must come together")
+        elif mirror is not None and mirror_rec is not None:
+            if mirror_rec.get("node") != mirror.name:
+                rep.err(f"{owner}: mirror entry names {mirror_rec.get('node')!r}, the node is {mirror.name}")
+            if not isinstance(mirror_rec.get("factor"), (int, float)) or mirror_rec["factor"] == 0:
+                rep.err(f"{owner}: mirror entry needs a non-zero factor")
+            m_origin = (mirror.world[0][3], mirror.world[1][3], mirror.world[2][3])
+            m_expected = g.blender_to_gltf(tuple(mirror_rec["origin"]))  # type: ignore[arg-type]
+            if math.dist(m_origin, m_expected) > POS_TOL:
+                rep.err(f"{owner}: exported mirror hinge {tuple(round(c, 4) for c in m_origin)} is not the recorded "
+                        f"{tuple(round(c, 4) for c in m_expected)} (glTF axes)")
+            m_box = union(subtree_boxes(mirror))
+            if m_box is not None:
+                m_size = max(m_box[1][i] - m_box[0][i] for i in range(3))
+                m_lo, m_hi = expand(m_box[0], m_box[1], max(0.03, 0.05 * m_size))
+                if not inside(m_origin, m_lo, m_hi):
+                    rep.err(f"{owner}: mirror hinge {tuple(round(c, 3) for c in m_origin)} is away from the mirror's geometry")
         travel = rec.get("travel", {})
         if not (isinstance(travel.get("min"), (int, float)) and isinstance(travel.get("max"), (int, float))
                 and travel["min"] <= travel["max"] and travel.get("unit") in ("deg", "m")):
@@ -312,6 +391,10 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
             rep.err(f"{owner}: pivot has no motion source (citation or gameplay_assumption)")
         # Independent check: the joint must be on or next to the part it moves.
         boxes = subtree_boxes(info)
+        if not boxes:  # a group ID: its members carry the geometry, wherever the registry parents them
+            for member in records.get("objects", {}).get(owner, {}).get("group_of", []):
+                if member in owner_nodes:
+                    boxes.extend(subtree_boxes(owner_nodes[member]))
         box = union(boxes)
         if box is None:
             rep.err(f"{owner}: movable component has no geometry to check its pivot against")
@@ -323,9 +406,27 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
     rep.stats["pivots_checked"] = sum(1 for o in owner_nodes if o in registry and registry[o].get("movable"))
 
     # -- records vs GLB -------------------------------------------------------------------------
-    for owner in records.get("objects", {}):
+    for owner, obj_rec in records.get("objects", {}).items():
         if owner not in owner_nodes:
             rep.err(f"{owner}: in the build record but not in the GLB (rebuild, or re-export after editing)")
+        for key in ("group_of", "alias_of"):
+            members = obj_rec.get(key)
+            if members is None:
+                continue
+            if not members:
+                rep.err(f"{owner}: {key} is empty")
+            if key == "alias_of" and owner in has_geometry:
+                rep.err(f"{owner}: an alias has no part of its own; it must be an empty")
+            for member in members:
+                if member not in registry:
+                    rep.err(f"{owner}: {key} member {member} is not in data/components/components.json")
+                elif member not in owner_nodes:
+                    rep.err(f"{owner}: {key} member {member} is not modelled in this GLB")
+    for name, path_rec in records.get("paths", {}).items():
+        if not isinstance(path_rec.get("length_m"), (int, float)) or path_rec["length_m"] <= 0:
+            rep.err(f"path {name}: needs a positive length_m")
+        if not path_rec.get("source"):
+            rep.err(f"path {name}: needs a source (citation or gameplay_assumption)")
 
     # -- coverage -------------------------------------------------------------------------------
     if not fixture:
@@ -371,6 +472,9 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
             rep.err(f"animation {name}: recorded but not exported")
     rep.stats["animations"] = len(exported_names)
 
+    # -- driven materials -----------------------------------------------------------------------
+    check_driven_materials(rep, gltf, glb, records, by_name)
+
     # -- sidecar --------------------------------------------------------------------------------
     side_path = sc.sidecar_path_for(glb)
     if not side_path.exists():
@@ -383,6 +487,87 @@ def validate(asset: str, glb: Path, records_path: Path, *, fixture: bool, manife
         elif current != expected:
             rep.err(f"{side_path.name} does not match the GLB; re-export")
     return rep
+
+
+UV_TOL = 1e-3
+WRAP_REPEAT = 10497  # glTF sampler wrap mode; also the default when a sampler does not name one
+
+
+def check_driven_materials(rep: Report, gltf: dict[str, Any], glb: Path, records: dict[str, Any],
+                           by_name: dict[str, g.NodeInfo]) -> None:
+    """Materials Track 3 drives at run time: the GLB must carry what the build record promises."""
+    driven: dict[str, dict[str, Any]] = records.get("driven_materials", {})
+    materials: list[dict[str, Any]] = gltf.get("materials", [])
+    index_of = {m.get("name", ""): i for i, m in enumerate(materials)}
+    for name in sorted(index_of):
+        if name.startswith("scroll_") and name not in driven:
+            rep.err(f"material {name}: a scroll material with no driven_materials record")
+    if not driven:
+        return
+    blob = g.read_glb_bin(glb)
+    users: dict[int, set[str]] = {}
+    for info in by_name.values():
+        if info.mesh is None:
+            continue
+        for prim in gltf["meshes"][info.mesh]["primitives"]:
+            if "material" in prim:
+                users.setdefault(prim["material"], set()).add(info.name)
+    for name, rec in sorted(driven.items()):
+        node = by_name.get(rec.get("node", ""))
+        if name not in index_of:
+            rep.err(f"driven material {name}: recorded but not in the GLB")
+            continue
+        if node is None or node.mesh is None:
+            rep.err(f"driven material {name}: node {rec.get('node')!r} is not a mesh node of this GLB")
+            continue
+        mat_index = index_of[name]
+        others = sorted(users.get(mat_index, set()) - {node.name})
+        if others:
+            rep.err(f"driven material {name}: also used by {others}; one node per driven material")
+        prims = [p for p in gltf["meshes"][node.mesh]["primitives"] if p.get("material") == mat_index]
+        if not prims:
+            rep.err(f"driven material {name}: {node.name} does not use it")
+            continue
+        uvs: list[tuple[float, float]] = []
+        for prim in prims:
+            if "TEXCOORD_0" not in prim["attributes"]:
+                rep.err(f"driven material {name}: {node.name} has no texture coordinates")
+                continue
+            try:
+                uvs.extend(g.read_vec2_accessor(gltf, blob, prim["attributes"]["TEXCOORD_0"]))
+            except (ValueError, struct_error) as exc:
+                rep.err(f"driven material {name}: {exc}")
+        if not uvs:
+            continue
+        u_lo, u_hi = min(u for u, _ in uvs), max(u for u, _ in uvs)
+        v_lo, v_hi = min(v for _, v in uvs), max(v for _, v in uvs)
+        kind = rec.get("kind")
+        if kind == "scroll_loop":
+            tex = materials[mat_index].get("pbrMetallicRoughness", {}).get("baseColorTexture")
+            if tex is None:
+                rep.err(f"driven material {name}: a scrolling loop needs a base-colour texture")
+            else:
+                texture = gltf["textures"][tex["index"]]
+                sampler = gltf.get("samplers", [{}])[texture["sampler"]] if "sampler" in texture else {}
+                if sampler.get("wrapS", WRAP_REPEAT) != WRAP_REPEAT:
+                    rep.err(f"driven material {name}: its texture must repeat along U")
+            tiles = rec.get("tiles")
+            if not isinstance(tiles, int) or tiles < 1:
+                rep.err(f"driven material {name}: recorded tiles must be a whole number")
+            elif abs(u_lo) > UV_TOL or abs(u_hi - tiles) > UV_TOL:
+                rep.err(f"driven material {name}: U spans {u_lo:.3f}..{u_hi:.3f}, recorded tiles {tiles}")
+            length = rec.get("loop_length_m") or 0.0
+            if length <= 0 or abs(rec.get("u_per_metre", 0.0) * length - (tiles or 0)) > 1e-2:
+                rep.err(f"driven material {name}: u_per_metre does not match tiles / loop_length_m")
+            if not rec.get("travel") or not rec.get("travel_source"):
+                rep.err(f"driven material {name}: travel direction needs a source (a citation or gameplay_assumption)")
+        elif kind == "screen":
+            if min(u_lo, v_lo) < -UV_TOL or max(u_hi, v_hi) > 1 + UV_TOL or u_hi - u_lo < 0.9 or v_hi - v_lo < 0.9:
+                rep.err(f"driven material {name}: a screen's UVs must fill 0..1 "
+                        f"(U {u_lo:.3f}..{u_hi:.3f}, V {v_lo:.3f}..{v_hi:.3f})")
+        else:
+            rep.err(f"driven material {name}: unknown kind {kind!r}")
+    rep.stats["driven_materials"] = len(driven)
 
 
 def main() -> int:

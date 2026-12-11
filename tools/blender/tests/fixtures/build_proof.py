@@ -9,7 +9,10 @@ Builds OUT_DIR/proof.blend and OUT_DIR/build_records/proof.json with:
     and one action, ``table.switch_a_actuator__press``;
   * ``table.pin_release_lever.01``: a movable part whose origin is not its hinge, so its axis is
     marked with a ``__pivot`` empty;
-  * ``table.switch_st``: a concave static part with a trimesh (``__col-colonly``) helper.
+  * ``table.switch_st``: a concave static part with a trimesh (``__col-colonly``) helper;
+  * ``table.spotting_tongs``: a group ID (an empty with ``group_of``) whose member
+    ``table.spotting_tong.01`` is one tong arm with a ``__mirror`` twin on its own hinge, which has its
+    own ``__mirror_col-convcolonly`` collision shape.
 The motion and sizes are fixture values (gameplay_assumption), not manual facts. Nothing here
 is written into assets/.
 """
@@ -44,6 +47,15 @@ def main() -> None:
     b.pivot(rel, Pivot("rotary", "X", 0.0, 20.0, "deg", "down", FIXTURE_SOURCE, "fixture: axis at one end"))
     st = b.part("table.switch_st", Geo().box((0.04, 0.03, 0.02)).box((0.01, 0.03, 0.04), (0.015, 0.0, 0.03)),
                 (0.7, 1.0, 0.8), None, "switch_body", collision="trimesh", local=True)
+    tongs = b.empty("table.spotting_tongs", (0.9, 1.0, 0.8), None, group_of=["table.spotting_tong.01"])
+    b.pivot(tongs, Pivot("rotary", "Z", 0.0, 20.0, "deg", "open", FIXTURE_SOURCE, "fixture: stands for its members"))
+    # World coordinates: arm A hinged at x 0.88, arm B (the mirror) at x 0.92, both reaching toward +Y.
+    arm = b.part("table.spotting_tong.01", Geo().box((0.01, 0.10, 0.01), (0.88, 1.05, 0.8)), (0.88, 1.0, 0.8), tongs,
+                 "machined_steel", collision="convex")
+    b.mirror_part(arm, Geo().box((0.01, 0.10, 0.01), (0.92, 1.05, 0.8)), (0.92, 1.0, 0.8), "machined_steel",
+                  note="fixture")
+    b.pivot(arm, Pivot("rotary", "Z", 0.0, 20.0, "deg", "open", FIXTURE_SOURCE, "fixture: closes toward the mirror",
+                       extra={"driven_by": "fixture"}))
     b.finish()
 
 

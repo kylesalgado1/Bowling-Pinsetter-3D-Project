@@ -2,7 +2,9 @@
   "schema_version": 1,
   "notes": [
     "Blockout materials (Principled BSDF base colour, metallic, roughness). They make parts readable, not photoreal. All values are gameplay_assumption; refine by hand in Blender.",
-    "base_color is linear RGBA, as Blender stores it."
+    "base_color is linear RGBA, as Blender stores it.",
+    "scroll_* materials are for circulating loops (belts, chains, the transport band). Each has a small repeating base-colour texture (pattern, accent_color) exported in the GLB; the loop's UVs run along its travel (U) so Godot scrolls it by moving the material's UV offset. One material per loop, so each can be driven on its own. Which node carries which, the loop length and the U scale are in assets/build_records/<asset>.json under driven_materials and in assets/README.md.",
+    "nexgen_lcd is the Nexgen diagnostic display's screen: its face has UVs 0-1 (U to the right, V up, as read), so Godot can put a texture or a viewport on it. label_light and label_dark are raised lettering."
   ],
   "materials": {
     "lane_maple": {
@@ -594,6 +596,240 @@
       ],
       "metallic": 0.0,
       "roughness": 0.6
+    },
+    "scroll_distributor_belt": {
+      "base_color": [
+        0.05,
+        0.38,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.55,
+        0.75,
+        0.35,
+        1.0
+      ]
+    },
+    "scroll_distributor_transport_drive": {
+      "base_color": [
+        0.05,
+        0.38,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.55,
+        0.75,
+        0.35,
+        1.0
+      ]
+    },
+    "scroll_shark_belts": {
+      "base_color": [
+        0.05,
+        0.38,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.55,
+        0.75,
+        0.35,
+        1.0
+      ]
+    },
+    "scroll_distributor_motor_belt": {
+      "base_color": [
+        0.06,
+        0.06,
+        0.07,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.32,
+        0.32,
+        0.34,
+        1.0
+      ]
+    },
+    "scroll_distributor_v_belts": {
+      "base_color": [
+        0.06,
+        0.06,
+        0.07,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.32,
+        0.32,
+        0.34,
+        1.0
+      ]
+    },
+    "scroll_sweep_drive_belt": {
+      "base_color": [
+        0.06,
+        0.06,
+        0.07,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.32,
+        0.32,
+        0.34,
+        1.0
+      ]
+    },
+    "scroll_table_drive_belt": {
+      "base_color": [
+        0.06,
+        0.06,
+        0.07,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.32,
+        0.32,
+        0.34,
+        1.0
+      ]
+    },
+    "scroll_transport_band_drive_belt": {
+      "base_color": [
+        0.06,
+        0.06,
+        0.07,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "round_belt",
+      "accent_color": [
+        0.32,
+        0.32,
+        0.34,
+        1.0
+      ]
+    },
+    "scroll_transport_band": {
+      "base_color": [
+        0.07,
+        0.07,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "pattern": "band",
+      "accent_color": [
+        0.16,
+        0.16,
+        0.18,
+        1.0
+      ]
+    },
+    "scroll_accelerator_flat_belt": {
+      "base_color": [
+        0.08,
+        0.08,
+        0.09,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "pattern": "flat_belt",
+      "accent_color": [
+        0.3,
+        0.3,
+        0.32,
+        1.0
+      ]
+    },
+    "scroll_elevator_chains": {
+      "base_color": [
+        0.55,
+        0.56,
+        0.58,
+        1.0
+      ],
+      "metallic": 0.9,
+      "roughness": 0.4,
+      "pattern": "roller_chain",
+      "accent_color": [
+        0.18,
+        0.18,
+        0.2,
+        1.0
+      ]
+    },
+    "scroll_sweep_drive_chain": {
+      "base_color": [
+        0.55,
+        0.56,
+        0.58,
+        1.0
+      ],
+      "metallic": 0.9,
+      "roughness": 0.4,
+      "pattern": "roller_chain",
+      "accent_color": [
+        0.18,
+        0.18,
+        0.2,
+        1.0
+      ]
+    },
+    "nexgen_lcd": {
+      "base_color": [
+        0.05,
+        0.25,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.15
+    },
+    "label_light": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.88,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "label_dark": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
     }
   }
 }

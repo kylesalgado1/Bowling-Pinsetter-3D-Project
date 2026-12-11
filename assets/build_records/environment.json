@@ -507,5 +507,7 @@
     "lane.ball_rack_length",
     "pin.height",
     "pin.max_diameter"
-  ]
+  ],
+  "driven_materials": {},
+  "paths": {}
 }

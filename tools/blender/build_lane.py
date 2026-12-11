@@ -60,6 +60,27 @@ def flat_gutter(x_in: float, x_out: float, y0: float, y_rear: float, y1: float, 
     return geo
 
 
+def kickback(geo: Geo, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float,
+             openings: list[tuple[float, float, float, float, tuple[float, float] | None]]) -> None:
+    """A kickback panel from boxes, with rectangular openings (ya, yb, za, zb, keep).
+
+    ``keep`` is None for an opening right through the panel, or the (xa, xb) part of the panel's
+    thickness that stays solid behind a blind pocket. Openings must not overlap along y."""
+    y = y0
+    for ya, yb, za, zb, keep in sorted(openings):
+        if not (y <= ya < yb <= y1 and z0 < za < zb < z1):
+            raise ValueError(f"kickback opening {(ya, yb, za, zb)} is outside the panel or overlaps another")
+        if ya - y > 1e-6:
+            geo.box_between((x0, y, z0), (x1, ya, z1))   # solid panel up to the opening
+        geo.box_between((x0, ya, z0), (x1, yb, za))      # below the opening
+        geo.box_between((x0, ya, zb), (x1, yb, z1))      # above it
+        if keep is not None:
+            geo.box_between((keep[0], ya, za), (keep[1], yb, zb))  # the pocket's back wall
+        y = yb
+    if y1 - y > 1e-6:
+        geo.box_between((x0, y, z0), (x1, y1, z1))
+
+
 def main() -> None:
     b = AssetBuilder("lane")
     f = lane_frame()
@@ -164,30 +185,37 @@ def main() -> None:
     back = f.pit_edge_y + b.dim("lane.pit_back_wall_offset")
     b.dim("lane.pit_to_cushion_min")
     pit = Geo()
-    # The ball door opening in the ball-return (+X) kickback: the door disc of ball_return.ball_door
-    # (tools/blender/pinsetter/ball_return.py), centred at the layout's ball door y, on the band.
+    # Openings in the kickbacks, all placed from the pinsetter layout:
+    # * the ball door opening in the ball-return (+X) kickback: the door disc of ball_return.ball_door
+    #   (tools/blender/pinsetter/ball_return.py), centred at the layout's ball door y, on the band;
+    # * the ball detector's photocell, right through the ball-return kickback, and its reflector, in a
+    #   pocket on the lane side of the division (-X) kickback (tools/blender/pinsetter/ball_detector.py,
+    #   Layout.photocell_y / photocell_z; OSM p.3-32 and p.5-3 Figure 5-1).
+    from pinsetter.ball_detector import kickback_openings
     from pinsetter.ball_return import DOOR_R, DOOR_FLAT, DOOR_Z_ABOVE_BAND
     from pinsetter.layout import Layout
     PL = Layout.from_dimensions(b._dimensions)
-    door_y0, door_y1 = PL.ball_door_y - DOOR_R - 0.01, PL.ball_door_y + DOOR_R + 0.01
     door_zc = PL.band_z + DOOR_Z_ABOVE_BAND
-    door_z0, door_z1 = door_zc - DOOR_FLAT - 0.01, door_zc + DOOR_R + 0.01
-    for side in (-1.0, 1.0):
-        xa, xb = side * kb, side * (kb + kb_t)
-        x0, x1 = min(xa, xb), max(xa, xb)
-        y0 = f.headpin_y - kb_lead
-        if side < 0:
-            pit.box_between((x0, y0, floor), (x1, back, kb_h))
-            continue
-        pit.box_between((x0, y0, floor), (x1, door_y0, kb_h))          # ahead of the ball door
-        pit.box_between((x0, door_y1, floor), (x1, back, kb_h))        # behind it
-        pit.box_between((x0, door_y0, floor), (x1, door_y1, door_z0))  # below the opening
-        pit.box_between((x0, door_y0, door_z1), (x1, door_y1, kb_h))   # above it
+    door = (PL.ball_door_y - DOOR_R - 0.01, PL.ball_door_y + DOOR_R + 0.01, door_zc - DOOR_FLAT - 0.01, door_zc + DOOR_R + 0.01)
+    det = kickback_openings(PL, kb_t)
+    for key in ("pinsetter.photocell_above_capping", "lane.capping_top_height"):
+        b.use_dimension(key)
+    y0 = f.headpin_y - kb_lead
+    # division kickback: its lane-side face is x = -kb; the pocket leaves the outer part of the panel solid
+    kickback(pit, -kb - kb_t, -kb, y0, back, floor, kb_h, [(*det.reflector, (-kb - kb_t, -kb - det.reflector_depth))])
+    # ball-return kickback: both openings go right through
+    kickback(pit, kb, kb + kb_t, y0, back, floor, kb_h, [(*det.photocell, None), (*door, None)])
     pit.box_between((-kb, f.pit_edge_y + tail, floor - 0.05), (kb, back, floor))  # pit floor slab
+    # the same floor outboard of the ball-return kickback, under the ball return channel: the ball accelerator box, the
+    # bottom accelerator plate's feet and the transition track's stands stand on it (tools/blender/pinsetter/
+    # ball_return.py), from the transition track's front end to the pit's back and to just past the box's outer
+    # flange (x 1.13). Its height is the pinsetter-area floor's (17 in below the lane, 10-095400-041 p.26-27); that
+    # it reaches under the ball return, and how far, is a gameplay_assumption.
+    pit.box_between((kb + kb_t, PL.transition_y - 0.05, floor - 0.05), (PL.accel_x + 0.24, back, floor))
     pit.box_between((-kb, f.pit_edge_y + tail, floor), (kb, f.pit_edge_y + tail + 0.02, -0.20))  # pit front face under the tail plank
     pit_obj = b.part("lane.pit", pit, (0.0, f.pit_edge_y, floor), root, "kickback_panel", collision="trimesh",
                      source=cite("42", "Kickbacks items 1-3; Pit (p.43-45)"),
-                     note="Kickbacks bound the pit, so they are part of lane.pit; the ball-return kickback has the ball door opening (OSM p.5-11). No back wall: the ball cushion and elevator close it. Floor at the GS pinsetter-area floor (17 in below the lane, Brunswick 10-095400-041 p.26-27).")
+                     note="Kickbacks bound the pit, so they are part of lane.pit; the ball-return kickback has the ball door opening (OSM p.5-11) and the opening for the ball detector's photocell, the division kickback the pocket for its reflector (OSM p.3-32, p.5-3 Figure 5-1; sizes from tools/blender/pinsetter/ball_detector.py). No back wall: the ball cushion and elevator close it. Floor at the GS pinsetter-area floor (17 in below the lane, Brunswick 10-095400-041 p.26-27), also under the ball return channel outboard of the ball-return kickback (extent a gameplay_assumption).")
     curtain_y = f.pit_edge_y + b.dim("lane.gs_pit_curtain_distance")
     curtain = Geo().box_between((-kb + 0.01, curtain_y, 0.10), (kb - 0.01, curtain_y + 0.012, kb_h))
     b.extra_mesh(pit_obj, 1, curtain, "pit_curtain")

@@ -193,6 +193,18 @@ def cable_geo(points: Sequence[Vec], radius: float = 0.004) -> Geo:
     return Geo().polyline_tube(points, radius, segments=8)
 
 
-def pivot(motion: str, axis: str, lo: float, hi: float, unit: str, rest: str, source: Any, note: str = "") -> Pivot:
+# Scroll pattern tile length along a loop, metres per U unit before rounding to a whole number of tiles per
+# loop (bslib Geo.tiles_for). The patterns are generic markers that make travel visible, not Brunswick artwork:
+# gameplay_assumption. The roller_chain pattern is two links per tile: 1/2 inch links where the pitch is not
+# printed (the sweep's 50 Link Chain, PARTS p.26G), 5/8 inch links for the elevator ('5/8" Chain w/Shovel Pins',
+# PARTS p.8A item 33).
+SCROLL_PITCH: dict[str, float] = {"round_belt": 0.10, "flat_belt": 0.15, "band": 0.10, "roller_chain": 0.0254,
+                                  "elevator_chain": 2 * 0.015875}
+
+
+def pivot(motion: str, axis: Any, lo: float, hi: float, unit: str, rest: str, source: Any, note: str = "",
+          **extra: Any) -> Pivot:
+    """``axis`` is "X", "-Z" ... or a direction vector for a shaft on no world axis. ``extra`` keys go into the pivot
+    record as they are (``path=...``, ``driven_by=...``): see bslib.build.Pivot.extra."""
     return Pivot(motion=motion, axis=axis, travel_min=lo, travel_max=hi, unit=unit, rest=rest,
-                 motion_source=source, note=note)
+                 motion_source=source, note=note, extra=dict(extra))

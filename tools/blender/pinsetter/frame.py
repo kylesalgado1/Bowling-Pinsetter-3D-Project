@@ -52,7 +52,7 @@ def build(ctx: Ctx) -> None:
     # left-hand guide tower (the right one is tower.assembly): two posts from the table top to the frame top
     tx, ty = -L.tower_x, L.tower_y
     for dy in (-0.06, 0.06):
-        tube(g, (tx, ty + dy, L.table_top_home_z - 0.05), (tx, ty + dy, z1), 0.03)
+        tube(g, (tx, ty + dy, L.table_top_home_z + 0.005), (tx, ty + dy, z1), 0.03)
     tube(g, (tx, ty - 0.06, z1 - 0.015), (-xc, ty - 0.06, z1 - 0.015), 0.03)
     # wagon guide rails, one inside each side frame (OSM Fig 4-3), from the front frame back past the deck
     for sx in (-1.0, 1.0):

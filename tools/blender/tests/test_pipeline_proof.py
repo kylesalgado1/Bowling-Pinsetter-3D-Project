@@ -104,7 +104,54 @@ class PipelineProofTest(unittest.TestCase):
         self.assertEqual(paths["table.switch_a/table.switch_a__col-convcolonly"]["godot_path"],
                          "table_switch_a/table_switch_a__col")
 
+    def test_mirror_and_group_are_recorded(self) -> None:
+        rec = reg.load_json(self.records / "proof.json")
+        self.assertEqual(rec["objects"]["table.spotting_tongs"]["group_of"], ["table.spotting_tong.01"])
+        piv = rec["pivots"]["table.spotting_tong.01"]
+        self.assertEqual(piv["driven_by"], "fixture")
+        self.assertEqual(piv["mirror"]["node"], "table.spotting_tong.01__mirror")
+        self.assertEqual(piv["mirror"]["factor"], -1.0)
+        self.assertEqual(piv["mirror"]["origin"], [0.92, 1.0, 0.8])
+        paths = {n["path"]: n for n in reg.load_json(sc.sidecar_path_for(self.glb))["nodes"]}
+        mirror = paths["table.spotting_tongs/table.spotting_tong.01__mirror"]
+        self.assertEqual((mirror["role"], mirror["component_id"]), ("mirror", "table.spotting_tong.01"))
+        col = paths["table.spotting_tongs/table.spotting_tong.01__mirror/table.spotting_tong.01__mirror_col-convcolonly"]
+        self.assertEqual(col["role"], "collision")
+        self.assertEqual(col["godot_path"], "table_spotting_tongs/table_spotting_tong_01__mirror/table_spotting_tong_01__mirror_col")
+
     # -- every rule catches its failure ---------------------------------------------------------
+    def test_mirror_under_its_owner_fails(self) -> None:
+        def reparent(j: dict[str, Any]) -> None:
+            names = [n["name"] for n in j["nodes"]]
+            mirror = names.index("table.spotting_tong.01__mirror")
+            self.node(j, "table.spotting_tongs")["children"].remove(mirror)
+            self.node(j, "table.spotting_tong.01").setdefault("children", []).append(mirror)
+        self.assert_error(self.mutated(reparent), "must be a sibling of its owner")
+
+    def test_moved_mirror_hinge_fails(self) -> None:
+        def move(j: dict[str, Any]) -> None:
+            self.node(j, "table.spotting_tong.01__mirror")["translation"][0] += 0.01
+        self.assert_error(self.mutated(move), "mirror hinge")
+
+    def test_rotated_mirror_fails(self) -> None:
+        glb = self.mutated(lambda j: self.node(j, "table.spotting_tong.01__mirror").__setitem__(
+            "rotation", [0.0, 0.3826834, 0.0, 0.9238795]))
+        self.assert_error(glb, "static node has rotation")
+
+    def test_mirror_without_collision_fails(self) -> None:
+        def drop(j: dict[str, Any]) -> None:
+            mirror = self.node(j, "table.spotting_tong.01__mirror")
+            mirror["children"] = []
+            self.node(j, "table.spotting_tong.01__mirror_col-convcolonly")["name"] = "orphan"
+        self.assert_error(self.mutated(drop), "needs exactly one __mirror_col")
+
+    def test_missing_group_member_fails(self) -> None:
+        def drop(j: dict[str, Any]) -> None:
+            names = [n["name"] for n in j["nodes"]]
+            self.node(j, "table.spotting_tongs")["children"].remove(names.index("table.spotting_tong.01"))
+            self.node(j, "table.spotting_tong.01")["name"] = "orphan"
+        self.assert_error(self.mutated(drop), "group_of member table.spotting_tong.01 is not modelled")
+
     def test_unapplied_scale_fails(self) -> None:
         glb = self.mutated(lambda j: self.node(j, "table.switch_a").__setitem__("scale", [2.0, 1.0, 1.0]))
         self.assert_error(glb, "is not applied")

@@ -11,6 +11,7 @@ and size, every moving part's pivot, axis and travel, and every animation with i
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,9 @@ from pinsetter import layout as pslayout  # noqa: E402
 
 OUT = reg.ASSETS_DIR / "DIMENSIONS.md"
 ASSUMPTION = "gameplay_assumption"
+# The keys every pivot record has (bslib.build.AssetBuilder.pivot); anything else is driving data for Track 3.
+PIVOT_KEYS = frozenset({"motion", "origin", "via_pivot_empty", "axis", "axis_vector", "travel", "rest", "motion_source",
+                        "geometry_source", "note"})
 
 
 def fmt_source(src: Any, sources: dict[str, Any]) -> str:
@@ -120,6 +124,16 @@ def render() -> str:
         lines += ["", f"## {asset} (`{spec['glb']}`)", ""]
         if spec["blend"] not in seen_blends:
             seen_blends.append(spec["blend"])
+        mirrors = sum(1 for p in rec.get("pivots", {}).values() if "mirror" in p)
+        counts = [f"{len(rec['objects'])} objects (components and props)", f"{len(rec.get('pivots', {}))} pivots",
+                  f"{len(rec.get('animations', {}))} animations", f"{len(rec.get('deferred', {}))} deferred"]
+        if mirrors:
+            counts.append(f"{mirrors} `__mirror` twins")
+        if rec.get("paths"):
+            counts.append(f"{len(rec['paths'])} paths")
+        if rec.get("driven_materials"):
+            counts.append(f"{len(rec['driven_materials'])} driven materials")
+        lines += ["Counts: " + ", ".join(counts) + ".", ""]
         used = rec.get("dimensions_used", [])
         if used:
             lines.append("Input dimensions used: " + ", ".join(f"`{k}`" for k in used) + ".")
@@ -132,9 +146,13 @@ def render() -> str:
                 size = fmt_vec([hi[i] - lo[i] for i in range(3)])
             else:
                 size = "(empty)"
+            note = o.get("note", "")
+            for key, label in (("group_of", "Group of"), ("alias_of", "Alias of")):
+                if o.get(key):
+                    note = (note + " " if note else "") + f"{label}: " + ", ".join(f"`{m}`" for m in o[key]) + "."
             lines.append(f"| `{name}` | {fmt_vec(o['origin'])} | {size} | {cell(o.get('parent') or '—')} | "
                          f"{o.get('collision') or '—'} | {cell(fmt_source(o.get('source'), sources))} | "
-                         f"{cell(o.get('note', ''))} |")
+                         f"{cell(note)} |")
         if rec.get("pivots"):
             lines += ["", "### Pivots of moving parts", "",
                       "| Component | Motion | Axis (+ direction) | Pivot origin | Travel | Rest | Motion source | Geometry source | Note |",
@@ -142,10 +160,28 @@ def render() -> str:
             for cid, p in rec["pivots"].items():
                 t = p["travel"]
                 where = "`__pivot` empty" if p.get("via_pivot_empty") else "object origin"
-                lines.append(f"| `{cid}` | {p['motion']} | {p['axis']} | {fmt_vec(p['origin'])} ({where}) | "
+                axis = p["axis"] if p["axis"] != "vector" else "vector " + fmt_vec(p["axis_vector"])
+                note = p.get("note", "")
+                # Whatever a builder added for Track 3 beyond the standard keys (Pivot.extra, mirror).
+                extras = {k: v for k, v in p.items() if k not in PIVOT_KEYS}
+                if "mirror" in extras:
+                    m = extras.pop("mirror")
+                    note += (f" Mirror: `{m['node']}` on its own hinge at {fmt_vec(m['origin'])}, turned by "
+                             f"{m['factor']:g} times this part's angle about the same axis.")
+                if extras:
+                    note += " Driving data: " + "; ".join(f"{k} = {json.dumps(v)}" for k, v in sorted(extras.items())) + "."
+                lines.append(f"| `{cid}` | {p['motion']} | {axis} | {fmt_vec(p['origin'])} ({where}) | "
                              f"{t['min']:g} to {t['max']:g} {t['unit']} | {cell(p['rest'])} | "
                              f"{cell(fmt_source(p['motion_source'], sources))} | {cell(p['geometry_source'])} | "
-                             f"{cell(p.get('note', ''))} |")
+                             f"{cell(note.strip())} |")
+        if rec.get("paths"):
+            lines += ["", "### Paths", "",
+                      "Closed loops that parts travel along. A pivot whose driving data names a path gives the part's rest "
+                      "position on it.", "", "| Path | Length (m) | Source | Data |", "|---|---|---|---|"]
+            for name, path in rec["paths"].items():
+                data = {k: v for k, v in path.items() if k not in ("length_m", "source")}
+                lines.append(f"| `{name}` | {path['length_m']:g} | {cell(fmt_source(path['source'], sources))} | "
+                             f"{cell('; '.join(f'{k} = {json.dumps(v)}' for k, v in sorted(data.items())))} |")
         if rec.get("animations"):
             lines += ["", "### Animations", "",
                       "| Action | Channel | Keys (frame, offset) | What it shows | Motion source | Amplitude |",
@@ -153,6 +189,10 @@ def render() -> str:
             for name, a in rec["animations"].items():
                 keys = ", ".join(f"({k[0]:g}, {k[1]:g})" for k in a["keys"])
                 unit = "deg" if a["channel"] == "rotation_euler" else "m"
+                for more in a.get("also", []):
+                    more_unit = "deg" if more["channel"] == "rotation_euler" else "m"
+                    keys += (f"; also {more['channel']}[{more['axis_index']}] ({more_unit}): "
+                             + ", ".join(f"({k[0]:g}, {k[1]:g})" for k in more["keys"]))
                 lines.append(f"| `{name}` | {a['channel']}[{a['axis_index']}] ({unit}) | {keys} | "
                              f"{cell(a['description'])} | {cell(fmt_source(a['motion_source'], sources))} | "
                              f"{cell(a['amplitude_source'])} |")

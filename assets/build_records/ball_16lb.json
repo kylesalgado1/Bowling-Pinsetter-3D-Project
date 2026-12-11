@@ -39,5 +39,7 @@
     "ball.diameter",
     "ball.weight_16lb",
     "ball.finger_hole_diameter"
-  ]
+  ],
+  "driven_materials": {},
+  "paths": {}
 }

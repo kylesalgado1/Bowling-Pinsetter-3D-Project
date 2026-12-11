@@ -41,5 +41,7 @@
     "pin.base_flat_diameter",
     "pin.max_diameter",
     "pin.stripe_band"
-  ]
+  ],
+  "driven_materials": {},
+  "paths": {}
 }

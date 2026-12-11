@@ -34,6 +34,8 @@ func _dump(node: Node, root: Node) -> void:
 	if node is CollisionShape3D:
 		var shape: Shape3D = (node as CollisionShape3D).shape
 		info["shape"] = shape.get_class() if shape != null else ""
+	if node is MeshInstance3D:
+		info["surfaces"] = _surfaces(node as MeshInstance3D)
 	if node is Node3D:
 		var n3: Node3D = node as Node3D
 		info["position"] = [n3.position.x, n3.position.y, n3.position.z]
@@ -41,6 +43,37 @@ func _dump(node: Node, root: Node) -> void:
 	print("ROUNDTRIP_NODE ", JSON.stringify(info))
 	for child: Node in node.get_children():
 		_dump(child, root)
+
+
+## One entry per mesh surface: the material's name and what a material Track 3 drives needs
+## (texture coordinates, a repeating albedo texture, a UV offset it can scroll).
+func _surfaces(mi: MeshInstance3D) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if mi.mesh == null:
+		return out
+	for i: int in mi.mesh.get_surface_count():
+		var mat: Material = mi.mesh.surface_get_material(i)
+		var entry: Dictionary = {"material": "", "class": "", "has_uv": false}
+		var arrays: Array = mi.mesh.surface_get_arrays(i)
+		var uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
+		if uvs != null and (uvs as PackedVector2Array).size() > 0:
+			entry["has_uv"] = true
+			var u_min: float = INF
+			var u_max: float = -INF
+			for uv: Vector2 in (uvs as PackedVector2Array):
+				u_min = minf(u_min, uv.x)
+				u_max = maxf(u_max, uv.x)
+			entry["u_range"] = [u_min, u_max]
+		if mat != null:
+			entry["material"] = mat.resource_name
+			entry["class"] = mat.get_class()
+			if mat is BaseMaterial3D:
+				var bm: BaseMaterial3D = mat as BaseMaterial3D
+				entry["albedo_texture"] = bm.albedo_texture != null
+				entry["texture_repeat"] = bm.texture_repeat
+				entry["uv1_offset"] = [bm.uv1_offset.x, bm.uv1_offset.y, bm.uv1_offset.z]
+		out.append(entry)
+	return out
 
 
 func _find_player(node: Node) -> AnimationPlayer:

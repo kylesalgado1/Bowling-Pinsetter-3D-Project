@@ -8,7 +8,10 @@ each GLB's sidecar that:
   * every node's ``extras`` metadata carries its component_id / prop_id;
   * ``-convcolonly`` helpers become a StaticBody3D with a ConvexPolygonShape3D, ``-colonly``
     helpers a StaticBody3D with a ConcavePolygonShape3D;
-  * every animation arrives under the sidecar's ``godot_name``.
+  * every animation arrives under the sidecar's ``godot_name``;
+  * every material the build record lists under ``driven_materials`` (scrolling loops, the LCD)
+    arrives on its node under its own name as a StandardMaterial3D with texture coordinates; a
+    scrolling loop keeps its repeating albedo texture and its whole number of tiles along U.
 
 Run: .venv/bin/python -m unittest discover -s tools/blender/tests -v
 Skipped when Blender or Godot 4.7.2 is missing (see docs/ENVIRONMENT.md).
@@ -106,6 +109,53 @@ class GodotRoundTripTest(unittest.TestCase):
                         self.assertEqual(shape, want, entry["path"])
                 for anim in side["animations"]:
                     self.assertIn(anim["godot_name"], anims, f"{asset}: animation {anim['name']}")
+
+    def test_driven_materials_arrive(self) -> None:
+        """Track 3 scrolls a loop with the material's uv1_offset and swaps the LCD's texture: the
+        material must arrive by name on the recorded node, with UVs, and only there."""
+        checked = 0
+        for asset, glb in self.glbs.items():
+            record_path = reg.BUILD_RECORDS_DIR / f"{asset}.json"
+            if asset == "proof" or not record_path.exists():
+                continue
+            driven: dict[str, dict[str, Any]] = reg.load_json(record_path).get("driven_materials", {})
+            if not driven:
+                continue
+            side = reg.load_json(sc.sidecar_path_for(glb))
+            godot_path = {entry["name"]: entry["godot_path"] for entry in side["nodes"]}
+            nodes, _ = self.dumps[asset]
+            users: dict[str, list[str]] = {}
+            for path, info in nodes.items():
+                for surface in info.get("surfaces", []):
+                    users.setdefault(surface["material"], []).append(path)
+            for material, rec in driven.items():
+                with self.subTest(asset=asset, material=material):
+                    path = godot_path[rec["node"]]
+                    self.assertEqual(users.get(material), [path], f"{material} must be on {path} only")
+                    surface = next(s for s in nodes[path]["surfaces"] if s["material"] == material)
+                    self.assertEqual(surface["class"], "StandardMaterial3D")
+                    self.assertTrue(surface["has_uv"], f"{material}: no UVs in Godot")
+                    self.assertEqual(surface["uv1_offset"], [0.0, 0.0, 0.0])
+                    if rec["kind"] == "scroll_loop":
+                        self.assertTrue(surface["albedo_texture"], f"{material}: pattern texture lost")
+                        self.assertTrue(surface["texture_repeat"], f"{material}: texture must repeat")
+                        # Godot quantises imported UVs, so the ends are within a hundredth of a tile
+                        self.assertAlmostEqual(surface["u_range"][0], 0.0, delta=0.01)
+                        self.assertAlmostEqual(surface["u_range"][1], float(rec["tiles"]), delta=0.01)
+                    checked += 1
+        self.assertGreater(checked, 0, "no driven material was checked")
+
+    def test_mirror_helper_arrives(self) -> None:
+        """A ``__mirror`` twin (the second arm of a spotting tong) arrives as a mesh beside its owner, carries
+        its owner's component_id, and its collision shape is its own child, so it moves with it."""
+        nodes, _ = self.dumps["proof"]
+        owner = nodes["table_spotting_tongs/table_spotting_tong_01"]
+        mirror = nodes["table_spotting_tongs/table_spotting_tong_01__mirror"]
+        self.assertEqual(owner["class"], "MeshInstance3D")
+        self.assertEqual(mirror["class"], "MeshInstance3D")
+        self.assertEqual(mirror["meta"], {"extras": {"component_id": "table.spotting_tong.01"}})
+        col = nodes["table_spotting_tongs/table_spotting_tong_01__mirror/table_spotting_tong_01__mirror_col"]
+        self.assertEqual(col["class"], "StaticBody3D")
 
     def test_metadata_key_is_extras(self) -> None:
         """Godot 4.7.2 keeps glTF extras as one Dictionary under the metadata key 'extras'."""

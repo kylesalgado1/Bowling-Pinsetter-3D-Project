@@ -8,7 +8,7 @@ USBC pin spacing, the 140 mm table-to-distributor gap). Those estimates are abou
 values come from assets/dimensions.json, never from literals here.
 
 Where a figure estimate conflicts with physical consistency, consistency wins and the field says so
-(the table frame is taller than the figures suggest so that a vertical pin fits above its bottom).
+(the sweep travel, for example, is longer than the figures suggest so that the board reaches the pit edge).
 
 Axes: +X is the bowler's right (the ball-return side of this odd lane), +Y toward the pit, +Z up from
 the lane surface. "Left" and "right" in the Brunswick manuals are as seen from the foul line. Values
@@ -59,7 +59,7 @@ class Layout:
     table_half_x: float      # half width: the 7-10 spots (USBC spacing) plus 0.13 m (figure estimate)
     table_low_z: float       # table bottom at the lowest position (OSM p.5-28: 10-15 mm, printed)
     table_home_z: float      # table bottom at home, ~0.44 (figure estimate, range 0.40-0.50)
-    table_frame_h: float     # table bottom to swing shaft support top: a vertical pin must fit (consistency)
+    table_frame_h: float     # table bottom to swing shaft support top, 0.255 (figure estimate; see from_dimensions)
     distributor_z: float     # distributor frame bottom = support top at home + 140 mm (OSM p.5-27, printed)
     table_shaft_y: float     # lateral table shaft, H + 0.15 (figure estimate)
     table_shaft_z: float     # 1.45 above the lane (figure estimate)
@@ -87,7 +87,7 @@ class Layout:
     elevator_y1: float       # elevator rear, H + 2.10
     elevator_half_x: float   # 0.34
     elevator_bottom_z: float  # stands on the pit floor
-    elevator_top_z: float    # ~1.49 (figure); raised with the distributor here
+    elevator_top_z: float    # 1.50 (figure estimate: 1.49-1.54 in the OSM Safety p.8 side view)
     # -- pit, ball path -----------------------------------------------------------------------------
     band_y0: float           # transport band front roller, ~H + 0.90
     band_y1: float           # rear roller, ~H + 1.95
@@ -156,7 +156,12 @@ class Layout:
         H = f.headpin_y
         kb = f.kickback_half_spacing
         home = 0.44
-        frame_h = 0.46
+        # Table bottom to the top of the swing shaft supports. Figure estimates: 0.23 (OSM p.5-27 Figure 5-31,
+        # scaled by its printed 140 mm arrow) to 0.27-0.28 (OSM p.1-17 Figure 1-12, p.1-18 Figure 1-14, scaled by
+        # the drawn pin). The frame is a shallow tray and a plumb pin hangs through its floor (PARTS p.3F; OSM
+        # p.1-24 Figure 1-21), so the supports need not be a pin tall. With the printed 140 mm this puts the
+        # distributor frame bottom at 0.835, against 0.86 scaled from the OSM Safety p.8 side view.
+        frame_h = 0.255
         dist_z = home + frame_h + v("pinsetter.table_raised_to_distributor")
         tail = v("lane.tail_plank_thickness")
         # scout H + 1.70, moved 0.07 forward (with the ball door) so the cushion can swing back clear of the elevator
@@ -200,7 +205,7 @@ class Layout:
             elevator_y1=H + 2.10,
             elevator_half_x=0.34,
             elevator_bottom_z=-v("lane.floor_to_lane_surface") + 0.01,
-            elevator_top_z=dist_z + 0.55,
+            elevator_top_z=1.50,
             band_y0=H + 0.90,
             band_y1=H + 1.95,
             band_z=-0.32,
