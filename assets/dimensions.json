@@ -1,0 +1,1009 @@
+{
+  "schema_version": 1,
+  "notes": [
+    "Every input dimension the Track 2 builders use. value is in metres unless unit says kg, deg or count.",
+    "source is a citation {source_id, page, section} into the sources table, or gameplay_assumption.",
+    "The pin contour is the profiles.pin_contour table (USBC p.20), one row per station."
+  ],
+  "sources": {
+    "usbc_esm_2026_11": {
+      "short": "USBC ES Manual 11/26",
+      "title": "Equipment Specifications and Certifications Manual",
+      "publisher": "United States Bowling Congress",
+      "edition": "Last updated on 11/26 (67 pages)",
+      "url": "https://images.bowl.com/bowl/media/assets/usbc/equipment%20specs/26_231-26-march-es-manual.pdf"
+    },
+    "usbc_lcsr_2017": {
+      "short": "USBC Lane Certification Study 2017",
+      "title": "Lane Certification Study Report",
+      "publisher": "United States Bowling Congress",
+      "edition": "2017 (17297 4/17)",
+      "url": "https://images.bowl.com/bowl/media/legacy/internap/bowl/equipandspecs/pdfs/LaneInspections/LaneInspectionReport.pdf"
+    },
+    "bb_preinst_10_095400_041": {
+      "short": "Brunswick 10-095400-041",
+      "title": "Pre-Installation Manual: GS-Series Pinsetters and Associated Brunswick Bowling Equipment",
+      "publisher": "Brunswick Bowling",
+      "edition": "10-095400-041, May 2018",
+      "url": "https://brunswickbowling.com/uploads/document-library/Installation-Documents/Pre-Installation-Manuals/Pinsetters/Service-Preinstallation-Manual_GS-Pinsetter_10-095400-041-Rev-5-8-2018.pdf"
+    },
+    "bb_osm_47_902735_000": {
+      "short": "Brunswick 47-902735-000",
+      "title": "Operations & Service Manual: GS-Series Pinsetter with Base/Fixed Guarding",
+      "publisher": "Brunswick Bowling",
+      "edition": "47-902735-000, January 2018",
+      "url": "https://brunswickbowling.com/uploads/document-library/Service-Manuals/Pinsetters/GS/Service-Manuals_GS-Service-Manual-Full-47-902735-000-Rev-1-10-18.pdf"
+    },
+    "bb_parts_47_902712_000": {
+      "short": "Brunswick 47-902712-000",
+      "title": "GS-Series Pinsetter Service Parts Catalog",
+      "publisher": "Brunswick Bowling",
+      "edition": "47-902712-000, Rev 04-23-21",
+      "url": "https://brunswickbowling.com/uploads/document-library/Catalogs/Pinsetter-Service-Parts/GS-Pinsetter-Parts_47-902712-000-Rev-04-23-21.pdf"
+    },
+    "gs_ts": {
+      "short": "GS-TS-47-902739-000",
+      "title": "GS-Series Service Manual, Section 6: Troubleshooting",
+      "publisher": "Brunswick Bowling",
+      "edition": "47-902739-000 (repo copy, sha256 3731e987…)",
+      "url": "https://brunswickbowling.nyc3.cdn.digitaloceanspaces.com/production/document-library/Service-Manuals/Pinsetters/GS/BB_Service_Service-Manuals_GS-Service-Manual-Troubleshooting_47-902739-000.pdf"
+    }
+  },
+  "dimensions": {
+    "lane.width": {
+      "value": 1.0541,
+      "unit": "m",
+      "display": "41 1/2 in ± 1/2 in",
+      "applies_to": [
+        "lane.playing_surface",
+        "lane.pin_deck"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "32",
+        "section": "Regulation Bowling Lane > Width"
+      }
+    },
+    "lane.foul_line_to_headpin": {
+      "value": 18.288,
+      "unit": "m",
+      "display": "60 ft ± 1/2 in, to the centre of the No. 1 pin spot",
+      "applies_to": [
+        "lane.pin_deck",
+        "pinsetter.assembly"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "31",
+        "section": "Regulation Bowling Lane > Length, item 2"
+      }
+    },
+    "lane.foul_line_to_pit_edge": {
+      "value": 19.1563625,
+      "unit": "m",
+      "display": "62 ft 10 3/16 in (reference), excludes the tail plank",
+      "applies_to": [
+        "lane.pin_deck",
+        "lane.pit"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "31",
+        "section": "Regulation Bowling Lane > Length, item 1"
+      }
+    },
+    "lane.pin_deck_length": {
+      "value": 0.8683625,
+      "unit": "m",
+      "display": "34 3/16 in ± 1/16 in, head pin spot centre to the pit edge",
+      "applies_to": [
+        "lane.pin_deck"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "31",
+        "section": "Regulation Bowling Lane > Length, item 3"
+      }
+    },
+    "lane.approach_length": {
+      "value": 4.9101375,
+      "unit": "m",
+      "display": "16 ft 1 5/16 in, excludes the foul line (GS installation layout; USBC minimum is 15 ft, p.31)",
+      "applies_to": [
+        "lane.approach"
+      ],
+      "source": {
+        "source_id": "bb_preinst_10_095400_041",
+        "page": "25",
+        "section": "Summary of Electrical Information (lane layout plan)"
+      }
+    },
+    "lane.foul_line_width": {
+      "value": 0.01905,
+      "unit": "m",
+      "display": "3/4 in; USBC allows 3/8 in to 1 in (p.31)",
+      "applies_to": [
+        "lane.foul_line"
+      ],
+      "source": "gameplay_assumption",
+      "note": "Chosen inside the USBC range, which gives no nominal value."
+    },
+    "lane.gutter_width": {
+      "value": 0.23495,
+      "unit": "m",
+      "display": "9 1/4 in ± 1/4 in",
+      "applies_to": [
+        "lane.gutter.01",
+        "lane.gutter.02"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "40",
+        "section": "Other Pit Area Specifications > Round Gutters item 1; Flat Gutters item 1"
+      }
+    },
+    "lane.gutter_depth_round": {
+      "value": 0.047625,
+      "unit": "m",
+      "display": "at least 1 7/8 in at the centre (the minimum is used)",
+      "applies_to": [
+        "lane.gutter.01",
+        "lane.gutter.02"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "40",
+        "section": "Round Gutters item 3"
+      }
+    },
+    "lane.gutter_depth_flat_rear_row": {
+      "value": 0.0889,
+      "unit": "m",
+      "display": "3 1/2 in ± 1/8 in, opposite the rear row of pin spots",
+      "applies_to": [
+        "lane.gutter.01",
+        "lane.gutter.02"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "40",
+        "section": "Flat Gutters item 3"
+      }
+    },
+    "lane.flat_gutter_lead": {
+      "value": 0.381,
+      "unit": "m",
+      "display": "flat gutters start opposite, or within 15 in ahead of, the No. 1 pin spot (15 in used)",
+      "applies_to": [
+        "lane.gutter.01",
+        "lane.gutter.02",
+        "lane.pin_deck"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "40",
+        "section": "Flat Gutters item 2"
+      },
+      "note": "The pin deck is drawn from the same point; USBC does not give a pin deck start, so that use is a gameplay_assumption."
+    },
+    "lane.pin_spot_spacing": {
+      "value": 0.3048,
+      "unit": "m",
+      "display": "12 in ± 1/16 in, equilateral triangle",
+      "applies_to": [
+        "lane.pin_deck",
+        "table.assembly",
+        "table.pinholder.01"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "38",
+        "section": "Pin Deck Area > Pin Spots item 1; Figure 34"
+      }
+    },
+    "lane.pin_spot_diameter": {
+      "value": 0.05715,
+      "unit": "m",
+      "display": "2 1/4 in ± 1/16 in",
+      "applies_to": [
+        "lane.pin_deck"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "38",
+        "section": "Pin Deck Area > Pin Spots"
+      }
+    },
+    "lane.headpin_to_back_row": {
+      "value": 0.7921625,
+      "unit": "m",
+      "display": "31 3/16 in (reference)",
+      "applies_to": [
+        "lane.pin_deck"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "38",
+        "section": "Pin Spots item 6"
+      }
+    },
+    "lane.back_row_to_pit_edge": {
+      "value": 0.0762,
+      "unit": "m",
+      "display": "3 in ± 1/16 in, rear row spot centre to the pit edge",
+      "applies_to": [
+        "lane.pin_deck"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "38",
+        "section": "Pin Spots item 2; Figure 34"
+      }
+    },
+    "lane.tail_plank_thickness": {
+      "value": 0.04445,
+      "unit": "m",
+      "display": "1 3/4 in standard per Figs 35-38; not over 2 in",
+      "applies_to": [
+        "lane.pin_deck"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "39",
+        "section": "Tail Plank; Figures 35-38"
+      }
+    },
+    "lane.kickback_spacing": {
+      "value": 1.527175,
+      "unit": "m",
+      "display": "60 1/8 in ± 1/8 in, face to face",
+      "applies_to": [
+        "lane.pit"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "42",
+        "section": "Kickbacks items 1-2"
+      }
+    },
+    "lane.kickback_height": {
+      "value": 0.5207,
+      "unit": "m",
+      "display": "20 1/2 in ± 3 1/2 in",
+      "applies_to": [
+        "lane.pit"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "42",
+        "section": "Kickbacks item 3"
+      }
+    },
+    "lane.kickback_lead": {
+      "value": 0.381,
+      "unit": "m",
+      "display": "kickbacks start opposite, or within 15 in ahead of, the No. 1 pin spot (15 in used), and run to the rear cushion wall",
+      "applies_to": [
+        "lane.pit"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "42",
+        "section": "Kickbacks item 1"
+      }
+    },
+    "lane.pit_to_cushion_min": {
+      "value": 0.635,
+      "unit": "m",
+      "display": "25 in minimum from the lane end, tail plank included, to the nearest point of the cushion",
+      "applies_to": [
+        "ball_return.ball_cushion",
+        "lane.pit"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "44",
+        "section": "Technical Specifications for Fully-Automatic Pinsetting Devices item 9"
+      }
+    },
+    "lane.gs_pit_curtain_distance": {
+      "value": 0.37465,
+      "unit": "m",
+      "display": "14 3/4 in from the tail plank line to the curtain (figure labelled Brunswick GS-10)",
+      "applies_to": [
+        "lane.pit"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "45",
+        "section": "Pit Measurements - Automatic Pinsetting Device, Figure 54"
+      },
+      "note": "Figure dimension without tolerance; the figure names the GS-10 only."
+    },
+    "lane.floor_to_lane_surface": {
+      "value": 0.4318,
+      "unit": "m",
+      "display": "17 in, pinsetter-area floor to lane surface",
+      "applies_to": [
+        "lane.pit",
+        "lane.mechanic_walkway",
+        "pinsetter.assembly"
+      ],
+      "source": {
+        "source_id": "bb_preinst_10_095400_041",
+        "page": "26-27",
+        "section": "GS Pinsetter Power Outlet Information - side views"
+      }
+    },
+    "lane.board_width": {
+      "value": 0.0269875,
+      "unit": "m",
+      "display": "approximately 1 1/16 in",
+      "applies_to": [
+        "lane.playing_surface"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "35",
+        "section": "Synthetic Bowling Lane > Identification item 5"
+      }
+    },
+    "lane.board_count": {
+      "value": 39,
+      "unit": "count",
+      "display": "39 boards (readings) across the lane",
+      "applies_to": [
+        "lane.playing_surface"
+      ],
+      "source": {
+        "source_id": "usbc_lcsr_2017",
+        "page": "3",
+        "section": "Lane Certification Study Report, background"
+      }
+    },
+    "lane.marking_dot_diameter": {
+      "value": 0.01905,
+      "unit": "m",
+      "display": "at most 3/4 in (maximum used)",
+      "applies_to": [
+        "lane.playing_surface",
+        "lane.approach"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "33",
+        "section": "Lane and Approach Markings or Designs items 1-2"
+      }
+    },
+    "lane.arrow_width": {
+      "value": 0.03175,
+      "unit": "m",
+      "display": "at most 1 1/4 in wide (maximum used)",
+      "applies_to": [
+        "lane.playing_surface"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "33",
+        "section": "Lane and Approach Markings or Designs item 3"
+      }
+    },
+    "lane.arrow_length": {
+      "value": 0.1524,
+      "unit": "m",
+      "display": "at most 6 in long (maximum used)",
+      "applies_to": [
+        "lane.playing_surface"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "33",
+        "section": "Lane and Approach Markings or Designs item 3"
+      }
+    },
+    "lane.arrow_distance_front": {
+      "value": 3.9624,
+      "unit": "m",
+      "display": "13 ft for the outermost arrows, 15 ft for the centre arrow: inside the USBC 12-16 ft band (p.33)",
+      "applies_to": [
+        "lane.playing_surface"
+      ],
+      "source": "gameplay_assumption",
+      "note": "USBC gives only the 12-16 ft band and says targets are equidistant; the V layout and board numbers (5, 10, 15, 20, 25, 30, 35) are choices."
+    },
+    "lane.lane_dot_distance": {
+      "value": 2.1336,
+      "unit": "m",
+      "display": "7 ft: inside the USBC 6-8 ft band (p.33)",
+      "applies_to": [
+        "lane.playing_surface"
+      ],
+      "source": "gameplay_assumption",
+      "note": "Board positions of the dots are a choice."
+    },
+    "lane.approach_dot_rows": {
+      "value": 4.572,
+      "unit": "m",
+      "display": "rows at 4 in, 12 ft and 15 ft behind the foul line: inside the USBC bands 2-6 in, 11-12 ft, 14-15 ft (p.33)",
+      "applies_to": [
+        "lane.approach"
+      ],
+      "source": "gameplay_assumption",
+      "note": "Value is the farthest row; board positions are a choice."
+    },
+    "lane.surface_thickness": {
+      "value": 0.07,
+      "unit": "m",
+      "display": "70 mm lane bed under the surface",
+      "applies_to": [
+        "lane.playing_surface",
+        "lane.approach",
+        "lane.pin_deck"
+      ],
+      "source": "gameplay_assumption",
+      "note": "No source; only the top surface matters for play."
+    },
+    "pin.height": {
+      "value": 0.381,
+      "unit": "m",
+      "display": "15.000 in (14.969-15.031)",
+      "applies_to": [
+        "pin"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "20",
+        "section": "USBC Tenpin Specifications > Bowling Pin Dimensions"
+      }
+    },
+    "pin.max_diameter": {
+      "value": 0.1210564,
+      "unit": "m",
+      "display": "4.766 in at 4 1/2 in above the base",
+      "applies_to": [
+        "pin"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "20",
+        "section": "Bowling Pin Dimensions"
+      }
+    },
+    "pin.base_flat_diameter": {
+      "value": 0.0515874,
+      "unit": "m",
+      "display": "2.031 in (2.000-2.062), with a 5/32 in edge radius",
+      "applies_to": [
+        "pin"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "20",
+        "section": "Bowling Pin Dimensions"
+      }
+    },
+    "pin.base_edge_radius": {
+      "value": 0.0039688,
+      "unit": "m",
+      "display": "5/32 in ± 1/32 in",
+      "applies_to": [
+        "pin"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "20",
+        "section": "Bowling Pin Dimensions"
+      }
+    },
+    "pin.weight": {
+      "value": 1.5875733,
+      "unit": "kg",
+      "display": "3 lb 8 oz (3 lb 6 oz to 3 lb 10 oz)",
+      "applies_to": [
+        "pin"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "20",
+        "section": "Bowling Pin Dimensions"
+      },
+      "note": "For Godot physics; not used for geometry."
+    },
+    "pin.center_of_gravity_height": {
+      "value": 0.1468437,
+      "unit": "m",
+      "display": "5 25/32 in above the base (5 5/8 to 5 15/16)",
+      "applies_to": [
+        "pin"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "20",
+        "section": "Bowling Pin Dimensions"
+      },
+      "note": "For Godot physics; not used for geometry."
+    },
+    "pin.stripe_band": {
+      "value": 0.01905,
+      "unit": "m",
+      "display": "two 3/4 in neck stripes",
+      "applies_to": [
+        "pin"
+      ],
+      "source": "gameplay_assumption",
+      "note": "Decoration only; USBC does not specify stripes."
+    },
+    "ball.diameter": {
+      "value": 0.217043,
+      "unit": "m",
+      "display": "8.545 in, inside the USBC 8.500-8.595 in; the same for every weight",
+      "applies_to": [
+        "ball_6lb",
+        "ball_8lb",
+        "ball_10lb",
+        "ball_12lb",
+        "ball_14lb",
+        "ball_16lb"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "6",
+        "section": "Ball Manufacturing Specifications > Physical Specifications"
+      },
+      "note": "The midpoint is a choice inside the sourced range. USBC gives the diameter no weight qualifier."
+    },
+    "ball.max_weight": {
+      "value": 7.2574779,
+      "unit": "kg",
+      "display": "not over 16.00 lb; no minimum",
+      "applies_to": [
+        "ball_16lb"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "5",
+        "section": "Bowling Ball Requirements > Weight"
+      }
+    },
+    "ball.weight_6lb": {
+      "value": 2.7215542,
+      "unit": "kg",
+      "display": "6 lb",
+      "applies_to": [
+        "ball_6lb"
+      ],
+      "source": "gameplay_assumption",
+      "note": "The set of weights is a choice; each is under the USBC 16 lb maximum (p.5)."
+    },
+    "ball.weight_8lb": {
+      "value": 3.628739,
+      "unit": "kg",
+      "display": "8 lb",
+      "applies_to": [
+        "ball_8lb"
+      ],
+      "source": "gameplay_assumption",
+      "note": "The set of weights is a choice; each is under the USBC 16 lb maximum (p.5)."
+    },
+    "ball.weight_10lb": {
+      "value": 4.5359237,
+      "unit": "kg",
+      "display": "10 lb",
+      "applies_to": [
+        "ball_10lb"
+      ],
+      "source": "gameplay_assumption",
+      "note": "The set of weights is a choice; each is under the USBC 16 lb maximum (p.5)."
+    },
+    "ball.weight_12lb": {
+      "value": 5.4431084,
+      "unit": "kg",
+      "display": "12 lb",
+      "applies_to": [
+        "ball_12lb"
+      ],
+      "source": "gameplay_assumption",
+      "note": "The set of weights is a choice; each is under the USBC 16 lb maximum (p.5)."
+    },
+    "ball.weight_14lb": {
+      "value": 6.3502932,
+      "unit": "kg",
+      "display": "14 lb",
+      "applies_to": [
+        "ball_14lb"
+      ],
+      "source": "gameplay_assumption",
+      "note": "The set of weights is a choice; each is under the USBC 16 lb maximum (p.5)."
+    },
+    "ball.weight_16lb": {
+      "value": 7.2574779,
+      "unit": "kg",
+      "display": "16 lb, the USBC maximum",
+      "applies_to": [
+        "ball_16lb"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "5",
+        "section": "Bowling Ball Requirements > Weight"
+      }
+    },
+    "ball.finger_hole_diameter": {
+      "value": 0.02286,
+      "unit": "m",
+      "display": "about 0.9 in thumb/finger holes",
+      "applies_to": [
+        "ball_6lb",
+        "ball_8lb",
+        "ball_10lb",
+        "ball_12lb",
+        "ball_14lb",
+        "ball_16lb"
+      ],
+      "source": "gameplay_assumption",
+      "note": "Drawn as dark inserts, not real holes."
+    },
+    "lane.capping_width": {
+      "value": 0.2667,
+      "unit": "m",
+      "display": "10 1/2 in, the ball return width basis of the GS lane layout",
+      "applies_to": [
+        "lane.capping"
+      ],
+      "source": {
+        "source_id": "bb_preinst_10_095400_041",
+        "page": "25",
+        "section": "Summary of Electrical Information (layout note)"
+      },
+      "note": "Used as the capping width over the ball return."
+    },
+    "lane.capping_top_height": {
+      "value": 0.0254,
+      "unit": "m",
+      "display": "25 mm above the lane surface",
+      "applies_to": [
+        "lane.capping"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.capping_thickness": {
+      "value": 0.03,
+      "unit": "m",
+      "display": "30 mm",
+      "applies_to": [
+        "lane.capping"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.kickback_thickness": {
+      "value": 0.025,
+      "unit": "m",
+      "display": "25 mm board",
+      "applies_to": [
+        "lane.pit"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.masking_bottom_height": {
+      "value": 0.5588,
+      "unit": "m",
+      "display": "22 in, lane surface to the bottom of the masking wall",
+      "applies_to": [
+        "lane.masking_unit"
+      ],
+      "source": {
+        "source_id": "bb_preinst_10_095400_041",
+        "page": "27",
+        "section": "Base Guarding without Safety Controller - Masking Wall (side view)"
+      }
+    },
+    "lane.masking_top_height": {
+      "value": 2.4,
+      "unit": "m",
+      "display": "2.40 m above the lane",
+      "applies_to": [
+        "lane.masking_unit"
+      ],
+      "source": "gameplay_assumption",
+      "note": "PREINST p.26 side view, figure estimate (top about 2.45 m)."
+    },
+    "lane.masking_thickness": {
+      "value": 0.06,
+      "unit": "m",
+      "display": "60 mm panel",
+      "applies_to": [
+        "lane.masking_unit"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.masking_back_to_headpin": {
+      "value": 1.95,
+      "unit": "m",
+      "display": "back face of the masking wall 1.95 m ahead of the head pin spot",
+      "applies_to": [
+        "lane.masking_unit"
+      ],
+      "source": "gameplay_assumption",
+      "note": "PREINST p.26 side view, figure estimate (about 2.0 m ahead of the head pin)."
+    },
+    "lane.walkway_length_lane_pair": {
+      "value": 3.38,
+      "unit": "m",
+      "display": "3.380 m walkway for a lane pair (half is used for one lane)",
+      "applies_to": [
+        "lane.mechanic_walkway"
+      ],
+      "source": "gameplay_assumption",
+      "note": "3.380 m matches the walkway length in PARTS 47-902712-000 p.50N, but that item is front guarding, not the rear floor, so the rear walkway length is a gameplay_assumption."
+    },
+    "lane.walkway_depth": {
+      "value": 0.9,
+      "unit": "m",
+      "display": "0.9 m deep (along the lane)",
+      "applies_to": [
+        "lane.mechanic_walkway"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.walkway_gap_behind_machine": {
+      "value": 1.4,
+      "unit": "m",
+      "display": "walkway front edge 1.40 m behind the pit edge (just behind the elevator)",
+      "applies_to": [
+        "lane.mechanic_walkway"
+      ],
+      "source": "gameplay_assumption",
+      "note": "Behind the elevator (OSM Safety p.8 Working Areas figure estimate)."
+    },
+    "lane.ball_rack_length": {
+      "value": 1.4,
+      "unit": "m",
+      "display": "1.4 m rack along the approach",
+      "applies_to": [
+        "lane.ball_rack"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.ball_rack_height": {
+      "value": 0.78,
+      "unit": "m",
+      "display": "0.78 m hood top above the approach",
+      "applies_to": [
+        "lane.ball_rack"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.ball_rack_front_from_foul_line": {
+      "value": 3.4,
+      "unit": "m",
+      "display": "rack front 3.4 m behind the foul line",
+      "applies_to": [
+        "lane.ball_rack"
+      ],
+      "source": "gameplay_assumption"
+    },
+    "lane.pit_back_wall_offset": {
+      "value": 1.3,
+      "unit": "m",
+      "display": "pit floor and kickbacks end 1.30 m behind the pit edge (under the elevator)",
+      "applies_to": [
+        "lane.pit"
+      ],
+      "source": "gameplay_assumption",
+      "note": "No back wall: the ball cushion (ball_return.ball_cushion, >= 25 in from the lane end, USBC p.44) closes the pit, and the elevator stands behind it on the pit floor (OSM Safety p.8 Working Areas, figure estimate)."
+    },
+    "pinsetter.table_lowest_height": {
+      "value": 0.0125,
+      "unit": "m",
+      "display": "10 mm to 15 mm, lane surface to the bottom of the table in its lowest position, checked at the 1, 7 and 10 spots (midpoint used)",
+      "applies_to": [
+        "table.assembly"
+      ],
+      "source": {
+        "source_id": "bb_osm_47_902735_000",
+        "page": "5-28",
+        "section": "Section 5 Adjustments, Table Height Adjustment - Lower Position Measurement, Figure 5-33"
+      },
+      "note": "The manual prints only the 10-15 mm range (Service Bulletin SB09-6 changed it from 10 mm +/- 2 mm); the 12.5 mm midpoint is a choice."
+    },
+    "pinsetter.table_raised_to_distributor": {
+      "value": 0.14,
+      "unit": "m",
+      "display": "140 mm +/- 2 mm, top of the swing shaft support to the bottom of the distributor frame with the table raised",
+      "applies_to": [
+        "table.assembly",
+        "distributor.assembly"
+      ],
+      "source": {
+        "source_id": "bb_osm_47_902735_000",
+        "page": "5-27",
+        "section": "Section 5 Adjustments, Table Height Adjustment - Raised Position Measurement, Figure 5-31"
+      }
+    },
+    "pinsetter.table_crank_arm_length": {
+      "value": 0.282,
+      "unit": "m",
+      "display": "282 mm default, along the crank arm from the table shaft end to the chain length pivot bearing (hole 3 default)",
+      "applies_to": [
+        "table.shaft",
+        "table.height_adjustment",
+        "table.lowering_chain"
+      ],
+      "source": {
+        "source_id": "bb_osm_47_902735_000",
+        "page": "5-28",
+        "section": "Section 5 Adjustments, Lower Position Measurement, Figure 5-32 Table in Lowest Position"
+      }
+    },
+    "pinsetter.sweep_board_up_clearance": {
+      "value": 0.05,
+      "unit": "m",
+      "display": "50 mm +/- 1 mm, sweep board in the up position to the pinsetter frame",
+      "applies_to": [
+        "sweep.board"
+      ],
+      "source": {
+        "source_id": "bb_osm_47_902735_000",
+        "page": "5-44",
+        "section": "Section 5 Adjustments, Sweep Board Height Adjustment"
+      }
+    },
+    "pinsetter.sweep_gutter_adapter_max_gap": {
+      "value": 0.005,
+      "unit": "m",
+      "display": "at most 5 mm, gutter adapter to gutter with the sweep down and fully forward",
+      "applies_to": [
+        "sweep.board"
+      ],
+      "source": {
+        "source_id": "bb_osm_47_902735_000",
+        "page": "5-47",
+        "section": "Section 5 Adjustments, Sweep Board Gutter Adapter Adjustment, Figure 5-55"
+      }
+    },
+    "pinsetter.photocell_above_capping": {
+      "value": 0.025,
+      "unit": "m",
+      "display": "25 mm (1 in), ball detect photocell and reflector above the capping, directly across from each other",
+      "applies_to": [
+        "ball_detector.photocell",
+        "ball_detector.reflector"
+      ],
+      "source": {
+        "source_id": "bb_osm_47_902735_000",
+        "page": "3-32",
+        "section": "Section 3 Related Electronics, Ball Detect - Photocell Triggering, Figures 3-13 and 3-14"
+      }
+    },
+    "pinsetter.elevator_chain_loop_length": {
+      "value": 4.318,
+      "unit": "m",
+      "display": "4318 mm, complete 5/8 in elevator chain with shovel pins (standard pit; 3556 mm on short-pit machines)",
+      "applies_to": [
+        "elevator.assembly",
+        "elevator.shovel"
+      ],
+      "source": {
+        "source_id": "bb_parts_47_902712_000",
+        "page": "4A",
+        "section": "Section A Elevator, Elevator Drive/Lift Assembly (47-013788-004)"
+      },
+      "note": "Not used by the build: the elevator is laid out with the short-pit chain (3556 mm, PARTS p.8A item 33), whose height fits the layout's elevator; which pit this lane has is a gameplay_assumption."
+    },
+    "pinsetter.table_stud_default": {
+      "value": 0.042,
+      "unit": "m",
+      "display": "42 mm factory default at each setting table stud, table frame to the bottom of the deck rack",
+      "applies_to": [
+        "table.rack",
+        "table.angle_adjustment.01",
+        "table.angle_adjustment.02"
+      ],
+      "source": {
+        "source_id": "bb_osm_47_902735_000",
+        "page": "5-24",
+        "section": "Section 5 Adjustments, Setting Table Levelness Adjustment, Figure 5-27 Setting Table Studs"
+      }
+    },
+    "pinsetter.power_connection_height": {
+      "value": 1.016,
+      "unit": "m",
+      "display": "40\" (1016 mm), lane surface to the L15-20R / L15-20P joint",
+      "applies_to": [
+        "power.supply_connections",
+        "power.main_cable"
+      ],
+      "source": {
+        "source_id": "bb_preinst_10_095400_041",
+        "page": "26",
+        "section": "GS Pinsetter Power Outlet Information, With Curtain Wall / Masking Unit, Detail A (Front View of Odd Lane Pinsetter)"
+      }
+    },
+    "pinsetter.junction_box_left_of_ball_return": {
+      "value": 0.762,
+      "unit": "m",
+      "display": "30\" (762 mm) left of ball return center line, ceiling mounted",
+      "applies_to": [
+        "power.main_cable"
+      ],
+      "source": {
+        "source_id": "bb_preinst_10_095400_041",
+        "page": "26",
+        "section": "GS Pinsetter Power Outlet Information, With Curtain Wall / Masking Unit, Detail A (Front View of Odd Lane Pinsetter)"
+      }
+    }
+  },
+  "profiles": {
+    "pin_contour": {
+      "unit": "m",
+      "columns": [
+        "height_above_base",
+        "diameter"
+      ],
+      "source": {
+        "source_id": "usbc_esm_2026_11",
+        "page": "20",
+        "section": "USBC Tenpin Specifications > Bowling Pin Dimensions"
+      },
+      "rows": [
+        [
+          0.0,
+          0.0515874
+        ],
+        [
+          0.019049999999999997,
+          0.0718312
+        ],
+        [
+          0.05715,
+          0.0992124
+        ],
+        [
+          0.085725,
+          0.11455399999999999
+        ],
+        [
+          0.1143,
+          0.1210564
+        ],
+        [
+          0.149225,
+          0.1159002
+        ],
+        [
+          0.18414999999999998,
+          0.09405619999999999
+        ],
+        [
+          0.219075,
+          0.06278879999999999
+        ],
+        [
+          0.238125,
+          0.049911
+        ],
+        [
+          0.254,
+          0.0456438
+        ],
+        [
+          0.276225,
+          0.047498
+        ],
+        [
+          0.29845,
+          0.053187599999999995
+        ],
+        [
+          0.320675,
+          0.061112400000000004
+        ],
+        [
+          0.3429,
+          0.0646938
+        ]
+      ],
+      "note": "Row 0 is the flat base diameter. Above 13 1/2 in the crown is closed with the 1.273 in top radius (p.21); its centre placement is a gameplay_assumption so the crown meets the 15.000 in height."
+    }
+  }
+}

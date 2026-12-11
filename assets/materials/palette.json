@@ -1,0 +1,599 @@
+{
+  "schema_version": 1,
+  "notes": [
+    "Blockout materials (Principled BSDF base colour, metallic, roughness). They make parts readable, not photoreal. All values are gameplay_assumption; refine by hand in Blender.",
+    "base_color is linear RGBA, as Blender stores it."
+  ],
+  "materials": {
+    "lane_maple": {
+      "base_color": [
+        0.72,
+        0.52,
+        0.3,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.25
+    },
+    "lane_pine": {
+      "base_color": [
+        0.8,
+        0.62,
+        0.38,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.3
+    },
+    "lane_marking": {
+      "base_color": [
+        0.05,
+        0.05,
+        0.06,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4
+    },
+    "foul_line": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "gutter_composite": {
+      "base_color": [
+        0.1,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "metallic": 0.1,
+      "roughness": 0.35
+    },
+    "capping": {
+      "base_color": [
+        0.15,
+        0.18,
+        0.3,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4
+    },
+    "kickback_panel": {
+      "base_color": [
+        0.12,
+        0.12,
+        0.14,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7
+    },
+    "pit_curtain": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95
+    },
+    "pit_cushion": {
+      "base_color": [
+        0.08,
+        0.08,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    "masking_panel": {
+      "base_color": [
+        0.08,
+        0.15,
+        0.35,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6
+    },
+    "walkway_grating": {
+      "base_color": [
+        0.35,
+        0.36,
+        0.38,
+        1.0
+      ],
+      "metallic": 0.8,
+      "roughness": 0.45
+    },
+    "ball_return_hood": {
+      "base_color": [
+        0.2,
+        0.22,
+        0.25,
+        1.0
+      ],
+      "metallic": 0.2,
+      "roughness": 0.4
+    },
+    "frame_steel": {
+      "base_color": [
+        0.3,
+        0.32,
+        0.34,
+        1.0
+      ],
+      "metallic": 0.85,
+      "roughness": 0.45
+    },
+    "painted_steel": {
+      "base_color": [
+        0.55,
+        0.06,
+        0.05,
+        1.0
+      ],
+      "metallic": 0.4,
+      "roughness": 0.5
+    },
+    "table_steel": {
+      "base_color": [
+        0.62,
+        0.64,
+        0.66,
+        1.0
+      ],
+      "metallic": 0.9,
+      "roughness": 0.35
+    },
+    "machined_steel": {
+      "base_color": [
+        0.72,
+        0.73,
+        0.75,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness": 0.25
+    },
+    "brass": {
+      "base_color": [
+        0.78,
+        0.6,
+        0.25,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3
+    },
+    "rubber": {
+      "base_color": [
+        0.03,
+        0.03,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    "belt_rubber": {
+      "base_color": [
+        0.06,
+        0.06,
+        0.07,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8
+    },
+    "plastic_black": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.025,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "plastic_white": {
+      "base_color": [
+        0.85,
+        0.85,
+        0.83,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.45
+    },
+    "motor_housing": {
+      "base_color": [
+        0.1,
+        0.22,
+        0.38,
+        1.0
+      ],
+      "metallic": 0.5,
+      "roughness": 0.45
+    },
+    "solenoid_coil": {
+      "base_color": [
+        0.55,
+        0.25,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.7,
+      "roughness": 0.35
+    },
+    "switch_body": {
+      "base_color": [
+        0.08,
+        0.08,
+        0.09,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "switch_actuator": {
+      "base_color": [
+        0.8,
+        0.7,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.6,
+      "roughness": 0.35
+    },
+    "sensor": {
+      "base_color": [
+        0.1,
+        0.35,
+        0.2,
+        1.0
+      ],
+      "metallic": 0.1,
+      "roughness": 0.4
+    },
+    "reflector": {
+      "base_color": [
+        0.9,
+        0.2,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.3,
+      "roughness": 0.2
+    },
+    "wire_red": {
+      "base_color": [
+        0.55,
+        0.03,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "wire_black": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "wire_grey": {
+      "base_color": [
+        0.3,
+        0.3,
+        0.32,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "connector": {
+      "base_color": [
+        0.85,
+        0.85,
+        0.8,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.45
+    },
+    "pcb_green": {
+      "base_color": [
+        0.02,
+        0.22,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.1,
+      "roughness": 0.4
+    },
+    "fuse": {
+      "base_color": [
+        0.8,
+        0.8,
+        0.75,
+        1.0
+      ],
+      "metallic": 0.5,
+      "roughness": 0.3
+    },
+    "controller_case": {
+      "base_color": [
+        0.15,
+        0.15,
+        0.17,
+        1.0
+      ],
+      "metallic": 0.3,
+      "roughness": 0.5
+    },
+    "display": {
+      "base_color": [
+        0.05,
+        0.25,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.15
+    },
+    "button_red": {
+      "base_color": [
+        0.65,
+        0.03,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4
+    },
+    "button_green": {
+      "base_color": [
+        0.05,
+        0.45,
+        0.08,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4
+    },
+    "button_grey": {
+      "base_color": [
+        0.4,
+        0.4,
+        0.42,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4
+    },
+    "trouble_light": {
+      "base_color": [
+        0.85,
+        0.05,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2
+    },
+    "pin_white": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.88,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.15
+    },
+    "pin_red": {
+      "base_color": [
+        0.7,
+        0.02,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.15
+    },
+    "ball_6lb": {
+      "base_color": [
+        0.7,
+        0.35,
+        0.55,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1
+    },
+    "ball_8lb": {
+      "base_color": [
+        0.15,
+        0.55,
+        0.2,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1
+    },
+    "ball_10lb": {
+      "base_color": [
+        0.8,
+        0.45,
+        0.05,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1
+    },
+    "ball_12lb": {
+      "base_color": [
+        0.05,
+        0.25,
+        0.65,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1
+    },
+    "ball_14lb": {
+      "base_color": [
+        0.45,
+        0.05,
+        0.55,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1
+    },
+    "ball_16lb": {
+      "base_color": [
+        0.03,
+        0.03,
+        0.04,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1
+    },
+    "ball_hole": {
+      "base_color": [
+        0.01,
+        0.01,
+        0.01,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    "floor_carpet": {
+      "base_color": [
+        0.12,
+        0.05,
+        0.18,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95
+    },
+    "floor_concrete": {
+      "base_color": [
+        0.4,
+        0.4,
+        0.38,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9
+    },
+    "wall_paint": {
+      "base_color": [
+        0.55,
+        0.55,
+        0.52,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85
+    },
+    "upholstery": {
+      "base_color": [
+        0.35,
+        0.05,
+        0.06,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.8
+    },
+    "wood_bench": {
+      "base_color": [
+        0.4,
+        0.25,
+        0.12,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6
+    },
+    "tool_red": {
+      "base_color": [
+        0.6,
+        0.04,
+        0.04,
+        1.0
+      ],
+      "metallic": 0.5,
+      "roughness": 0.4
+    },
+    "tool_chrome": {
+      "base_color": [
+        0.8,
+        0.8,
+        0.82,
+        1.0
+      ],
+      "metallic": 1.0,
+      "roughness": 0.15
+    },
+    "tool_grip": {
+      "base_color": [
+        0.8,
+        0.55,
+        0.05,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6
+    },
+    "screen": {
+      "base_color": [
+        0.02,
+        0.03,
+        0.05,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.1
+    },
+    "collision": {
+      "base_color": [
+        0.0,
+        0.8,
+        0.9,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 1.0
+    },
+    "multimeter_yellow": {
+      "base_color": [
+        0.85,
+        0.65,
+        0.05,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6
+    }
+  }
+}

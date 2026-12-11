@@ -1,0 +1,262 @@
+{
+  "asset": "lane",
+  "glb": "assets/models/lane.glb",
+  "glb_sha256": "031e243b25d887ca45ae763665e27f74a820f11745f094bfe35e4c2fb2392b75",
+  "generator": "tools/blender/export_glb.py",
+  "note": "path: glTF node names joined with '/' from the scene root. godot_path: the same node after a Godot 4.7.2 import, relative to the imported scene root ('.' -> '_', collision hints dropped; verified by tools/blender/tests/test_godot_roundtrip.py). Godot keeps glTF extras as node metadata 'extras' (a Dictionary), so get_meta('extras')['component_id'] is the primary lookup; never resolve by node name.",
+  "nodes": [
+    {
+      "path": "lane.assembly",
+      "godot_path": "lane_assembly",
+      "gltf_node": 27,
+      "name": "lane.assembly",
+      "role": "component",
+      "component_id": "lane.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.approach",
+      "godot_path": "lane_assembly/lane_approach",
+      "gltf_node": 2,
+      "name": "lane.approach",
+      "role": "component",
+      "component_id": "lane.approach",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.approach/lane.approach__col-convcolonly",
+      "godot_path": "lane_assembly/lane_approach/lane_approach__col",
+      "gltf_node": 0,
+      "name": "lane.approach__col-convcolonly",
+      "role": "collision",
+      "component_id": "lane.approach",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.approach/lane.approach__mesh_01",
+      "godot_path": "lane_assembly/lane_approach/lane_approach__mesh_01",
+      "gltf_node": 1,
+      "name": "lane.approach__mesh_01",
+      "role": "mesh_part",
+      "component_id": "lane.approach",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.ball_rack",
+      "godot_path": "lane_assembly/lane_ball_rack",
+      "gltf_node": 4,
+      "name": "lane.ball_rack",
+      "role": "component",
+      "component_id": "lane.ball_rack",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.ball_rack/lane.ball_rack__col-colonly",
+      "godot_path": "lane_assembly/lane_ball_rack/lane_ball_rack__col",
+      "gltf_node": 3,
+      "name": "lane.ball_rack__col-colonly",
+      "role": "collision",
+      "component_id": "lane.ball_rack",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.capping",
+      "godot_path": "lane_assembly/lane_capping",
+      "gltf_node": 6,
+      "name": "lane.capping",
+      "role": "component",
+      "component_id": "lane.capping",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.capping/lane.capping__col-convcolonly",
+      "godot_path": "lane_assembly/lane_capping/lane_capping__col",
+      "gltf_node": 5,
+      "name": "lane.capping__col-convcolonly",
+      "role": "collision",
+      "component_id": "lane.capping",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.foul_line",
+      "godot_path": "lane_assembly/lane_foul_line",
+      "gltf_node": 7,
+      "name": "lane.foul_line",
+      "role": "component",
+      "component_id": "lane.foul_line",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.gutter.01",
+      "godot_path": "lane_assembly/lane_gutter_01",
+      "gltf_node": 9,
+      "name": "lane.gutter.01",
+      "role": "component",
+      "component_id": "lane.gutter.01",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.gutter.01/lane.gutter.01__col-colonly",
+      "godot_path": "lane_assembly/lane_gutter_01/lane_gutter_01__col",
+      "gltf_node": 8,
+      "name": "lane.gutter.01__col-colonly",
+      "role": "collision",
+      "component_id": "lane.gutter.01",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.gutter.02",
+      "godot_path": "lane_assembly/lane_gutter_02",
+      "gltf_node": 11,
+      "name": "lane.gutter.02",
+      "role": "component",
+      "component_id": "lane.gutter.02",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.gutter.02/lane.gutter.02__col-colonly",
+      "godot_path": "lane_assembly/lane_gutter_02/lane_gutter_02__col",
+      "gltf_node": 10,
+      "name": "lane.gutter.02__col-colonly",
+      "role": "collision",
+      "component_id": "lane.gutter.02",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.gutter_adapter_block",
+      "godot_path": "lane_assembly/lane_gutter_adapter_block",
+      "gltf_node": 13,
+      "name": "lane.gutter_adapter_block",
+      "role": "component",
+      "component_id": "lane.gutter_adapter_block",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.gutter_adapter_block/lane.gutter_adapter_block__col-colonly",
+      "godot_path": "lane_assembly/lane_gutter_adapter_block/lane_gutter_adapter_block__col",
+      "gltf_node": 12,
+      "name": "lane.gutter_adapter_block__col-colonly",
+      "role": "collision",
+      "component_id": "lane.gutter_adapter_block",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.masking_unit",
+      "godot_path": "lane_assembly/lane_masking_unit",
+      "gltf_node": 15,
+      "name": "lane.masking_unit",
+      "role": "component",
+      "component_id": "lane.masking_unit",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.masking_unit/lane.masking_unit__col-convcolonly",
+      "godot_path": "lane_assembly/lane_masking_unit/lane_masking_unit__col",
+      "gltf_node": 14,
+      "name": "lane.masking_unit__col-convcolonly",
+      "role": "collision",
+      "component_id": "lane.masking_unit",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.mechanic_walkway",
+      "godot_path": "lane_assembly/lane_mechanic_walkway",
+      "gltf_node": 17,
+      "name": "lane.mechanic_walkway",
+      "role": "component",
+      "component_id": "lane.mechanic_walkway",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.mechanic_walkway/lane.mechanic_walkway__col-convcolonly",
+      "godot_path": "lane_assembly/lane_mechanic_walkway/lane_mechanic_walkway__col",
+      "gltf_node": 16,
+      "name": "lane.mechanic_walkway__col-convcolonly",
+      "role": "collision",
+      "component_id": "lane.mechanic_walkway",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.pin_deck",
+      "godot_path": "lane_assembly/lane_pin_deck",
+      "gltf_node": 20,
+      "name": "lane.pin_deck",
+      "role": "component",
+      "component_id": "lane.pin_deck",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.pin_deck/lane.pin_deck__col-convcolonly",
+      "godot_path": "lane_assembly/lane_pin_deck/lane_pin_deck__col",
+      "gltf_node": 18,
+      "name": "lane.pin_deck__col-convcolonly",
+      "role": "collision",
+      "component_id": "lane.pin_deck",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.pin_deck/lane.pin_deck__mesh_01",
+      "godot_path": "lane_assembly/lane_pin_deck/lane_pin_deck__mesh_01",
+      "gltf_node": 19,
+      "name": "lane.pin_deck__mesh_01",
+      "role": "mesh_part",
+      "component_id": "lane.pin_deck",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.pit",
+      "godot_path": "lane_assembly/lane_pit",
+      "gltf_node": 23,
+      "name": "lane.pit",
+      "role": "component",
+      "component_id": "lane.pit",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.pit/lane.pit__col-colonly",
+      "godot_path": "lane_assembly/lane_pit/lane_pit__col",
+      "gltf_node": 21,
+      "name": "lane.pit__col-colonly",
+      "role": "collision",
+      "component_id": "lane.pit",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.pit/lane.pit__mesh_01",
+      "godot_path": "lane_assembly/lane_pit/lane_pit__mesh_01",
+      "gltf_node": 22,
+      "name": "lane.pit__mesh_01",
+      "role": "mesh_part",
+      "component_id": "lane.pit",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.playing_surface",
+      "godot_path": "lane_assembly/lane_playing_surface",
+      "gltf_node": 26,
+      "name": "lane.playing_surface",
+      "role": "component",
+      "component_id": "lane.playing_surface",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.playing_surface/lane.playing_surface__col-convcolonly",
+      "godot_path": "lane_assembly/lane_playing_surface/lane_playing_surface__col",
+      "gltf_node": 24,
+      "name": "lane.playing_surface__col-convcolonly",
+      "role": "collision",
+      "component_id": "lane.playing_surface",
+      "prop_id": null
+    },
+    {
+      "path": "lane.assembly/lane.playing_surface/lane.playing_surface__mesh_01",
+      "godot_path": "lane_assembly/lane_playing_surface/lane_playing_surface__mesh_01",
+      "gltf_node": 25,
+      "name": "lane.playing_surface__mesh_01",
+      "role": "mesh_part",
+      "component_id": "lane.playing_surface",
+      "prop_id": null
+    }
+  ],
+  "animations": []
+}

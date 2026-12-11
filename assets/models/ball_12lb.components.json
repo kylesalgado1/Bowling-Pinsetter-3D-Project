@@ -1,0 +1,37 @@
+{
+  "asset": "ball_12lb",
+  "glb": "assets/models/ball_12lb.glb",
+  "glb_sha256": "9d73ce6ad9403741656179d4f39c82afe35f5e64c4766e558ff22fbea92e988a",
+  "generator": "tools/blender/export_glb.py",
+  "note": "path: glTF node names joined with '/' from the scene root. godot_path: the same node after a Godot 4.7.2 import, relative to the imported scene root ('.' -> '_', collision hints dropped; verified by tools/blender/tests/test_godot_roundtrip.py). Godot keeps glTF extras as node metadata 'extras' (a Dictionary), so get_meta('extras')['component_id'] is the primary lookup; never resolve by node name.",
+  "nodes": [
+    {
+      "path": "ball_12lb",
+      "godot_path": "ball_12lb",
+      "gltf_node": 2,
+      "name": "ball_12lb",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "ball_12lb"
+    },
+    {
+      "path": "ball_12lb/ball_12lb__col-convcolonly",
+      "godot_path": "ball_12lb/ball_12lb__col",
+      "gltf_node": 0,
+      "name": "ball_12lb__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "ball_12lb"
+    },
+    {
+      "path": "ball_12lb/ball_12lb__mesh_01",
+      "godot_path": "ball_12lb/ball_12lb__mesh_01",
+      "gltf_node": 1,
+      "name": "ball_12lb__mesh_01",
+      "role": "mesh_part",
+      "component_id": null,
+      "prop_id": "ball_12lb"
+    }
+  ],
+  "animations": []
+}

@@ -1,0 +1,4082 @@
+{
+  "asset": "pinsetter",
+  "glb": "assets/models/pinsetter.glb",
+  "glb_sha256": "7236ba08ec7c220339f71133948648ddcdb5034cd28cde073badd497e0b8925c",
+  "generator": "tools/blender/export_glb.py",
+  "note": "path: glTF node names joined with '/' from the scene root. godot_path: the same node after a Godot 4.7.2 import, relative to the imported scene root ('.' -> '_', collision hints dropped; verified by tools/blender/tests/test_godot_roundtrip.py). Godot keeps glTF extras as node metadata 'extras' (a Dictionary), so get_meta('extras')['component_id'] is the primary lookup; never resolve by node name.",
+  "nodes": [
+    {
+      "path": "nexgen.assembly",
+      "godot_path": "nexgen_assembly",
+      "gltf_node": 44,
+      "name": "nexgen.assembly",
+      "role": "component",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.arrow_keys",
+      "godot_path": "nexgen_assembly/nexgen_arrow_keys",
+      "gltf_node": 1,
+      "name": "nexgen.arrow_keys",
+      "role": "component",
+      "component_id": "nexgen.arrow_keys",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.arrow_keys/nexgen.arrow_keys__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_arrow_keys/nexgen_arrow_keys__col",
+      "gltf_node": 0,
+      "name": "nexgen.arrow_keys__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.arrow_keys",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__col-colonly",
+      "godot_path": "nexgen_assembly/nexgen_assembly__col",
+      "gltf_node": 2,
+      "name": "nexgen.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_01",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_01",
+      "gltf_node": 3,
+      "name": "nexgen.assembly__mesh_01",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_02",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_02",
+      "gltf_node": 4,
+      "name": "nexgen.assembly__mesh_02",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_03",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_03",
+      "gltf_node": 5,
+      "name": "nexgen.assembly__mesh_03",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_04",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_04",
+      "gltf_node": 6,
+      "name": "nexgen.assembly__mesh_04",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_05",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_05",
+      "gltf_node": 7,
+      "name": "nexgen.assembly__mesh_05",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_06",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_06",
+      "gltf_node": 8,
+      "name": "nexgen.assembly__mesh_06",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_07",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_07",
+      "gltf_node": 9,
+      "name": "nexgen.assembly__mesh_07",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.assembly__mesh_08",
+      "godot_path": "nexgen_assembly/nexgen_assembly__mesh_08",
+      "gltf_node": 10,
+      "name": "nexgen.assembly__mesh_08",
+      "role": "mesh_part",
+      "component_id": "nexgen.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.connector_p1",
+      "godot_path": "nexgen_assembly/nexgen_connector_p1",
+      "gltf_node": 12,
+      "name": "nexgen.connector_p1",
+      "role": "component",
+      "component_id": "nexgen.connector_p1",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.connector_p1/nexgen.connector_p1__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_connector_p1/nexgen_connector_p1__col",
+      "gltf_node": 11,
+      "name": "nexgen.connector_p1__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.connector_p1",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.connector_p23",
+      "godot_path": "nexgen_assembly/nexgen_connector_p23",
+      "gltf_node": 14,
+      "name": "nexgen.connector_p23",
+      "role": "component",
+      "component_id": "nexgen.connector_p23",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.connector_p23/nexgen.connector_p23__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_connector_p23/nexgen_connector_p23__col",
+      "gltf_node": 13,
+      "name": "nexgen.connector_p23__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.connector_p23",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.cpu_pcb",
+      "godot_path": "nexgen_assembly/nexgen_cpu_pcb",
+      "gltf_node": 20,
+      "name": "nexgen.cpu_pcb",
+      "role": "component",
+      "component_id": "nexgen.cpu_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.cpu_pcb/nexgen.cables",
+      "godot_path": "nexgen_assembly/nexgen_cpu_pcb/nexgen_cables",
+      "gltf_node": 15,
+      "name": "nexgen.cables",
+      "role": "component",
+      "component_id": "nexgen.cables",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.cpu_pcb/nexgen.cpu_fuse",
+      "godot_path": "nexgen_assembly/nexgen_cpu_pcb/nexgen_cpu_fuse",
+      "gltf_node": 17,
+      "name": "nexgen.cpu_fuse",
+      "role": "component",
+      "component_id": "nexgen.cpu_fuse",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.cpu_pcb/nexgen.cpu_fuse/nexgen.cpu_fuse__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_cpu_pcb/nexgen_cpu_fuse/nexgen_cpu_fuse__col",
+      "gltf_node": 16,
+      "name": "nexgen.cpu_fuse__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.cpu_fuse",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.cpu_pcb/nexgen.cpu_pcb__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_cpu_pcb/nexgen_cpu_pcb__col",
+      "gltf_node": 18,
+      "name": "nexgen.cpu_pcb__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.cpu_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.cpu_pcb/nexgen.cpu_pcb__mesh_01",
+      "godot_path": "nexgen_assembly/nexgen_cpu_pcb/nexgen_cpu_pcb__mesh_01",
+      "gltf_node": 19,
+      "name": "nexgen.cpu_pcb__mesh_01",
+      "role": "mesh_part",
+      "component_id": "nexgen.cpu_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.diagnostic_display",
+      "godot_path": "nexgen_assembly/nexgen_diagnostic_display",
+      "gltf_node": 22,
+      "name": "nexgen.diagnostic_display",
+      "role": "component",
+      "component_id": "nexgen.diagnostic_display",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.diagnostic_display/nexgen.diagnostic_display__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_diagnostic_display/nexgen_diagnostic_display__col",
+      "gltf_node": 21,
+      "name": "nexgen.diagnostic_display__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.diagnostic_display",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.enter_key",
+      "godot_path": "nexgen_assembly/nexgen_enter_key",
+      "gltf_node": 24,
+      "name": "nexgen.enter_key",
+      "role": "component",
+      "component_id": "nexgen.enter_key",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.enter_key/nexgen.enter_key__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_enter_key/nexgen_enter_key__col",
+      "gltf_node": 23,
+      "name": "nexgen.enter_key__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.enter_key",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.hv_pcb",
+      "godot_path": "nexgen_assembly/nexgen_hv_pcb",
+      "gltf_node": 31,
+      "name": "nexgen.hv_pcb",
+      "role": "component",
+      "component_id": "nexgen.hv_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.hv_pcb/nexgen.hv_pcb__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_hv_pcb/nexgen_hv_pcb__col",
+      "gltf_node": 25,
+      "name": "nexgen.hv_pcb__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.hv_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.hv_pcb/nexgen.hv_pcb__mesh_01",
+      "godot_path": "nexgen_assembly/nexgen_hv_pcb/nexgen_hv_pcb__mesh_01",
+      "gltf_node": 26,
+      "name": "nexgen.hv_pcb__mesh_01",
+      "role": "mesh_part",
+      "component_id": "nexgen.hv_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.hv_pcb/nexgen.hv_pcb__mesh_02",
+      "godot_path": "nexgen_assembly/nexgen_hv_pcb/nexgen_hv_pcb__mesh_02",
+      "gltf_node": 27,
+      "name": "nexgen.hv_pcb__mesh_02",
+      "role": "mesh_part",
+      "component_id": "nexgen.hv_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.hv_pcb/nexgen.hv_pcb__mesh_03",
+      "godot_path": "nexgen_assembly/nexgen_hv_pcb/nexgen_hv_pcb__mesh_03",
+      "gltf_node": 28,
+      "name": "nexgen.hv_pcb__mesh_03",
+      "role": "mesh_part",
+      "component_id": "nexgen.hv_pcb",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.hv_pcb/nexgen.reversing_fuse",
+      "godot_path": "nexgen_assembly/nexgen_hv_pcb/nexgen_reversing_fuse",
+      "gltf_node": 30,
+      "name": "nexgen.reversing_fuse",
+      "role": "component",
+      "component_id": "nexgen.reversing_fuse",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.hv_pcb/nexgen.reversing_fuse/nexgen.reversing_fuse__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_hv_pcb/nexgen_reversing_fuse/nexgen_reversing_fuse__col",
+      "gltf_node": 29,
+      "name": "nexgen.reversing_fuse__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.reversing_fuse",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.main_switch",
+      "godot_path": "nexgen_assembly/nexgen_main_switch",
+      "gltf_node": 34,
+      "name": "nexgen.main_switch",
+      "role": "component",
+      "component_id": "nexgen.main_switch",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.main_switch/nexgen.main_switch__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_main_switch/nexgen_main_switch__col",
+      "gltf_node": 32,
+      "name": "nexgen.main_switch__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.main_switch",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.main_switch/nexgen.main_switch__mesh_01",
+      "godot_path": "nexgen_assembly/nexgen_main_switch/nexgen_main_switch__mesh_01",
+      "gltf_node": 33,
+      "name": "nexgen.main_switch__mesh_01",
+      "role": "mesh_part",
+      "component_id": "nexgen.main_switch",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.mode_key",
+      "godot_path": "nexgen_assembly/nexgen_mode_key",
+      "gltf_node": 36,
+      "name": "nexgen.mode_key",
+      "role": "component",
+      "component_id": "nexgen.mode_key",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.mode_key/nexgen.mode_key__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_mode_key/nexgen_mode_key__col",
+      "gltf_node": 35,
+      "name": "nexgen.mode_key__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.mode_key",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.reset_button",
+      "godot_path": "nexgen_assembly/nexgen_reset_button",
+      "gltf_node": 38,
+      "name": "nexgen.reset_button",
+      "role": "component",
+      "component_id": "nexgen.reset_button",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.reset_button/nexgen.reset_button__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_reset_button/nexgen_reset_button__col",
+      "gltf_node": 37,
+      "name": "nexgen.reset_button__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.reset_button",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.set_button",
+      "godot_path": "nexgen_assembly/nexgen_set_button",
+      "gltf_node": 40,
+      "name": "nexgen.set_button",
+      "role": "component",
+      "component_id": "nexgen.set_button",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.set_button/nexgen.set_button__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_set_button/nexgen_set_button__col",
+      "gltf_node": 39,
+      "name": "nexgen.set_button__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.set_button",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.stop_run_switch",
+      "godot_path": "nexgen_assembly/nexgen_stop_run_switch",
+      "gltf_node": 43,
+      "name": "nexgen.stop_run_switch",
+      "role": "component",
+      "component_id": "nexgen.stop_run_switch",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.stop_run_switch/nexgen.stop_run_switch__col-convcolonly",
+      "godot_path": "nexgen_assembly/nexgen_stop_run_switch/nexgen_stop_run_switch__col",
+      "gltf_node": 41,
+      "name": "nexgen.stop_run_switch__col-convcolonly",
+      "role": "collision",
+      "component_id": "nexgen.stop_run_switch",
+      "prop_id": null
+    },
+    {
+      "path": "nexgen.assembly/nexgen.stop_run_switch/nexgen.stop_run_switch__mesh_01",
+      "godot_path": "nexgen_assembly/nexgen_stop_run_switch/nexgen_stop_run_switch__mesh_01",
+      "gltf_node": 42,
+      "name": "nexgen.stop_run_switch__mesh_01",
+      "role": "mesh_part",
+      "component_id": "nexgen.stop_run_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly",
+      "godot_path": "pinsetter_assembly",
+      "gltf_node": 414,
+      "name": "pinsetter.assembly",
+      "role": "component",
+      "component_id": "pinsetter.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly",
+      "gltf_node": 52,
+      "name": "ball_detector.assembly",
+      "role": "component",
+      "component_id": "ball_detector.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly/ball_detector.photocell",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly/ball_detector_photocell",
+      "gltf_node": 48,
+      "name": "ball_detector.photocell",
+      "role": "component",
+      "component_id": "ball_detector.photocell",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly/ball_detector.photocell/ball_detector.photocell__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly/ball_detector_photocell/ball_detector_photocell__col",
+      "gltf_node": 45,
+      "name": "ball_detector.photocell__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_detector.photocell",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly/ball_detector.photocell/ball_detector.photocell__mesh_01",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly/ball_detector_photocell/ball_detector_photocell__mesh_01",
+      "gltf_node": 46,
+      "name": "ball_detector.photocell__mesh_01",
+      "role": "mesh_part",
+      "component_id": "ball_detector.photocell",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly/ball_detector.photocell/ball_detector.photocell__mesh_02",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly/ball_detector_photocell/ball_detector_photocell__mesh_02",
+      "gltf_node": 47,
+      "name": "ball_detector.photocell__mesh_02",
+      "role": "mesh_part",
+      "component_id": "ball_detector.photocell",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly/ball_detector.reflector",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly/ball_detector_reflector",
+      "gltf_node": 51,
+      "name": "ball_detector.reflector",
+      "role": "component",
+      "component_id": "ball_detector.reflector",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly/ball_detector.reflector/ball_detector.reflector__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly/ball_detector_reflector/ball_detector_reflector__col",
+      "gltf_node": 49,
+      "name": "ball_detector.reflector__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_detector.reflector",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_detector.assembly/ball_detector.reflector/ball_detector.reflector__mesh_01",
+      "godot_path": "pinsetter_assembly/ball_detector_assembly/ball_detector_reflector/ball_detector_reflector__mesh_01",
+      "gltf_node": 50,
+      "name": "ball_detector.reflector__mesh_01",
+      "role": "mesh_part",
+      "component_id": "ball_detector.reflector",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly",
+      "gltf_node": 84,
+      "name": "ball_return.assembly",
+      "role": "component",
+      "component_id": "ball_return.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly",
+      "gltf_node": 65,
+      "name": "ball_accelerator.assembly",
+      "role": "component",
+      "component_id": "ball_accelerator.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.as_cable",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_as_cable",
+      "gltf_node": 53,
+      "name": "ball_accelerator.as_cable",
+      "role": "component",
+      "component_id": "ball_accelerator.as_cable",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_assembly__col",
+      "gltf_node": 54,
+      "name": "ball_accelerator.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "ball_accelerator.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.flat_belt",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_flat_belt",
+      "gltf_node": 56,
+      "name": "ball_accelerator.flat_belt",
+      "role": "component",
+      "component_id": "ball_accelerator.flat_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.flat_belt/ball_accelerator.flat_belt__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_flat_belt/ball_accelerator_flat_belt__col",
+      "gltf_node": 55,
+      "name": "ball_accelerator.flat_belt__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_accelerator.flat_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.front_pulley",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_front_pulley",
+      "gltf_node": 58,
+      "name": "ball_accelerator.front_pulley",
+      "role": "component",
+      "component_id": "ball_accelerator.front_pulley",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.front_pulley/ball_accelerator.front_pulley__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_front_pulley/ball_accelerator_front_pulley__col",
+      "gltf_node": 57,
+      "name": "ball_accelerator.front_pulley__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_accelerator.front_pulley",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.front_yoke",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_front_yoke",
+      "gltf_node": 60,
+      "name": "ball_accelerator.front_yoke",
+      "role": "component",
+      "component_id": "ball_accelerator.front_yoke",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.front_yoke/ball_accelerator.front_yoke__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_front_yoke/ball_accelerator_front_yoke__col",
+      "gltf_node": 59,
+      "name": "ball_accelerator.front_yoke__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_accelerator.front_yoke",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.motor",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_motor",
+      "gltf_node": 64,
+      "name": "ball_accelerator.motor",
+      "role": "component",
+      "component_id": "ball_accelerator.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.motor/ball_accelerator.motor__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_motor/ball_accelerator_motor__col",
+      "gltf_node": 61,
+      "name": "ball_accelerator.motor__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_accelerator.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.motor/ball_accelerator.motor__mesh_01",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_motor/ball_accelerator_motor__mesh_01",
+      "gltf_node": 62,
+      "name": "ball_accelerator.motor__mesh_01",
+      "role": "mesh_part",
+      "component_id": "ball_accelerator.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_accelerator.assembly/ball_accelerator.motor/ball_accelerator.motor__mesh_02",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_accelerator_assembly/ball_accelerator_motor/ball_accelerator_motor__mesh_02",
+      "gltf_node": 63,
+      "name": "ball_accelerator.motor__mesh_02",
+      "role": "mesh_part",
+      "component_id": "ball_accelerator.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_assembly__col",
+      "gltf_node": 66,
+      "name": "ball_return.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "ball_return.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_cushion",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_cushion",
+      "gltf_node": 70,
+      "name": "ball_return.ball_cushion",
+      "role": "component",
+      "component_id": "ball_return.ball_cushion",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_cushion/ball_return.ball_cushion__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_cushion/ball_return_ball_cushion__col",
+      "gltf_node": 67,
+      "name": "ball_return.ball_cushion__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_return.ball_cushion",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_cushion/ball_return.ball_cushion__mesh_01",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_cushion/ball_return_ball_cushion__mesh_01",
+      "gltf_node": 68,
+      "name": "ball_return.ball_cushion__mesh_01",
+      "role": "mesh_part",
+      "component_id": "ball_return.ball_cushion",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_cushion/ball_return.ball_cushion__mesh_02",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_cushion/ball_return_ball_cushion__mesh_02",
+      "gltf_node": 69,
+      "name": "ball_return.ball_cushion__mesh_02",
+      "role": "mesh_part",
+      "component_id": "ball_return.ball_cushion",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_door",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_door",
+      "gltf_node": 76,
+      "name": "ball_return.ball_door",
+      "role": "component",
+      "component_id": "ball_return.ball_door",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_door/ball_return.ball_door__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_door/ball_return_ball_door__col",
+      "gltf_node": 71,
+      "name": "ball_return.ball_door__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_return.ball_door",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_door/ball_return.ball_door__mesh_01",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_door/ball_return_ball_door__mesh_01",
+      "gltf_node": 72,
+      "name": "ball_return.ball_door__mesh_01",
+      "role": "mesh_part",
+      "component_id": "ball_return.ball_door",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_door/ball_return.ball_door_solenoid",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_door/ball_return_ball_door_solenoid",
+      "gltf_node": 74,
+      "name": "ball_return.ball_door_solenoid",
+      "role": "component",
+      "component_id": "ball_return.ball_door_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_door/ball_return.ball_door_solenoid/ball_return.ball_door_solenoid__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_door/ball_return_ball_door_solenoid/ball_return_ball_door_solenoid__col",
+      "gltf_node": 73,
+      "name": "ball_return.ball_door_solenoid__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_return.ball_door_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.ball_door/wiring.ball_door_cable",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_ball_door/wiring_ball_door_cable",
+      "gltf_node": 75,
+      "name": "wiring.ball_door_cable",
+      "role": "component",
+      "component_id": "wiring.ball_door_cable",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.transition_track",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_transition_track",
+      "gltf_node": 78,
+      "name": "ball_return.transition_track",
+      "role": "component",
+      "component_id": "ball_return.transition_track",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.transition_track/ball_return.transition_track__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_transition_track/ball_return_transition_track__col",
+      "gltf_node": 77,
+      "name": "ball_return.transition_track__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_return.transition_track",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.transport_band",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_transport_band",
+      "gltf_node": 82,
+      "name": "ball_return.transport_band",
+      "role": "component",
+      "component_id": "ball_return.transport_band",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.transport_band/ball_return.transport_band__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_transport_band/ball_return_transport_band__col",
+      "gltf_node": 79,
+      "name": "ball_return.transport_band__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_return.transport_band",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.transport_band/ball_return.transport_band_drive_belt",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_transport_band/ball_return_transport_band_drive_belt",
+      "gltf_node": 81,
+      "name": "ball_return.transport_band_drive_belt",
+      "role": "component",
+      "component_id": "ball_return.transport_band_drive_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/ball_return.transport_band/ball_return.transport_band_drive_belt/ball_return.transport_band_drive_belt__col-convcolonly",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/ball_return_transport_band/ball_return_transport_band_drive_belt/ball_return_transport_band_drive_belt__col",
+      "gltf_node": 80,
+      "name": "ball_return.transport_band_drive_belt__col-convcolonly",
+      "role": "collision",
+      "component_id": "ball_return.transport_band_drive_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/ball_return.assembly/wiring.ball_lift_cable",
+      "godot_path": "pinsetter_assembly/ball_return_assembly/wiring_ball_lift_cable",
+      "gltf_node": 83,
+      "name": "wiring.ball_lift_cable",
+      "role": "component",
+      "component_id": "wiring.ball_lift_cable",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.mechanic_stop_switch",
+      "godot_path": "pinsetter_assembly/controls_mechanic_stop_switch",
+      "gltf_node": 86,
+      "name": "controls.mechanic_stop_switch",
+      "role": "component",
+      "component_id": "controls.mechanic_stop_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.mechanic_stop_switch/controls.mechanic_stop_switch__col-convcolonly",
+      "godot_path": "pinsetter_assembly/controls_mechanic_stop_switch/controls_mechanic_stop_switch__col",
+      "gltf_node": 85,
+      "name": "controls.mechanic_stop_switch__col-convcolonly",
+      "role": "collision",
+      "component_id": "controls.mechanic_stop_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.rear_control_box",
+      "godot_path": "pinsetter_assembly/controls_rear_control_box",
+      "gltf_node": 92,
+      "name": "controls.rear_control_box",
+      "role": "component",
+      "component_id": "controls.rear_control_box",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.rear_control_box/controls.rear_control_box__col-convcolonly",
+      "godot_path": "pinsetter_assembly/controls_rear_control_box/controls_rear_control_box__col",
+      "gltf_node": 87,
+      "name": "controls.rear_control_box__col-convcolonly",
+      "role": "collision",
+      "component_id": "controls.rear_control_box",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.rear_control_box/controls.rear_control_box__mesh_01",
+      "godot_path": "pinsetter_assembly/controls_rear_control_box/controls_rear_control_box__mesh_01",
+      "gltf_node": 88,
+      "name": "controls.rear_control_box__mesh_01",
+      "role": "mesh_part",
+      "component_id": "controls.rear_control_box",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.rear_control_box/controls.rear_control_box__mesh_02",
+      "godot_path": "pinsetter_assembly/controls_rear_control_box/controls_rear_control_box__mesh_02",
+      "gltf_node": 89,
+      "name": "controls.rear_control_box__mesh_02",
+      "role": "mesh_part",
+      "component_id": "controls.rear_control_box",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.rear_control_box/controls.rear_set_switch",
+      "godot_path": "pinsetter_assembly/controls_rear_control_box/controls_rear_set_switch",
+      "gltf_node": 91,
+      "name": "controls.rear_set_switch",
+      "role": "component",
+      "component_id": "controls.rear_set_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/controls.rear_control_box/controls.rear_set_switch/controls.rear_set_switch__col-convcolonly",
+      "godot_path": "pinsetter_assembly/controls_rear_control_box/controls_rear_set_switch/controls_rear_set_switch__col",
+      "gltf_node": 90,
+      "name": "controls.rear_set_switch__col-convcolonly",
+      "role": "collision",
+      "component_id": "controls.rear_set_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly",
+      "godot_path": "pinsetter_assembly/distributor_assembly",
+      "gltf_node": 126,
+      "name": "distributor.assembly",
+      "role": "component",
+      "component_id": "distributor.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_assembly__col",
+      "gltf_node": 93,
+      "name": "distributor.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "distributor.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.assembly__mesh_01",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_assembly__mesh_01",
+      "gltf_node": 94,
+      "name": "distributor.assembly__mesh_01",
+      "role": "mesh_part",
+      "component_id": "distributor.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.belt",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_belt",
+      "gltf_node": 96,
+      "name": "distributor.belt",
+      "role": "component",
+      "component_id": "distributor.belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.belt/distributor.belt__col-colonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_belt/distributor_belt__col",
+      "gltf_node": 95,
+      "name": "distributor.belt__col-colonly",
+      "role": "collision",
+      "component_id": "distributor.belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.belt_rail",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_belt_rail",
+      "gltf_node": 98,
+      "name": "distributor.belt_rail",
+      "role": "component",
+      "component_id": "distributor.belt_rail",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.belt_rail/distributor.belt_rail__col-colonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_belt_rail/distributor_belt_rail__col",
+      "gltf_node": 97,
+      "name": "distributor.belt_rail__col-colonly",
+      "role": "collision",
+      "component_id": "distributor.belt_rail",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.front_gear",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_front_gear",
+      "gltf_node": 100,
+      "name": "distributor.front_gear",
+      "role": "component",
+      "component_id": "distributor.front_gear",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.front_gear/distributor.front_gear__col-convcolonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_front_gear/distributor_front_gear__col",
+      "gltf_node": 99,
+      "name": "distributor.front_gear__col-convcolonly",
+      "role": "collision",
+      "component_id": "distributor.front_gear",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.guide_tab",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_guide_tab",
+      "gltf_node": 102,
+      "name": "distributor.guide_tab",
+      "role": "component",
+      "component_id": "distributor.guide_tab",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.guide_tab/distributor.guide_tab__col-colonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_guide_tab/distributor_guide_tab__col",
+      "gltf_node": 101,
+      "name": "distributor.guide_tab__col-colonly",
+      "role": "collision",
+      "component_id": "distributor.guide_tab",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.idler_gear",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_idler_gear",
+      "gltf_node": 104,
+      "name": "distributor.idler_gear",
+      "role": "component",
+      "component_id": "distributor.idler_gear",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.idler_gear/distributor.idler_gear__col-convcolonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_idler_gear/distributor_idler_gear__col",
+      "gltf_node": 103,
+      "name": "distributor.idler_gear__col-convcolonly",
+      "role": "collision",
+      "component_id": "distributor.idler_gear",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.motor",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_motor",
+      "gltf_node": 107,
+      "name": "distributor.motor",
+      "role": "component",
+      "component_id": "distributor.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.motor/distributor.motor__col-convcolonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_motor/distributor_motor__col",
+      "gltf_node": 105,
+      "name": "distributor.motor__col-convcolonly",
+      "role": "collision",
+      "component_id": "distributor.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.motor/distributor.motor__mesh_01",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_motor/distributor_motor__mesh_01",
+      "gltf_node": 106,
+      "name": "distributor.motor__mesh_01",
+      "role": "mesh_part",
+      "component_id": "distributor.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.motor_belt",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_motor_belt",
+      "gltf_node": 109,
+      "name": "distributor.motor_belt",
+      "role": "component",
+      "component_id": "distributor.motor_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.motor_belt/distributor.motor_belt__col-convcolonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_motor_belt/distributor_motor_belt__col",
+      "gltf_node": 108,
+      "name": "distributor.motor_belt__col-convcolonly",
+      "role": "collision",
+      "component_id": "distributor.motor_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.overflow_chute",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_overflow_chute",
+      "gltf_node": 112,
+      "name": "distributor.overflow_chute",
+      "role": "component",
+      "component_id": "distributor.overflow_chute",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.overflow_chute/distributor.overflow_chute__col-colonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_overflow_chute/distributor_overflow_chute__col",
+      "gltf_node": 110,
+      "name": "distributor.overflow_chute__col-colonly",
+      "role": "collision",
+      "component_id": "distributor.overflow_chute",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.overflow_chute/distributor.overflow_chute__mesh_01",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_overflow_chute/distributor_overflow_chute__mesh_01",
+      "gltf_node": 111,
+      "name": "distributor.overflow_chute__mesh_01",
+      "role": "mesh_part",
+      "component_id": "distributor.overflow_chute",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.pin_station",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_pin_station",
+      "gltf_node": 116,
+      "name": "distributor.pin_station",
+      "role": "component",
+      "component_id": "distributor.pin_station",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.pin_station/distributor.pin_slider",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_pin_station/distributor_pin_slider",
+      "gltf_node": 114,
+      "name": "distributor.pin_slider",
+      "role": "component",
+      "component_id": "distributor.pin_slider",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.pin_station/distributor.pin_slider/distributor.pin_slider__col-colonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_pin_station/distributor_pin_slider/distributor_pin_slider__col",
+      "gltf_node": 113,
+      "name": "distributor.pin_slider__col-colonly",
+      "role": "collision",
+      "component_id": "distributor.pin_slider",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.pin_station/distributor.pin_station__col-colonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_pin_station/distributor_pin_station__col",
+      "gltf_node": 115,
+      "name": "distributor.pin_station__col-colonly",
+      "role": "collision",
+      "component_id": "distributor.pin_station",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.pulley",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_pulley",
+      "gltf_node": 119,
+      "name": "distributor.pulley",
+      "role": "component",
+      "component_id": "distributor.pulley",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.pulley/distributor.pulley__col-convcolonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_pulley/distributor_pulley__col",
+      "gltf_node": 117,
+      "name": "distributor.pulley__col-convcolonly",
+      "role": "collision",
+      "component_id": "distributor.pulley",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.pulley/distributor.pulley__mesh_01",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_pulley/distributor_pulley__mesh_01",
+      "gltf_node": 118,
+      "name": "distributor.pulley__mesh_01",
+      "role": "mesh_part",
+      "component_id": "distributor.pulley",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.rear_shaft",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_rear_shaft",
+      "gltf_node": 122,
+      "name": "distributor.rear_shaft",
+      "role": "component",
+      "component_id": "distributor.rear_shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.rear_shaft/distributor.rear_shaft__col-convcolonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_rear_shaft/distributor_rear_shaft__col",
+      "gltf_node": 120,
+      "name": "distributor.rear_shaft__col-convcolonly",
+      "role": "collision",
+      "component_id": "distributor.rear_shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.rear_shaft/distributor.rear_shaft__mesh_01",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_rear_shaft/distributor_rear_shaft__mesh_01",
+      "gltf_node": 121,
+      "name": "distributor.rear_shaft__mesh_01",
+      "role": "mesh_part",
+      "component_id": "distributor.rear_shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.transport_drive",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_transport_drive",
+      "gltf_node": 125,
+      "name": "distributor.transport_drive",
+      "role": "component",
+      "component_id": "distributor.transport_drive",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.transport_drive/distributor.transport_drive__col-convcolonly",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_transport_drive/distributor_transport_drive__col",
+      "gltf_node": 123,
+      "name": "distributor.transport_drive__col-convcolonly",
+      "role": "collision",
+      "component_id": "distributor.transport_drive",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/distributor.assembly/distributor.transport_drive/distributor.transport_drive__mesh_01",
+      "godot_path": "pinsetter_assembly/distributor_assembly/distributor_transport_drive/distributor_transport_drive__mesh_01",
+      "gltf_node": 124,
+      "name": "distributor.transport_drive__mesh_01",
+      "role": "mesh_part",
+      "component_id": "distributor.transport_drive",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly",
+      "godot_path": "pinsetter_assembly/elevator_assembly",
+      "gltf_node": 137,
+      "name": "elevator.assembly",
+      "role": "component",
+      "component_id": "elevator.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_assembly__col",
+      "gltf_node": 127,
+      "name": "elevator.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "elevator.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.assembly__pivot",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_assembly__pivot",
+      "gltf_node": 131,
+      "name": "elevator.assembly__pivot",
+      "role": "pivot",
+      "component_id": "elevator.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.assembly__pivot/elevator.shovel",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_assembly__pivot/elevator_shovel",
+      "gltf_node": 130,
+      "name": "elevator.shovel",
+      "role": "component",
+      "component_id": "elevator.shovel",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.assembly__pivot/elevator.shovel/elevator.shovel__col-colonly",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_assembly__pivot/elevator_shovel/elevator_shovel__col",
+      "gltf_node": 128,
+      "name": "elevator.shovel__col-colonly",
+      "role": "collision",
+      "component_id": "elevator.shovel",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.assembly__pivot/elevator.shovel/elevator.shovel__mesh_01",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_assembly__pivot/elevator_shovel/elevator_shovel__mesh_01",
+      "gltf_node": 129,
+      "name": "elevator.shovel__mesh_01",
+      "role": "mesh_part",
+      "component_id": "elevator.shovel",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.switch_ec",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_switch_ec",
+      "gltf_node": 133,
+      "name": "elevator.switch_ec",
+      "role": "component",
+      "component_id": "elevator.switch_ec",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.switch_ec/elevator.switch_ec__col-convcolonly",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_switch_ec/elevator_switch_ec__col",
+      "gltf_node": 132,
+      "name": "elevator.switch_ec__col-convcolonly",
+      "role": "collision",
+      "component_id": "elevator.switch_ec",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.trouble_light",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_trouble_light",
+      "gltf_node": 136,
+      "name": "elevator.trouble_light",
+      "role": "component",
+      "component_id": "elevator.trouble_light",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.trouble_light/elevator.trouble_light__col-convcolonly",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_trouble_light/elevator_trouble_light__col",
+      "gltf_node": 134,
+      "name": "elevator.trouble_light__col-convcolonly",
+      "role": "collision",
+      "component_id": "elevator.trouble_light",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/elevator.assembly/elevator.trouble_light/wiring.trouble_light_cable",
+      "godot_path": "pinsetter_assembly/elevator_assembly/elevator_trouble_light/wiring_trouble_light_cable",
+      "gltf_node": 135,
+      "name": "wiring.trouble_light_cable",
+      "role": "component",
+      "component_id": "wiring.trouble_light_cable",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/pinsetter.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/pinsetter_assembly__col",
+      "gltf_node": 138,
+      "name": "pinsetter.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "pinsetter.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/power.main_cable",
+      "godot_path": "pinsetter_assembly/power_main_cable",
+      "gltf_node": 140,
+      "name": "power.main_cable",
+      "role": "component",
+      "component_id": "power.main_cable",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/power.main_cable/power.main_cable__mesh_01",
+      "godot_path": "pinsetter_assembly/power_main_cable/power_main_cable__mesh_01",
+      "gltf_node": 139,
+      "name": "power.main_cable__mesh_01",
+      "role": "mesh_part",
+      "component_id": "power.main_cable",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/power.supply_connections",
+      "godot_path": "pinsetter_assembly/power_supply_connections",
+      "gltf_node": 143,
+      "name": "power.supply_connections",
+      "role": "component",
+      "component_id": "power.supply_connections",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/power.supply_connections/power.supply_connections__col-convcolonly",
+      "godot_path": "pinsetter_assembly/power_supply_connections/power_supply_connections__col",
+      "gltf_node": 141,
+      "name": "power.supply_connections__col-convcolonly",
+      "role": "collision",
+      "component_id": "power.supply_connections",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/power.supply_connections/power.supply_connections__mesh_01",
+      "godot_path": "pinsetter_assembly/power_supply_connections/power_supply_connections__mesh_01",
+      "gltf_node": 142,
+      "name": "power.supply_connections__mesh_01",
+      "role": "mesh_part",
+      "component_id": "power.supply_connections",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly",
+      "godot_path": "pinsetter_assembly/shark_assembly",
+      "gltf_node": 155,
+      "name": "shark.assembly",
+      "role": "component",
+      "component_id": "shark.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_assembly__col",
+      "gltf_node": 144,
+      "name": "shark.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "shark.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.assembly__mesh_01",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_assembly__mesh_01",
+      "gltf_node": 145,
+      "name": "shark.assembly__mesh_01",
+      "role": "mesh_part",
+      "component_id": "shark.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.assembly__pivot",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_assembly__pivot",
+      "gltf_node": 148,
+      "name": "shark.assembly__pivot",
+      "role": "pivot",
+      "component_id": "shark.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.assembly__pivot/shark.pin_guide",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_assembly__pivot/shark_pin_guide",
+      "gltf_node": 147,
+      "name": "shark.pin_guide",
+      "role": "component",
+      "component_id": "shark.pin_guide",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.assembly__pivot/shark.pin_guide/shark.pin_guide__col-convcolonly",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_assembly__pivot/shark_pin_guide/shark_pin_guide__col",
+      "gltf_node": 146,
+      "name": "shark.pin_guide__col-convcolonly",
+      "role": "collision",
+      "component_id": "shark.pin_guide",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.pin_count_switch",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_pin_count_switch",
+      "gltf_node": 151,
+      "name": "shark.pin_count_switch",
+      "role": "component",
+      "component_id": "shark.pin_count_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.pin_count_switch/shark.pin_count_switch__col-convcolonly",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_pin_count_switch/shark_pin_count_switch__col",
+      "gltf_node": 149,
+      "name": "shark.pin_count_switch__col-convcolonly",
+      "role": "collision",
+      "component_id": "shark.pin_count_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.pin_count_switch/wiring.pin_count_switch",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_pin_count_switch/wiring_pin_count_switch",
+      "gltf_node": 150,
+      "name": "wiring.pin_count_switch",
+      "role": "component",
+      "component_id": "wiring.pin_count_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.solenoid",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_solenoid",
+      "gltf_node": 154,
+      "name": "shark.solenoid",
+      "role": "component",
+      "component_id": "shark.solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.solenoid/shark.solenoid__col-convcolonly",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_solenoid/shark_solenoid__col",
+      "gltf_node": 152,
+      "name": "shark.solenoid__col-convcolonly",
+      "role": "collision",
+      "component_id": "shark.solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/shark.assembly/shark.solenoid/shark.solenoid__mesh_01",
+      "godot_path": "pinsetter_assembly/shark_assembly/shark_solenoid/shark_solenoid__mesh_01",
+      "gltf_node": 153,
+      "name": "shark.solenoid__mesh_01",
+      "role": "mesh_part",
+      "component_id": "shark.solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly",
+      "godot_path": "pinsetter_assembly/sweep_assembly",
+      "gltf_node": 197,
+      "name": "sweep.assembly",
+      "role": "component",
+      "component_id": "sweep.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.arms",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_arms",
+      "gltf_node": 157,
+      "name": "sweep.arms",
+      "role": "component",
+      "component_id": "sweep.arms",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.arms/sweep.arms__col-colonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_arms/sweep_arms__col",
+      "gltf_node": 156,
+      "name": "sweep.arms__col-colonly",
+      "role": "collision",
+      "component_id": "sweep.arms",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot",
+      "gltf_node": 165,
+      "name": "sweep.assembly__pivot",
+      "role": "pivot",
+      "component_id": "sweep.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.board",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot/sweep_board",
+      "gltf_node": 160,
+      "name": "sweep.board",
+      "role": "component",
+      "component_id": "sweep.board",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.board/sweep.board__col-colonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot/sweep_board/sweep_board__col",
+      "gltf_node": 158,
+      "name": "sweep.board__col-colonly",
+      "role": "collision",
+      "component_id": "sweep.board",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.board/sweep.board__mesh_01",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot/sweep_board/sweep_board__mesh_01",
+      "gltf_node": 159,
+      "name": "sweep.board__mesh_01",
+      "role": "mesh_part",
+      "component_id": "sweep.board",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.wagon",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot/sweep_wagon",
+      "gltf_node": 164,
+      "name": "sweep.wagon",
+      "role": "component",
+      "component_id": "sweep.wagon",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.wagon/sweep.wagon__col-colonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot/sweep_wagon/sweep_wagon__col",
+      "gltf_node": 161,
+      "name": "sweep.wagon__col-colonly",
+      "role": "collision",
+      "component_id": "sweep.wagon",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.wagon/sweep.wagon_guide_roller",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot/sweep_wagon/sweep_wagon_guide_roller",
+      "gltf_node": 163,
+      "name": "sweep.wagon_guide_roller",
+      "role": "component",
+      "component_id": "sweep.wagon_guide_roller",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.wagon/sweep.wagon_guide_roller/sweep.wagon_guide_roller__col-colonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_assembly__pivot/sweep_wagon/sweep_wagon_guide_roller/sweep_wagon_guide_roller__col",
+      "gltf_node": 162,
+      "name": "sweep.wagon_guide_roller__col-colonly",
+      "role": "collision",
+      "component_id": "sweep.wagon_guide_roller",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.attenuator_stop_screw",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_attenuator_stop_screw",
+      "gltf_node": 167,
+      "name": "sweep.attenuator_stop_screw",
+      "role": "component",
+      "component_id": "sweep.attenuator_stop_screw",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.attenuator_stop_screw/sweep.attenuator_stop_screw__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_attenuator_stop_screw/sweep_attenuator_stop_screw__col",
+      "gltf_node": 166,
+      "name": "sweep.attenuator_stop_screw__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.attenuator_stop_screw",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.drive_belt",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_drive_belt",
+      "gltf_node": 169,
+      "name": "sweep.drive_belt",
+      "role": "component",
+      "component_id": "sweep.drive_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.drive_belt/sweep.drive_belt__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_drive_belt/sweep_drive_belt__col",
+      "gltf_node": 168,
+      "name": "sweep.drive_belt__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.drive_belt",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.middle_pulley",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_middle_pulley",
+      "gltf_node": 171,
+      "name": "sweep.middle_pulley",
+      "role": "component",
+      "component_id": "sweep.middle_pulley",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.middle_pulley/sweep.middle_pulley__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_middle_pulley/sweep_middle_pulley__col",
+      "gltf_node": 170,
+      "name": "sweep.middle_pulley__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.middle_pulley",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.motor",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_motor",
+      "gltf_node": 178,
+      "name": "sweep.motor",
+      "role": "component",
+      "component_id": "sweep.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.motor/sweep.motor__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_motor/sweep_motor__col",
+      "gltf_node": 172,
+      "name": "sweep.motor__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.motor/sweep.motor__mesh_01",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_motor/sweep_motor__mesh_01",
+      "gltf_node": 173,
+      "name": "sweep.motor__mesh_01",
+      "role": "mesh_part",
+      "component_id": "sweep.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.motor/sweep.motor__mesh_02",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_motor/sweep_motor__mesh_02",
+      "gltf_node": 174,
+      "name": "sweep.motor__mesh_02",
+      "role": "mesh_part",
+      "component_id": "sweep.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.motor/sweep.motor_brake",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_motor/sweep_motor_brake",
+      "gltf_node": 176,
+      "name": "sweep.motor_brake",
+      "role": "component",
+      "component_id": "sweep.motor_brake",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.motor/sweep.motor_brake/sweep.motor_brake__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_motor/sweep_motor_brake/sweep_motor_brake__col",
+      "gltf_node": 175,
+      "name": "sweep.motor_brake__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.motor_brake",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.motor/wiring.sweep_motor",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_motor/wiring_sweep_motor",
+      "gltf_node": 177,
+      "name": "wiring.sweep_motor",
+      "role": "component",
+      "component_id": "wiring.sweep_motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.pickup_chain",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_pickup_chain",
+      "gltf_node": 180,
+      "name": "sweep.pickup_chain",
+      "role": "component",
+      "component_id": "sweep.pickup_chain",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.pickup_chain/sweep.pickup_chain__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_pickup_chain/sweep_pickup_chain__col",
+      "gltf_node": 179,
+      "name": "sweep.pickup_chain__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.pickup_chain",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.release",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_release",
+      "gltf_node": 185,
+      "name": "sweep.release",
+      "role": "component",
+      "component_id": "sweep.release",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.release/sweep.release__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_release/sweep_release__col",
+      "gltf_node": 181,
+      "name": "sweep.release__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.release",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.release/sweep.release_solenoid",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_release/sweep_release_solenoid",
+      "gltf_node": 184,
+      "name": "sweep.release_solenoid",
+      "role": "component",
+      "component_id": "sweep.release_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.release/sweep.release_solenoid/sweep.release_solenoid__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_release/sweep_release_solenoid/sweep_release_solenoid__col",
+      "gltf_node": 182,
+      "name": "sweep.release_solenoid__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.release_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.release/sweep.release_solenoid/wiring.sweep_release",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_release/sweep_release_solenoid/wiring_sweep_release",
+      "gltf_node": 183,
+      "name": "wiring.sweep_release",
+      "role": "component",
+      "component_id": "wiring.sweep_release",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.shaft",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_shaft",
+      "gltf_node": 189,
+      "name": "sweep.shaft",
+      "role": "component",
+      "component_id": "sweep.shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.shaft/sweep.crank_links",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_shaft/sweep_crank_links",
+      "gltf_node": 187,
+      "name": "sweep.crank_links",
+      "role": "component",
+      "component_id": "sweep.crank_links",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.shaft/sweep.crank_links/sweep.crank_links__col-colonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_shaft/sweep_crank_links/sweep_crank_links__col",
+      "gltf_node": 186,
+      "name": "sweep.crank_links__col-colonly",
+      "role": "collision",
+      "component_id": "sweep.crank_links",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.shaft/sweep.shaft__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_shaft/sweep_shaft__col",
+      "gltf_node": 188,
+      "name": "sweep.shaft__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.switch_g",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_switch_g",
+      "gltf_node": 193,
+      "name": "sweep.switch_g",
+      "role": "component",
+      "component_id": "sweep.switch_g",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.switch_g/sweep.switch_g__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_switch_g/sweep_switch_g__col",
+      "gltf_node": 190,
+      "name": "sweep.switch_g__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.switch_g",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.switch_g/sweep.switch_g__mesh_01",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_switch_g/sweep_switch_g__mesh_01",
+      "gltf_node": 191,
+      "name": "sweep.switch_g__mesh_01",
+      "role": "mesh_part",
+      "component_id": "sweep.switch_g",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.switch_g/wiring.switch_g",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_switch_g/wiring_switch_g",
+      "gltf_node": 192,
+      "name": "wiring.switch_g",
+      "role": "component",
+      "component_id": "wiring.switch_g",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.switch_sm",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_switch_sm",
+      "gltf_node": 196,
+      "name": "sweep.switch_sm",
+      "role": "component",
+      "component_id": "sweep.switch_sm",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.switch_sm/sweep.switch_sm__col-convcolonly",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_switch_sm/sweep_switch_sm__col",
+      "gltf_node": 194,
+      "name": "sweep.switch_sm__col-convcolonly",
+      "role": "collision",
+      "component_id": "sweep.switch_sm",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/sweep.assembly/sweep.switch_sm/wiring.switch_sm",
+      "godot_path": "pinsetter_assembly/sweep_assembly/sweep_switch_sm/wiring_switch_sm",
+      "gltf_node": 195,
+      "name": "wiring.switch_sm",
+      "role": "component",
+      "component_id": "wiring.switch_sm",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly",
+      "gltf_node": 213,
+      "name": "switch_cluster.assembly",
+      "role": "component",
+      "component_id": "switch_cluster.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_assembly__col",
+      "gltf_node": 198,
+      "name": "switch_cluster.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "switch_cluster.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.cam",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_cam",
+      "gltf_node": 200,
+      "name": "switch_cluster.cam",
+      "role": "component",
+      "component_id": "switch_cluster.cam",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.cam/switch_cluster.cam__col-convcolonly",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_cam/switch_cluster_cam__col",
+      "gltf_node": 199,
+      "name": "switch_cluster.cam__col-convcolonly",
+      "role": "collision",
+      "component_id": "switch_cluster.cam",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.magnetic_activator",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_magnetic_activator",
+      "gltf_node": 202,
+      "name": "switch_cluster.magnetic_activator",
+      "role": "component",
+      "component_id": "switch_cluster.magnetic_activator",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.magnetic_activator/switch_cluster.magnetic_activator__col-convcolonly",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_magnetic_activator/switch_cluster_magnetic_activator__col",
+      "gltf_node": 201,
+      "name": "switch_cluster.magnetic_activator__col-convcolonly",
+      "role": "collision",
+      "component_id": "switch_cluster.magnetic_activator",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_b",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_b",
+      "gltf_node": 205,
+      "name": "switch_cluster.switch_b",
+      "role": "component",
+      "component_id": "switch_cluster.switch_b",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_b/switch_cluster.switch_b__col-convcolonly",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_b/switch_cluster_switch_b__col",
+      "gltf_node": 203,
+      "name": "switch_cluster.switch_b__col-convcolonly",
+      "role": "collision",
+      "component_id": "switch_cluster.switch_b",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_b/wiring.switch_b",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_b/wiring_switch_b",
+      "gltf_node": 204,
+      "name": "wiring.switch_b",
+      "role": "component",
+      "component_id": "wiring.switch_b",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_c",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_c",
+      "gltf_node": 208,
+      "name": "switch_cluster.switch_c",
+      "role": "component",
+      "component_id": "switch_cluster.switch_c",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_c/switch_cluster.switch_c__col-convcolonly",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_c/switch_cluster_switch_c__col",
+      "gltf_node": 206,
+      "name": "switch_cluster.switch_c__col-convcolonly",
+      "role": "collision",
+      "component_id": "switch_cluster.switch_c",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_c/wiring.switch_c",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_c/wiring_switch_c",
+      "gltf_node": 207,
+      "name": "wiring.switch_c",
+      "role": "component",
+      "component_id": "wiring.switch_c",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_d",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_d",
+      "gltf_node": 211,
+      "name": "switch_cluster.switch_d",
+      "role": "component",
+      "component_id": "switch_cluster.switch_d",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_d/switch_cluster.switch_d__col-convcolonly",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_d/switch_cluster_switch_d__col",
+      "gltf_node": 209,
+      "name": "switch_cluster.switch_d__col-convcolonly",
+      "role": "collision",
+      "component_id": "switch_cluster.switch_d",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/switch_cluster.switch_d/wiring.switch_d",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/switch_cluster_switch_d/wiring_switch_d",
+      "gltf_node": 210,
+      "name": "wiring.switch_d",
+      "role": "component",
+      "component_id": "wiring.switch_d",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/switch_cluster.assembly/wiring.switch_cluster_cable",
+      "godot_path": "pinsetter_assembly/switch_cluster_assembly/wiring_switch_cluster_cable",
+      "gltf_node": 212,
+      "name": "wiring.switch_cluster_cable",
+      "role": "component",
+      "component_id": "wiring.switch_cluster_cable",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly",
+      "godot_path": "pinsetter_assembly/table_assembly",
+      "gltf_node": 398,
+      "name": "table.assembly",
+      "role": "component",
+      "component_id": "table.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.angle_adjustment.01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_angle_adjustment_01",
+      "gltf_node": 215,
+      "name": "table.angle_adjustment.01",
+      "role": "component",
+      "component_id": "table.angle_adjustment.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.angle_adjustment.01/table.angle_adjustment.01__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_angle_adjustment_01/table_angle_adjustment_01__col",
+      "gltf_node": 214,
+      "name": "table.angle_adjustment.01__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.angle_adjustment.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.angle_adjustment.02",
+      "godot_path": "pinsetter_assembly/table_assembly/table_angle_adjustment_02",
+      "gltf_node": 217,
+      "name": "table.angle_adjustment.02",
+      "role": "component",
+      "component_id": "table.angle_adjustment.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.angle_adjustment.02/table.angle_adjustment.02__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_angle_adjustment_02/table_angle_adjustment_02__col",
+      "gltf_node": 216,
+      "name": "table.angle_adjustment.02__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.angle_adjustment.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot",
+      "gltf_node": 371,
+      "name": "table.assembly__pivot",
+      "role": "pivot",
+      "component_id": "table.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pin_detector_plate",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pin_detector_plate",
+      "gltf_node": 221,
+      "name": "table.pin_detector_plate",
+      "role": "component",
+      "component_id": "table.pin_detector_plate",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pin_detector_plate/table.pin_detect_switch",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pin_detector_plate/table_pin_detect_switch",
+      "gltf_node": 219,
+      "name": "table.pin_detect_switch",
+      "role": "component",
+      "component_id": "table.pin_detect_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pin_detector_plate/table.pin_detect_switch/table.pin_detect_switch__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pin_detector_plate/table_pin_detect_switch/table_pin_detect_switch__col",
+      "gltf_node": 218,
+      "name": "table.pin_detect_switch__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_detect_switch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pin_detector_plate/table.pin_detector_plate__col-colonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pin_detector_plate/table_pin_detector_plate__col",
+      "gltf_node": 220,
+      "name": "table.pin_detector_plate__col-colonly",
+      "role": "collision",
+      "component_id": "table.pin_detector_plate",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01",
+      "gltf_node": 233,
+      "name": "table.pinholder.01",
+      "role": "component",
+      "component_id": "table.pinholder.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pin_release_lever.01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pin_release_lever_01",
+      "gltf_node": 223,
+      "name": "table.pin_release_lever.01",
+      "role": "component",
+      "component_id": "table.pin_release_lever.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pin_release_lever.01/table.pin_release_lever.01__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pin_release_lever_01/table_pin_release_lever_01__col",
+      "gltf_node": 222,
+      "name": "table.pin_release_lever.01__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder.01__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_01__col",
+      "gltf_node": 224,
+      "name": "table.pinholder.01__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_solenoid.01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_solenoid_01",
+      "gltf_node": 226,
+      "name": "table.pinholder_solenoid.01",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_solenoid.01/table.pinholder_solenoid.01__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_solenoid_01/table_pinholder_solenoid_01__col",
+      "gltf_node": 225,
+      "name": "table.pinholder_solenoid.01__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_switch.01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_switch_01",
+      "gltf_node": 232,
+      "name": "table.pinholder_switch.01",
+      "role": "component",
+      "component_id": "table.pinholder_switch.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_switch.01/table.pinholder_switch.01__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_switch_01/table_pinholder_switch_01__col",
+      "gltf_node": 227,
+      "name": "table.pinholder_switch.01__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_switch.01/table.pinholder_switch_actuator.01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_switch_01/table_pinholder_switch_actuator_01",
+      "gltf_node": 229,
+      "name": "table.pinholder_switch_actuator.01",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_switch.01/table.pinholder_switch_actuator.01/table.pinholder_switch_actuator.01__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_switch_01/table_pinholder_switch_actuator_01/table_pinholder_switch_actuator_01__col",
+      "gltf_node": 228,
+      "name": "table.pinholder_switch_actuator.01__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_switch.01/table.pinholder_switch_finger.01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_switch_01/table_pinholder_switch_finger_01",
+      "gltf_node": 231,
+      "name": "table.pinholder_switch_finger.01",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pinholder_switch.01/table.pinholder_switch_finger.01/table.pinholder_switch_finger.01__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_01/table_pinholder_switch_01/table_pinholder_switch_finger_01/table_pinholder_switch_finger_01__col",
+      "gltf_node": 230,
+      "name": "table.pinholder_switch_finger.01__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.01",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02",
+      "gltf_node": 245,
+      "name": "table.pinholder.02",
+      "role": "component",
+      "component_id": "table.pinholder.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pin_release_lever.02",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pin_release_lever_02",
+      "gltf_node": 235,
+      "name": "table.pin_release_lever.02",
+      "role": "component",
+      "component_id": "table.pin_release_lever.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pin_release_lever.02/table.pin_release_lever.02__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pin_release_lever_02/table_pin_release_lever_02__col",
+      "gltf_node": 234,
+      "name": "table.pin_release_lever.02__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder.02__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_02__col",
+      "gltf_node": 236,
+      "name": "table.pinholder.02__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_solenoid.02",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_solenoid_02",
+      "gltf_node": 238,
+      "name": "table.pinholder_solenoid.02",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_solenoid.02/table.pinholder_solenoid.02__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_solenoid_02/table_pinholder_solenoid_02__col",
+      "gltf_node": 237,
+      "name": "table.pinholder_solenoid.02__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_switch.02",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_switch_02",
+      "gltf_node": 244,
+      "name": "table.pinholder_switch.02",
+      "role": "component",
+      "component_id": "table.pinholder_switch.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_switch.02/table.pinholder_switch.02__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_switch_02/table_pinholder_switch_02__col",
+      "gltf_node": 239,
+      "name": "table.pinholder_switch.02__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_switch.02/table.pinholder_switch_actuator.02",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_switch_02/table_pinholder_switch_actuator_02",
+      "gltf_node": 241,
+      "name": "table.pinholder_switch_actuator.02",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_switch.02/table.pinholder_switch_actuator.02/table.pinholder_switch_actuator.02__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_switch_02/table_pinholder_switch_actuator_02/table_pinholder_switch_actuator_02__col",
+      "gltf_node": 240,
+      "name": "table.pinholder_switch_actuator.02__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_switch.02/table.pinholder_switch_finger.02",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_switch_02/table_pinholder_switch_finger_02",
+      "gltf_node": 243,
+      "name": "table.pinholder_switch_finger.02",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pinholder_switch.02/table.pinholder_switch_finger.02/table.pinholder_switch_finger.02__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_02/table_pinholder_switch_02/table_pinholder_switch_finger_02/table_pinholder_switch_finger_02__col",
+      "gltf_node": 242,
+      "name": "table.pinholder_switch_finger.02__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.02",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03",
+      "gltf_node": 257,
+      "name": "table.pinholder.03",
+      "role": "component",
+      "component_id": "table.pinholder.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pin_release_lever.03",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pin_release_lever_03",
+      "gltf_node": 247,
+      "name": "table.pin_release_lever.03",
+      "role": "component",
+      "component_id": "table.pin_release_lever.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pin_release_lever.03/table.pin_release_lever.03__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pin_release_lever_03/table_pin_release_lever_03__col",
+      "gltf_node": 246,
+      "name": "table.pin_release_lever.03__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder.03__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_03__col",
+      "gltf_node": 248,
+      "name": "table.pinholder.03__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_solenoid.03",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_solenoid_03",
+      "gltf_node": 250,
+      "name": "table.pinholder_solenoid.03",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_solenoid.03/table.pinholder_solenoid.03__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_solenoid_03/table_pinholder_solenoid_03__col",
+      "gltf_node": 249,
+      "name": "table.pinholder_solenoid.03__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_switch.03",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_switch_03",
+      "gltf_node": 256,
+      "name": "table.pinholder_switch.03",
+      "role": "component",
+      "component_id": "table.pinholder_switch.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_switch.03/table.pinholder_switch.03__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_switch_03/table_pinholder_switch_03__col",
+      "gltf_node": 251,
+      "name": "table.pinholder_switch.03__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_switch.03/table.pinholder_switch_actuator.03",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_switch_03/table_pinholder_switch_actuator_03",
+      "gltf_node": 253,
+      "name": "table.pinholder_switch_actuator.03",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_switch.03/table.pinholder_switch_actuator.03/table.pinholder_switch_actuator.03__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_switch_03/table_pinholder_switch_actuator_03/table_pinholder_switch_actuator_03__col",
+      "gltf_node": 252,
+      "name": "table.pinholder_switch_actuator.03__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_switch.03/table.pinholder_switch_finger.03",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_switch_03/table_pinholder_switch_finger_03",
+      "gltf_node": 255,
+      "name": "table.pinholder_switch_finger.03",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pinholder_switch.03/table.pinholder_switch_finger.03/table.pinholder_switch_finger.03__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_03/table_pinholder_switch_03/table_pinholder_switch_finger_03/table_pinholder_switch_finger_03__col",
+      "gltf_node": 254,
+      "name": "table.pinholder_switch_finger.03__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.03",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04",
+      "gltf_node": 269,
+      "name": "table.pinholder.04",
+      "role": "component",
+      "component_id": "table.pinholder.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pin_release_lever.04",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pin_release_lever_04",
+      "gltf_node": 259,
+      "name": "table.pin_release_lever.04",
+      "role": "component",
+      "component_id": "table.pin_release_lever.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pin_release_lever.04/table.pin_release_lever.04__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pin_release_lever_04/table_pin_release_lever_04__col",
+      "gltf_node": 258,
+      "name": "table.pin_release_lever.04__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder.04__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_04__col",
+      "gltf_node": 260,
+      "name": "table.pinholder.04__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_solenoid.04",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_solenoid_04",
+      "gltf_node": 262,
+      "name": "table.pinholder_solenoid.04",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_solenoid.04/table.pinholder_solenoid.04__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_solenoid_04/table_pinholder_solenoid_04__col",
+      "gltf_node": 261,
+      "name": "table.pinholder_solenoid.04__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_switch.04",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_switch_04",
+      "gltf_node": 268,
+      "name": "table.pinholder_switch.04",
+      "role": "component",
+      "component_id": "table.pinholder_switch.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_switch.04/table.pinholder_switch.04__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_switch_04/table_pinholder_switch_04__col",
+      "gltf_node": 263,
+      "name": "table.pinholder_switch.04__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_switch.04/table.pinholder_switch_actuator.04",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_switch_04/table_pinholder_switch_actuator_04",
+      "gltf_node": 265,
+      "name": "table.pinholder_switch_actuator.04",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_switch.04/table.pinholder_switch_actuator.04/table.pinholder_switch_actuator.04__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_switch_04/table_pinholder_switch_actuator_04/table_pinholder_switch_actuator_04__col",
+      "gltf_node": 264,
+      "name": "table.pinholder_switch_actuator.04__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_switch.04/table.pinholder_switch_finger.04",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_switch_04/table_pinholder_switch_finger_04",
+      "gltf_node": 267,
+      "name": "table.pinholder_switch_finger.04",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pinholder_switch.04/table.pinholder_switch_finger.04/table.pinholder_switch_finger.04__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_04/table_pinholder_switch_04/table_pinholder_switch_finger_04/table_pinholder_switch_finger_04__col",
+      "gltf_node": 266,
+      "name": "table.pinholder_switch_finger.04__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.04",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05",
+      "gltf_node": 281,
+      "name": "table.pinholder.05",
+      "role": "component",
+      "component_id": "table.pinholder.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pin_release_lever.05",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pin_release_lever_05",
+      "gltf_node": 271,
+      "name": "table.pin_release_lever.05",
+      "role": "component",
+      "component_id": "table.pin_release_lever.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pin_release_lever.05/table.pin_release_lever.05__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pin_release_lever_05/table_pin_release_lever_05__col",
+      "gltf_node": 270,
+      "name": "table.pin_release_lever.05__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder.05__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_05__col",
+      "gltf_node": 272,
+      "name": "table.pinholder.05__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_solenoid.05",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_solenoid_05",
+      "gltf_node": 274,
+      "name": "table.pinholder_solenoid.05",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_solenoid.05/table.pinholder_solenoid.05__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_solenoid_05/table_pinholder_solenoid_05__col",
+      "gltf_node": 273,
+      "name": "table.pinholder_solenoid.05__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_switch.05",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_switch_05",
+      "gltf_node": 280,
+      "name": "table.pinholder_switch.05",
+      "role": "component",
+      "component_id": "table.pinholder_switch.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_switch.05/table.pinholder_switch.05__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_switch_05/table_pinholder_switch_05__col",
+      "gltf_node": 275,
+      "name": "table.pinholder_switch.05__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_switch.05/table.pinholder_switch_actuator.05",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_switch_05/table_pinholder_switch_actuator_05",
+      "gltf_node": 277,
+      "name": "table.pinholder_switch_actuator.05",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_switch.05/table.pinholder_switch_actuator.05/table.pinholder_switch_actuator.05__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_switch_05/table_pinholder_switch_actuator_05/table_pinholder_switch_actuator_05__col",
+      "gltf_node": 276,
+      "name": "table.pinholder_switch_actuator.05__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_switch.05/table.pinholder_switch_finger.05",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_switch_05/table_pinholder_switch_finger_05",
+      "gltf_node": 279,
+      "name": "table.pinholder_switch_finger.05",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pinholder_switch.05/table.pinholder_switch_finger.05/table.pinholder_switch_finger.05__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_05/table_pinholder_switch_05/table_pinholder_switch_finger_05/table_pinholder_switch_finger_05__col",
+      "gltf_node": 278,
+      "name": "table.pinholder_switch_finger.05__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.05",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06",
+      "gltf_node": 293,
+      "name": "table.pinholder.06",
+      "role": "component",
+      "component_id": "table.pinholder.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pin_release_lever.06",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pin_release_lever_06",
+      "gltf_node": 283,
+      "name": "table.pin_release_lever.06",
+      "role": "component",
+      "component_id": "table.pin_release_lever.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pin_release_lever.06/table.pin_release_lever.06__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pin_release_lever_06/table_pin_release_lever_06__col",
+      "gltf_node": 282,
+      "name": "table.pin_release_lever.06__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder.06__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_06__col",
+      "gltf_node": 284,
+      "name": "table.pinholder.06__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_solenoid.06",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_solenoid_06",
+      "gltf_node": 286,
+      "name": "table.pinholder_solenoid.06",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_solenoid.06/table.pinholder_solenoid.06__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_solenoid_06/table_pinholder_solenoid_06__col",
+      "gltf_node": 285,
+      "name": "table.pinholder_solenoid.06__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_switch.06",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_switch_06",
+      "gltf_node": 292,
+      "name": "table.pinholder_switch.06",
+      "role": "component",
+      "component_id": "table.pinholder_switch.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_switch.06/table.pinholder_switch.06__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_switch_06/table_pinholder_switch_06__col",
+      "gltf_node": 287,
+      "name": "table.pinholder_switch.06__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_switch.06/table.pinholder_switch_actuator.06",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_switch_06/table_pinholder_switch_actuator_06",
+      "gltf_node": 289,
+      "name": "table.pinholder_switch_actuator.06",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_switch.06/table.pinholder_switch_actuator.06/table.pinholder_switch_actuator.06__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_switch_06/table_pinholder_switch_actuator_06/table_pinholder_switch_actuator_06__col",
+      "gltf_node": 288,
+      "name": "table.pinholder_switch_actuator.06__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_switch.06/table.pinholder_switch_finger.06",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_switch_06/table_pinholder_switch_finger_06",
+      "gltf_node": 291,
+      "name": "table.pinholder_switch_finger.06",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pinholder_switch.06/table.pinholder_switch_finger.06/table.pinholder_switch_finger.06__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_06/table_pinholder_switch_06/table_pinholder_switch_finger_06/table_pinholder_switch_finger_06__col",
+      "gltf_node": 290,
+      "name": "table.pinholder_switch_finger.06__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.06",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07",
+      "gltf_node": 305,
+      "name": "table.pinholder.07",
+      "role": "component",
+      "component_id": "table.pinholder.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pin_release_lever.07",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pin_release_lever_07",
+      "gltf_node": 295,
+      "name": "table.pin_release_lever.07",
+      "role": "component",
+      "component_id": "table.pin_release_lever.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pin_release_lever.07/table.pin_release_lever.07__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pin_release_lever_07/table_pin_release_lever_07__col",
+      "gltf_node": 294,
+      "name": "table.pin_release_lever.07__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder.07__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_07__col",
+      "gltf_node": 296,
+      "name": "table.pinholder.07__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_solenoid.07",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_solenoid_07",
+      "gltf_node": 298,
+      "name": "table.pinholder_solenoid.07",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_solenoid.07/table.pinholder_solenoid.07__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_solenoid_07/table_pinholder_solenoid_07__col",
+      "gltf_node": 297,
+      "name": "table.pinholder_solenoid.07__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_switch.07",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_switch_07",
+      "gltf_node": 304,
+      "name": "table.pinholder_switch.07",
+      "role": "component",
+      "component_id": "table.pinholder_switch.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_switch.07/table.pinholder_switch.07__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_switch_07/table_pinholder_switch_07__col",
+      "gltf_node": 299,
+      "name": "table.pinholder_switch.07__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_switch.07/table.pinholder_switch_actuator.07",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_switch_07/table_pinholder_switch_actuator_07",
+      "gltf_node": 301,
+      "name": "table.pinholder_switch_actuator.07",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_switch.07/table.pinholder_switch_actuator.07/table.pinholder_switch_actuator.07__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_switch_07/table_pinholder_switch_actuator_07/table_pinholder_switch_actuator_07__col",
+      "gltf_node": 300,
+      "name": "table.pinholder_switch_actuator.07__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_switch.07/table.pinholder_switch_finger.07",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_switch_07/table_pinholder_switch_finger_07",
+      "gltf_node": 303,
+      "name": "table.pinholder_switch_finger.07",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pinholder_switch.07/table.pinholder_switch_finger.07/table.pinholder_switch_finger.07__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_07/table_pinholder_switch_07/table_pinholder_switch_finger_07/table_pinholder_switch_finger_07__col",
+      "gltf_node": 302,
+      "name": "table.pinholder_switch_finger.07__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.07",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08",
+      "gltf_node": 317,
+      "name": "table.pinholder.08",
+      "role": "component",
+      "component_id": "table.pinholder.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pin_release_lever.08",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pin_release_lever_08",
+      "gltf_node": 307,
+      "name": "table.pin_release_lever.08",
+      "role": "component",
+      "component_id": "table.pin_release_lever.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pin_release_lever.08/table.pin_release_lever.08__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pin_release_lever_08/table_pin_release_lever_08__col",
+      "gltf_node": 306,
+      "name": "table.pin_release_lever.08__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder.08__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_08__col",
+      "gltf_node": 308,
+      "name": "table.pinholder.08__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_solenoid.08",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_solenoid_08",
+      "gltf_node": 310,
+      "name": "table.pinholder_solenoid.08",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_solenoid.08/table.pinholder_solenoid.08__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_solenoid_08/table_pinholder_solenoid_08__col",
+      "gltf_node": 309,
+      "name": "table.pinholder_solenoid.08__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_switch.08",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_switch_08",
+      "gltf_node": 316,
+      "name": "table.pinholder_switch.08",
+      "role": "component",
+      "component_id": "table.pinholder_switch.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_switch.08/table.pinholder_switch.08__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_switch_08/table_pinholder_switch_08__col",
+      "gltf_node": 311,
+      "name": "table.pinholder_switch.08__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_switch.08/table.pinholder_switch_actuator.08",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_switch_08/table_pinholder_switch_actuator_08",
+      "gltf_node": 313,
+      "name": "table.pinholder_switch_actuator.08",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_switch.08/table.pinholder_switch_actuator.08/table.pinholder_switch_actuator.08__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_switch_08/table_pinholder_switch_actuator_08/table_pinholder_switch_actuator_08__col",
+      "gltf_node": 312,
+      "name": "table.pinholder_switch_actuator.08__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_switch.08/table.pinholder_switch_finger.08",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_switch_08/table_pinholder_switch_finger_08",
+      "gltf_node": 315,
+      "name": "table.pinholder_switch_finger.08",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pinholder_switch.08/table.pinholder_switch_finger.08/table.pinholder_switch_finger.08__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_08/table_pinholder_switch_08/table_pinholder_switch_finger_08/table_pinholder_switch_finger_08__col",
+      "gltf_node": 314,
+      "name": "table.pinholder_switch_finger.08__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.08",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09",
+      "gltf_node": 329,
+      "name": "table.pinholder.09",
+      "role": "component",
+      "component_id": "table.pinholder.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pin_release_lever.09",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pin_release_lever_09",
+      "gltf_node": 319,
+      "name": "table.pin_release_lever.09",
+      "role": "component",
+      "component_id": "table.pin_release_lever.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pin_release_lever.09/table.pin_release_lever.09__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pin_release_lever_09/table_pin_release_lever_09__col",
+      "gltf_node": 318,
+      "name": "table.pin_release_lever.09__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder.09__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_09__col",
+      "gltf_node": 320,
+      "name": "table.pinholder.09__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_solenoid.09",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_solenoid_09",
+      "gltf_node": 322,
+      "name": "table.pinholder_solenoid.09",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_solenoid.09/table.pinholder_solenoid.09__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_solenoid_09/table_pinholder_solenoid_09__col",
+      "gltf_node": 321,
+      "name": "table.pinholder_solenoid.09__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_switch.09",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_switch_09",
+      "gltf_node": 328,
+      "name": "table.pinholder_switch.09",
+      "role": "component",
+      "component_id": "table.pinholder_switch.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_switch.09/table.pinholder_switch.09__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_switch_09/table_pinholder_switch_09__col",
+      "gltf_node": 323,
+      "name": "table.pinholder_switch.09__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_switch.09/table.pinholder_switch_actuator.09",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_switch_09/table_pinholder_switch_actuator_09",
+      "gltf_node": 325,
+      "name": "table.pinholder_switch_actuator.09",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_switch.09/table.pinholder_switch_actuator.09/table.pinholder_switch_actuator.09__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_switch_09/table_pinholder_switch_actuator_09/table_pinholder_switch_actuator_09__col",
+      "gltf_node": 324,
+      "name": "table.pinholder_switch_actuator.09__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_switch.09/table.pinholder_switch_finger.09",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_switch_09/table_pinholder_switch_finger_09",
+      "gltf_node": 327,
+      "name": "table.pinholder_switch_finger.09",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pinholder_switch.09/table.pinholder_switch_finger.09/table.pinholder_switch_finger.09__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_09/table_pinholder_switch_09/table_pinholder_switch_finger_09/table_pinholder_switch_finger_09__col",
+      "gltf_node": 326,
+      "name": "table.pinholder_switch_finger.09__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.09",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10",
+      "gltf_node": 341,
+      "name": "table.pinholder.10",
+      "role": "component",
+      "component_id": "table.pinholder.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pin_release_lever.10",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pin_release_lever_10",
+      "gltf_node": 331,
+      "name": "table.pin_release_lever.10",
+      "role": "component",
+      "component_id": "table.pin_release_lever.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pin_release_lever.10/table.pin_release_lever.10__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pin_release_lever_10/table_pin_release_lever_10__col",
+      "gltf_node": 330,
+      "name": "table.pin_release_lever.10__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pin_release_lever.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder.10__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_10__col",
+      "gltf_node": 332,
+      "name": "table.pinholder.10__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_solenoid.10",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_solenoid_10",
+      "gltf_node": 334,
+      "name": "table.pinholder_solenoid.10",
+      "role": "component",
+      "component_id": "table.pinholder_solenoid.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_solenoid.10/table.pinholder_solenoid.10__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_solenoid_10/table_pinholder_solenoid_10__col",
+      "gltf_node": 333,
+      "name": "table.pinholder_solenoid.10__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_solenoid.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_switch.10",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_switch_10",
+      "gltf_node": 340,
+      "name": "table.pinholder_switch.10",
+      "role": "component",
+      "component_id": "table.pinholder_switch.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_switch.10/table.pinholder_switch.10__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_switch_10/table_pinholder_switch_10__col",
+      "gltf_node": 335,
+      "name": "table.pinholder_switch.10__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_switch.10/table.pinholder_switch_actuator.10",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_switch_10/table_pinholder_switch_actuator_10",
+      "gltf_node": 337,
+      "name": "table.pinholder_switch_actuator.10",
+      "role": "component",
+      "component_id": "table.pinholder_switch_actuator.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_switch.10/table.pinholder_switch_actuator.10/table.pinholder_switch_actuator.10__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_switch_10/table_pinholder_switch_actuator_10/table_pinholder_switch_actuator_10__col",
+      "gltf_node": 336,
+      "name": "table.pinholder_switch_actuator.10__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_actuator.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_switch.10/table.pinholder_switch_finger.10",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_switch_10/table_pinholder_switch_finger_10",
+      "gltf_node": 339,
+      "name": "table.pinholder_switch_finger.10",
+      "role": "component",
+      "component_id": "table.pinholder_switch_finger.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pinholder_switch.10/table.pinholder_switch_finger.10/table.pinholder_switch_finger.10__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_10/table_pinholder_switch_10/table_pinholder_switch_finger_10/table_pinholder_switch_finger_10__col",
+      "gltf_node": 338,
+      "name": "table.pinholder_switch_finger.10__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_switch_finger.10",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder_shaft_latch",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_shaft_latch",
+      "gltf_node": 343,
+      "name": "table.pinholder_shaft_latch",
+      "role": "component",
+      "component_id": "table.pinholder_shaft_latch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder_shaft_latch/table.pinholder_shaft_latch__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_pinholder_shaft_latch/table_pinholder_shaft_latch__col",
+      "gltf_node": 342,
+      "name": "table.pinholder_shaft_latch__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.pinholder_shaft_latch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.rack",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_rack",
+      "gltf_node": 345,
+      "name": "table.rack",
+      "role": "component",
+      "component_id": "table.rack",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.rack/table.rack__col-colonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_rack/table_rack__col",
+      "gltf_node": 344,
+      "name": "table.rack__col-colonly",
+      "role": "collision",
+      "component_id": "table.rack",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs",
+      "gltf_node": 357,
+      "name": "table.spotting_tongs",
+      "role": "component",
+      "component_id": "table.spotting_tongs",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.spotting_tongs__col-colonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_spotting_tongs__col",
+      "gltf_node": 346,
+      "name": "table.spotting_tongs__col-colonly",
+      "role": "collision",
+      "component_id": "table.spotting_tongs",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.square_shaft",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_square_shaft",
+      "gltf_node": 350,
+      "name": "table.square_shaft",
+      "role": "component",
+      "component_id": "table.square_shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.square_shaft/table.square_shaft__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_square_shaft/table_square_shaft__col",
+      "gltf_node": 347,
+      "name": "table.square_shaft__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.square_shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.square_shaft/table.tong_drive_gears",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_square_shaft/table_tong_drive_gears",
+      "gltf_node": 349,
+      "name": "table.tong_drive_gears",
+      "role": "component",
+      "component_id": "table.tong_drive_gears",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.square_shaft/table.tong_drive_gears/table.tong_drive_gears__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_square_shaft/table_tong_drive_gears/table_tong_drive_gears__col",
+      "gltf_node": 348,
+      "name": "table.tong_drive_gears__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.tong_drive_gears",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.tong_clutch",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_tong_clutch",
+      "gltf_node": 352,
+      "name": "table.tong_clutch",
+      "role": "component",
+      "component_id": "table.tong_clutch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.tong_clutch/table.tong_clutch__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_tong_clutch/table_tong_clutch__col",
+      "gltf_node": 351,
+      "name": "table.tong_clutch__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.tong_clutch",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.tong_insert",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_tong_insert",
+      "gltf_node": 354,
+      "name": "table.tong_insert",
+      "role": "component",
+      "component_id": "table.tong_insert",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.tong_insert/table.tong_insert__col-colonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_tong_insert/table_tong_insert__col",
+      "gltf_node": 353,
+      "name": "table.tong_insert__col-colonly",
+      "role": "collision",
+      "component_id": "table.tong_insert",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.tong_solenoid",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_tong_solenoid",
+      "gltf_node": 356,
+      "name": "table.tong_solenoid",
+      "role": "component",
+      "component_id": "table.tong_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spotting_tongs/table.tong_solenoid/table.tong_solenoid__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spotting_tongs/table_tong_solenoid/table_tong_solenoid__col",
+      "gltf_node": 355,
+      "name": "table.tong_solenoid__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.tong_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spring",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spring",
+      "gltf_node": 359,
+      "name": "table.spring",
+      "role": "component",
+      "component_id": "table.spring",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.spring/table.spring__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_spring/table_spring__col",
+      "gltf_node": 358,
+      "name": "table.spring__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.spring",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_swing_shaft",
+      "gltf_node": 366,
+      "name": "table.swing_shaft",
+      "role": "component",
+      "component_id": "table.swing_shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft/table.swing_shaft__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_swing_shaft/table_swing_shaft__col",
+      "gltf_node": 360,
+      "name": "table.swing_shaft__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.swing_shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft/table.ts1_mechanism",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_swing_shaft/table_ts1_mechanism",
+      "gltf_node": 365,
+      "name": "table.ts1_mechanism",
+      "role": "component",
+      "component_id": "table.ts1_mechanism",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft/table.ts1_mechanism/table.switch_ts1",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_swing_shaft/table_ts1_mechanism/table_switch_ts1",
+      "gltf_node": 363,
+      "name": "table.switch_ts1",
+      "role": "component",
+      "component_id": "table.switch_ts1",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft/table.ts1_mechanism/table.switch_ts1/table.switch_ts1__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_swing_shaft/table_ts1_mechanism/table_switch_ts1/table_switch_ts1__col",
+      "gltf_node": 361,
+      "name": "table.switch_ts1__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.switch_ts1",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft/table.ts1_mechanism/table.switch_ts1/wiring.switch_ts1",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_swing_shaft/table_ts1_mechanism/table_switch_ts1/wiring_switch_ts1",
+      "gltf_node": 362,
+      "name": "wiring.switch_ts1",
+      "role": "component",
+      "component_id": "wiring.switch_ts1",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft/table.ts1_mechanism/table.ts1_mechanism__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_swing_shaft/table_ts1_mechanism/table_ts1_mechanism__col",
+      "gltf_node": 364,
+      "name": "table.ts1_mechanism__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.ts1_mechanism",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.switch_st",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_switch_st",
+      "gltf_node": 369,
+      "name": "table.switch_st",
+      "role": "component",
+      "component_id": "table.switch_st",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.switch_st/table.switch_st__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_switch_st/table_switch_st__col",
+      "gltf_node": 367,
+      "name": "table.switch_st__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.switch_st",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/table.switch_st/wiring.switch_st",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/table_switch_st/wiring_switch_st",
+      "gltf_node": 368,
+      "name": "wiring.switch_st",
+      "role": "component",
+      "component_id": "wiring.switch_st",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.assembly__pivot/wiring.table_harness",
+      "godot_path": "pinsetter_assembly/table_assembly/table_assembly__pivot/wiring_table_harness",
+      "gltf_node": 370,
+      "name": "wiring.table_harness",
+      "role": "component",
+      "component_id": "wiring.table_harness",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.gears",
+      "godot_path": "pinsetter_assembly/table_assembly/table_gears",
+      "gltf_node": 373,
+      "name": "table.gears",
+      "role": "component",
+      "component_id": "table.gears",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.gears/table.gears__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_gears/table_gears__col",
+      "gltf_node": 372,
+      "name": "table.gears__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.gears",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.height_adjustment",
+      "godot_path": "pinsetter_assembly/table_assembly/table_height_adjustment",
+      "gltf_node": 375,
+      "name": "table.height_adjustment",
+      "role": "component",
+      "component_id": "table.height_adjustment",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.height_adjustment/table.height_adjustment__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_height_adjustment/table_height_adjustment__col",
+      "gltf_node": 374,
+      "name": "table.height_adjustment__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.height_adjustment",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.lowering_chain",
+      "godot_path": "pinsetter_assembly/table_assembly/table_lowering_chain",
+      "gltf_node": 377,
+      "name": "table.lowering_chain",
+      "role": "component",
+      "component_id": "table.lowering_chain",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.lowering_chain/table.lowering_chain__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_lowering_chain/table_lowering_chain__col",
+      "gltf_node": 376,
+      "name": "table.lowering_chain__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.lowering_chain",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor",
+      "gltf_node": 385,
+      "name": "table.motor",
+      "role": "component",
+      "component_id": "table.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor/table.motor__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor/table_motor__col",
+      "gltf_node": 378,
+      "name": "table.motor__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor/table.motor__mesh_01",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor/table_motor__mesh_01",
+      "gltf_node": 379,
+      "name": "table.motor__mesh_01",
+      "role": "mesh_part",
+      "component_id": "table.motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor/table.motor_brake",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor/table_motor_brake",
+      "gltf_node": 381,
+      "name": "table.motor_brake",
+      "role": "component",
+      "component_id": "table.motor_brake",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor/table.motor_brake/table.motor_brake__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor/table_motor_brake/table_motor_brake__col",
+      "gltf_node": 380,
+      "name": "table.motor_brake__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.motor_brake",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor/table.motor_terminal_block",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor/table_motor_terminal_block",
+      "gltf_node": 383,
+      "name": "table.motor_terminal_block",
+      "role": "component",
+      "component_id": "table.motor_terminal_block",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor/table.motor_terminal_block/table.motor_terminal_block__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor/table_motor_terminal_block/table_motor_terminal_block__col",
+      "gltf_node": 382,
+      "name": "table.motor_terminal_block__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.motor_terminal_block",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.motor/wiring.table_motor",
+      "godot_path": "pinsetter_assembly/table_assembly/table_motor/wiring_table_motor",
+      "gltf_node": 384,
+      "name": "wiring.table_motor",
+      "role": "component",
+      "component_id": "wiring.table_motor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.shaft",
+      "godot_path": "pinsetter_assembly/table_assembly/table_shaft",
+      "gltf_node": 387,
+      "name": "table.shaft",
+      "role": "component",
+      "component_id": "table.shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.shaft/table.shaft__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_shaft/table_shaft__col",
+      "gltf_node": 386,
+      "name": "table.shaft__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.shaft",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.stroke_limiter",
+      "godot_path": "pinsetter_assembly/table_assembly/table_stroke_limiter",
+      "gltf_node": 392,
+      "name": "table.stroke_limiter",
+      "role": "component",
+      "component_id": "table.stroke_limiter",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.stroke_limiter/table.stroke_limiter__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_stroke_limiter/table_stroke_limiter__col",
+      "gltf_node": 388,
+      "name": "table.stroke_limiter__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.stroke_limiter",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.stroke_limiter/table.stroke_limiter_solenoid",
+      "godot_path": "pinsetter_assembly/table_assembly/table_stroke_limiter/table_stroke_limiter_solenoid",
+      "gltf_node": 391,
+      "name": "table.stroke_limiter_solenoid",
+      "role": "component",
+      "component_id": "table.stroke_limiter_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.stroke_limiter/table.stroke_limiter_solenoid/table.stroke_limiter_solenoid__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_stroke_limiter/table_stroke_limiter_solenoid/table_stroke_limiter_solenoid__col",
+      "gltf_node": 389,
+      "name": "table.stroke_limiter_solenoid__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.stroke_limiter_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.stroke_limiter/table.stroke_limiter_solenoid/wiring.stroke_limiter_solenoid",
+      "godot_path": "pinsetter_assembly/table_assembly/table_stroke_limiter/table_stroke_limiter_solenoid/wiring_stroke_limiter_solenoid",
+      "gltf_node": 390,
+      "name": "wiring.stroke_limiter_solenoid",
+      "role": "component",
+      "component_id": "wiring.stroke_limiter_solenoid",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.switch_a",
+      "godot_path": "pinsetter_assembly/table_assembly/table_switch_a",
+      "gltf_node": 397,
+      "name": "table.switch_a",
+      "role": "component",
+      "component_id": "table.switch_a",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.switch_a/table.switch_a__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_switch_a/table_switch_a__col",
+      "gltf_node": 393,
+      "name": "table.switch_a__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.switch_a",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.switch_a/table.switch_a_actuator",
+      "godot_path": "pinsetter_assembly/table_assembly/table_switch_a/table_switch_a_actuator",
+      "gltf_node": 395,
+      "name": "table.switch_a_actuator",
+      "role": "component",
+      "component_id": "table.switch_a_actuator",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.switch_a/table.switch_a_actuator/table.switch_a_actuator__col-convcolonly",
+      "godot_path": "pinsetter_assembly/table_assembly/table_switch_a/table_switch_a_actuator/table_switch_a_actuator__col",
+      "gltf_node": 394,
+      "name": "table.switch_a_actuator__col-convcolonly",
+      "role": "collision",
+      "component_id": "table.switch_a_actuator",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/table.assembly/table.switch_a/wiring.switch_a",
+      "godot_path": "pinsetter_assembly/table_assembly/table_switch_a/wiring_switch_a",
+      "gltf_node": 396,
+      "name": "wiring.switch_a",
+      "role": "component",
+      "component_id": "wiring.switch_a",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly",
+      "godot_path": "pinsetter_assembly/tower_assembly",
+      "gltf_node": 412,
+      "name": "tower.assembly",
+      "role": "component",
+      "component_id": "tower.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.assembly__col-colonly",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_assembly__col",
+      "gltf_node": 399,
+      "name": "tower.assembly__col-colonly",
+      "role": "collision",
+      "component_id": "tower.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.assembly__mesh_01",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_assembly__mesh_01",
+      "gltf_node": 400,
+      "name": "tower.assembly__mesh_01",
+      "role": "mesh_part",
+      "component_id": "tower.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.assembly__mesh_02",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_assembly__mesh_02",
+      "gltf_node": 401,
+      "name": "tower.assembly__mesh_02",
+      "role": "mesh_part",
+      "component_id": "tower.assembly",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_oor",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_oor",
+      "gltf_node": 406,
+      "name": "tower.switch_oor",
+      "role": "component",
+      "component_id": "tower.switch_oor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_oor/tower.oor_cam",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_oor/tower_oor_cam",
+      "gltf_node": 403,
+      "name": "tower.oor_cam",
+      "role": "component",
+      "component_id": "tower.oor_cam",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_oor/tower.oor_cam/tower.oor_cam__col-convcolonly",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_oor/tower_oor_cam/tower_oor_cam__col",
+      "gltf_node": 402,
+      "name": "tower.oor_cam__col-convcolonly",
+      "role": "collision",
+      "component_id": "tower.oor_cam",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_oor/tower.switch_oor__col-convcolonly",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_oor/tower_switch_oor__col",
+      "gltf_node": 404,
+      "name": "tower.switch_oor__col-convcolonly",
+      "role": "collision",
+      "component_id": "tower.switch_oor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_oor/wiring.switch_oor",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_oor/wiring_switch_oor",
+      "gltf_node": 405,
+      "name": "wiring.switch_oor",
+      "role": "component",
+      "component_id": "wiring.switch_oor",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_ts2",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_ts2",
+      "gltf_node": 411,
+      "name": "tower.switch_ts2",
+      "role": "component",
+      "component_id": "tower.switch_ts2",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_ts2/tower.switch_ts2__col-convcolonly",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_ts2/tower_switch_ts2__col",
+      "gltf_node": 407,
+      "name": "tower.switch_ts2__col-convcolonly",
+      "role": "collision",
+      "component_id": "tower.switch_ts2",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_ts2/tower.ts2_spring",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_ts2/tower_ts2_spring",
+      "gltf_node": 409,
+      "name": "tower.ts2_spring",
+      "role": "component",
+      "component_id": "tower.ts2_spring",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_ts2/tower.ts2_spring/tower.ts2_spring__col-convcolonly",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_ts2/tower_ts2_spring/tower_ts2_spring__col",
+      "gltf_node": 408,
+      "name": "tower.ts2_spring__col-convcolonly",
+      "role": "collision",
+      "component_id": "tower.ts2_spring",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/tower.assembly/tower.switch_ts2/wiring.switch_ts2",
+      "godot_path": "pinsetter_assembly/tower_assembly/tower_switch_ts2/wiring_switch_ts2",
+      "gltf_node": 410,
+      "name": "wiring.switch_ts2",
+      "role": "component",
+      "component_id": "wiring.switch_ts2",
+      "prop_id": null
+    },
+    {
+      "path": "pinsetter.assembly/wiring.foul_optical_trigger_cable",
+      "godot_path": "pinsetter_assembly/wiring_foul_optical_trigger_cable",
+      "gltf_node": 413,
+      "name": "wiring.foul_optical_trigger_cable",
+      "role": "component",
+      "component_id": "wiring.foul_optical_trigger_cable",
+      "prop_id": null
+    }
+  ],
+  "animations": [
+    {
+      "name": "ball_return.ball_cushion__absorb_impact",
+      "godot_name": "ball_return_ball_cushion__absorb_impact",
+      "component_id": "ball_return.ball_cushion",
+      "target_paths": [
+        "pinsetter.assembly/ball_return.assembly/ball_return.ball_cushion"
+      ]
+    },
+    {
+      "name": "ball_return.ball_door__open_close",
+      "godot_name": "ball_return_ball_door__open_close",
+      "component_id": "ball_return.ball_door",
+      "target_paths": [
+        "pinsetter.assembly/ball_return.assembly/ball_return.ball_door"
+      ]
+    },
+    {
+      "name": "ball_return.ball_door_solenoid__lock",
+      "godot_name": "ball_return_ball_door_solenoid__lock",
+      "component_id": "ball_return.ball_door_solenoid",
+      "target_paths": [
+        "pinsetter.assembly/ball_return.assembly/ball_return.ball_door/ball_return.ball_door_solenoid"
+      ]
+    },
+    {
+      "name": "distributor.rear_shaft__rotate",
+      "godot_name": "distributor_rear_shaft__rotate",
+      "component_id": "distributor.rear_shaft",
+      "target_paths": [
+        "pinsetter.assembly/distributor.assembly/distributor.rear_shaft"
+      ]
+    },
+    {
+      "name": "shark.assembly__flip_left",
+      "godot_name": "shark_assembly__flip_left",
+      "component_id": "shark.assembly",
+      "target_paths": [
+        "pinsetter.assembly/shark.assembly/shark.assembly__pivot"
+      ]
+    },
+    {
+      "name": "sweep.arms__sweep_once",
+      "godot_name": "sweep_arms__sweep_once",
+      "component_id": "sweep.arms",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.arms"
+      ]
+    },
+    {
+      "name": "sweep.assembly__sweep_once",
+      "godot_name": "sweep_assembly__sweep_once",
+      "component_id": "sweep.assembly",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot"
+      ]
+    },
+    {
+      "name": "sweep.board__lower_guard",
+      "godot_name": "sweep_board__lower_guard",
+      "component_id": "sweep.board",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.board"
+      ]
+    },
+    {
+      "name": "sweep.board__raise_waiting",
+      "godot_name": "sweep_board__raise_waiting",
+      "component_id": "sweep.board",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.assembly__pivot/sweep.board"
+      ]
+    },
+    {
+      "name": "sweep.crank_links__sweep_once",
+      "godot_name": "sweep_crank_links__sweep_once",
+      "component_id": "sweep.crank_links",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.shaft/sweep.crank_links"
+      ]
+    },
+    {
+      "name": "sweep.middle_pulley__turn_by_hand",
+      "godot_name": "sweep_middle_pulley__turn_by_hand",
+      "component_id": "sweep.middle_pulley",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.middle_pulley"
+      ]
+    },
+    {
+      "name": "sweep.release__drop_sweep",
+      "godot_name": "sweep_release__drop_sweep",
+      "component_id": "sweep.release",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.release"
+      ]
+    },
+    {
+      "name": "sweep.shaft__sweep_once",
+      "godot_name": "sweep_shaft__sweep_once",
+      "component_id": "sweep.shaft",
+      "target_paths": [
+        "pinsetter.assembly/sweep.assembly/sweep.shaft"
+      ]
+    },
+    {
+      "name": "switch_cluster.cam__rotate_clockwise",
+      "godot_name": "switch_cluster_cam__rotate_clockwise",
+      "component_id": "switch_cluster.cam",
+      "target_paths": [
+        "pinsetter.assembly/switch_cluster.assembly/switch_cluster.cam"
+      ]
+    },
+    {
+      "name": "switch_cluster.magnetic_activator__rotate_clockwise",
+      "godot_name": "switch_cluster_magnetic_activator__rotate_clockwise",
+      "component_id": "switch_cluster.magnetic_activator",
+      "target_paths": [
+        "pinsetter.assembly/switch_cluster.assembly/switch_cluster.magnetic_activator"
+      ]
+    },
+    {
+      "name": "table.assembly__lower_to_detect",
+      "godot_name": "table_assembly__lower_to_detect",
+      "component_id": "table.assembly",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot"
+      ]
+    },
+    {
+      "name": "table.assembly__lower_to_set",
+      "godot_name": "table_assembly__lower_to_set",
+      "component_id": "table.assembly",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.01__push_up",
+      "godot_name": "table_pin_release_lever_01__push_up",
+      "component_id": "table.pin_release_lever.01",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01/table.pin_release_lever.01"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.02__push_up",
+      "godot_name": "table_pin_release_lever_02__push_up",
+      "component_id": "table.pin_release_lever.02",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02/table.pin_release_lever.02"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.03__push_up",
+      "godot_name": "table_pin_release_lever_03__push_up",
+      "component_id": "table.pin_release_lever.03",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03/table.pin_release_lever.03"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.04__push_up",
+      "godot_name": "table_pin_release_lever_04__push_up",
+      "component_id": "table.pin_release_lever.04",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04/table.pin_release_lever.04"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.05__push_up",
+      "godot_name": "table_pin_release_lever_05__push_up",
+      "component_id": "table.pin_release_lever.05",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05/table.pin_release_lever.05"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.06__push_up",
+      "godot_name": "table_pin_release_lever_06__push_up",
+      "component_id": "table.pin_release_lever.06",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06/table.pin_release_lever.06"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.07__push_up",
+      "godot_name": "table_pin_release_lever_07__push_up",
+      "component_id": "table.pin_release_lever.07",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07/table.pin_release_lever.07"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.08__push_up",
+      "godot_name": "table_pin_release_lever_08__push_up",
+      "component_id": "table.pin_release_lever.08",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08/table.pin_release_lever.08"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.09__push_up",
+      "godot_name": "table_pin_release_lever_09__push_up",
+      "component_id": "table.pin_release_lever.09",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09/table.pin_release_lever.09"
+      ]
+    },
+    {
+      "name": "table.pin_release_lever.10__push_up",
+      "godot_name": "table_pin_release_lever_10__push_up",
+      "component_id": "table.pin_release_lever.10",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10/table.pin_release_lever.10"
+      ]
+    },
+    {
+      "name": "table.pinholder.01__swing_to_set",
+      "godot_name": "table_pinholder_01__swing_to_set",
+      "component_id": "table.pinholder.01",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.01"
+      ]
+    },
+    {
+      "name": "table.pinholder.02__swing_to_set",
+      "godot_name": "table_pinholder_02__swing_to_set",
+      "component_id": "table.pinholder.02",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.02"
+      ]
+    },
+    {
+      "name": "table.pinholder.03__swing_to_set",
+      "godot_name": "table_pinholder_03__swing_to_set",
+      "component_id": "table.pinholder.03",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.03"
+      ]
+    },
+    {
+      "name": "table.pinholder.04__swing_to_set",
+      "godot_name": "table_pinholder_04__swing_to_set",
+      "component_id": "table.pinholder.04",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.04"
+      ]
+    },
+    {
+      "name": "table.pinholder.05__swing_to_set",
+      "godot_name": "table_pinholder_05__swing_to_set",
+      "component_id": "table.pinholder.05",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.05"
+      ]
+    },
+    {
+      "name": "table.pinholder.06__swing_to_set",
+      "godot_name": "table_pinholder_06__swing_to_set",
+      "component_id": "table.pinholder.06",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.06"
+      ]
+    },
+    {
+      "name": "table.pinholder.07__swing_to_set",
+      "godot_name": "table_pinholder_07__swing_to_set",
+      "component_id": "table.pinholder.07",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.07"
+      ]
+    },
+    {
+      "name": "table.pinholder.08__swing_to_set",
+      "godot_name": "table_pinholder_08__swing_to_set",
+      "component_id": "table.pinholder.08",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.08"
+      ]
+    },
+    {
+      "name": "table.pinholder.09__swing_to_set",
+      "godot_name": "table_pinholder_09__swing_to_set",
+      "component_id": "table.pinholder.09",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.09"
+      ]
+    },
+    {
+      "name": "table.pinholder.10__swing_to_set",
+      "godot_name": "table_pinholder_10__swing_to_set",
+      "component_id": "table.pinholder.10",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.pinholder.10"
+      ]
+    },
+    {
+      "name": "table.shaft__rotate_clockwise",
+      "godot_name": "table_shaft__rotate_clockwise",
+      "component_id": "table.shaft",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.shaft"
+      ]
+    },
+    {
+      "name": "table.swing_shaft__swing_and_return",
+      "godot_name": "table_swing_shaft__swing_and_return",
+      "component_id": "table.swing_shaft",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.assembly__pivot/table.swing_shaft"
+      ]
+    },
+    {
+      "name": "table.switch_a_actuator__release",
+      "godot_name": "table_switch_a_actuator__release",
+      "component_id": "table.switch_a_actuator",
+      "target_paths": [
+        "pinsetter.assembly/table.assembly/table.switch_a/table.switch_a_actuator"
+      ]
+    },
+    {
+      "name": "tower.oor_cam__lower_to_detect",
+      "godot_name": "tower_oor_cam__lower_to_detect",
+      "component_id": "tower.oor_cam",
+      "target_paths": [
+        "pinsetter.assembly/tower.assembly/tower.switch_oor/tower.oor_cam"
+      ]
+    },
+    {
+      "name": "tower.oor_cam__lower_to_set",
+      "godot_name": "tower_oor_cam__lower_to_set",
+      "component_id": "tower.oor_cam",
+      "target_paths": [
+        "pinsetter.assembly/tower.assembly/tower.switch_oor/tower.oor_cam"
+      ]
+    }
+  ]
+}

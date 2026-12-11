@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "notes": [
+    "Track 2 asset manifest. It fills three gaps in docs/ASSET_CONTRACT.md without changing the contract: which GLB each registry component lives in, which non-registry props an asset may contain, and which components get a collision shape. All three are Track 2 decisions (gameplay_assumption), listed for Kyle in assets/README.md.",
+    "component_roots: every registry component lives in exactly one GLB, the one its root ancestor (parent_id null) maps to.",
+    "props: pins, balls and environment items are not registry components (the registry notes say pins move through the machine). Their objects use these names, which contain no dot and so can never be mistaken for a component ID. A prop node carries extras prop_id instead of component_id.",
+    "non_collidable: components that get no __col child. Every other component with a mesh must have exactly one."
+  ],
+  "component_roots": {
+    "lane.assembly": "lane",
+    "pinsetter.assembly": "pinsetter",
+    "nexgen.assembly": "pinsetter",
+    "controls.bowler_reset_button": "environment",
+    "controls.manager_remote": "environment",
+    "power.house_breaker": "environment"
+  },
+  "assets": {
+    "lane": {
+      "blend": "assets/blender/lane.blend",
+      "collection": "lane",
+      "glb": "assets/models/lane.glb",
+      "builder": "tools/blender/build_lane.py",
+      "props": {}
+    },
+    "pin": {
+      "blend": "assets/blender/pin.blend",
+      "collection": "pin",
+      "glb": "assets/models/pin.glb",
+      "builder": "tools/blender/build_pin.py",
+      "props": {
+        "pin": { "description": "Regulation bowling pin, origin at the centre of its base." }
+      }
+    },
+    "ball_6lb": {
+      "blend": "assets/blender/ball.blend",
+      "collection": "ball_6lb",
+      "glb": "assets/models/ball_6lb.glb",
+      "builder": "tools/blender/build_ball.py",
+      "props": { "ball_6lb": { "description": "6 lb ball, origin at its centre." } }
+    },
+    "ball_8lb": {
+      "blend": "assets/blender/ball.blend",
+      "collection": "ball_8lb",
+      "glb": "assets/models/ball_8lb.glb",
+      "builder": "tools/blender/build_ball.py",
+      "props": { "ball_8lb": { "description": "8 lb ball, origin at its centre." } }
+    },
+    "ball_10lb": {
+      "blend": "assets/blender/ball.blend",
+      "collection": "ball_10lb",
+      "glb": "assets/models/ball_10lb.glb",
+      "builder": "tools/blender/build_ball.py",
+      "props": { "ball_10lb": { "description": "10 lb ball, origin at its centre." } }
+    },
+    "ball_12lb": {
+      "blend": "assets/blender/ball.blend",
+      "collection": "ball_12lb",
+      "glb": "assets/models/ball_12lb.glb",
+      "builder": "tools/blender/build_ball.py",
+      "props": { "ball_12lb": { "description": "12 lb ball, origin at its centre." } }
+    },
+    "ball_14lb": {
+      "blend": "assets/blender/ball.blend",
+      "collection": "ball_14lb",
+      "glb": "assets/models/ball_14lb.glb",
+      "builder": "tools/blender/build_ball.py",
+      "props": { "ball_14lb": { "description": "14 lb ball, origin at its centre." } }
+    },
+    "ball_16lb": {
+      "blend": "assets/blender/ball.blend",
+      "collection": "ball_16lb",
+      "glb": "assets/models/ball_16lb.glb",
+      "builder": "tools/blender/build_ball.py",
+      "props": { "ball_16lb": { "description": "16 lb ball, origin at its centre." } }
+    },
+    "pinsetter": {
+      "blend": "assets/blender/pinsetter.blend",
+      "collection": "pinsetter",
+      "glb": "assets/models/pinsetter.glb",
+      "builder": "tools/blender/build_pinsetter.py",
+      "props": {}
+    },
+    "environment": {
+      "blend": "assets/blender/environment.blend",
+      "collection": "environment",
+      "glb": "assets/models/environment.glb",
+      "builder": "tools/blender/build_environment.py",
+      "props": {
+        "environment_root": { "description": "Empty that parents the environment props and components." },
+        "customer_floor": { "description": "Customer-area floor around the approach (settee area)." },
+        "bowler_settee": { "description": "Bench seating behind the approach." },
+        "scoring_console": { "description": "Bowler's scoring console at the settee." },
+        "scoring_monitor": { "description": "Overhead scoring monitor above the approach (SPEC section 4)." },
+        "mechanic_floor": { "description": "Floor of the mechanic area behind the pinsetter." },
+        "mechanic_area_wall": { "description": "Back wall of the mechanic area." },
+        "workbench": { "description": "Mechanic's workbench." },
+        "tool_cabinet": { "description": "Rolling tool cabinet (storage)." },
+        "parts_shelf": { "description": "Spare parts shelving (storage)." },
+        "spare_pin_rack": { "description": "Rack of spare pins (storage)." },
+        "breaker_panel": { "description": "Wall panel that houses the house breaker." },
+        "tool_wrench": { "description": "Combination wrench." },
+        "tool_screwdriver": { "description": "Flat screwdriver." },
+        "tool_nut_driver": { "description": "Nut driver." },
+        "tool_multimeter": { "description": "Multimeter for checking switches and wiring." },
+        "tool_pliers": { "description": "Pliers." },
+        "tool_flashlight": { "description": "Flashlight for inspection." }
+      }
+    }
+  },
+  "non_collidable": {
+    "lane.foul_line": "A flush painted line. The playing surface and approach colliders already cover it.",
+    "wiring.switch_a": "A thin cable. A convex hull of its path would block parts it only runs past.",
+    "wiring.switch_b": "A thin cable.",
+    "wiring.switch_c": "A thin cable.",
+    "wiring.switch_d": "A thin cable.",
+    "wiring.switch_sm": "A thin cable.",
+    "wiring.switch_g": "A thin cable.",
+    "wiring.switch_st": "A thin cable.",
+    "wiring.switch_oor": "A thin cable.",
+    "wiring.switch_ts1": "A thin cable.",
+    "wiring.switch_ts2": "A thin cable.",
+    "wiring.pin_count_switch": "A thin cable.",
+    "wiring.table_motor": "A thin cable.",
+    "wiring.sweep_motor": "A thin cable.",
+    "wiring.sweep_release": "A thin cable.",
+    "wiring.table_harness": "A thin harness.",
+    "wiring.stroke_limiter_solenoid": "A thin cable.",
+    "wiring.switch_cluster_cable": "A thin cable.",
+    "wiring.trouble_light_cable": "A thin cable.",
+    "wiring.ball_door_cable": "A thin cable.",
+    "wiring.ball_lift_cable": "A thin cable.",
+    "wiring.foul_optical_trigger_cable": "A thin cable.",
+    "nexgen.cables": "Thin interconnecting cables.",
+    "ball_accelerator.as_cable": "A thin cable.",
+    "power.main_cable": "A thin cable."
+  }
+}

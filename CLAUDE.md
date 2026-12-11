@@ -77,4 +77,14 @@ godot/tests/core/run_tests.sh
 .venv/bin/python -m unittest discover -s backend/tests -t . -v
 ```
 
+Track 2 (Blender assets) needs Blender 5.3 on `PATH`. `build_all.sh` rebuilds, exports and validates every GLB and regenerates `assets/DIMENSIONS.md`; the tests cover the pipeline, every asset and a Godot round trip. Details are in `assets/README.md`:
+
+```bash
+tools/blender/build_all.sh
+```
+
+```bash
+.venv/bin/python -m unittest discover -s tools/blender/tests -v
+```
+
 Supported error codes (the full generate → diagnose → repair → verify → recover chain is tested): **J1** only. The list is `supported_codes()` in `godot/scripts/core/fault_effects.gd`. Design decisions are in `docs/adr/0001`–`0003`.

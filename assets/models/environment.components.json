@@ -1,0 +1,397 @@
+{
+  "asset": "environment",
+  "glb": "assets/models/environment.glb",
+  "glb_sha256": "54306592f0eba14f08fa6b07ac46ea6c26edf6686824e150278678477527ba07",
+  "generator": "tools/blender/export_glb.py",
+  "note": "path: glTF node names joined with '/' from the scene root. godot_path: the same node after a Godot 4.7.2 import, relative to the imported scene root ('.' -> '_', collision hints dropped; verified by tools/blender/tests/test_godot_roundtrip.py). Godot keeps glTF extras as node metadata 'extras' (a Dictionary), so get_meta('extras')['component_id'] is the primary lookup; never resolve by node name.",
+  "nodes": [
+    {
+      "path": "environment_root",
+      "godot_path": "environment_root",
+      "gltf_node": 42,
+      "name": "environment_root",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "environment_root"
+    },
+    {
+      "path": "environment_root/bowler_settee",
+      "godot_path": "environment_root/bowler_settee",
+      "gltf_node": 1,
+      "name": "bowler_settee",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "bowler_settee"
+    },
+    {
+      "path": "environment_root/bowler_settee/bowler_settee__col-convcolonly",
+      "godot_path": "environment_root/bowler_settee/bowler_settee__col",
+      "gltf_node": 0,
+      "name": "bowler_settee__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "bowler_settee"
+    },
+    {
+      "path": "environment_root/controls.bowler_reset_button",
+      "godot_path": "environment_root/controls_bowler_reset_button",
+      "gltf_node": 3,
+      "name": "controls.bowler_reset_button",
+      "role": "component",
+      "component_id": "controls.bowler_reset_button",
+      "prop_id": null
+    },
+    {
+      "path": "environment_root/controls.bowler_reset_button/controls.bowler_reset_button__col-convcolonly",
+      "godot_path": "environment_root/controls_bowler_reset_button/controls_bowler_reset_button__col",
+      "gltf_node": 2,
+      "name": "controls.bowler_reset_button__col-convcolonly",
+      "role": "collision",
+      "component_id": "controls.bowler_reset_button",
+      "prop_id": null
+    },
+    {
+      "path": "environment_root/controls.manager_remote",
+      "godot_path": "environment_root/controls_manager_remote",
+      "gltf_node": 5,
+      "name": "controls.manager_remote",
+      "role": "component",
+      "component_id": "controls.manager_remote",
+      "prop_id": null
+    },
+    {
+      "path": "environment_root/controls.manager_remote/controls.manager_remote__col-convcolonly",
+      "godot_path": "environment_root/controls_manager_remote/controls_manager_remote__col",
+      "gltf_node": 4,
+      "name": "controls.manager_remote__col-convcolonly",
+      "role": "collision",
+      "component_id": "controls.manager_remote",
+      "prop_id": null
+    },
+    {
+      "path": "environment_root/customer_floor",
+      "godot_path": "environment_root/customer_floor",
+      "gltf_node": 7,
+      "name": "customer_floor",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "customer_floor"
+    },
+    {
+      "path": "environment_root/customer_floor/customer_floor__col-convcolonly",
+      "godot_path": "environment_root/customer_floor/customer_floor__col",
+      "gltf_node": 6,
+      "name": "customer_floor__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "customer_floor"
+    },
+    {
+      "path": "environment_root/mechanic_area_wall",
+      "godot_path": "environment_root/mechanic_area_wall",
+      "gltf_node": 13,
+      "name": "mechanic_area_wall",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "mechanic_area_wall"
+    },
+    {
+      "path": "environment_root/mechanic_area_wall/breaker_panel",
+      "godot_path": "environment_root/mechanic_area_wall/breaker_panel",
+      "gltf_node": 11,
+      "name": "breaker_panel",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "breaker_panel"
+    },
+    {
+      "path": "environment_root/mechanic_area_wall/breaker_panel/breaker_panel__col-convcolonly",
+      "godot_path": "environment_root/mechanic_area_wall/breaker_panel/breaker_panel__col",
+      "gltf_node": 8,
+      "name": "breaker_panel__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "breaker_panel"
+    },
+    {
+      "path": "environment_root/mechanic_area_wall/breaker_panel/power.house_breaker",
+      "godot_path": "environment_root/mechanic_area_wall/breaker_panel/power_house_breaker",
+      "gltf_node": 10,
+      "name": "power.house_breaker",
+      "role": "component",
+      "component_id": "power.house_breaker",
+      "prop_id": null
+    },
+    {
+      "path": "environment_root/mechanic_area_wall/breaker_panel/power.house_breaker/power.house_breaker__col-convcolonly",
+      "godot_path": "environment_root/mechanic_area_wall/breaker_panel/power_house_breaker/power_house_breaker__col",
+      "gltf_node": 9,
+      "name": "power.house_breaker__col-convcolonly",
+      "role": "collision",
+      "component_id": "power.house_breaker",
+      "prop_id": null
+    },
+    {
+      "path": "environment_root/mechanic_area_wall/mechanic_area_wall__col-convcolonly",
+      "godot_path": "environment_root/mechanic_area_wall/mechanic_area_wall__col",
+      "gltf_node": 12,
+      "name": "mechanic_area_wall__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "mechanic_area_wall"
+    },
+    {
+      "path": "environment_root/mechanic_floor",
+      "godot_path": "environment_root/mechanic_floor",
+      "gltf_node": 15,
+      "name": "mechanic_floor",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "mechanic_floor"
+    },
+    {
+      "path": "environment_root/mechanic_floor/mechanic_floor__col-convcolonly",
+      "godot_path": "environment_root/mechanic_floor/mechanic_floor__col",
+      "gltf_node": 14,
+      "name": "mechanic_floor__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "mechanic_floor"
+    },
+    {
+      "path": "environment_root/parts_shelf",
+      "godot_path": "environment_root/parts_shelf",
+      "gltf_node": 17,
+      "name": "parts_shelf",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "parts_shelf"
+    },
+    {
+      "path": "environment_root/parts_shelf/parts_shelf__col-convcolonly",
+      "godot_path": "environment_root/parts_shelf/parts_shelf__col",
+      "gltf_node": 16,
+      "name": "parts_shelf__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "parts_shelf"
+    },
+    {
+      "path": "environment_root/scoring_console",
+      "godot_path": "environment_root/scoring_console",
+      "gltf_node": 19,
+      "name": "scoring_console",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "scoring_console"
+    },
+    {
+      "path": "environment_root/scoring_console/scoring_console__col-convcolonly",
+      "godot_path": "environment_root/scoring_console/scoring_console__col",
+      "gltf_node": 18,
+      "name": "scoring_console__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "scoring_console"
+    },
+    {
+      "path": "environment_root/scoring_monitor",
+      "godot_path": "environment_root/scoring_monitor",
+      "gltf_node": 22,
+      "name": "scoring_monitor",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "scoring_monitor"
+    },
+    {
+      "path": "environment_root/scoring_monitor/scoring_monitor__col-convcolonly",
+      "godot_path": "environment_root/scoring_monitor/scoring_monitor__col",
+      "gltf_node": 20,
+      "name": "scoring_monitor__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "scoring_monitor"
+    },
+    {
+      "path": "environment_root/scoring_monitor/scoring_monitor__mesh_01",
+      "godot_path": "environment_root/scoring_monitor/scoring_monitor__mesh_01",
+      "gltf_node": 21,
+      "name": "scoring_monitor__mesh_01",
+      "role": "mesh_part",
+      "component_id": null,
+      "prop_id": "scoring_monitor"
+    },
+    {
+      "path": "environment_root/spare_pin_rack",
+      "godot_path": "environment_root/spare_pin_rack",
+      "gltf_node": 25,
+      "name": "spare_pin_rack",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "spare_pin_rack"
+    },
+    {
+      "path": "environment_root/spare_pin_rack/spare_pin_rack__col-convcolonly",
+      "godot_path": "environment_root/spare_pin_rack/spare_pin_rack__col",
+      "gltf_node": 23,
+      "name": "spare_pin_rack__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "spare_pin_rack"
+    },
+    {
+      "path": "environment_root/spare_pin_rack/spare_pin_rack__mesh_01",
+      "godot_path": "environment_root/spare_pin_rack/spare_pin_rack__mesh_01",
+      "gltf_node": 24,
+      "name": "spare_pin_rack__mesh_01",
+      "role": "mesh_part",
+      "component_id": null,
+      "prop_id": "spare_pin_rack"
+    },
+    {
+      "path": "environment_root/tool_cabinet",
+      "godot_path": "environment_root/tool_cabinet",
+      "gltf_node": 27,
+      "name": "tool_cabinet",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "tool_cabinet"
+    },
+    {
+      "path": "environment_root/tool_cabinet/tool_cabinet__col-convcolonly",
+      "godot_path": "environment_root/tool_cabinet/tool_cabinet__col",
+      "gltf_node": 26,
+      "name": "tool_cabinet__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "tool_cabinet"
+    },
+    {
+      "path": "environment_root/workbench",
+      "godot_path": "environment_root/workbench",
+      "gltf_node": 41,
+      "name": "workbench",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "workbench"
+    },
+    {
+      "path": "environment_root/workbench/tool_flashlight",
+      "godot_path": "environment_root/workbench/tool_flashlight",
+      "gltf_node": 29,
+      "name": "tool_flashlight",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "tool_flashlight"
+    },
+    {
+      "path": "environment_root/workbench/tool_flashlight/tool_flashlight__col-convcolonly",
+      "godot_path": "environment_root/workbench/tool_flashlight/tool_flashlight__col",
+      "gltf_node": 28,
+      "name": "tool_flashlight__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "tool_flashlight"
+    },
+    {
+      "path": "environment_root/workbench/tool_multimeter",
+      "godot_path": "environment_root/workbench/tool_multimeter",
+      "gltf_node": 31,
+      "name": "tool_multimeter",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "tool_multimeter"
+    },
+    {
+      "path": "environment_root/workbench/tool_multimeter/tool_multimeter__col-convcolonly",
+      "godot_path": "environment_root/workbench/tool_multimeter/tool_multimeter__col",
+      "gltf_node": 30,
+      "name": "tool_multimeter__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "tool_multimeter"
+    },
+    {
+      "path": "environment_root/workbench/tool_nut_driver",
+      "godot_path": "environment_root/workbench/tool_nut_driver",
+      "gltf_node": 33,
+      "name": "tool_nut_driver",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "tool_nut_driver"
+    },
+    {
+      "path": "environment_root/workbench/tool_nut_driver/tool_nut_driver__col-convcolonly",
+      "godot_path": "environment_root/workbench/tool_nut_driver/tool_nut_driver__col",
+      "gltf_node": 32,
+      "name": "tool_nut_driver__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "tool_nut_driver"
+    },
+    {
+      "path": "environment_root/workbench/tool_pliers",
+      "godot_path": "environment_root/workbench/tool_pliers",
+      "gltf_node": 35,
+      "name": "tool_pliers",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "tool_pliers"
+    },
+    {
+      "path": "environment_root/workbench/tool_pliers/tool_pliers__col-convcolonly",
+      "godot_path": "environment_root/workbench/tool_pliers/tool_pliers__col",
+      "gltf_node": 34,
+      "name": "tool_pliers__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "tool_pliers"
+    },
+    {
+      "path": "environment_root/workbench/tool_screwdriver",
+      "godot_path": "environment_root/workbench/tool_screwdriver",
+      "gltf_node": 37,
+      "name": "tool_screwdriver",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "tool_screwdriver"
+    },
+    {
+      "path": "environment_root/workbench/tool_screwdriver/tool_screwdriver__col-convcolonly",
+      "godot_path": "environment_root/workbench/tool_screwdriver/tool_screwdriver__col",
+      "gltf_node": 36,
+      "name": "tool_screwdriver__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "tool_screwdriver"
+    },
+    {
+      "path": "environment_root/workbench/tool_wrench",
+      "godot_path": "environment_root/workbench/tool_wrench",
+      "gltf_node": 39,
+      "name": "tool_wrench",
+      "role": "prop",
+      "component_id": null,
+      "prop_id": "tool_wrench"
+    },
+    {
+      "path": "environment_root/workbench/tool_wrench/tool_wrench__col-convcolonly",
+      "godot_path": "environment_root/workbench/tool_wrench/tool_wrench__col",
+      "gltf_node": 38,
+      "name": "tool_wrench__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "tool_wrench"
+    },
+    {
+      "path": "environment_root/workbench/workbench__col-convcolonly",
+      "godot_path": "environment_root/workbench/workbench__col",
+      "gltf_node": 40,
+      "name": "workbench__col-convcolonly",
+      "role": "collision",
+      "component_id": null,
+      "prop_id": "workbench"
+    }
+  ],
+  "animations": []
+}
