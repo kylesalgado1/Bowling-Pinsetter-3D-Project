@@ -59,7 +59,7 @@ func test_values_from_the_simulation() -> void:
 	assert_eq(ctx["player_location"], "mechanic_area")
 	assert_eq(ctx["camera_target"], "table.swing_shaft")
 	assert_eq(ctx["selected_tool"], null, "an empty tool is null")
-	assert_eq(ctx["available_docs"], ["GS-TS-47-902739-000"])
+	assert_eq(ctx["available_docs"], ["GS-TS-47-902739-000", "bb_osm_47_902735_000", "bb_parts_47_902712_000"])
 	assert_eq(ctx["verification_status"], "none")
 	assert_eq(ctx["repair_progress"], [
 		{"procedure_id": "j1_foreign_object", "completed": 0, "total": 1},

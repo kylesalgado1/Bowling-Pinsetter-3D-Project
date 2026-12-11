@@ -46,7 +46,7 @@ func test_machine_probabilities_and_schema_enums() -> void:
 	assert_true(data.probabilities.has("base_probabilities"))
 	assert_true(data.interaction_types.has("clear_obstruction"))
 	assert_true(data.interaction_types.has("measure"))
-	assert_true(data.doc_ids.has("GS-TS-47-902739-000"))
+	assert_eq(data.doc_ids, PackedStringArray(["GS-TS-47-902739-000", "bb_osm_47_902735_000", "bb_parts_47_902712_000"]))
 
 
 func test_missing_root_reports_errors() -> void:

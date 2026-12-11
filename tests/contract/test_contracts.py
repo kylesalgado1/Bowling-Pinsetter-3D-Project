@@ -29,6 +29,18 @@ DOCS = ROOT / "docs"
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*(\.[0-9]{2})?$")
 GS_DOC_ID = "GS-TS-47-902739-000"
 GS_PDF = DATA / "documentation" / f"{GS_DOC_ID}.pdf"
+OSM_DOC_ID = "bb_osm_47_902735_000"      # Operations & Service Manual 47-902735-000 (data/documentation/SOURCES.md)
+PARTS_DOC_ID = "bb_parts_47_902712_000"  # Service Parts Catalog 47-902712-000 (data/documentation/SOURCES.md)
+
+
+def known_doc_ids() -> set[str]:
+    """The documents data/ may cite: error_codes.json's document and other_documents."""
+    return {ERROR_CODES["document"]["doc_id"]} | {d["doc_id"] for d in ERROR_CODES.get("other_documents", [])}
+
+
+# OSM: printed S-N is PDF page N + OSM_PDF_OFFSET[S] (checked against the page footers, SOURCES.md).
+OSM_PDF_OFFSET = {1: 24, 2: 60, 3: 86, 4: 136, 5: 160, 6: 212, 7: 234, 8: 272}
+OSM_PAGES = 290
 
 # Table 6-1 (p.6-5): every code the manual lists, checked page by page in Track 0.
 TABLE_6_1_CODES: frozenset[str] = frozenset(
@@ -214,7 +226,7 @@ class ComponentRegistryTest(unittest.TestCase):
                     current = parents[current]
 
     def test_documented_entries_cite_a_known_document(self) -> None:
-        known_docs = {ERROR_CODES["document"]["doc_id"]}
+        known_docs = known_doc_ids()
         for component in COMPONENTS["components"]:
             with self.subTest(id=component["id"]):
                 if component["status"] == "documented":
@@ -244,6 +256,59 @@ class ComponentRegistryTest(unittest.TestCase):
                     self.assertTrue(1 <= number <= 21)
                     if "pdf_page" in citation:
                         self.assertEqual(citation["pdf_page"], number)
+
+
+    def test_citations_name_a_known_document(self) -> None:
+        def docs(node: Any) -> Iterator[str]:
+            if isinstance(node, dict):
+                if "doc_id" in node and "page" in node:
+                    yield node["doc_id"]
+                for value in node.values():
+                    yield from docs(value)
+            elif isinstance(node, list):
+                for item in node:
+                    yield from docs(item)
+
+        for path, _ in data_files():
+            for doc_id in docs(load_json(path)):
+                with self.subTest(file=path.name, doc_id=doc_id):
+                    self.assertIn(doc_id, known_doc_ids())
+
+    def test_osm_citations_carry_the_right_pdf_page(self) -> None:
+        # The OSM's sections restart their page numbers, so every OSM citation must give pdf_page.
+        def citations(node: Any) -> Iterator[dict[str, Any]]:
+            if isinstance(node, dict):
+                if node.get("doc_id") == OSM_DOC_ID and "page" in node:
+                    yield node
+                for value in node.values():
+                    yield from citations(value)
+            elif isinstance(node, list):
+                for item in node:
+                    yield from citations(item)
+
+        for path, _ in data_files():
+            for citation in citations(load_json(path)):
+                with self.subTest(file=path.name, page=citation["page"]):
+                    section, number = (int(part) for part in citation["page"].split("-"))
+                    self.assertIn(section, OSM_PDF_OFFSET)
+                    self.assertIn("pdf_page", citation)
+                    self.assertEqual(citation["pdf_page"], number + OSM_PDF_OFFSET[section])
+                    self.assertLessEqual(citation["pdf_page"], OSM_PAGES)
+
+    def test_other_documents_are_registered(self) -> None:
+        self.assertEqual({d["doc_id"] for d in ERROR_CODES["other_documents"]}, {OSM_DOC_ID, PARTS_DOC_ID})
+        for document in ERROR_CODES["other_documents"]:
+            with self.subTest(doc_id=document["doc_id"]):
+                self.assertRegex(document["sha256"], r"^[0-9a-f]{64}$")
+                self.assertEqual(document["local_path"], f"data/documentation/{document['doc_id']}.pdf")
+
+    def test_other_documents_match_their_checked_files(self) -> None:
+        for document in ERROR_CODES["other_documents"]:
+            pdf = ROOT / document["local_path"]
+            with self.subTest(doc_id=document["doc_id"]):
+                if not pdf.exists():
+                    self.skipTest(f"{pdf.relative_to(ROOT)} is not present; see data/documentation/SOURCES.md")
+                self.assertEqual(hashlib.sha256(pdf.read_bytes()).hexdigest(), document["sha256"])
 
 
 class ReferenceIntegrityTest(unittest.TestCase):

@@ -47,6 +47,12 @@ OSM = "bb_osm_47_902735_000"
 PARTS = "bb_parts_47_902712_000"
 PREINST = "bb_preinst_10_095400_041"
 ASSUMED = "gameplay_assumption"
+# The machine series the pinsetter is built as (a build config value). Kyle's decision (2026-12-11): GS-X/CPO,
+# to be confirmed on the machine's model plate. It selects which parts catalog assembly a part is cited to where the
+# catalog lists the series apart (PARTS 47-902712-000 p.6F-9F: "GS-10 - GS-98" and "GS-X/CPO" Setting Table Swing
+# Shafts); it changes no geometry yet.
+MACHINE_SERIES = "GS-X"
+MACHINE_SERIES_CHOICES = ("GS-X", "GS-10-GS-98")
 
 
 def gs(page: str, section: str, pdf_page: int | None = None) -> dict[str, Any]:

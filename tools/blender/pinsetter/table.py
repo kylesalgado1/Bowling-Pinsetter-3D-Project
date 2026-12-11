@@ -65,10 +65,13 @@ figure estimate (OSM p.1-22 Figures 1-18, 1-19) whose rise, with this table trav
 holders start back while pins just set are still inside them: a known fault the documents do not
 resolve, measured as ``SET_PIN_CLEAR_FRAME`` and stated in the swing notes and descriptions.
 
-J1. ``table.ts1_actuator_arm`` slides up and down on the TS1 switch plate (OSM p.5-39 Figure 5-45). It
-stays at its home height through both table strokes (a gameplay_assumption, see its pivot note); the
-``jam_ts1`` verb turns the rear swing shaft to ``TS1_JAM_DEG`` with the table at home, and the roller
-lifts the arm until its stem top meets the switch plunger (``ts1_lift``).
+J1. ``table.ts1_actuator_arm`` slides up and down on the TS1 switch plate (OSM p.5-39 Figure 5-45),
+pulled down onto the roller by two tension springs whose lower ends are fixed to the plate (which end
+is fixed is a gameplay_assumption). It stays at its home height through both table strokes
+(``TS1_ARM_FOLLOW`` = 0.0, a gameplay_assumption, see its pivot note); the ``jam_ts1`` verb turns the
+rear swing shaft to ``TS1_JAM_DEG`` with the table at home, and the roller lifts the arm until its
+stem top meets the switch plunger (``ts1_lift``). ``MACHINE_SERIES`` (common.py) is GS-X: the parts
+catalog lists the TS1 parts only for GS-10 - GS-98, so for GS-X they are cited to the service manual.
 
 Detection. A standing pin pushes its detector plate up, and the plate pushes the holder's upper
 switch finger (OSM p.2-10 Figure 2-8): the finger's ``push_by_plate`` action is keyed from the
@@ -84,8 +87,8 @@ from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
 
 from bslib.build import Geo, Pivot
-from pinsetter.common import (MOTIONS, OSM, SCROLL_PITCH, Ctx, actuator_geo, doc, motor_geo, pivot, ref, solenoid_geo,
-                              switch_geo)
+from pinsetter.common import (MACHINE_SERIES, MACHINE_SERIES_CHOICES, MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx,
+                              actuator_geo, doc, motor_geo, pivot, ref, solenoid_geo, switch_geo)
 
 if TYPE_CHECKING:
     from pinsetter.layout import Layout
@@ -149,7 +152,18 @@ TS1_JAM_VERB = "jam_ts1"
 TS1_JAM_KEYS = [(1.0, 0.0), (11.0, TS1_JAM_DEG), (26.0, TS1_JAM_DEG), (36.0, 0.0)]  # timing: gameplay_assumption, as
 #                         tower.py's JAM_KEYS for TS-2
 TS1_STEM_DX = 0.0025    # the arm's plane, inboard of the roller's, so its stem slides 0.5 mm clear of the switch plate
-TS1_STEM_TOP = 0.10     # the stem's top above the roller's top at home (figure estimate, OSM p.5-39 Figure 5-45)
+TS1_STEM_TOP = 0.16     # the stem's top, under the spring bracket at the top of the arm, above the roller's top at home
+#                         (figure estimate, OSM p.5-39 Figure 5-45: the arm runs up between the springs to the bracket)
+#                         and low enough that wiring.switch_ts1, which leaves the switch 0.03 m above it, passes under
+#                         the left side frame's middle rail
+TS1_SPRING_LO = 0.08    # the springs' fixed lower anchors on the switch plate, above the roller's top at home
+#                         (figure estimate, the same figure: the crossbar near the plate's lower edge)
+TS1_BRACKET_DZ = 0.006  # the spring bracket's rod on the arm, this far below the stem top, so the stem top alone meets
+#                         the switch plunger
+TS1_ARM_FOLLOW = 0.0    # build config: how far the arm may follow the roller down on the table strokes. 0.0 (Kyle's
+#                         decision, 2026-12-11; gameplay_assumption): the arm is frame-mounted and meets the roller only
+#                         as the table nears home. Only 0.0 builds: a non-zero value moves the arm on the strokes, and
+#                         the holders' swing timing (swing_angle, swing_keys) would have to follow from the same value
 TS1_PLUNGER_T = 0.005   # thickness of the switch plunger the stem top meets (gameplay_assumption)
 SET_FRAMES = (1, 31, 46, 76)  # table lower_to_set: home, lowest, lowest, home
 SWING_STEPS = 24        # key frames per half of the set stroke: between keys the roller stays within 0.14 mm of the
@@ -723,7 +737,9 @@ def build(ctx: Ctx) -> None:
                  collision_geo=roller_col, source=R("table.ts1_mechanism"),
                  note="Roller lever on the left end of the rear swing shaft: as the table rises, the TS1 actuator arm on "
                       "the frame forces the roller down and returns the holders to horizontal (OSM p.1-23 Figure 1-20; "
-                      "p.5-39 Figure 5-45; 'a roller on the rear swing shaft', OSM p.2-13). TS1 is made if the shaft "
+                      "p.5-39 Figure 5-45; 'a roller on the setting table's rear swing shaft', OSM p.2-13; the catalog "
+                      "lists the Roller with the swing shafts, GS-X/CPO p.8F/9F item 15 on lever 24 'Lever (7-10 pin)' "
+                      "of shaft assembly 4, GS-10 - GS-98 p.6F item 45, the same part number). TS1 is made if the shaft "
                       "cannot return (GS-TS J1). Lengths are figure estimates (OSM p.1-22 Figures 1-18, 1-19: the roller "
                       "low behind the shaft with the holders horizontal, high behind it with them plumb). The "
                       "TS1 actuator arm (table.ts1_actuator_arm) rests on this roller with the table at home. The "
@@ -738,20 +754,29 @@ def build(ctx: Ctx) -> None:
                        driven_by="table.swing_shaft"))
     # TS1 jam switch assembly, fixed to the frame above the table roller: a switch plate with the switch on it, and
     # the actuator arm (table.ts1_actuator_arm) that slides on the plate with its foot on the roller (OSM p.5-39
-    # Figure 5-45; PARTS p.7F items 39-46). The springs' anchors here (a pin on the plate, a pin through the arm) are
-    # an inferred reading, not what the figures draw (see the arm's pivot note).
+    # Figure 5-45, p.2-13 Figure 2-11). Which ends of the two springs are fixed is not printed: here the lower ends
+    # hook on the plate and the upper ends on the arm's spring bracket, so the springs pull the arm down toward the
+    # roller (Kyle's decision, 2026-12-11; gameplay_assumption, see the arm's pivot note).
+    if MACHINE_SERIES not in MACHINE_SERIES_CHOICES:
+        raise ValueError(f"table: MACHINE_SERIES {MACHINE_SERIES!r} is not one of {MACHINE_SERIES_CHOICES}")
+    if TS1_ARM_FOLLOW != 0.0:
+        raise ValueError("table: TS1_ARM_FOLLOW must be 0.0 until swing_angle and swing_keys follow from it")
+    ts1_parts = ("PARTS p.6F/7F items 33 and 39-46 (GS-10 - GS-98 Setting Table Swing Shafts, an inset marked 'FOR UNITS "
+                 "SO EQUIPPED'; the GS-X/CPO swing shaft pages 8F/9F list no TS1 switch, arm, plate or spring bracket, "
+                 "and no other page of the catalog does)")
     roller_top = roller_c[2] + TS1_ROLLER_R
     foot_y1 = roller_c[1] + math.hypot(TS1_ROLLER_Y, TS1_ROLLER_Z) - TS1_ROLLER_Y + 0.018  # past the roller's rearmost place
     rail_z = L.distributor_z - 0.05            # the left side frame's middle rail (frame.py), a 0.04 m tube
     rail_face = -(L.frame_x_c - 0.02)          # its inboard face
     px0, px1 = lever_x - 0.006, lever_x - 0.002   # the switch plate, just outboard of the roller's plane
     ry = roller_c[1]
-    s1c = (px0 - 0.014, ry, roller_top + 0.125)
     arm_x = lever_x + TS1_STEM_DX                 # the arm's plane: the stem slides 0.5 mm clear of the plate
     stem_top = roller_top + TS1_STEM_TOP
-    pin_lo, pin_hi = roller_top + 0.03, roller_top + 0.16   # spring pins: through the arm, and on the plate above it
+    bracket_z = stem_top - TS1_BRACKET_DZ         # the spring bracket's rod on the arm: the springs' upper ends
+    pin_lo = roller_top + TS1_SPRING_LO           # the springs' fixed lower anchors on the plate
     jam_lift = ts1_lift(TS1_JAM_DEG)
     plunger_z = stem_top + jam_lift               # the plunger's underside: the stem top meets it at TS1_JAM_DEG
+    s1c = (px0 - 0.014, ry, plunger_z + 0.012)    # the switch body beside the top of the arm (Figure 5-45 item 1)
     below = math.atan2(-TS1_ROLLER_Z, TS1_ROLLER_Y)
     jam_roller_y = back_y + math.hypot(TS1_ROLLER_Y, TS1_ROLLER_Z) * math.cos(math.radians(TS1_JAM_DEG) - below)
     if arm_x - 0.004 <= px1:
@@ -760,16 +785,20 @@ def build(ctx: Ctx) -> None:
         raise ValueError("table: the TS1 switch plunger is not on the switch body at the jam lift")
     if not (ry - 0.012 < jam_roller_y < foot_y1):
         raise ValueError("table: at the jam angle the table roller is no longer under the TS1 actuator arm's foot")
-    if plunger_z + TS1_PLUNGER_T >= pin_hi - 0.003 or jam_lift <= 0.0:
-        raise ValueError("table: the TS1 switch plunger must be above the arm's stem and below the upper spring pin")
+    if s1c[2] + 0.025 >= rail_z - 0.003 or jam_lift <= 0.0:
+        raise ValueError("table: the TS1 switch must sit on the plate below the rail bracket")
+    if not (roller_top + 0.07 < pin_lo - 0.003 and pin_lo + 0.003 < bracket_z - 0.003 - TS1_HOME_PUSH):
+        raise ValueError("table: the TS1 springs' lower anchors must be on the plate and below the arm's bracket")
 
     def ts1_plate() -> Geo:
         g = Geo().box_between((px0, ry - 0.03, roller_top + 0.07), (px1, ry + 0.03, rail_z + 0.003))      # switch plate
         # bracket to the rail, along the plate's rear edge: the switch cable (wiring.py) leaves the switch body
         g.box_between((rail_face, ry + 0.012, rail_z - 0.003), (px1, ry + 0.03, rail_z + 0.003))
-        g.rod((lever_x, ry - 0.025, pin_hi), (lever_x, ry + 0.025, pin_hi), 0.003, segments=8)   # upper spring pin
-        for dy in (-0.022, 0.022):  # the two tension springs, at home length, from the upper pin to the arm's pin
-            g.rod((lever_x, ry + dy, pin_hi), (arm_x, ry + dy, pin_lo), 0.003, segments=8)
+        for sy in (-1.0, 1.0):
+            # the springs' fixed lower anchors: two stub pins from the plate, clear of the stem (|dy| >= 0.016)
+            g.rod((lever_x, ry + sy * 0.016, pin_lo), (lever_x, ry + sy * 0.028, pin_lo), 0.003, segments=8)
+            # the tension springs, at home length, from the anchor up to the arm's spring bracket
+            g.rod((lever_x, ry + sy * 0.022, pin_lo), (arm_x, ry + sy * 0.022, bracket_z), 0.003, segments=8)
         return g
 
     def ts1_arm(collision_only: bool = False) -> Geo:
@@ -777,8 +806,8 @@ def build(ctx: Ctx) -> None:
         # the foot: long enough to stay on the roller, which only moves rearward of its home place as the shaft
         # turns; its front is flush with the stem's, so the lever's rod passes 1.2 mm under it on the set stroke
         g.box_between((arm_x - 0.006, ry - 0.012, roller_top), (arm_x + 0.006, foot_y1, roller_top + 0.008))
-        if not collision_only:      # the lower spring pin, through the arm
-            g.rod((arm_x, ry - 0.025, pin_lo), (arm_x, ry + 0.025, pin_lo), 0.003, segments=8)
+        if not collision_only:      # the spring bracket (PARTS item 42), a rod across the top of the arm
+            g.rod((arm_x, ry - 0.026, bracket_z), (arm_x, ry + 0.026, bracket_z), 0.003, segments=8)
         return g
 
     def ts1_switch() -> Geo:
@@ -791,22 +820,26 @@ def build(ctx: Ctx) -> None:
     s1col.merge(ts1_plate())
     s1 = b.part("table.switch_ts1", ts1_switch(), s1c, asm, "switch_body", collision="trimesh", collision_geo=s1col,
                 source=R("table.switch_ts1", "6-12"),
-                note="TS-1 jam switch, 'mounted on the back left side of the pinsetter frame near the 7 pin' (OSM p.2-13 "
-                     "Figure 2-11): the switch on its switch plate and the actuator arm, table.ts1_actuator_arm, which "
-                     "slides on the plate with its foot on the table roller, between two tension springs (OSM p.2-13; "
-                     "p.5-39 Figure 5-45 items 1 and 4-6; PARTS p.7F items 33 and 39-46 with their list p.6F). The "
-                     "figures hook the springs' upper ends into the channel bracket at the top of the plate (PARTS "
-                     "item 42, 'Table Jam Switch Actuator Spring Bracket'); here they hang from a pin on the plate to "
-                     "a pin through the arm, an inferred reading (gameplay_assumption, see the arm's pivot note). If "
-                     "the rear swing shaft cannot return to horizontal the roller overpowers the arm and the switch "
-                     "is made (OSM p.2-13; GS-TS p.6-12, J1). The switch body is on the plate's "
-                     "outboard face and works through a plunger that reaches through the plate over the arm's stem: "
-                     "Figure 5-45 draws the switch on the same face as the arm, beside the arm's top, so the plunger "
-                     f"and the face are gameplay assumptions. The plunger's underside is {jam_lift * 1000:.1f} mm above "
-                     "the stem top at home, the lift the roller gives the arm at the jam angle "
+                note="TS-1 jam switch, 'mounted on the back left side of the pinsetter frame near the 7 pin' (OSM p.2-13): "
+                     "the switch on its switch plate and the actuator arm, table.ts1_actuator_arm, which slides on the "
+                     "plate with its foot on the table roller, between two tension springs (OSM p.2-13 Figure 2-11; "
+                     f"p.5-39 Figure 5-45 items 1 and 4-6; {ts1_parts}). Built as {MACHINE_SERIES} "
+                     "(MACHINE_SERIES); the parts catalog lists these parts only for GS-10 - GS-98, so for a GS-X they "
+                     "are cited to the service manual, which draws the assembly with no series restriction. The "
+                     "figures draw the springs between the channel bracket at the top (PARTS item 42, 'Table Jam "
+                     "Switch Actuator Spring Bracket') and a crossbar near the plate's lower edge. Which of the two "
+                     "is fixed is not printed: here the lower ends hook on stub pins on the plate and the upper ends "
+                     "on the arm's spring bracket, so the springs stretch as the roller lifts the arm and pull it "
+                     "back down onto the roller (gameplay_assumption, see the arm's pivot note). If the rear swing "
+                     "shaft cannot return to horizontal the roller overpowers the spring tensioned arm and the switch "
+                     "is made (OSM p.2-13; GS-TS p.6-12, J1). The switch body is on the plate's outboard face, beside "
+                     "the top of the arm, and works through a plunger that reaches through the plate over the arm's "
+                     "stem: Figure 5-45 draws the switch on the same face as the arm, so the plunger and the face are "
+                     f"gameplay assumptions. The plunger's underside is {jam_lift * 1000:.1f} mm above the stem top at "
+                     "home, the lift the roller gives the arm at the jam angle "
                      f"({TS1_JAM_DEG:g} degrees, gameplay_assumption). Sizes are figure estimates. PARTS p.7F item 41 is "
                      "a Bracket on the switch plate, but no figure shows what it is fixed to: the flat bracket to the "
-                     "left side frame's middle rail is a gameplay_assumption. The plate, bracket, upper spring pin and "
+                     "left side frame's middle rail is a gameplay_assumption. The plate, bracket, spring anchors and "
                      "springs are the __mesh_01 piece; the springs have no registry ID and are static at their home "
                      "length (see table.ts1_actuator_arm's pivot record).")
     b.extra_mesh(s1, 1, ts1_plate(), "machined_steel")
@@ -816,10 +849,15 @@ def build(ctx: Ctx) -> None:
     arm = b.part("table.ts1_actuator_arm", ts1_arm(), arm_o, asm, "machined_steel", collision="convex",
                  collision_geo=ts1_arm(collision_only=True), source=arm_src,
                  note="TS1 actuator arm (OSM p.5-39 Figure 5-45 item 5, p.2-13 Figure 2-11 item 5; 'TS1 Jam Assembly "
-                      "Arm', OSM p.1-23; PARTS p.7F item 39 in the switch assembly, item 44, list p.6F). A stem standing "
-                      "on a foot that rests on the table roller, with the pin the two tension springs hook on through "
-                      "it. With the table at home the roller holds it up about 20 mm (OSM p.5-39, printed) and it is "
-                      "drawn there. Figure 1-20 (schematic) draws the foot about 1.3 roller diameters long with the "
+                      f"Arm', OSM p.1-23 Figure 1-20; {ts1_parts}, item 39 in assembly 44). A stem standing on a foot "
+                      "that rests on the table roller, running up between the two tension springs to the spring "
+                      "bracket at its top. With the table at home the arm 'should push upward approximately 20 mm, "
+                      "and be located squarely on the table roller' (OSM p.5-39, a target setting, with no steps "
+                      "printed) and it is drawn there. Figure 5-45 draws the roller in a fork at the arm's lower end, "
+                      "but p.2-13 puts the roller on the setting table's rear swing shaft and the catalog lists it "
+                      "with the shafts (GS-X/CPO p.8F/9F item 15, on lever 24 'Lever (7-10 pin)' of shaft assembly "
+                      "4; GS-10 - GS-98 p.6F item 45): here the roller is on the shaft (table.ts1_mechanism) and the "
+                      "arm has a foot. Figure 1-20 (schematic) draws the foot about 1.3 roller diameters long with the "
                       "stem rising from its rear end and the foot pointing forward; here the foot is as long as drawn "
                       "but the L is turned front to back, the stem over the roller's home place and the foot reaching "
                       "rearward, so the roller, which moves back as the shaft turns, stays under it through the whole "
@@ -827,51 +865,54 @@ def build(ctx: Ctx) -> None:
                       "foot, against 'located squarely on the table roller', OSM p.5-39). The arm's plane is "
                       f"{TS1_STEM_DX * 1000:.1f} mm inboard of the roller's so the stem slides clear of the switch plate "
                       "(gameplay_assumption). Sizes are figure estimates. Origin: the foot's underside over the roller's "
-                      "top at home. Collision: the stem and foot (convex); its hull covers the lower ends of the "
-                      "springs, which hook on the arm.")
-    jam_spring = [round(pin_hi - pin_lo, 4), round(pin_hi - pin_lo - jam_lift, 4)]
+                      "top at home. Collision: the stem and foot (convex); the spring bracket is visual only.")
+    spring_ends = [[[round(v, 5) for v in (lever_x, ry + sy * 0.022, pin_lo)],
+                    [round(v, 5) for v in (arm_x, ry + sy * 0.022, bracket_z)]] for sy in (-1.0, 1.0)]
+    spring_home = math.dist((lever_x, 0.0, pin_lo), (arm_x, 0.0, bracket_z))
+    spring_jam = math.dist((lever_x, 0.0, pin_lo), (arm_x, 0.0, bracket_z + jam_lift))
     b.pivot(arm, pivot("linear", "Z", -TS1_HOME_PUSH, round(jam_lift, 5), "m",
                        "table at home: held up about 20 mm by the table roller, TS1 open (OSM p.5-39)",
                        doc(OSM, "2-13", "Section 2: Electronics, Switches, Solenoids and Motors, TS-1 Switch, Figure 2-11"),
                        note="A straight slide along +Z. Motion chosen from the figures, which print none: OSM p.5-39 "
                             "Figure 5-45 (the same drawing as p.2-13 Figure 2-11) draws the arm as a straight stem "
-                            "standing on the roller and running up between the two springs, parallel to them, toward "
-                            "the channel bracket at the top of the switch plate, with the 20 mm callout at the stem's "
-                            "top and the push given as 'upward'; PARTS p.7F/p.6F list no pivot part for item 39, only "
-                            "fasteners (items 34-38 and nut plate 43, for the plate and the item 42 spring bracket). "
-                            "The roller drives it: lift = ts1_lift(theta) = "
-                            f"{math.hypot(TS1_ROLLER_Y, TS1_ROLLER_Z):.4f} sin(theta - {math.degrees(below):.2f} deg) + "
-                            f"{-TS1_ROLLER_Z:.3f} m for a rear swing shaft angle theta with the table at home (the rise "
-                            "of the roller's top; figure-estimate lever). The roller stays under the foot through the "
-                            "whole shaft swing. Travel: 0 at home; the minimum, -0.020 m, is the printed 'push upward "
-                            "approximately 20 mm' (OSM p.5-39) read as the drop to where the springs alone would hold the "
-                            f"arm (no action uses it); the maximum, {jam_lift * 1000:.2f} mm at {TS1_JAM_DEG:g} degrees "
-                            "(gameplay_assumption), is where the stem top meets the underside of table.switch_ts1's "
-                            "plunger (contact_point) and TS1 is made; switch-made travel and contact point are not "
-                            "printed. Strokes: the arm is not keyed on lower_to_set or lower_to_detect and stays at its "
-                            "home height (gameplay_assumption, a departure from the printed 20 mm push): on the set "
-                            "stroke the roller rides under it until the holders are plumb, then leaves it until it comes "
-                            "back on the way up; on the detect stroke the shaft does not turn and the roller drops away "
-                            "with the table. Read as the drop to the arm's stop (not printed), the 20 mm push would let the "
-                            "real arm follow the roller down by up to 20 mm. Springs (no "
-                            "registry ID, drawn at home length in table.switch_ts1__mesh_01): two tension springs "
-                            "(PARTS p.7F item 33) from an upper pin on the plate to a lower pin through this arm "
-                            "(spring_ends, world coordinates at rest). The lower ends ride the arm, so at the jam lift "
-                            "each spring is shorter by the lift (spring_length_home_jam_m). A tension spring that "
-                            "resists the roller would lengthen as the arm rises: in this arrangement the springs pull "
-                            "the arm up, which is an inferred reading and does not match how the arm works (OSM p.2-13: "
-                            "the roller overpowers the spring tensioned arm). Figure 5-45 may hook the springs' upper "
-                            "ends on a bracket at the top of the stem and their lower ends on the plate, so that they "
-                            "pull the arm down; not settled here.",
+                            "running up between the two springs, parallel to them, to the channel bracket at the top of "
+                            "the switch plate, with the 20 mm callout at the top and the push given as 'upward'; the "
+                            "catalog lists no pivot part for item 39 (p.6F/7F), only fasteners (items 34-38 and nut "
+                            "plate 43, for the plate and the item 42 spring bracket). The roller drives it: lift = "
+                            f"ts1_lift(theta) = {math.hypot(TS1_ROLLER_Y, TS1_ROLLER_Z):.4f} sin(theta - "
+                            f"{math.degrees(below):.2f} deg) + {-TS1_ROLLER_Z:.3f} m for a rear swing shaft angle theta "
+                            "with the table at home (the rise of the roller's top; figure-estimate lever). The roller "
+                            "stays under the foot through the whole shaft swing. Travel: 0 at home; the minimum, "
+                            "-0.020 m, is the printed 'push upward approximately 20 mm' (OSM p.5-39) read as the drop "
+                            "to where the springs alone would hold the arm (not printed; no action uses it); the maximum, "
+                            f"{jam_lift * 1000:.2f} mm at {TS1_JAM_DEG:g} degrees (gameplay_assumption), is where the "
+                            "stem top meets the underside of table.switch_ts1's plunger (contact_point) and TS1 is "
+                            "made; switch-made travel and contact point are not printed. Strokes (follow_down_m, the "
+                            "build config TS1_ARM_FOLLOW = 0.0; Kyle's decision, gameplay_assumption): the arm is "
+                            "frame-mounted and meets the roller only as the table nears home. It is not keyed on "
+                            "lower_to_set or lower_to_detect and stays at its home height: on the set stroke the roller "
+                            "rides under it until the holders are plumb, then leaves it until it comes back on the way "
+                            "up; on the detect stroke the shaft does not turn and the roller drops away with the table. "
+                            "If the 20 mm push were the drop to the arm's stop, the real arm would follow the roller "
+                            "down by up to 20 mm. Springs (no registry ID, drawn at home length in "
+                            "table.switch_ts1__mesh_01): two tension springs (catalog item 33) from fixed lower anchors "
+                            "on the plate to the spring bracket at the top of this arm (spring_ends, world coordinates "
+                            "at rest, lower end first). The upper ends ride the arm, so at the jam lift each spring is "
+                            "longer by about the lift (spring_length_home_jam_m): the springs resist the roller and "
+                            "pull the arm down onto it, matching 'the roller overpowers a spring tensioned actuator "
+                            "arm' (OSM p.2-13) and 'the TS1 Jam Assembly Arm forces the roller down' (OSM p.1-23). "
+                            "Which spring end is fixed is not printed (gameplay_assumption, Kyle's decision "
+                            "2026-12-11): the adjustment bolt leaders in Figure 5-45 point at the upper bracket, which "
+                            "could instead mean the bracket is fixed to the plate and the springs lift the arm.",
                        driven_by="table.ts1_mechanism", rides="table.ts1_mechanism",
                        lift_formula="hypot_m * sin(theta - below_deg) - roller_z_m",
                        hypot_m=round(math.hypot(TS1_ROLLER_Y, TS1_ROLLER_Z), 5),
                        below_deg=round(math.degrees(below), 4), roller_z_m=TS1_ROLLER_Z,
                        jam_deg=TS1_JAM_DEG, makes_switch_at_m=round(jam_lift, 5),
                        contact_point=[round(v, 5) for v in (arm_x, ry, plunger_z)], makes="table.switch_ts1",
-                       spring_ends=[[[round(v, 5) for v in (lever_x, ry + dy, pin_hi)],
-                                     [round(v, 5) for v in (arm_x, ry + dy, pin_lo)]] for dy in (-0.022, 0.022)],
-                       spring_length_home_jam_m=jam_spring))
+                       follow_down_m=TS1_ARM_FOLLOW, machine_series=MACHINE_SERIES,
+                       spring_fixed_end="lower", spring_ends=spring_ends,
+                       spring_length_home_jam_m=[round(spring_home, 4), round(spring_jam, 4)]))
     # J1: the table at home, the rear swing shaft held off horizontal and the roller lifting the arm onto the plunger.
     jam_src = M["table.swing_shaft"]
     jam_frames = [float(f) for f in range(int(TS1_JAM_KEYS[0][0]), int(TS1_JAM_KEYS[1][0]) + 1)]

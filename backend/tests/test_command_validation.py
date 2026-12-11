@@ -140,6 +140,15 @@ class CommandValidationTest(unittest.TestCase):
         # The document must also be available in the scenario.
         self.assertEqual(kept([raw[3]], policy(available_docs=[])), [])
 
+    def test_service_manual_reference_checks(self) -> None:
+        osm = "bb_osm_47_902735_000"
+        raw = [
+            {"type": "show_doc_reference", "doc_id": osm, "page": "5-39"},  # cited by data/
+            {"type": "show_doc_reference", "doc_id": osm, "page": "5-41"},  # a page nothing cites
+        ]
+        self.assertEqual(kept(raw, policy(available_docs=[GS_DOC_ID, osm])), [raw[0]])
+        self.assertEqual(kept(raw, policy()), [])
+
     def test_beginner_permissions(self) -> None:
         pol = policy("beginner")
         raw = [

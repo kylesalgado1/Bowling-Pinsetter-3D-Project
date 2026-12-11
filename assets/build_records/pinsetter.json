@@ -6979,19 +6979,19 @@
       "origin": [
         -0.5672,
         19.32742,
-        0.664
+        0.72003
       ],
       "parent": "table.assembly",
       "bounds": {
         "min": [
           -0.5812,
           19.31842,
-          0.633
+          0.68903
         ],
         "max": [
           -0.5387,
           19.33642,
-          0.689
+          0.74503
         ]
       },
       "material": "switch_body",
@@ -7002,7 +7002,7 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "TS-1 jam switch, 'mounted on the back left side of the pinsetter frame near the 7 pin' (OSM p.2-13 Figure 2-11): the switch on its switch plate and the actuator arm, table.ts1_actuator_arm, which slides on the plate with its foot on the table roller, between two tension springs (OSM p.2-13; p.5-39 Figure 5-45 items 1 and 4-6; PARTS p.7F items 33 and 39-46 with their list p.6F). The figures hook the springs' upper ends into the channel bracket at the top of the plate (PARTS item 42, 'Table Jam Switch Actuator Spring Bracket'); here they hang from a pin on the plate to a pin through the arm, an inferred reading (gameplay_assumption, see the arm's pivot note). If the rear swing shaft cannot return to horizontal the roller overpowers the arm and the switch is made (OSM p.2-13; GS-TS p.6-12, J1). The switch body is on the plate's outboard face and works through a plunger that reaches through the plate over the arm's stem: Figure 5-45 draws the switch on the same face as the arm, beside the arm's top, so the plunger and the face are gameplay assumptions. The plunger's underside is 9.0 mm above the stem top at home, the lift the roller gives the arm at the jam angle (3 degrees, gameplay_assumption). Sizes are figure estimates. PARTS p.7F item 41 is a Bracket on the switch plate, but no figure shows what it is fixed to: the flat bracket to the left side frame's middle rail is a gameplay_assumption. The plate, bracket, upper spring pin and springs are the __mesh_01 piece; the springs have no registry ID and are static at their home length (see table.ts1_actuator_arm's pivot record)."
+      "note": "TS-1 jam switch, 'mounted on the back left side of the pinsetter frame near the 7 pin' (OSM p.2-13): the switch on its switch plate and the actuator arm, table.ts1_actuator_arm, which slides on the plate with its foot on the table roller, between two tension springs (OSM p.2-13 Figure 2-11; p.5-39 Figure 5-45 items 1 and 4-6; PARTS p.6F/7F items 33 and 39-46 (GS-10 - GS-98 Setting Table Swing Shafts, an inset marked 'FOR UNITS SO EQUIPPED'; the GS-X/CPO swing shaft pages 8F/9F list no TS1 switch, arm, plate or spring bracket, and no other page of the catalog does)). Built as GS-X (MACHINE_SERIES); the parts catalog lists these parts only for GS-10 - GS-98, so for a GS-X they are cited to the service manual, which draws the assembly with no series restriction. The figures draw the springs between the channel bracket at the top (PARTS item 42, 'Table Jam Switch Actuator Spring Bracket') and a crossbar near the plate's lower edge. Which of the two is fixed is not printed: here the lower ends hook on stub pins on the plate and the upper ends on the arm's spring bracket, so the springs stretch as the roller lifts the arm and pull it back down onto the roller (gameplay_assumption, see the arm's pivot note). If the rear swing shaft cannot return to horizontal the roller overpowers the spring tensioned arm and the switch is made (OSM p.2-13; GS-TS p.6-12, J1). The switch body is on the plate's outboard face, beside the top of the arm, and works through a plunger that reaches through the plate over the arm's stem: Figure 5-45 draws the switch on the same face as the arm, so the plunger and the face are gameplay assumptions. The plunger's underside is 9.0 mm above the stem top at home, the lift the roller gives the arm at the jam angle (3 degrees, gameplay_assumption). Sizes are figure estimates. PARTS p.7F item 41 is a Bracket on the switch plate, but no figure shows what it is fixed to: the flat bracket to the left side frame's middle rail is a gameplay_assumption. The plate, bracket, spring anchors and springs are the __mesh_01 piece; the springs have no registry ID and are static at their home length (see table.ts1_actuator_arm's pivot record)."
     },
     "table.tong_clutch": {
       "origin": [
@@ -7130,13 +7130,13 @@
       "bounds": {
         "min": [
           -0.5507,
-          19.30242,
+          19.30142,
           0.539
         ],
         "max": [
           -0.5387,
           19.41857,
-          0.639
+          0.699
         ]
       },
       "material": "machined_steel",
@@ -7146,7 +7146,7 @@
         "page": "5-39",
         "section": "Section 5: Adjustments, TS1 Actuator Arm Adjustment, Figure 5-45 item 5"
       },
-      "note": "TS1 actuator arm (OSM p.5-39 Figure 5-45 item 5, p.2-13 Figure 2-11 item 5; 'TS1 Jam Assembly Arm', OSM p.1-23; PARTS p.7F item 39 in the switch assembly, item 44, list p.6F). A stem standing on a foot that rests on the table roller, with the pin the two tension springs hook on through it. With the table at home the roller holds it up about 20 mm (OSM p.5-39, printed) and it is drawn there. Figure 1-20 (schematic) draws the foot about 1.3 roller diameters long with the stem rising from its rear end and the foot pointing forward; here the foot is as long as drawn but the L is turned front to back, the stem over the roller's home place and the foot reaching rearward, so the roller, which moves back as the shaft turns, stays under it through the whole swing (gameplay_assumption; Figure 1-20's own geometry would leave the home roller ahead of the foot, against 'located squarely on the table roller', OSM p.5-39). The arm's plane is 2.5 mm inboard of the roller's so the stem slides clear of the switch plate (gameplay_assumption). Sizes are figure estimates. Origin: the foot's underside over the roller's top at home. Collision: the stem and foot (convex); its hull covers the lower ends of the springs, which hook on the arm."
+      "note": "TS1 actuator arm (OSM p.5-39 Figure 5-45 item 5, p.2-13 Figure 2-11 item 5; 'TS1 Jam Assembly Arm', OSM p.1-23 Figure 1-20; PARTS p.6F/7F items 33 and 39-46 (GS-10 - GS-98 Setting Table Swing Shafts, an inset marked 'FOR UNITS SO EQUIPPED'; the GS-X/CPO swing shaft pages 8F/9F list no TS1 switch, arm, plate or spring bracket, and no other page of the catalog does), item 39 in assembly 44). A stem standing on a foot that rests on the table roller, running up between the two tension springs to the spring bracket at its top. With the table at home the arm 'should push upward approximately 20 mm, and be located squarely on the table roller' (OSM p.5-39, a target setting, with no steps printed) and it is drawn there. Figure 5-45 draws the roller in a fork at the arm's lower end, but p.2-13 puts the roller on the setting table's rear swing shaft and the catalog lists it with the shafts (GS-X/CPO p.8F/9F item 15, on lever 24 'Lever (7-10 pin)' of shaft assembly 4; GS-10 - GS-98 p.6F item 45): here the roller is on the shaft (table.ts1_mechanism) and the arm has a foot. Figure 1-20 (schematic) draws the foot about 1.3 roller diameters long with the stem rising from its rear end and the foot pointing forward; here the foot is as long as drawn but the L is turned front to back, the stem over the roller's home place and the foot reaching rearward, so the roller, which moves back as the shaft turns, stays under it through the whole swing (gameplay_assumption; Figure 1-20's own geometry would leave the home roller ahead of the foot, against 'located squarely on the table roller', OSM p.5-39). The arm's plane is 2.5 mm inboard of the roller's so the stem slides clear of the switch plate (gameplay_assumption). Sizes are figure estimates. Origin: the foot's underside over the roller's top at home. Collision: the stem and foot (convex); the spring bracket is visual only."
     },
     "table.ts1_mechanism": {
       "origin": [
@@ -7175,7 +7175,7 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Roller lever on the left end of the rear swing shaft: as the table rises, the TS1 actuator arm on the frame forces the roller down and returns the holders to horizontal (OSM p.1-23 Figure 1-20; p.5-39 Figure 5-45; 'a roller on the rear swing shaft', OSM p.2-13). TS1 is made if the shaft cannot return (GS-TS J1). Lengths are figure estimates (OSM p.1-22 Figures 1-18, 1-19: the roller low behind the shaft with the holders horizontal, high behind it with them plumb). The TS1 actuator arm (table.ts1_actuator_arm) rests on this roller with the table at home. The collision shape is the roller alone, the only part of the lever that meets anything (a hull of the whole lever would reach into the arm's foot)."
+      "note": "Roller lever on the left end of the rear swing shaft: as the table rises, the TS1 actuator arm on the frame forces the roller down and returns the holders to horizontal (OSM p.1-23 Figure 1-20; p.5-39 Figure 5-45; 'a roller on the setting table's rear swing shaft', OSM p.2-13; the catalog lists the Roller with the swing shafts, GS-X/CPO p.8F/9F item 15 on lever 24 'Lever (7-10 pin)' of shaft assembly 4, GS-10 - GS-98 p.6F item 45, the same part number). TS1 is made if the shaft cannot return (GS-TS J1). Lengths are figure estimates (OSM p.1-22 Figures 1-18, 1-19: the roller low behind the shaft with the holders horizontal, high behind it with them plumb). The TS1 actuator arm (table.ts1_actuator_arm) rests on this roller with the table at home. The collision shape is the roller alone, the only part of the lever that meets anything (a hull of the whole lever would reach into the arm's foot)."
     },
     "tower.assembly": {
       "origin": [
@@ -7925,14 +7925,14 @@
       "origin": [
         -0.5672,
         19.32742,
-        0.664
+        0.72003
       ],
       "parent": "table.switch_ts1",
       "bounds": {
         "min": [
           -0.82378,
           17.29252,
-          0.664
+          0.72003
         ],
         "max": [
           0.075,
@@ -13157,7 +13157,7 @@
         "section": "Section 2: Electronics, Switches, Solenoids and Motors, TS-1 Switch, Figure 2-11"
       },
       "geometry_source": "gameplay_assumption",
-      "note": "A straight slide along +Z. Motion chosen from the figures, which print none: OSM p.5-39 Figure 5-45 (the same drawing as p.2-13 Figure 2-11) draws the arm as a straight stem standing on the roller and running up between the two springs, parallel to them, toward the channel bracket at the top of the switch plate, with the 20 mm callout at the stem's top and the push given as 'upward'; PARTS p.7F/p.6F list no pivot part for item 39, only fasteners (items 34-38 and nut plate 43, for the plate and the item 42 spring bracket). The roller drives it: lift = ts1_lift(theta) = 0.2411 sin(theta - 45.84 deg) + 0.173 m for a rear swing shaft angle theta with the table at home (the rise of the roller's top; figure-estimate lever). The roller stays under the foot through the whole shaft swing. Travel: 0 at home; the minimum, -0.020 m, is the printed 'push upward approximately 20 mm' (OSM p.5-39) read as the drop to where the springs alone would hold the arm (no action uses it); the maximum, 9.03 mm at 3 degrees (gameplay_assumption), is where the stem top meets the underside of table.switch_ts1's plunger (contact_point) and TS1 is made; switch-made travel and contact point are not printed. Strokes: the arm is not keyed on lower_to_set or lower_to_detect and stays at its home height (gameplay_assumption, a departure from the printed 20 mm push): on the set stroke the roller rides under it until the holders are plumb, then leaves it until it comes back on the way up; on the detect stroke the shaft does not turn and the roller drops away with the table. Read as the drop to the arm's stop (not printed), the 20 mm push would let the real arm follow the roller down by up to 20 mm. Springs (no registry ID, drawn at home length in table.switch_ts1__mesh_01): two tension springs (PARTS p.7F item 33) from an upper pin on the plate to a lower pin through this arm (spring_ends, world coordinates at rest). The lower ends ride the arm, so at the jam lift each spring is shorter by the lift (spring_length_home_jam_m). A tension spring that resists the roller would lengthen as the arm rises: in this arrangement the springs pull the arm up, which is an inferred reading and does not match how the arm works (OSM p.2-13: the roller overpowers the spring tensioned arm). Figure 5-45 may hook the springs' upper ends on a bracket at the top of the stem and their lower ends on the plate, so that they pull the arm down; not settled here.",
+      "note": "A straight slide along +Z. Motion chosen from the figures, which print none: OSM p.5-39 Figure 5-45 (the same drawing as p.2-13 Figure 2-11) draws the arm as a straight stem running up between the two springs, parallel to them, to the channel bracket at the top of the switch plate, with the 20 mm callout at the top and the push given as 'upward'; the catalog lists no pivot part for item 39 (p.6F/7F), only fasteners (items 34-38 and nut plate 43, for the plate and the item 42 spring bracket). The roller drives it: lift = ts1_lift(theta) = 0.2411 sin(theta - 45.84 deg) + 0.173 m for a rear swing shaft angle theta with the table at home (the rise of the roller's top; figure-estimate lever). The roller stays under the foot through the whole shaft swing. Travel: 0 at home; the minimum, -0.020 m, is the printed 'push upward approximately 20 mm' (OSM p.5-39) read as the drop to where the springs alone would hold the arm (not printed; no action uses it); the maximum, 9.03 mm at 3 degrees (gameplay_assumption), is where the stem top meets the underside of table.switch_ts1's plunger (contact_point) and TS1 is made; switch-made travel and contact point are not printed. Strokes (follow_down_m, the build config TS1_ARM_FOLLOW = 0.0; Kyle's decision, gameplay_assumption): the arm is frame-mounted and meets the roller only as the table nears home. It is not keyed on lower_to_set or lower_to_detect and stays at its home height: on the set stroke the roller rides under it until the holders are plumb, then leaves it until it comes back on the way up; on the detect stroke the shaft does not turn and the roller drops away with the table. If the 20 mm push were the drop to the arm's stop, the real arm would follow the roller down by up to 20 mm. Springs (no registry ID, drawn at home length in table.switch_ts1__mesh_01): two tension springs (catalog item 33) from fixed lower anchors on the plate to the spring bracket at the top of this arm (spring_ends, world coordinates at rest, lower end first). The upper ends ride the arm, so at the jam lift each spring is longer by about the lift (spring_length_home_jam_m): the springs resist the roller and pull the arm down onto it, matching 'the roller overpowers a spring tensioned actuator arm' (OSM p.2-13) and 'the TS1 Jam Assembly Arm forces the roller down' (OSM p.1-23). Which spring end is fixed is not printed (gameplay_assumption, Kyle's decision 2026-12-11): the adjustment bolt leaders in Figure 5-45 point at the upper bracket, which could instead mean the bracket is fixed to the plate and the springs lift the arm.",
       "driven_by": "table.ts1_mechanism",
       "rides": "table.ts1_mechanism",
       "lift_formula": "hypot_m * sin(theta - below_deg) - roller_z_m",
@@ -13169,38 +13169,41 @@
       "contact_point": [
         -0.5447,
         19.32742,
-        0.64803
+        0.70803
       ],
       "makes": "table.switch_ts1",
+      "follow_down_m": 0.0,
+      "machine_series": "GS-X",
+      "spring_fixed_end": "lower",
       "spring_ends": [
         [
           [
             -0.5472,
             19.30542,
-            0.699
+            0.619
           ],
           [
             -0.5447,
             19.30542,
-            0.569
+            0.693
           ]
         ],
         [
           [
             -0.5472,
             19.34942,
-            0.699
+            0.619
           ],
           [
             -0.5447,
             19.34942,
-            0.569
+            0.693
           ]
         ]
       ],
       "spring_length_home_jam_m": [
-        0.13,
-        0.121
+        0.074,
+        0.0831
       ]
     },
     "table.ts1_mechanism": {

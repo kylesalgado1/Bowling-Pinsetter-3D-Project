@@ -77,6 +77,11 @@ func _load_all() -> void:
 	var document: Variant = codes_file.get("document")
 	if document is Dictionary:
 		_add_doc_id(str((document as Dictionary).get("doc_id", "")))
+	var other_documents: Variant = codes_file.get("other_documents")
+	if other_documents is Array:
+		for other: Variant in other_documents:
+			if other is Dictionary:
+				_add_doc_id(str((other as Dictionary).get("doc_id", "")))
 
 	machine = _read_json_object("machine_states.json")
 	var machine_docs: Variant = machine.get("source_documents")

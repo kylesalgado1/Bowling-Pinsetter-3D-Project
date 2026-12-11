@@ -45,6 +45,13 @@
       ],
       "additionalProperties": false
     },
+    "other_documents": {
+      "description": "Further official documents that citations in data/ may name (doc_id), with the same fields as document. data/documentation/SOURCES.md lists them for people.",
+      "type": "array",
+      "items": {
+        "$ref": "#/properties/document"
+      }
+    },
     "notes": {
       "type": "array",
       "items": {

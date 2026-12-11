@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from backend.api.app import create_app
 from backend.config import Settings
 from backend.providers.base import Provider, ProviderError, ProviderPrompt
-from backend.tests.support import GS_DOC_ID, REPO_ROOT, make_context, offline_settings, query, store, temp_dir
+from backend.tests.support import ALL_DOC_IDS, GS_DOC_ID, REPO_ROOT, make_context, offline_settings, query, store, temp_dir
 from backend.tests.test_schemas import response_validator
 
 
@@ -55,7 +55,7 @@ class ApiTest(unittest.TestCase):
         self.assertNotIn("model", body)
         self.assertGreater(body["index"]["chunks"], 400)
         self.assertEqual(body["index"]["pdf_text_pages"], [])
-        self.assertEqual(body["documents"], [GS_DOC_ID])
+        self.assertEqual(body["documents"], ALL_DOC_IDS)
 
     def test_j1_beginner_query(self) -> None:
         response = self.client.post("/assistant/query", json=query("What should I inspect first?", "beginner"))

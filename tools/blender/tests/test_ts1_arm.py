@@ -92,14 +92,27 @@ class Ts1ArmTests(unittest.TestCase):
         own = sorted(n for n in self.rec["animations"] if n.startswith(f"{ARM}__"))
         self.assertEqual(own, [f"{ARM}__{VERB}"])
 
-    def test_springs_are_recorded_with_their_length_at_the_switch_lift(self) -> None:
+    def test_springs_are_fixed_below_and_stretch_as_the_arm_rises(self) -> None:
+        # Kyle's decision (2026-12-11, gameplay_assumption): the springs bias the arm down toward the roller, so
+        # their fixed ends are the lower ones and they lengthen as the roller lifts the arm.
         p = self.rec["pivots"][ARM]
+        self.assertEqual(p["spring_fixed_end"], "lower")
         home, jam = p["spring_length_home_jam_m"]
+        self.assertGreater(jam, home)
         self.assertEqual(len(p["spring_ends"]), 2)
-        for top, bottom in p["spring_ends"]:
-            self.assertAlmostEqual(math.dist(top, bottom), home, places=3)
-        self.assertAlmostEqual(home - jam, p["makes_switch_at_m"], places=4)
+        lo, hi = self.rec["objects"][ARM]["bounds"]["min"], self.rec["objects"][ARM]["bounds"]["max"]
+        for lower, upper in p["spring_ends"]:
+            self.assertLess(lower[2], upper[2])
+            self.assertAlmostEqual(math.dist(lower, upper), home, places=3)
+            moved = [upper[0], upper[1], upper[2] + p["makes_switch_at_m"]]
+            self.assertAlmostEqual(math.dist(lower, moved), jam, places=3)
+            self.assertTrue(lo[2] <= upper[2] <= hi[2], "the upper end is not on the arm")
+            self.assertLess(lower[2], upper[2] - p["makes_switch_at_m"] - 0.020, "anchor not below the arm's travel")
 
+    def test_build_config_values_are_recorded(self) -> None:
+        p = self.rec["pivots"][ARM]
+        self.assertEqual(p["follow_down_m"], 0.0)  # TS1_ARM_FOLLOW: only 0.0 builds
+        self.assertIn(p["machine_series"], ("GS-X", "GS-10-GS-98"))
 
 if __name__ == "__main__":
     unittest.main()

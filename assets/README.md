@@ -277,25 +277,30 @@ Table (`table.py`):
   theta (`ts1_lift`; pivot extras `lift_formula`, `makes_switch_at_m`, `contact_point`). Angle,
   lift and timing are gameplay assumptions. The holders are not keyed: pose `table.pinholder.NN`
   to the shaft's angle. Take "TS1 made" from the arm's lift reaching `makes_switch_at_m`, never
-  from collider overlap: the arm's hull and the switch's trimesh already touch at rest (the spring
-  hooks). `table.switch_ts1` stays fixed to the frame; the arm is
+  from collider overlap: the switch's trimesh holds the springs, whose upper hooks sit on the arm's
+  spring bracket at rest. `table.switch_ts1` stays fixed to the frame; the arm is
   `table.ts1_actuator_arm`, a child of `table.assembly` (it does not ride the table).
-- The arm has no action on `lower_to_set` or `lower_to_detect` and stays at its home height. On the
-  set stroke the roller rides under it until the holders are plumb and comes back to it on the way
-  up; on the detect stroke the roller drops away with the table. At home the roller holds the arm
-  up about 20 mm (OSM p.5-39); if that is read as the drop to the arm's stop (not printed), the
-  real arm would follow the roller down by up to 20 mm. Holding it still is a gameplay_assumption
-  (Open issues).
+- The arm has no action on `lower_to_set` or `lower_to_detect` and stays at its home height
+  (`TS1_ARM_FOLLOW` = 0.0 in `table.py`, pivot extra `follow_down_m`; Kyle's decision of 2026-12-11,
+  a gameplay_assumption): it is frame-mounted and meets the roller only as the table nears home. On
+  the set stroke the roller rides under it until the holders are plumb and comes back to it on the
+  way up; on the detect stroke the roller drops away with the table. Only 0.0 builds: a non-zero
+  value would move the arm on the strokes, and the holders' swing timing (`swing_angle`) would have
+  to follow from it.
 - J1 causes for Track 3 (`data/repair_procedures/J1.json`): `foreign_object` is the jammed pose
   (shaft held, arm up, switch made: `jam_ts1` held at frame 11 to 26); `ts1_adjust` is the arm
   mis-set with the shafts normal (no action: offset the arm's Z within its travel, -0.020 to 0.009
-  m; J1.json still targets `table.ts1_mechanism` for this cause, see Contract proposals);
+  m; J1.json still targets `table.ts1_mechanism` for this cause, which `fault_effects.gd` and
+  `sensor_model.gd` name; the step now gives the OSM p.5-39 target);
   `ts1_short` is the normal pose. After the repair the scene must send `switch_changed` with
   `{component_id: table.switch_ts1, closed: false}`, or J1 is derived again on the restart
   (`godot/tests/core/test_j1_end_to_end.gd`).
 - The arm's two tension springs have no ID: they are static in `table.switch_ts1__mesh_01` at their
-  home length. While `jam_ts1` plays, their lower ends stay where they were, up to 9 mm below the
-  arm's pin. Their end points and lengths are in the arm's pivot record (`spring_ends`,
+  home length, from fixed stub pins low on the switch plate up to the spring bracket on the arm's
+  top, so they pull the arm down onto the roller (which end is fixed is a gameplay_assumption,
+  Kyle's decision of 2026-12-11). While `jam_ts1` plays the bracket rises up to 9 mm above their
+  upper ends. End points (lower end first) and lengths, 0.074 m at home and 0.083 m at the switch
+  lift, are in the arm's pivot record (`spring_fixed_end`, `spring_ends`,
   `spring_length_home_jam_m`).
 - Known fault: on the set stroke, holders, switch actuators and plates pass through pins standing
   on the deck from frame 47.4 to 66.0 (Open issues). Until it is fixed, exclude set pins from
@@ -493,8 +498,8 @@ every added pair is an intended contact:
   `table.spotting_tongs` x `table.tong_drive_gears`: the drive gear meshing the main rack.
 - `table.ts1_actuator_arm` x `table.ts1_mechanism`: the roller under the TS1 arm's foot at home
   (OSM p.5-39), tangent (0 to 0.19 mm off on the 32-sided roller); `table.ts1_actuator_arm` x
-  `table.switch_ts1__mesh_01`: the two springs' lower hooks, which end on the axis of the arm's pin
-  (3 mm inside it). These replace `table.switch_ts1__mesh_01` x `table.ts1_mechanism`, from when
+  `table.switch_ts1__mesh_01`: the two springs' upper hooks, which end on the axis of the arm's
+  spring bracket rod (3 mm inside it). These replace `table.switch_ts1__mesh_01` x `table.ts1_mechanism`, from when
   the arm was part of the switch.
 - `tower.chain_gear` x `tower.cross_shaft`: the gear's key; `tower.ts2_lever` x
   `tower.ts2_spring`: the spring's hook.
@@ -553,8 +558,9 @@ frame. Pairs between a component and its registry parent or child are skipped by
 Four things in the assets are interim workarounds that wait on the decisions below. Track 3 should
 treat them as such, not as settled design:
 
-- The TS1 actuator arm stays at its home height on both table strokes; the real arm may follow
-  the roller down by up to 20 mm, depending on a stop the documents do not show (item 9).
+- The TS1 actuator arm stays at its home height on both table strokes (`TS1_ARM_FOLLOW` = 0.0, Kyle's
+  decision); the real arm may follow the roller down by up to 20 mm, depending on a stop the
+  documents do not show (item 9).
 - `raise_waiting` frames 21 to 25 (the release relatching) are a stand-in: the documented linkage
   (pivot link, swing lever) has no IDs.
 - Four transfers cannot be done by rigid bodies in this layout and must be carried on a path in
@@ -614,24 +620,31 @@ another module), or a choice between documented readings. Track 2 has not made t
      Figure 2-11) draws a straight stem standing on the roller and running up between the two
      springs, parallel to them, with the 20 mm callout at its top, and PARTS p.7F/p.6F list no
      pivot part for item 39. The earlier proposal said rotary; nothing printed supports a hinge.
-   - Spring direction. The springs run from a pin on the plate down to a pin through the arm, so
-     they pull the arm up and get shorter (0.130 to 0.121 m) as the roller lifts it to make the
-     switch. A spring tensioned arm that the roller overpowers (OSM p.2-13) needs the opposite:
-     Figure 5-45 can be read with the springs' upper ends on the channel bracket at the stem's top
-     (PARTS p.7F item 42, "Table Jam Switch Actuator Spring Bracket") and their lower ends on the
-     plate, pulling the arm down. Choosing that reading moves the pins and springs; it needs no
-     registry change unless the springs get an ID (Contract proposals).
-   - The 20 mm. At home the roller holds the arm up about 20 mm (printed, OSM p.5-39). The model
-     keeps the arm at that height on both strokes instead of letting it follow the roller down
-     to its stop, which would delay the holders' swing by as much of the stroke. Keying it needs
-     the stop's place (not printed) and changes the swing timing (`swing_angle`) with it.
-   - Switch made: the stem top meets the switch plunger at a 3 degree shaft angle (9.03 mm of
-     lift). The switch is drawn on the plate's outboard face with a plunger through the plate;
-     Figure 5-45 draws it on the arm's face beside the stem's top. Travel, contact point and
-     plunger are gameplay assumptions.
-   - Series. The only drawing of the assembly is the PARTS p.7F inset "FOR UNITS SO EQUIPPED" on
-     pages titled "GS-10 - GS-98 Setting Table Swing Shafts"; whether GS-X series machines use the
-     same assembly is not shown. The OSM figures are not tied to a series.
+   - Spring direction (Kyle's decision, 2026-12-11; gameplay_assumption). The springs run from fixed
+     stub pins low on the plate up to the spring bracket on the arm's top (catalog item 42, "Table
+     Jam Switch Actuator Spring Bracket"), so they stretch (0.074 to 0.083 m) as the roller lifts
+     the arm and pull it back down onto the roller, matching "overpowers a spring tensioned actuator
+     arm" (OSM p.2-13) and "forces the roller down" (OSM p.1-23). No page prints which end is fixed;
+     the adjustment bolt leaders in Figure 5-45 point at the upper bracket, which could mean it is
+     fixed to the plate instead. Figure 5-45 also draws the roller in a fork at the arm's lower end,
+     while p.2-13 and the catalog put it on the rear swing shaft; the model follows p.2-13.
+   - The 20 mm. At home the arm "should push upward approximately 20 mm, and be located squarely on
+     the table roller" (OSM p.5-39, a target setting with no steps). The model keeps the arm at that
+     height on both strokes (`TS1_ARM_FOLLOW` = 0.0, Kyle's decision). Letting it follow the roller
+     down needs the arm's stop (not printed) and changes the swing timing (`swing_angle`) with it.
+   - Switch made: the stem top meets the switch plunger at a 3 degree shaft angle (9.03 mm of lift).
+     The switch is drawn on the plate's outboard face beside the arm's top with a plunger through
+     the plate; Figure 5-45 draws it on the arm's face. Travel, contact point and plunger are
+     gameplay assumptions.
+   - Series. `MACHINE_SERIES` (`pinsetter/common.py`) is GS-X (Kyle's decision, 2026-12-11, to be
+     confirmed on the model plate). The parts catalog lists the TS1 switch, arm, switch plate,
+     spring bracket and springs only on the GS-10 - GS-98 swing shaft pages (6F/7F, an inset marked
+     "FOR UNITS SO EQUIPPED"); the GS-X/CPO swing shaft pages (8F/9F) and the rest of the catalog
+     list none of them. The GS-X/CPO pages do list the same Roller (item 15, on lever 24 "Lever
+     (7-10 pin)" of shaft assembly 4). So for GS-X the arm and switch are cited to the service
+     manual, which draws them with no series restriction; whether a GS-X carries them is what the
+     model plate check has to settle. The swing shafts themselves are not yet reshaped to the
+     GS-X/CPO drawing (square tubes, plastic levers, link assemblies); that is separate work.
 
 ### Registry and contract
 
@@ -694,7 +707,12 @@ Track 2 kept the registry as it is, apart from the `table.ts1_actuator_arm` entr
 
 ### Contract proposals (not applied)
 
-The proposals of the last review are built. These would need new component IDs or changed fields
+The proposals of the last review are built. Applied on Kyle's instruction (2026-12-11), outside
+Track 2: the OSM and the parts catalog are registered documents (`other_documents` in
+`error_codes.json`, listed in `data/documentation/SOURCES.md`), `table.ts1_actuator_arm` is
+documented (OSM p.5-39, 2-13), `table.switch_ts1`'s notes name the arm, and J1 carries the TS1
+location, response, arm check, cable and the p.7-7 and p.5-40 items. The rest below would need new
+component IDs or changed fields
 in `data/components/components.json` (or `docs/ASSET_CONTRACT.md`), so Track 2 has not made them.
 Motions cite the page that documents them; every angle or stroke not printed would be a
 `gameplay_assumption`.
@@ -703,10 +721,6 @@ Motions cite the page that documents them; every angle or stroke not printed wou
 |---|---|---|
 | `wiring.ball_door_cable` (parent changed) | `ball_accelerator.assembly` | a fixed cable from the solenoid coil, which is on the accelerator frame (OSM p.5-12 Figure 5-13) |
 | `table.ts1_spring` (or `.01`, `.02`) | `table.switch_ts1` | the arm's two tension springs (PARTS p.7F item 33, OSM p.5-39 Figure 5-45); needs a stretch like `tower.ts2_spring` (end points and lengths in `table.ts1_actuator_arm`'s pivot record) |
-| `table.switch_ts1` `notes` | | "worked by table.ts1_mechanism" becomes "worked by table.ts1_actuator_arm, lifted by the roller of table.ts1_mechanism" |
-| `table.ts1_actuator_arm` `doc_refs`, `status` | | OSM p.5-39 Figure 5-45, p.2-13 Figure 2-11, p.1-23 and PARTS p.6F/7F once those documents are in `data/documentation/` and the contract tests' known documents (Track 0 and Track 1) |
-| known documents in `tests/contract/test_contracts.py` | | accept the OSM (47-902735-000) and the parts catalog (47-902712-000) as doc_ids, so registry entries can cite them instead of copying citations into notes |
-| `data/repair_procedures/J1.json` (Track 1) | | the `adjust_ts1_mechanism` step (line 100) says the adjustment method is TODO(UNVERIFIED): OSM p.5-39 (TS1 Actuator Arm Adjustment, Figure 5-45) gives it, arm up about 20 mm and square on the roller at home; and `ts1_adjust` could target `table.ts1_actuator_arm`, the part that is adjusted, instead of `table.ts1_mechanism` |
 | `table.tong_insert.01` to `.10` | its `table.spotting_tong.NN` | the inserts ride the arms |
 | spotting tong connecting links | the tong group | follow the arms when the tongs close |
 | `sweep.pivot_link`, `sweep.pivot_bearing`, `sweep.swing_lever` | `sweep.assembly` | position the tipper during the table's clockwise run (OSM p.1-30 Figure 1-27 items 1, 2; Figure 1-24 items 4, 5); replaces the stand-in |

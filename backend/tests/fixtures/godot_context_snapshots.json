@@ -3,7 +3,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -103,7 +105,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -206,7 +210,9 @@
     "context": {
       "assistance_level": "intermediate",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -306,7 +312,9 @@
     "context": {
       "assistance_level": "expert",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -382,7 +390,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -489,7 +499,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -599,7 +611,9 @@
     "context": {
       "assistance_level": "intermediate",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -706,7 +720,9 @@
     "context": {
       "assistance_level": "expert",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -789,7 +805,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -901,7 +919,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1016,7 +1036,9 @@
     "context": {
       "assistance_level": "intermediate",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1128,7 +1150,9 @@
     "context": {
       "assistance_level": "expert",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1216,7 +1240,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1328,7 +1354,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1443,7 +1471,9 @@
     "context": {
       "assistance_level": "intermediate",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1555,7 +1585,9 @@
     "context": {
       "assistance_level": "expert",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1643,7 +1675,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1768,7 +1802,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -1896,7 +1932,9 @@
     "context": {
       "assistance_level": "intermediate",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -2021,7 +2059,9 @@
     "context": {
       "assistance_level": "expert",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -2122,7 +2162,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -2247,7 +2289,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -2372,7 +2416,9 @@
     "context": {
       "assistance_level": "intermediate",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -2497,7 +2543,9 @@
     "context": {
       "assistance_level": "expert",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [
@@ -2598,7 +2646,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -2658,7 +2708,9 @@
     "context": {
       "assistance_level": "beginner",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -2718,7 +2770,9 @@
     "context": {
       "assistance_level": "intermediate",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],
@@ -2778,7 +2832,9 @@
     "context": {
       "assistance_level": "expert",
       "available_docs": [
-        "GS-TS-47-902739-000"
+        "GS-TS-47-902739-000",
+        "bb_osm_47_902735_000",
+        "bb_parts_47_902712_000"
       ],
       "camera_target": "table.switch_ts1",
       "completed_steps": [],

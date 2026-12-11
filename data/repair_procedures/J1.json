@@ -97,7 +97,7 @@
         {
           "step_id": "adjust_ts1_mechanism",
           "order": 1,
-          "description": "Adjust the TS1 jam mechanism so the switch is no longer made during proper rotation of the swing shafts. Section 6 does not give the adjustment method: TODO(UNVERIFIED) pending the GS adjustment procedures.",
+          "description": "Adjust the TS1 actuator arm so that, with the table at home position ('A' switch), it pushes upward approximately 20 mm and is located squarely on the table roller. Figure 5-45 labels the adjustment bolts (item 6); the page gives this target, not the steps.",
           "precondition": {
             "any": [
               {
@@ -120,10 +120,10 @@
             "value": "ok"
           },
           "source": {
-            "doc_id": "GS-TS-47-902739-000",
-            "page": "6-12",
-            "section": "Section 6: Error Code Description and Causes",
-            "pdf_page": 12
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "5-39",
+            "section": "Section 5: Adjustments, TS1 Actuator Arm Adjustment, Figure 5-45",
+            "pdf_page": 199
           }
         }
       ],

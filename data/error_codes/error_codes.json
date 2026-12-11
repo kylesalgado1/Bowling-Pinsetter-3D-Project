@@ -9,6 +9,26 @@
     "sha256": "3731e987bd2dff6091c38a1132acff4439f155db28023e47e22e17616a2e9569",
     "page_count": 21
   },
+  "other_documents": [
+    {
+      "doc_id": "bb_osm_47_902735_000",
+      "title": "Operations & Service Manual, GS-Series Pinsetter with Base/Fixed Guarding",
+      "part_number": "47-902735-000 (January 2018)",
+      "url": "https://brunswickbowling.com/uploads/document-library/Service-Manuals/Pinsetters/GS/Service-Manuals_GS-Service-Manual-Full-47-902735-000-Rev-1-10-18.pdf",
+      "local_path": "data/documentation/bb_osm_47_902735_000.pdf",
+      "sha256": "e99560e9f3b7ae431f52c07347d5e741eb6107239002bed21b0e4f9c3da761b7",
+      "page_count": 290
+    },
+    {
+      "doc_id": "bb_parts_47_902712_000",
+      "title": "GS-Series Pinsetter Service Parts Catalog",
+      "part_number": "47-902712-000 (April 2021)",
+      "url": "https://brunswickbowling.com/uploads/document-library/Catalogs/Pinsetter-Service-Parts/GS-Pinsetter-Parts_47-902712-000-Rev-04-23-21.pdf",
+      "local_path": "data/documentation/bb_parts_47_902712_000.pdf",
+      "sha256": "5800a602013aae3545f2f7bd67e26dda8e6742b68c78e3471469646ebc82090a",
+      "page_count": 344
+    }
+  ],
   "notes": [
     "Every entry was checked against the rendered page it cites (printed label 6-N = PDF page N), on 2026-12-10, by two independent readers plus a third reconciliation. Changes are listed in docs/VERIFICATION_LOG.md.",
     "Descriptions are paraphrased from the manual. manual_items gives the manual's numbered POSSIBLE CAUSES item behind each cause.",
@@ -11383,6 +11403,15 @@
             "section": "Section 6: Error Code Description and Causes",
             "pdf_page": 12
           }
+        },
+        {
+          "description": "When TS1 is actuated, the table motor reverses the table for 1.5 seconds or until the 'C' switch is closed; the error display shows 'J1' or 'TS1 Jam' and the status light flashes. To restart: stop/run switch to stop, clear the jam, stop/run switch to run.",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-13",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, TS-1 Switch, Figure 2-11",
+            "pdf_page": 73
+          }
         }
       ],
       "diagnostic_procedure": [
@@ -11429,6 +11458,21 @@
         },
         {
           "step": 4,
+          "description": "Find TS1: it is mounted on the back left side of the pinsetter frame near the 7 pin; a roller on the setting table's rear swing shaft works it through a spring tensioned actuator arm.",
+          "component_ids": [
+            "table.switch_ts1",
+            "table.ts1_actuator_arm",
+            "table.ts1_mechanism"
+          ],
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-13",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, TS-1 Switch, Figure 2-11",
+            "pdf_page": 73
+          }
+        },
+        {
+          "step": 5,
           "description": "Check: A pin, broken part or tool is stuck in the table, preventing rotation of the swing shafts.",
           "component_ids": [
             "table.assembly",
@@ -11442,7 +11486,7 @@
           }
         },
         {
-          "step": 5,
+          "step": 6,
           "description": "Check: The TS1 jam mechanism is out of adjustment, so the switch is made during proper rotation of the swing shafts.",
           "component_ids": [
             "table.ts1_mechanism"
@@ -11455,7 +11499,21 @@
           }
         },
         {
-          "step": 6,
+          "step": 7,
+          "description": "Check the TS1 actuator arm adjustment: with the table at home position ('A' switch) the arm should push upward approximately 20 mm and be located squarely on the table roller.",
+          "component_ids": [
+            "table.ts1_actuator_arm",
+            "table.ts1_mechanism"
+          ],
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "5-39",
+            "section": "Section 5: Adjustments, TS1 Actuator Arm Adjustment, Figure 5-45",
+            "pdf_page": 199
+          }
+        },
+        {
+          "step": 8,
           "description": "Check: The TS1 switch or its wiring to the Nexgen Controller is shorted.",
           "component_ids": [
             "table.switch_ts1",
@@ -11466,6 +11524,19 @@
             "page": "6-12",
             "section": "Section 6: Error Code Description and Causes",
             "pdf_page": 12
+          }
+        },
+        {
+          "step": 9,
+          "description": "TS1 is wired on the Left Side Function Cable 47-142673-000, drawn going to Nexgen connector P5/P19 (p.3-42): P5 for the odd lane (left) pinsetter (p.3-6), P19 for the even lane pinsetter (p.3-8).",
+          "component_ids": [
+            "wiring.switch_ts1"
+          ],
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "3-42",
+            "section": "Section 3: Nexgen Electronics, 47-142673-000 Left Side Function Cable",
+            "pdf_page": 128
           }
         }
       ],
@@ -11542,8 +11613,51 @@
           "page": "6-15",
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-13",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, TS-1 Switch, Figure 2-11",
+          "pdf_page": 73
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "5-39",
+          "section": "Section 5: Adjustments, TS1 Actuator Arm Adjustment, Figure 5-45",
+          "pdf_page": 199
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "5-40",
+          "section": "Section 5: Adjustments, Pin Holder Swing Shaft's Latch Hook/Horizontal Stop Bolt Adjustment, Figures 5-46 and 5-47",
+          "pdf_page": 200
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-42",
+          "section": "Section 3: Nexgen Electronics, 47-142673-000 Left Side Function Cable",
+          "pdf_page": 128
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-6",
+          "section": "Section 3: Nexgen Electronics, P5 (Left Side Function Switches and Solenoids)",
+          "pdf_page": 92
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-8",
+          "section": "Section 3: Nexgen Electronics, P19 (Left Side Function Solenoids and Switches)",
+          "pdf_page": 94
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "7-7",
+          "section": "Section 7: Preventative Maintenance, Setting Table Assembly",
+          "pdf_page": 241
         }
-      ]
+      ],
+      "note": "Preventive maintenance (OSM p.7-7, Setting Table Assembly, in the Sub-Assembly Preventive Maintenance Inspection list of p.7-5 to 7-10, which prints no interval; the dated schedule items from p.7-12 on do not name TS-1): inspect the TS-1 jam switch mounting and adjustment and check for loose or missing hardware and springs; the item before it covers the table jam roller's condition and mounting and the horizontal stop bolt adjustment. Related adjustment that GS-TS p.6-12 does not name for J1 (OSM p.5-40, Figures 5-46 and 5-47): with the setting table raised to its highest position there should be a 3 mm gap between the rear swing shaft's latch bow and the latch hook; the horizontal stop bolt on the rear swing shaft sets it."
     },
     {
       "code": "J2",

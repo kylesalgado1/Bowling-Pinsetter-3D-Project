@@ -192,6 +192,8 @@ class DataRegistry:
         self.error_codes: dict[str, ErrorCodeInfo] = {}
         self.procedures: dict[str, ProcedureInfo] = {}
         self.documents: dict[str, DocumentInfo] = {}
+        # error_codes.json "document": the troubleshooting manual the verification log and PDF page text cover
+        self.primary_doc_id: str = ""
         self.machine_states: dict[str, Any] = {}
         self._load()
 
@@ -290,9 +292,13 @@ class DataRegistry:
             + _walk_citations(self.machine_states)
             + _walk_citations(procedures_raw)
         )
-        document = codes_raw.get("document")
-        if isinstance(document, dict) and isinstance(document.get("doc_id"), str):
-            self.documents[document["doc_id"]] = self._document_info(document, all_citations)
+        primary = codes_raw.get("document")
+        if isinstance(primary, dict) and isinstance(primary.get("doc_id"), str):
+            self.primary_doc_id = primary["doc_id"]
+        documents = [primary, *codes_raw.get("other_documents", [])]
+        for document in documents:
+            if isinstance(document, dict) and isinstance(document.get("doc_id"), str):
+                self.documents[document["doc_id"]] = self._document_info(document, all_citations)
 
     @staticmethod
     def _document_info(document: dict[str, Any], citations: list[CitationRef]) -> DocumentInfo:

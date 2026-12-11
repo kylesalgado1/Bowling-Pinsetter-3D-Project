@@ -406,7 +406,7 @@ def _component_chunks(registry: DataRegistry) -> list[Chunk]:
         # Only the name is documented: doc_refs support that the manual names the part, not
         # where it is mounted (mounting locations are TODO(UNVERIFIED) in docs/VERIFICATION_LOG.md),
         # so the registry hierarchy is deliberately left out of the cited text.
-        pages = ", ".join(dict.fromkeys(ref.page for ref in comp.doc_refs))
+        pages = ", ".join(dict.fromkeys(ref.page for ref in comp.doc_refs if ref.doc_id == citation.doc_id))
         text = f"{comp.display_name} ({comp.component_id}) is named in the manual on page(s) {pages}."
         chunks.append(
             _make(
@@ -829,6 +829,11 @@ def build_index(
     pdf_notes: dict[str, str] = {}
     for doc_id in registry.doc_ids:
         doc = registry.documents[doc_id]
+        if doc_id != registry.primary_doc_id:
+            # Other documents (error_codes.json other_documents) are indexed through the data that cites them;
+            # the verification log and the page-text pass cover the primary document only.
+            pdf_notes[doc_id] = "cited_only"
+            continue
         chunks.extend(verification_log_chunks(registry, log_text, doc_id))
         pdf = pdf_path_for(registry, doc)
         if not use_pdf:

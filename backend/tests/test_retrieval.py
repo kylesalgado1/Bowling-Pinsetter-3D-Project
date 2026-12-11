@@ -21,7 +21,8 @@ from backend.retrieval.build_index import (
     verification_log_chunks,
 )
 from backend.retrieval.store import ChunkStore, sanitize_fts_query
-from backend.tests.support import GS_DOC_ID, GS_PDF, VERIFICATION_LOG, registry, store, temp_dir
+from backend.tests.support import (ALL_DOC_IDS, CITED_ONLY, GS_DOC_ID, GS_PDF, VERIFICATION_LOG, registry,
+                                   store, temp_dir)
 
 REQUIRED_COLUMNS = {
     "chunk_id", "doc_id", "title", "version", "page", "pdf_page", "section", "machine_model",
@@ -38,7 +39,7 @@ class IndexWithoutPdfTest(unittest.TestCase):
         self.assertEqual(stats.pdf_text_pages, [])
         self.assertEqual(stats.by_kind["error_code"], len(registry().error_codes))
         self.assertEqual(stats.by_kind["problem"], EXPECTED_PROBLEM_COUNT)
-        self.assertEqual(stats.documents, [GS_DOC_ID])
+        self.assertEqual(stats.documents, ALL_DOC_IDS)
         sop_steps = [c for c in s.by_kind("sop") if re.fullmatch(r"sop:step_[0-9]+", c.chunk_id)]
         self.assertEqual(len(sop_steps), EXPECTED_SOP_STEPS)
 
@@ -49,7 +50,7 @@ class IndexWithoutPdfTest(unittest.TestCase):
         out = temp_dir() / "idx.sqlite"
         report = build_index(out, reg, VERIFICATION_LOG, use_pdf=True)
         self.assertFalse(report.pdf_present)
-        self.assertEqual(read_metadata(out)["pdf_status"], {GS_DOC_ID: "absent"})
+        self.assertEqual(read_metadata(out)["pdf_status"], {GS_DOC_ID: "absent"} | CITED_ONLY)
 
     def test_columns(self) -> None:
         conn = sqlite3.connect(str(store().path))
@@ -59,9 +60,22 @@ class IndexWithoutPdfTest(unittest.TestCase):
             conn.close()
         self.assertTrue(REQUIRED_COLUMNS <= columns)
 
+    def test_service_manual_citations_are_indexed(self) -> None:
+        # The TS1 actuator arm and J1's arm adjustment step cite the Operations & Service Manual; their chunks must
+        # be in the index under that document, not dropped as an unknown document. (error_codes.json diagnostic
+        # steps, expected behavior and notes are not indexed as chunks for any document.)
+        conn = sqlite3.connect(str(store().path))
+        try:
+            ids = [row[0] for row in conn.execute("SELECT chunk_id FROM chunks")]
+        finally:
+            conn.close()
+        osm = [c for c in store().get_many(ids) if c.doc_id == "bb_osm_47_902735_000"]
+        self.assertTrue(osm)
+        self.assertIn("5-39", {c.page for c in osm})
+        self.assertTrue(all(c.pdf_page is not None for c in osm))
+
     def test_every_chunk_carries_a_valid_citation(self) -> None:
         reg = registry()
-        doc = reg.documents[GS_DOC_ID]
         conn = sqlite3.connect(str(store().path))
         try:
             ids = [row[0] for row in conn.execute("SELECT chunk_id FROM chunks")]
@@ -69,11 +83,12 @@ class IndexWithoutPdfTest(unittest.TestCase):
             conn.close()
         for chunk in store().get_many(ids):
             with self.subTest(chunk=chunk.chunk_id):
-                self.assertEqual(chunk.doc_id, GS_DOC_ID)
+                self.assertIn(chunk.doc_id, reg.documents)
+                doc = reg.documents[chunk.doc_id]
                 self.assertIn(chunk.page, doc.page_labels)
                 self.assertTrue(chunk.section)
                 self.assertEqual(chunk.version, doc.version)
-                if chunk.pdf_page is not None:
+                if chunk.pdf_page is not None and chunk.doc_id == GS_DOC_ID:
                     self.assertEqual(chunk.pdf_page, int(chunk.page.split("-")[1]))
                 for cid in chunk.component_ids:
                     self.assertTrue(reg.has_component(cid), cid)
@@ -261,7 +276,7 @@ class IndexWithPdfTest(unittest.TestCase):
         for n in range(8, 22):
             self.assertIsNone(s.get(f"page:6-{n}"))
         meta = read_metadata(out)
-        self.assertEqual(meta["pdf_status"], {GS_DOC_ID: "used"})
+        self.assertEqual(meta["pdf_status"], {GS_DOC_ID: "used"} | CITED_ONLY)
         results = s.search("continuity ohmmeter cable", limit=10)
         self.assertIn("page:6-7", [r.chunk.chunk_id for r in results])
 

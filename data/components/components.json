@@ -1763,7 +1763,7 @@
           "pdf_page": 15
         }
       ],
-      "notes": "Also a safety switch (p.6-14, p.6-15). Fixed to the frame and worked by table.ts1_mechanism, the lever on the swing shaft (OSM 47-902735-000 p.5-39 Figure 5-45); it does not ride the table."
+      "notes": "Also a safety switch (p.6-14, p.6-15). Mounted on the back left side of the pinsetter frame near the 7 pin, not on the table (OSM 47-902735-000 p.2-13). A roller on the rear swing shaft (table.ts1_mechanism) overpowers the spring tensioned actuator arm (table.ts1_actuator_arm) to close it (OSM p.2-13; p.5-39 Figure 5-45)."
     },
     {
       "id": "table.ts1_actuator_arm",
@@ -1772,9 +1772,22 @@
       "parent_id": "table.assembly",
       "movable": true,
       "kind": "linkage",
-      "status": "TODO(UNVERIFIED)",
-      "doc_refs": [],
-      "notes": "OSM 47-902735-000 p.5-39 Figure 5-45 item 5 (at home position ('A' Switch) the arm should push upward approximately 20 mm and be located squarely on the table roller), p.2-13 Figure 2-11 item 5 (spring tensioned actuator arm that the rear swing shaft roller overpowers to close TS1), p.1-23 ('TS1 Jam Assembly Arm'); parts catalog 47-902712-000 p.6F item 39 (in item 44; figure p.7F; both pages titled 'GS-10 - GS-98 Setting Table Swing Shafts', inset 'FOR UNITS SO EQUIPPED'). Mounted with table.switch_ts1 (PARTS item 44). Not in data/documentation, so TODO(UNVERIFIED) until Track 1 adds them."
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "5-39",
+          "section": "Section 5: Adjustments, TS1 Actuator Arm Adjustment, Figure 5-45",
+          "pdf_page": 199
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-13",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, TS-1 Switch, Figure 2-11",
+          "pdf_page": 73
+        }
+      ],
+      "notes": "TS1 actuator arm (OSM p.5-39 Figure 5-45 item 5, p.2-13 Figure 2-11 item 5): with the table at home position ('A' switch) it should push upward approximately 20 mm and be located squarely on the table roller (p.5-39, a target setting, no steps printed); a roller on the rear swing shaft overpowers this spring tensioned arm to close TS1 (p.2-13). OSM p.1-23 (Figure 1-20) names a 'TS1 Jam Assembly Arm' that forces the roller down, overpowering the vertical drive spring; that it is this arm is inferred. The parts catalog lists the arm only for GS-10 - GS-98 (p.6F item 39 in item 44, figure p.7F inset 'FOR UNITS SO EQUIPPED'); the GS-X/CPO swing shaft pages (8F/9F) list no TS1 parts. Figure 5-45 and the p.7F inset draw two springs (PARTS item 33); no page says which of their ends is fixed."
     },
     {
       "id": "table.pinholder_shaft_latch",

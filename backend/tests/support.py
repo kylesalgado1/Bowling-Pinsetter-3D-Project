@@ -21,6 +21,10 @@ DATA_DIR: Path = DEFAULT_DATA_DIR
 SCHEMAS_DIR: Path = DATA_DIR / "schemas"
 VERIFICATION_LOG: Path = DEFAULT_DOCS_DIR / "VERIFICATION_LOG.md"
 GS_DOC_ID = "GS-TS-47-902739-000"
+OSM_DOC_ID = "bb_osm_47_902735_000"
+PARTS_DOC_ID = "bb_parts_47_902712_000"
+ALL_DOC_IDS = sorted([GS_DOC_ID, OSM_DOC_ID, PARTS_DOC_ID])
+CITED_ONLY = {OSM_DOC_ID: "cited_only", PARTS_DOC_ID: "cited_only"}
 GS_PDF: Path = DATA_DIR / "documentation" / f"{GS_DOC_ID}.pdf"
 
 # Dropped commands and fallbacks log warnings by design; keep the test output readable.
