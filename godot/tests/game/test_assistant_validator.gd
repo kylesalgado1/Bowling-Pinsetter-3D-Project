@@ -114,7 +114,10 @@ func test_unknown_step_rejected() -> void:
 
 
 func test_bad_page_label_and_unknown_doc_rejected() -> void:
-	assert_string_contains(_reject_reason({"type": "show_doc_reference", "doc_id": GS_DOC, "page": "12"}), "does not match")
+	# A bare "12" is a valid page label shape since the contract allows the GS-X manuals' plain
+	# page numbers ("38"); it is still not a page of the GS manual, whose pages are "6-N".
+	assert_string_contains(_reject_reason({"type": "show_doc_reference", "doc_id": GS_DOC, "page": "12"}), "is not a page of %s" % GS_DOC)
+	assert_string_contains(_reject_reason({"type": "show_doc_reference", "doc_id": GS_DOC, "page": "6-1-2"}), "does not match")
 	assert_string_contains(_reject_reason({"type": "show_doc_reference", "doc_id": GS_DOC, "page": 12}), "expected")
 	assert_string_contains(_reject_reason({"type": "show_doc_reference", "doc_id": GS_DOC, "page": "6-99"}), "is not a page")
 	assert_string_contains(_reject_reason({"type": "show_doc_reference", "doc_id": "made_up_manual", "page": "6-12"}), "unknown document")

@@ -23,6 +23,7 @@ const MU_DRY: float = 0.20
 const GRAVITY: float = 9.81
 ## The ball counts as touching the lane when its centre is this close to radius above it.
 const CONTACT_TOLERANCE_M: float = 0.006
+const CONTACT_OFFSET: Vector3 = Vector3.DOWN * RADIUS_M
 
 var weight_lb: int = 14
 ## World height of the lane surface (Blender z = 0 → Godot y = 0, ASSET_CONTRACT section 2).
@@ -111,17 +112,49 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		return
 	if freeze or not on_lane():
 		return
-	var r: Vector3 = Vector3(0.0, -RADIUS_M, 0.0)
-	var contact_velocity: Vector3 = state.linear_velocity + state.angular_velocity.cross(r)
+	var impulse: Vector3 = _lane_impulse(global_position.z, state.linear_velocity, state.angular_velocity, state.step)
+	if impulse != Vector3.ZERO:
+		state.apply_impulse(impulse, CONTACT_OFFSET)
+
+
+func _lane_impulse(z: float, velocity: Vector3, spin: Vector3, step: float) -> Vector3:
+	var contact_velocity: Vector3 = velocity + spin.cross(CONTACT_OFFSET)
 	contact_velocity.y = 0.0
 	var slip: float = contact_velocity.length()
 	if slip < 0.01:
-		return
-	var mu: float = mu_at(global_position.z)
+		return Vector3.ZERO
+	var mu: float = mu_at(z)
 	var force_magnitude: float = mu * mass * GRAVITY
 	# Do not overshoot pure rolling within one step: the impulse needed to stop the slip of a solid
 	# sphere is (2/7) m * slip (linear 1/m and rotational r^2/I = 5/2m combined).
 	var max_impulse: float = (2.0 / 7.0) * mass * slip
-	var impulse_magnitude: float = minf(force_magnitude * state.step, max_impulse)
-	var impulse: Vector3 = -contact_velocity / slip * impulse_magnitude
-	state.apply_impulse(impulse, r)
+	var impulse_magnitude: float = minf(force_magnitude * step, max_impulse)
+	return -contact_velocity / slip * impulse_magnitude
+
+
+## Estimate the ground track on the flat lane, stopping at the first edge or the head pin.
+## No collision queries, pin predictions or writes to the rigid body. Use the same skid/roll
+## impulse as live play, with a solid sphere's I = 2/5 m r² and the world's default damping.
+func preview_path(at: Vector3, velocity: Vector3, spin: Vector3, head_pin_z: float) -> PackedVector3Array:
+	const STEP: float = 1.0 / 60.0
+	var linear_scale: float = 1.0 - STEP * float(ProjectSettings.get_setting("physics/3d/default_linear_damp"))
+	var angular_scale: float = 1.0 - STEP * float(ProjectSettings.get_setting("physics/3d/default_angular_damp"))
+	var inverse_inertia: float = 2.5 / (mass * RADIUS_M * RADIUS_M)
+	at.y = lane_surface_y
+	var points: PackedVector3Array = PackedVector3Array([at])
+	for tick: int in 480: # Bound the preview to eight seconds, even for a stalled ball.
+		var impulse: Vector3 = _lane_impulse(at.z, velocity, spin, STEP)
+		velocity = (velocity + impulse / mass) * linear_scale
+		spin = (spin + CONTACT_OFFSET.cross(impulse) * inverse_inertia) * angular_scale
+		var next: Vector3 = at + velocity * STEP
+		if next.z <= head_pin_z:
+			points.append(at.lerp(next, inverse_lerp(at.z, next.z, head_pin_z)))
+			break
+		if absf(next.x) >= lane_half_width:
+			var edge: float = signf(next.x) * lane_half_width
+			points.append(at.lerp(next, inverse_lerp(at.x, next.x, edge)))
+			break
+		if tick % 3 == 0:
+			points.append(next)
+		at = next
+	return points

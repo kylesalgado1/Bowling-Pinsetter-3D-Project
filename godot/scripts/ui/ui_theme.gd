@@ -6,10 +6,12 @@ extends RefCounted
 const FONT_SIZE: int = 16
 const SMALL_FONT_SIZE: int = 13
 const TITLE_FONT_SIZE: int = 20
-const PANEL_COLOR: Color = Color(0.06, 0.07, 0.09, 0.86)
-const PANEL_BORDER: Color = Color(0.32, 0.36, 0.42, 0.9)
-const TEXT_COLOR: Color = Color(0.92, 0.93, 0.95)
-const DIM_TEXT_COLOR: Color = Color(0.62, 0.65, 0.7)
+const PANEL_COLOR: Color = Color("091826e8")
+const PANEL_BORDER: Color = Color("3a5063dc")
+const TEXT_COLOR: Color = Color("f1f6fb")
+const DIM_TEXT_COLOR: Color = Color("adbfce")
+const ACCENT: Color = Color("68e3ce")
+const AMBER: Color = Color("ffc477")
 ## Status colours (same meaning as the highlight roles; red is never used for a guess).
 const OK_COLOR: Color = Color(0.35, 0.85, 0.45)
 const WARN_COLOR: Color = Color(0.95, 0.8, 0.25)
@@ -28,7 +30,31 @@ static func build() -> Theme:
 	theme.set_color(&"default_color", &"RichTextLabel", TEXT_COLOR)
 	theme.set_constant(&"separation", &"VBoxContainer", 6)
 	theme.set_constant(&"separation", &"HBoxContainer", 8)
+	var normal: StyleBoxFlat = action_style(Color("172c3e"), Color("334b5e"))
+	var hover: StyleBoxFlat = action_style(Color("214151"), ACCENT)
+	var focus: StyleBoxFlat = action_style(Color.TRANSPARENT, ACCENT)
+	focus.set_border_width_all(2)
+	for kind: StringName in [&"Button", &"OptionButton"]:
+		theme.set_stylebox(&"normal", kind, normal)
+		theme.set_stylebox(&"hover", kind, hover)
+		theme.set_stylebox(&"pressed", kind, action_style(Color("0d222f"), ACCENT))
+		theme.set_stylebox(&"focus", kind, focus)
+		theme.set_stylebox(&"disabled", kind, action_style(Color("11212c"), Color("263748")))
+	theme.set_stylebox(&"normal", &"LineEdit", normal)
+	theme.set_stylebox(&"focus", &"LineEdit", focus)
 	return theme
+
+
+static func action_style(fill: Color, edge: Color) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = edge
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(5)
+	box.set_content_margin_all(4)
+	box.content_margin_left = 9.0
+	box.content_margin_right = 9.0
+	return box
 
 
 static func panel_box() -> StyleBoxFlat:

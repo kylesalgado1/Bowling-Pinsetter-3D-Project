@@ -8,9 +8,10 @@ extends Node3D
 ## - The deck (free rigid bodies) reports pins_settled(standing_mask) once per delivery, when the
 ##   ball has left the deck and every pin is still. Bit i = pin i+1 standing (docs/EVENTS.md).
 ## - Pins swept into the pit are carried on a path (Track 2: these transfers cannot be done by
-##   rigid bodies in this layout, assets/README.md "Open issues"): pit -> elevator (elevator_pulsed
-##   at the top, switch EC) -> shark (pin_count_pulsed) -> distributor -> an empty pin holder
-##   (pin_loaded(position)). Holders load only while the table is home.
+##   rigid bodies in this layout, assets/README.md "Open issues"): pit -> elevator -> shark
+##   (pin_passed_shark: SharkDrive sends pin_count_pulsed and flips the fin) -> distributor -> an
+##   empty pin holder (pin_loaded(position)). Holders load only while the table is home. The EC
+##   switch is pulsed by the elevator's shovels, not by pins (ElevatorDrive, 2026-12-11).
 ## - On the set stroke the holders swing the loaded pins down to the deck and release them on
 ##   their spots; standing pins gripped by the closed spotting tongs ride the table up during the
 ##   sweep and are set back the same way.
@@ -22,6 +23,8 @@ extends Node3D
 signal pins_settled_local(standing_mask: int)
 ## A pin holder was loaded (the same moment as EventBus.pin_loaded).
 signal holder_loaded(position: int)
+## A pin on the path passed the shark's pin count switch (SharkDrive).
+signal pin_passed_shark()
 
 const PIN_COUNT: int = 22
 ## lane.pin_spot_spacing (USBC, assets/dimensions.json).
@@ -35,12 +38,17 @@ const SETTLE_TIMEOUT_S: float = 12.0
 ## Pin path travel speed, m/s (gameplay_assumption).
 const PATH_SPEED: float = 1.4
 const PIT_BAND_DROP_M: float = 0.15
+## Slack around the pit's footprint for pins entering it (gameplay_assumption; less than the gap to
+## the service aisle and to the rear walkway).
+const PIT_MARGIN_M: float = 0.08
 ## Set stroke timing on its 76-frame clock (30 fps): the table is at its lowest from frame 31 to
 ## 46 and the holders are plumb from 24.93 to 52.07 (assets/README.md "Table"), so loaded pins are
 ## released at 1.25 s. Detect stroke: lowest from frame 25 to 35; tongs grip at 0.85 s.
 const SET_RELEASE_TIME: float = 1.25
 const DETECT_GRIP_TIME: float = 0.85
 const TABLE: StringName = &"table.assembly"
+const ELEVATOR: StringName = &"elevator.assembly"
+const DISTRIBUTOR_MOTOR: StringName = &"distributor.motor"
 
 var driver: MotionDriver = null
 var ball: BowlingBall = null
@@ -58,6 +66,7 @@ var _path_points: PackedVector3Array = PackedVector3Array()
 var _elevator_top_index: int = 0
 var _shark_index: int = 0
 var _station_points: Array[Vector3] = []
+var _pit_box: AABB = AABB()
 
 var _watching: bool = false
 var _watch_time: float = 0.0
@@ -171,6 +180,36 @@ func prepare_set(mask: int) -> PackedInt32Array:
 	return missing
 
 
+## How many pins the machine is short of to fill `needed` holders (default: every empty holder):
+## the empty holders less the pins on their way to them (in the pit, on the path, waiting in the
+## distributor). More than 0 only when pins are out of the machine (in the mechanic's hand or left
+## outside the pit): the cycle then waits for pins that never come (MechanicHud shows it).
+func pins_short(needed: int = -1) -> int:
+	var empty: int = needed if needed >= 0 else 10 - loaded_count()
+	var coming: int = 0
+	for pin: Pin in pins:
+		if pin.state == Pin.State.PIT or pin.state == Pin.State.PATH or pin.state == Pin.State.DISTRIBUTOR:
+			coming += 1
+		elif pin.is_free() and _over_pit(pin.global_position) and pin.global_position.z < pit_edge_z:
+			coming += 1
+	return maxi(0, empty - coming)
+
+
+## Pins the mechanic holds or left outside the machine (free, not on the deck, not in the pit).
+func pins_out_of_machine() -> int:
+	var count: int = 0
+	for pin: Pin in pins:
+		if pin.state == Pin.State.HELD:
+			count += 1
+		elif pin.is_free():
+			var p: Vector3 = pin.global_position
+			var on_deck: bool = p.z >= pit_edge_z and absf(p.y - deck_y) < 0.4 and _over_pit(p)
+			var in_pit: bool = p.z < pit_edge_z and _over_pit(p)
+			if not on_deck and not in_pit:
+				count += 1
+	return count
+
+
 ## Pins gripped during detection that were not set (none on a full rack) go back to the deck.
 func has_gripped() -> bool:
 	for pin: Pin in pins:
@@ -206,6 +245,11 @@ func is_setting() -> bool:
 func set_stroke_time() -> float:
 	var time: float = driver.motion_time(TABLE, &"lower_to_set")
 	return time if time >= 0.0 else driver.motion_time(TABLE, &"respot")
+
+
+## The pin lying in holder `position` (1..10), or null.
+func holder_pin(position: int) -> Pin:
+	return _pin_in_holder(position)
 
 
 func pins_on_path() -> int:
@@ -294,43 +338,71 @@ func _collect_pit_pins() -> void:
 		if not pin.is_free():
 			continue
 		var p: Vector3 = pin.global_position
-		var in_pit: bool = p.z < pit_edge_z - 0.05 and p.y < deck_y - 0.05
+		# The body origin is the base. A head-first pin can already be on the band with
+		# that origin still high, or resting at the back of a gutter. Check its mass centre
+		# as well. A pin entirely past the deck is in the pit even while it is falling.
+		var center: Vector3 = pin.global_transform * pin.center_of_mass
+		var base_in: bool = p.z < pit_edge_z and p.y < deck_y - 0.05
+		var center_in: bool = center.z < pit_edge_z and center.y < deck_y - 0.05
+		var fully_clear: bool = p.z < pit_edge_z - Pin.HEIGHT_M and p.y < deck_y + Pin.HEIGHT_M
+		var in_pit: bool = (base_in or center_in or fully_clear) and _over_pit(p)
 		if not in_pit:
 			if pin.state == Pin.State.PIT and p.z >= pit_edge_z:
 				pin.state = Pin.State.DECK
 				pin.spot = 0
 			continue
 		pin.state = Pin.State.PIT
-		if p.y < deck_y - PIT_BAND_DROP_M:
+		if (base_in and p.y < deck_y - PIT_BAND_DROP_M) or (center_in and center.y < deck_y - PIT_BAND_DROP_M):
 			# The band carries the pin from where it landed to the start of the path.
 			pin.spot = 0
 			pin.carry(null, Transform3D.IDENTITY, Pin.State.PATH)
 			_on_path[pin] = {"distance": 0.0, "pulsed_elevator": false, "pulsed_shark": false, "from": p, "lead": p.distance_to(_path_points[0])}
 
 
+## True when a point is over the pit's footprint (lane.pit bounds). A pin the mechanic set down
+## on the mechanic floor or the walkway (also below the deck and behind the pit edge) is not in the
+## pit and is not taken onto the pin path.
+func _over_pit(p: Vector3) -> bool:
+	if _pit_box.size == Vector3.ZERO:
+		return true
+	return p.x >= _pit_box.position.x - PIT_MARGIN_M and p.x <= _pit_box.end.x + PIT_MARGIN_M and p.z >= _pit_box.position.z - PIT_MARGIN_M
+
+
 ## The pit band, elevator, shark and distributor run with the machine: they stop with it
-## (driver.paused follows the machine state, PinsetterView). gameplay_assumption: the pin path has
-## no motor of its own in this model.
+## (driver.paused follows the machine state, PinsetterView). Within a running machine the path also
+## follows the core's driven parts, as ElevatorDrive does: a pin from the pit up to the elevator's
+## top moves only while the core says elevator.assembly turns (operational_status "running"), and a
+## pin past the top (the distributor belt, the shark) only while distributor.motor runs. So a jammed
+## or undriven elevator (EJ) carries no pin and no pin reaches the shark's pin count switch.
+## The rear distributor shaft turns the elevator (p.6-12 EJ item 3). gameplay_assumption: the pin
+## path has no motor of its own in this model, and the pit band stops with the elevator
+## (TODO(UNVERIFIED): what drives the pit band is not read from the manuals here).
 func _advance_path(delta: float) -> void:
 	if _on_path.is_empty() or driver.paused:
 		return
 	var length: float = _path_length(_path_points.size() - 1)
+	var top: float = _path_length(_elevator_top_index)
+	var elevator_turns: bool = _drive_runs(ELEVATOR)
+	var belt_runs: bool = _drive_runs(DISTRIBUTOR_MOTOR)
 	var arrivals: Array[Pin] = []
 	for pin: Variant in _on_path.keys():
 		var entry: Dictionary = _on_path[pin]
 		var p: Pin = pin
 		var lead: float = float(entry["lead"])
+		var before: float = float(entry["distance"]) - lead
+		if (before < top and not elevator_turns) or (before >= top and not belt_runs):
+			continue
 		var travelled: float = minf(float(entry["distance"]) + PATH_SPEED * delta, length + lead)
+		if not belt_runs:
+			# Up to the top while the elevator turns; the belt beyond it stands.
+			travelled = minf(travelled, top + lead)
 		entry["distance"] = travelled
 		var distance: float = travelled - lead
 		var point: Vector3 = _point_at(distance) if distance >= 0.0 else (entry["from"] as Vector3).lerp(_path_points[0], travelled / maxf(lead, 0.0001))
 		p.place(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), point))
-		if not bool(entry["pulsed_elevator"]) and distance >= _path_length(_elevator_top_index):
-			entry["pulsed_elevator"] = true
-			EventBus.elevator_pulsed.emit()
 		if not bool(entry["pulsed_shark"]) and distance >= _path_length(_shark_index):
 			entry["pulsed_shark"] = true
-			EventBus.pin_count_pulsed.emit()
+			pin_passed_shark.emit()
 		if distance >= length:
 			arrivals.append(p)
 	for pin: Pin in arrivals:
@@ -338,8 +410,20 @@ func _advance_path(delta: float) -> void:
 		_park_in_distributor(pin)
 
 
+## True while the core says the driven part runs (operational_status "running"). Without a lane
+## controller (a bare deck in a test) the path runs with the machine alone.
+func _drive_runs(id: StringName) -> bool:
+	var lane: LaneController = LaneController.find(get_tree())
+	if lane == null or lane.pair == null:
+		return true
+	return str(lane.physical_field(id, ComponentStore.FIELD_OPERATIONAL_STATUS)) == "running"
+
+
 func _load_waiting_holders() -> void:
 	if driver.paused or set_stroke_time() >= 0.0 or driver.is_active(TABLE, &"lower_to_detect"):
+		return
+	# J2: the table held short of home or still rising home (PinsetterView) is not home.
+	if driver.is_active(TABLE, PinsetterView.TABLE_HELD) or driver.is_active(TABLE, PinsetterView.TABLE_RISE):
 		return
 	for pin: Pin in pins:
 		if pin.state != Pin.State.DISTRIBUTOR:
@@ -421,6 +505,7 @@ func _build_holders() -> void:
 ## Path waypoints from the parts' places (Godot coordinates of the registered nodes).
 func _build_path() -> void:
 	var pit: AABB = ComponentRegistry.world_aabb(&"lane.pit")
+	_pit_box = pit
 	var band: Node3D = ComponentRegistry.node_of(&"ball_return.transport_band")
 	var elevator_record: Dictionary = (ComponentRegistry.build_record("pinsetter").get("paths", {}) as Dictionary).get("elevator.chain", {})
 	var bottom: Vector3 = _from_blender(elevator_record.get("s_origin", [0.0, 20.22252, -0.23207]))

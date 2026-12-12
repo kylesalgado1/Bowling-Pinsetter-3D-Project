@@ -57,3 +57,62 @@ func test_reset_repeatedly_never_fixes() -> void:
 		assert_eq(sim.state(), &"stopped_fault", "attempt %d" % i)
 		assert_eq(sim.displayed_code(), "J1")
 	assert_eq(sim.store.get_field(&"table.switch_ts1", &"electrical_condition"), "shorted")
+
+
+func test_reset_never_fixes_j2() -> void:
+	# Every J2 cause: a controller reset blanks the display only; the restart re-derives J2.
+	for case: Dictionary in CoreTestSupport.J2_CASES:
+		var label: String = "%s/%d" % [case["cause_id"], case["variant"]]
+		var sim: LaneSimulation = CoreTestSupport.new_sim(34)
+		assert_true(sim.force_fault("J2", str(case["cause_id"]), int(case["variant"])))
+		sim.handle_event(&"pins_settled", {"standing_mask": 0})
+		assert_eq(sim.displayed_code(), "J2", label)
+		var components_before: Dictionary = sim.store.snapshot()
+		sim.handle_event(&"controller_reset")
+		assert_eq(sim.displayed_code(), "", label)
+		assert_eq(sim.state(), &"stopped_fault", label)
+		assert_true(sim.trouble_light, label)
+		assert_eq(sim.store.snapshot(), components_before, "%s: no component changed" % label)
+		assert_eq(CoreTestSupport.sensor(sim, "tower.switch_ts2"), "closed", label)
+		for i: int in 3:
+			CoreTestSupport.isolate_front(sim)
+			sim.handle_event(&"controller_reset")
+			CoreTestSupport.restart_front(sim)
+			assert_eq(sim.state(), &"stopped_fault", "%s attempt %d" % [label, i])
+			assert_eq(sim.displayed_code(), "J2", label)
+			assert_eq(sim.diagnostics.verification_status, &"failed", label)
+		assert_eq(sim.faults.active_codes(), PackedStringArray(["J2"]), label)
+		assert_eq(sim.diagnostics.actual_fault.cause_id, str(case["cause_id"]), label)
+
+
+func test_reset_never_fixes_el_ej_or_ba() -> void:
+	# Every EL, EJ and BA variant: a controller reset blanks the display only; the fault stays, and
+	# the restart brings the code back (EL / EJ after their watchdog runs out again, BA at once).
+	for code: String in ["EL", "EJ", "BA"]:
+		for case: Dictionary in CoreTestSupport.cases_of(code):
+			var label: String = "%s %s" % [code, case["variant_id"]]
+			var sim: LaneSimulation = CoreTestSupport.new_sim(35)
+			assert_true(sim.force_variant(code, str(case["variant_id"])), label)
+			sim.handle_event(&"ball_detected")
+			CoreTestSupport.advance(sim, 6.0)
+			assert_eq(sim.displayed_code(), code, label)
+			var components_before: Dictionary = sim.store.snapshot()
+			for i: int in 3:
+				sim.handle_event(&"controller_reset")
+				assert_eq(sim.displayed_code(), "", label)
+				assert_eq(sim.state(), &"stopped_fault", label)
+				assert_true(sim.trouble_light, label)
+				CoreTestSupport.isolate_front(sim)
+				sim.handle_event(&"controller_reset")
+				CoreTestSupport.restart_front(sim)
+				sim.handle_event(&"elevator_pulsed")
+				CoreTestSupport.advance(sim, 6.0)
+				assert_eq(sim.state(), &"stopped_fault", "%s attempt %d" % [label, i])
+				assert_eq(sim.displayed_code(), code, "%s attempt %d" % [label, i])
+				assert_eq(sim.diagnostics.verification_status, &"failed", label)
+			assert_eq(sim.faults.active_codes(), PackedStringArray([code]), label)
+			assert_eq(sim.diagnostics.actual_fault.cause_id, str(case["cause_id"]), label)
+			# Only operational_status (layer 2, a driven part) may differ; no root condition changed.
+			for id: String in components_before:
+				for field: String in ["obstruction", "mechanical_condition", "electrical_condition", "connection_status"]:
+					assert_eq(sim.store.get_field(StringName(id), StringName(field)), (components_before[id] as Dictionary).get(field), "%s %s.%s" % [label, id, field])

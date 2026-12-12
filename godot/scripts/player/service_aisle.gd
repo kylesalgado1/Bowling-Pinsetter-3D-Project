@@ -19,6 +19,7 @@ extends Node3D
 ## pinsetter components) with the Track 2 build-record values as fallbacks.
 
 const GROUP: StringName = &"service_aisle"
+const Catwalk = preload("res://scripts/player/service_catwalk.gd")
 ## Clearance between the aisle and the lane / pinsetter (metres).
 const LANE_CLEARANCE_M: float = 0.06
 const SLAB_THICKNESS_M: float = 0.1
@@ -38,6 +39,9 @@ const FALLBACK_OUTER_X: float = -2.6
 const FALLBACK_MECHANIC_TOP: float = -0.4318
 const FALLBACK_MECHANIC_FRONT_Z: float = -20.27
 const FALLBACK_LANE_MIN_X: float = -0.86437
+const FALLBACK_SWING_SHAFT_Z: float = -19.159
+## How far the table-side spot stands behind the swing shaft's line (toward the walkway).
+const TABLE_SIDE_BACK_M: float = 0.04
 
 var floor_top_y: float = FALLBACK_FLOOR_TOP
 var front_z: float = FALLBACK_FRONT_Z
@@ -47,6 +51,7 @@ var mechanic_top_y: float = FALLBACK_MECHANIC_TOP
 var mechanic_front_z: float = FALLBACK_MECHANIC_FRONT_Z
 var ramp_start_z: float = 0.0
 var ramp_end_z: float = 0.0
+var catwalk: Catwalk = null
 
 
 func _enter_tree() -> void:
@@ -56,6 +61,10 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	measure()
 	_build()
+	catwalk = Catwalk.new()
+	catwalk.name = "ServiceCatwalk"
+	add_child(catwalk)
+	catwalk.build(self)
 
 
 ## The aisle of the running scene, creating it under `parent` when there is none.
@@ -111,6 +120,16 @@ func floor_height_at(z: float) -> float:
 	return lerpf(floor_top_y, mechanic_top_y, t)
 
 
+## Where a mechanic stands to reach into the table from outside the machine: on the ramp against
+## its inner edge, level with the swing shaft (crouched, the eye is within arm's reach of the
+## shaft's left (TS1) end, where a J1 stuck object sits). gameplay_assumption: measured on the
+## scene's geometry, not a manual position.
+func table_side_spot() -> Vector3:
+	var shaft: AABB = ComponentRegistry.world_aabb(&"table.swing_shaft")
+	var z: float = (shaft.get_center().z if shaft.size != Vector3.ZERO else FALLBACK_SWING_SHAFT_Z) - TABLE_SIDE_BACK_M
+	return Vector3(inner_x - PlayerController.CAPSULE_RADIUS + 0.04, floor_height_at(z), z)
+
+
 ## The aisle's walkable footprint (x from outer to inner edge, z from the ramp's foot to the
 ## front edge), for tests.
 func footprint() -> Rect2:
@@ -135,15 +154,22 @@ func _build() -> void:
 	var top_mid: Vector3 = Vector3(center_x, (floor_top_y + mechanic_top_y) * 0.5, (ramp_start_z + ramp_end_z) * 0.5)
 	_add_box("AisleRamp", Vector3(width, SLAB_THICKNESS_M, length),
 		Transform3D(Basis(Vector3.RIGHT, -slope), top_mid - normal * SLAB_THICKNESS_M * 0.5), floor_material)
-	# Guard panel between the aisle and the lane, along the aisle floor.
-	_add_box("AisleGuard", Vector3(GUARD_THICKNESS_M, GUARD_HEIGHT_M, slab_length),
-		Transform3D(Basis.IDENTITY, Vector3(inner_x - GUARD_THICKNESS_M * 0.5, floor_top_y + GUARD_HEIGHT_M * 0.5, (front_z + ramp_start_z) * 0.5)), guard_material)
+	# At the ramp end the divider supports the tread instead of projecting through it.
+	var mask: AABB = ComponentRegistry.world_aabb(&"lane.masking_unit")
+	var divider_end: float = mask.position.z if mask.size != Vector3.ZERO else CenterBuilding.FALLBACK_MASKING.position.z
+	_guard(ramp_start_z, divider_end, Catwalk.DECK_Y - Catwalk.THICKNESS - floor_top_y, "CatwalkSill", guard_material)
+	_guard(divider_end, front_z, GUARD_HEIGHT_M, "AisleGuard", guard_material)
 	# Side wall along the outer edge, from the mechanic floor up, the whole aisle and ramp long.
 	var wall_bottom: float = mechanic_top_y
 	var wall_top: float = maxf(floor_top_y + SIDE_WALL_HEIGHT_M, CenterBuilding.CEILING_Y)
 	var wall_length: float = front_z - ramp_end_z
 	_add_box("AisleSideWall", Vector3(SIDE_WALL_THICKNESS_M, wall_top - wall_bottom, wall_length),
 		Transform3D(Basis.IDENTITY, Vector3(outer_x - SIDE_WALL_THICKNESS_M * 0.5, (wall_top + wall_bottom) * 0.5, (front_z + ramp_end_z) * 0.5)), _material(Color(0.78, 0.76, 0.72), 0.9))
+
+
+func _guard(start: float, end: float, height: float, part_name: String, material: StandardMaterial3D) -> void:
+	var at: Vector3 = Vector3(inner_x - GUARD_THICKNESS_M * 0.5, floor_top_y + height * 0.5, (start + end) * 0.5)
+	_add_box(part_name, Vector3(GUARD_THICKNESS_M, height, end - start), Transform3D(Basis.IDENTITY, at), material)
 
 
 func _add_box(part_name: String, size: Vector3, xform: Transform3D, material: StandardMaterial3D) -> StaticBody3D:

@@ -159,6 +159,32 @@ func test_diagnostics_enter_detect_leave() -> void:
 	assert_eq(sm.state, &"stopped_fault")
 
 
+## GS-X Safety Power Controller (docs/adr/0006): losing the Nexgen power from every state goes to
+## powered_off (display blank), restoring it shows PF (power_failure), and RUN after STOP clears it
+## with the restart guard.
+func test_power_lost_from_every_state_and_pf_cleared() -> void:
+	for state: Dictionary in data.machine["states"]:
+		var id: String = str(state["state_id"])
+		if id == MachineStateMachine.STATE_POWERED_OFF or ["waiting_for_ball", "ready_to_sweep", "table_lowered", "table_home"].has(id):
+			continue
+		sm.state = StringName(id)
+		assert_true(_handle(&"nexgen_power_changed", {"on": false}), "power lost from %s" % id)
+		assert_eq(sm.state, &"powered_off")
+		assert_eq(sm.last_transition["transition_id"], "power_lost_%s" % id)
+	assert_false(_handle(&"nexgen_power_changed", {"on": false}), "already without power")
+	assert_false(_stop_run(true), "no restart without Nexgen power")
+	assert_string_contains(sm.last_refusal_reason, "Safety Power Controller")
+	assert_true(_handle(&"nexgen_power_changed", {"on": true}))
+	assert_eq(sm.state, &"power_failure")
+	assert_eq(sm.last_transition["transition_id"], "power_restored")
+	_switches(false, false, false, true)
+	assert_false(_stop_run(true), "the restart guard holds for PF too (A not made)")
+	_home()
+	assert_true(_stop_run(true))
+	assert_eq(sm.state, &"running")
+	assert_eq(sm.last_transition["transition_id"], "clear_power_failure")
+
+
 func test_no_transitions_between_running_phases() -> void:
 	for t: Dictionary in data.machine["transitions"]:
 		for phase: String in ["waiting_for_ball", "ready_to_sweep", "table_lowered", "table_home"]:
@@ -171,7 +197,7 @@ func test_every_transition_in_data_is_reachable() -> void:
 	var scenarios: Array[Callable] = [
 		test_cpu_stop_and_clearing_and_restart, test_rear_stop_paths, test_front_operator_stop,
 		test_every_invalid_state_and_return_home, test_controller_reset_is_a_silent_self_loop,
-		test_diagnostics_enter_detect_leave,
+		test_diagnostics_enter_detect_leave, test_power_lost_from_every_state_and_pf_cleared,
 	]
 	for scenario: Callable in scenarios:
 		before_each()
@@ -179,7 +205,7 @@ func test_every_transition_in_data_is_reachable() -> void:
 		all_taken.append_array(taken)
 	for id: String in sm.transition_ids():
 		assert_true(all_taken.has(id), "transition %s reached" % id)
-	assert_eq(sm.transition_ids().size(), 23)
+	assert_eq(sm.transition_ids().size(), 37, "23 Section 6 transitions + 12 power_lost_* + power_restored + clear_power_failure")
 
 
 func test_facade_keeps_diagnostic_mode_in_step_with_the_state() -> void:

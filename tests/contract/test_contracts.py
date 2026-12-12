@@ -31,6 +31,8 @@ GS_DOC_ID = "GS-TS-47-902739-000"
 GS_PDF = DATA / "documentation" / f"{GS_DOC_ID}.pdf"
 OSM_DOC_ID = "bb_osm_47_902735_000"      # Operations & Service Manual 47-902735-000 (data/documentation/SOURCES.md)
 PARTS_DOC_ID = "bb_parts_47_902712_000"  # Service Parts Catalog 47-902712-000 (data/documentation/SOURCES.md)
+# GS-X Operation Manual 47-902005-GBR (registered 2026-12-11 with Kyle's approval; SOURCES.md).
+OM_DOC_ID = "bb_om_47_902005_gbr"
 
 
 def known_doc_ids() -> set[str]:
@@ -41,6 +43,11 @@ def known_doc_ids() -> set[str]:
 # OSM: printed S-N is PDF page N + OSM_PDF_OFFSET[S] (checked against the page footers, SOURCES.md).
 OSM_PDF_OFFSET = {1: 24, 2: 60, 3: 86, 4: 136, 5: 160, 6: 212, 7: 234, 8: 272}
 OSM_PAGES = 290
+# GS-X OM: printed page N is PDF page N (62 pages, no front matter offset; SOURCES.md).
+OM_PAGES = 62
+# Parts catalog: printed <N><letter> is PDF page N + PARTS_PDF_OFFSET[letter] (SOURCES.md).
+PARTS_PDF_OFFSET = {"F": 76, "J": 160, "N": 276}
+PARTS_PAGES = 344
 
 # Table 6-1 (p.6-5): every code the manual lists, checked page by page in Track 0.
 TABLE_6_1_CODES: frozenset[str] = frozenset(
@@ -136,6 +143,28 @@ def doc_component_ids(text: str) -> set[str]:
         if ID_PATTERN.match(base) and base.rsplit(".", 1)[-1] not in FILE_EXTENSIONS:
             found.add(base)
     return found
+
+
+def citations_of(node: Any, doc_id: str) -> Iterator[dict[str, Any]]:
+    """Every citation of `doc_id` anywhere in a parsed JSON document."""
+    if isinstance(node, dict):
+        if node.get("doc_id") == doc_id and "page" in node:
+            yield node
+        for value in node.values():
+            yield from citations_of(value, doc_id)
+    elif isinstance(node, list):
+        for item in node:
+            yield from citations_of(item, doc_id)
+
+
+def checked_json_files() -> Iterator[Path]:
+    """The schema-mapped data files plus data/documentation/fault_facts.json (its citations are
+    checked since 2026-12-11, Kyle approved)."""
+    for path, _ in data_files():
+        yield path
+    facts = DATA / "documentation" / "fault_facts.json"
+    if facts.exists():
+        yield facts
 
 
 def event_names() -> list[str]:
@@ -248,7 +277,7 @@ class ComponentRegistryTest(unittest.TestCase):
                 for item in node:
                     yield from citations(item)
 
-        for path, _ in data_files():
+        for path in checked_json_files():
             for citation in citations(load_json(path)):
                 with self.subTest(file=path.name, page=citation["page"]):
                     section, number = (int(part) for part in citation["page"].split("-"))
@@ -261,7 +290,8 @@ class ComponentRegistryTest(unittest.TestCase):
     def test_citations_name_a_known_document(self) -> None:
         def docs(node: Any) -> Iterator[str]:
             if isinstance(node, dict):
-                if "doc_id" in node and "page" in node:
+                # A located citation; an unlocated fact says doc_id "TODO(UNVERIFIED)" (CLAUDE.md).
+                if "doc_id" in node and "page" in node and node["doc_id"] != "TODO(UNVERIFIED)":
                     yield node["doc_id"]
                 for value in node.values():
                     yield from docs(value)
@@ -269,7 +299,7 @@ class ComponentRegistryTest(unittest.TestCase):
                 for item in node:
                     yield from docs(item)
 
-        for path, _ in data_files():
+        for path in checked_json_files():
             for doc_id in docs(load_json(path)):
                 with self.subTest(file=path.name, doc_id=doc_id):
                     self.assertIn(doc_id, known_doc_ids())
@@ -286,7 +316,7 @@ class ComponentRegistryTest(unittest.TestCase):
                 for item in node:
                     yield from citations(item)
 
-        for path, _ in data_files():
+        for path in checked_json_files():
             for citation in citations(load_json(path)):
                 with self.subTest(file=path.name, page=citation["page"]):
                     section, number = (int(part) for part in citation["page"].split("-"))
@@ -296,11 +326,35 @@ class ComponentRegistryTest(unittest.TestCase):
                     self.assertLessEqual(citation["pdf_page"], OSM_PAGES)
 
     def test_other_documents_are_registered(self) -> None:
-        self.assertEqual({d["doc_id"] for d in ERROR_CODES["other_documents"]}, {OSM_DOC_ID, PARTS_DOC_ID})
+        self.assertEqual({d["doc_id"] for d in ERROR_CODES["other_documents"]}, {OSM_DOC_ID, PARTS_DOC_ID, OM_DOC_ID})
         for document in ERROR_CODES["other_documents"]:
             with self.subTest(doc_id=document["doc_id"]):
                 self.assertRegex(document["sha256"], r"^[0-9a-f]{64}$")
                 self.assertEqual(document["local_path"], f"data/documentation/{document['doc_id']}.pdf")
+
+    def test_om_citations_carry_the_printed_page(self) -> None:
+        # GS-X OM: printed page N is PDF page N; pdf_page is required (added 2026-12-11, Kyle approved).
+        for path in checked_json_files():
+            for citation in citations_of(load_json(path), OM_DOC_ID):
+                with self.subTest(file=path.name, page=citation["page"]):
+                    self.assertRegex(citation["page"], r"^[0-9]{1,2}$")
+                    self.assertIn("pdf_page", citation)
+                    self.assertEqual(citation["pdf_page"], int(citation["page"]))
+                    self.assertTrue(1 <= citation["pdf_page"] <= OM_PAGES)
+
+    def test_parts_citations_carry_the_right_pdf_page(self) -> None:
+        # Parts catalog: printed <N><letter>; pdf_page is required and follows the section offset
+        # (added 2026-12-11, Kyle approved).
+        for path in checked_json_files():
+            for citation in citations_of(load_json(path), PARTS_DOC_ID):
+                with self.subTest(file=path.name, page=citation["page"]):
+                    match = re.fullmatch(r"([0-9]{1,3})([A-Z])", citation["page"])
+                    self.assertIsNotNone(match)
+                    assert match is not None
+                    self.assertIn(match.group(2), PARTS_PDF_OFFSET)
+                    self.assertIn("pdf_page", citation)
+                    self.assertEqual(citation["pdf_page"], int(match.group(1)) + PARTS_PDF_OFFSET[match.group(2)])
+                    self.assertLessEqual(citation["pdf_page"], PARTS_PAGES)
 
     def test_other_documents_match_their_checked_files(self) -> None:
         for document in ERROR_CODES["other_documents"]:

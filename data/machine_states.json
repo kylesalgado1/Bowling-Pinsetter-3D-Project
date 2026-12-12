@@ -1,12 +1,14 @@
 {
   "schema_version": 1,
   "source_documents": [
-    "GS-TS-47-902739-000"
+    "GS-TS-47-902739-000",
+    "bb_om_47_902005_gbr"
   ],
   "notes": [
     "Only states and transitions that GS Section 6 documents are cited. Section 6 is a troubleshooting section and does not describe the normal operating cycle, so the order of the running phases (waiting_for_ball, ready_to_sweep, table_lowered, table_home) and the transitions between them are TODO(UNVERIFIED).",
     "Switch states use 'closed' for a made/actuated switch and 'open' otherwise, matching Table 6-2's wording.",
-    "Trigger events are defined in docs/EVENTS.md. Faults are evaluated only on these events, never per frame."
+    "Trigger events are defined in docs/EVENTS.md. Faults are evaluated only on these events, never per frame.",
+    "2026-12-11 (Kyle approved): the simulated machine is a GS-X Pinsetter with Advanced (CE) Guarding. Its Safety Power Controller (safety_controller block, one per lane pair) cuts the Nexgen power when an interlock or the safety photo sensor trips, the e-stop is pressed or the main power switch is off (bb_om_47_902005_gbr p.15-17). Losing the power takes every state to powered_off; restoring it shows PF (power_failure); STOP/RUN off then on clears PF and is the restart (p.35, p.36 steps 5-6, p.38 steps 5-6). Neither changes a root condition."
   ],
   "switches": [
     {
@@ -151,6 +153,39 @@
         "section": "Section 6: Problem/Cause/Corrective Action",
         "pdf_page": 14
       }
+    },
+    {
+      "switch_id": "door_interlock",
+      "component_id": "safety_controller.rear_door_interlock",
+      "detects": "Rear door interlock switches: closed (continuity) with the door closed (OM p.8 a); open cuts the Nexgen power of the pair. Modelling the ball return access door interlock (OM p.17) as part of this one input is a gameplay_assumption: OM p.16 item 15 names only the rear door interlock switches on this connection.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "8",
+        "section": "Functional Checks of the Protective Devices",
+        "pdf_page": 8
+      }
+    },
+    {
+      "switch_id": "masking_unit_interlock",
+      "component_id": "safety_controller.masking_unit_interlock",
+      "detects": "Masking unit interlock switch: closed with the masking unit down; open (lifted) cuts the Nexgen power of the pair.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "8",
+        "section": "Functional Checks of the Protective Devices",
+        "pdf_page": 8
+      }
+    },
+    {
+      "switch_id": "safety_photosensor",
+      "component_id": "safety_controller.safety_photosensor",
+      "detects": "Safety photo sensor at the front of the pinsetters: closed = beam interrupted (gameplay_assumption on the polarity), which cuts the Nexgen power and lights the green Restart Photosensors LED.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller",
+        "pdf_page": 15
+      }
     }
   ],
   "interlocks": [
@@ -186,6 +221,39 @@
         "page": "6-12",
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
+      }
+    },
+    {
+      "interlock_id": "nexgen_power_needs_safety_controller",
+      "description": "The Safety Power Controller's contactors power the Nexgen box only while the rear door and masking unit interlocks are closed and the photo sensor beam is clear (and the main switch is on, the e-stop out, and the controller restarted).",
+      "actuator_component_id": "nexgen.assembly",
+      "requires": {
+        "all": [
+          {
+            "component_id": "safety_controller.rear_door_interlock",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          },
+          {
+            "component_id": "safety_controller.masking_unit_interlock",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          },
+          {
+            "component_id": "safety_controller.safety_photosensor",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "open"
+          }
+        ]
+      },
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
       }
     }
   ],
@@ -423,6 +491,32 @@
         "page": "6-6",
         "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
         "pdf_page": 6
+      }
+    },
+    {
+      "state_id": "powered_off",
+      "display_name": "Nexgen without power",
+      "kind": "stopped",
+      "description": "The Safety Power Controller's contactors are off (main power switch off, e-stop, an interlock or the safety photo sensor tripped): no power to the Nexgen box or either pinsetter of the pair. The display shows nothing.",
+      "display_code": "",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller",
+        "pdf_page": 15
+      }
+    },
+    {
+      "state_id": "power_failure",
+      "display_name": "Power failure (PF)",
+      "kind": "stopped",
+      "description": "Power is restored to the Nexgen after a loss: the display shows PF, 'PwrFail', 'Power Failure has Occured' (OM Table 1). Toggle STOP/RUN off then on to clear it (OM p.35, p.36 step 6).",
+      "display_code": "PF",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "46",
+        "section": "Troubleshooting, Error Codes, Table 1. Error Display",
+        "pdf_page": 46
       }
     }
   ],
@@ -742,6 +836,374 @@
       "trigger_event": "controller_reset",
       "description": "SPEC hard rule: a controller reset clears only the display. The machine stays stopped while the fault is unresolved and the code comes back.",
       "source": "gameplay_assumption"
+    },
+    {
+      "transition_id": "power_lost_running",
+      "from": "running",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_stopped_fault",
+      "from": "stopped_fault",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_stopped_by_operator",
+      "from": "stopped_by_operator",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_clearing",
+      "from": "clearing",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_machine_cycling_diagnostics",
+      "from": "machine_cycling_diagnostics",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_invalid_0",
+      "from": "invalid_0",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_invalid_1",
+      "from": "invalid_1",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_invalid_2",
+      "from": "invalid_2",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_invalid_3",
+      "from": "invalid_3",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_invalid_4",
+      "from": "invalid_4",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_invalid_5",
+      "from": "invalid_5",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_lost_power_failure",
+      "from": "power_failure",
+      "to": "powered_off",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller cut the Nexgen power (contactors off): the pinsetter stops wherever it was.",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller",
+        "pdf_page": 16
+      }
+    },
+    {
+      "transition_id": "power_restored",
+      "from": "powered_off",
+      "to": "power_failure",
+      "trigger_event": "nexgen_power_changed",
+      "description": "The Safety Power Controller is restarted and the Nexgen has power again: it shows PF, 'a PF code that must be cleared before the machine will turn on' (OSM 1-10, said of the base guard e-stop; applied to every power loss: gameplay_assumption).",
+      "source": {
+        "doc_id": "bb_osm_47_902735_000",
+        "page": "1-10",
+        "section": "Section 1: Operations, Pin Elevator (emergency stop and PF code)",
+        "pdf_page": 34
+      }
+    },
+    {
+      "transition_id": "clear_power_failure",
+      "from": "power_failure",
+      "to": "running",
+      "trigger_event": "stop_run_changed",
+      "description": "Once the machine has initialized, toggle STOP/RUN off then on to clear PF; the RUN is the restart, with the same A-and-SM guard as restart (gameplay_assumption, ADR 0003). A switch already at STOP when the power came back counts as the 'off' (gameplay_assumption).",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "35",
+        "section": "Stopping Machine in Mid-Cycle",
+        "pdf_page": 35
+      },
+      "guard": {
+        "all": [
+          {
+            "component_id": "table.switch_a",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          },
+          {
+            "component_id": "sweep.switch_sm",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "safety_controller": {
+    "component_id": "safety_controller.assembly",
+    "scope": "lane_pair",
+    "description": "GS-X Safety Power Controller: interfaces the masking unit and rear door interlock switches and the safety photo sensor and controls the 3-phase power to the Nexgen box; one controller serves both pinsetters of the lane pair. Core: godot/scripts/core/safety_power_controller.gd (docs/adr/0006).",
+    "inputs": [
+      {
+        "component_id": "safety_controller.main_power_switch",
+        "trips_power_when": "switched off (disables both pinsetters and the ball accelerator); can be locked off with a lockout device",
+        "event": "main_power_switch_changed",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
+        }
+      },
+      {
+        "component_id": "safety_controller.emergency_stop_button",
+        "trips_power_when": "pressed in (twist to deactivate)",
+        "event": "emergency_stop_changed",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        }
+      },
+      {
+        "component_id": "safety_controller.rear_door_interlock",
+        "trips_power_when": "a rear access door is opened (the ball return access door too: gameplay_assumption, see the switch entry)",
+        "event": "switch_changed",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "12",
+          "section": "Machine Guards, Advanced (CE) Guard Packages",
+          "pdf_page": 12
+        }
+      },
+      {
+        "component_id": "safety_controller.masking_unit_interlock",
+        "trips_power_when": "the masking unit is lifted",
+        "event": "switch_changed",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "36",
+          "section": "Clearing Error Codes and Correcting Pinsetter Stops",
+          "pdf_page": 36
+        }
+      },
+      {
+        "component_id": "safety_controller.safety_photosensor",
+        "trips_power_when": "the photo sensor beam in front of the pinsetters is interrupted",
+        "event": "switch_changed",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "36",
+          "section": "Clearing Error Codes and Correcting Pinsetter Stops",
+          "pdf_page": 36
+        }
+      }
+    ],
+    "leds": [
+      {
+        "component_id": "safety_controller.power_on_led",
+        "on_when": "the power contactors are energized to power the Nexgen",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        }
+      },
+      {
+        "component_id": "safety_controller.ready_for_restart_led",
+        "on_when": "every interlock switch and sensor is in the ready-to-operate position and the controller is ready for a restart",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        }
+      },
+      {
+        "component_id": "safety_controller.restart_photosensors_led",
+        "on_when": "the photosensor beam has been interrupted, and after the power-up diagnostics, until the photosensor restart button is pressed",
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        }
+      }
+    ],
+    "restart_sequences": [
+      {
+        "sequence_id": "power_up",
+        "when": "main power switch turned on",
+        "steps": [
+          "Verify the photo sensors are aligned and clear, the masking unit and ball return door interlocks are closed and the e-stop is not activated; turn the main power switch on (green LED).",
+          "Press the photosensor restart button (green off, yellow on).",
+          "Press the blue restart button (yellow off, red on): power to the Nexgen."
+        ],
+        "events": [
+          "main_power_switch_changed",
+          "photosensor_restart_pressed",
+          "safety_restart_pressed"
+        ],
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        }
+      },
+      {
+        "sequence_id": "photosensor_obstructed",
+        "when": "the green Restart Photosensor LED is on",
+        "steps": [
+          "Remove the source of the sensor obstruction.",
+          "Press the photosensor restart button (yellow on).",
+          "Press the restart button (red on)."
+        ],
+        "events": [
+          "switch_changed",
+          "photosensor_restart_pressed",
+          "safety_restart_pressed"
+        ],
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        }
+      },
+      {
+        "sequence_id": "interlock_opened",
+        "when": "only the yellow Ready For Restart LED is on",
+        "steps": [
+          "Verify all interlocks are in their proper position (yellow on).",
+          "Press the restart button (red on)."
+        ],
+        "events": [
+          "switch_changed",
+          "safety_restart_pressed"
+        ],
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        }
+      },
+      {
+        "sequence_id": "clear_power_failure",
+        "when": "the Nexgen shows PF after the restart",
+        "steps": [
+          "Once the machine has initialized, toggle the STOP/RUN switch of each pinsetter off then on to clear PF."
+        ],
+        "events": [
+          "stop_run_changed"
+        ],
+        "source": {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "35",
+          "section": "Stopping Machine in Mid-Cycle",
+          "pdf_page": 35
+        }
+      }
+    ]
+  }
 }

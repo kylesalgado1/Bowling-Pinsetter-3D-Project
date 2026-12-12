@@ -1,0 +1,940 @@
+{
+  "schema_version": 1,
+  "description": "Source-tagged facts for EL, EJ and BA (Track 1, 2026-12-11). Every fact has a source_tag. The backend reads this file (backend/diagnostics/fault_facts.py); the Godot core mirrors the variant source tags in fault_effects.gd and does not read it. It is not a contract file (data/documentation/ has no schema in tests/contract), but the contract tests check its citations (known doc_id, printed page and pdf_page). Anything not listed is unspecified in manual: the AI mechanic must say so instead of guessing. A fact with kind 'clear' is a repair or clear instruction: the assistant gets it only with step guidance. A fact with cause_ids is given only when every listed cause is in play (suspected, confirmed or revealed).",
+  "source_tags": {
+    "manual": "Stated in an official Brunswick document, cited {doc_id, page, section, pdf_page}: the GS manual Section 6 (GS-TS-47-902739-000, page '6-12'), the Operations & Service Manual (bb_osm_47_902735_000, page '2-5'), the GS-X Operation Manual (bb_om_47_902005_gbr, page '38') or the parts catalog (bb_parts_47_902712_000, page '28J'). A fact Kyle supplied that was later located keeps supplied_by in its source. A manual fact still not located would have page 'TODO(UNVERIFIED)'; none is left (2026-12-11).",
+    "field_experience": "Kyle's field experience. Never a manual fact.",
+    "inferred": "Inferred, not stated in any manual.",
+    "generic": "A generic clear flow reused where the manual gives no specific procedure.",
+    "gameplay_assumption": "A simulator design choice, not a Brunswick fact."
+  },
+  "documents_referenced_not_local": [],
+  "aliases": [
+    {
+      "canonical": "shark_switch",
+      "component_id": "shark.pin_count_switch",
+      "aliases": [
+        "pin_count_switch",
+        "SS",
+        "pin count switch",
+        "shark switch"
+      ],
+      "source_tag": "inferred",
+      "note": "Kyle: SS = shark switch is inferred. The manual's name for SS is the Pincount Switch (GS-X OM p.44 SW Diag: 'SS (Pincount Switch)'); the manuals use 'shark switch' for the shark fin assembly (OM p.56 problem 10, parts 26J). Registry aliases: data/components/components.json shark.pin_count_switch.",
+      "manual_source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "44",
+        "section": "Troubleshooting, Using the Diagnostics, Contact Closure Diagnostics (Switch Diagnostics)",
+        "pdf_page": 44
+      }
+    },
+    {
+      "canonical": "shark_solenoid_linkage",
+      "component_id": "shark.solenoid_linkage",
+      "aliases": [
+        "shark switch actuator link",
+        "white stick"
+      ],
+      "source_tag": "field_experience",
+      "official_part_name": "Solenoid Link (parts catalog 28J, Smart Shark GS-96); 'solenoid linkage' (OSM 7-5)",
+      "note": "Registry component shark.solenoid_linkage (added 2026-12-11, Kyle approved). The GS-X Smart Shark parts page (30J) lists no solenoid link, and the white stick may instead be the pin count switch actuator (OSM 5-18 Figure 5-19): question for Kyle (docs/VERIFICATION_LOG.md). The core models Kyle's jam as EL shark_jam variant pins_hold_solenoid_linkage (obstruction on shark.solenoid_linkage).",
+      "manual_source": {
+        "doc_id": "bb_parts_47_902712_000",
+        "page": "28J",
+        "section": "Section J: Smart Shark (GS-96), index 4 Solenoid Link 47-094264-004",
+        "pdf_page": 188
+      }
+    },
+    {
+      "canonical": "elevator_top_bracket",
+      "component_id": "elevator.top_bracket",
+      "aliases": [
+        "gray metal bracket with the green circle sticker"
+      ],
+      "source_tag": "field_experience",
+      "note": "Registry component elevator.top_bracket (status field_experience, added 2026-12-11, Kyle approved). No manual page names a bracket with a green sticker; candidates: 'Elevator Support Bracket' (OSM 5-19 Figure 5-20 item 7) and 'Elevator Bracket' (parts 26J item 7). The core's variant pin_at_top_bracket puts the pin on elevator.top_bracket."
+    },
+    {
+      "canonical": "as_cable",
+      "component_id": "ball_accelerator.as_cable",
+      "aliases": [
+        "AS cable",
+        "accelerator cable"
+      ],
+      "source_tag": "manual",
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "canonical": "elevator_rear_guard",
+      "component_id": "elevator.rear_guard",
+      "aliases": [
+        "rear elevator guard",
+        "guard from the back of the elevator assembly",
+        "Elevator Guard",
+        "Elevator Rear Guard Assembly"
+      ],
+      "source_tag": "manual",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "38",
+        "section": "Clearing an Elevator Jam",
+        "pdf_page": 38
+      },
+      "note": "OM p.38 step 2; OM p.12 item 3 (Elevator Guard); parts 4N index 7. Not interlocked (no page says so)."
+    },
+    {
+      "canonical": "safety_power_controller",
+      "component_id": "safety_controller.assembly",
+      "aliases": [
+        "Safety Power Controller",
+        "Power Safety Controller",
+        "GS-X Safety Controller",
+        "safety controller"
+      ],
+      "source_tag": "manual",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller",
+        "pdf_page": 15
+      }
+    }
+  ],
+  "codes": {
+    "EJ": {
+      "title": "Elevator Jam",
+      "trigger": {
+        "kind": "pulse_watchdog",
+        "switch": "EC",
+        "limit_s": 6.0,
+        "armed_while": "distributor motor running",
+        "reset_by": "any EC pulse",
+        "core": "ControllerMonitors elevator_pulse_6s",
+        "source_fact_ids": [
+          "ej_trigger_local",
+          "ej_trigger_kyle",
+          "ej_trigger_osm_operations"
+        ]
+      },
+      "machine_response": {
+        "shuts_off": true,
+        "motors_stopped": [
+          "distributor.motor"
+        ],
+        "other_motors_stopped": null,
+        "source_fact_ids": [
+          "ej_shuts_off_kyle",
+          "ej_trigger_osm_operations"
+        ]
+      },
+      "facts": [
+        {
+          "fact_id": "ej_table",
+          "kind": "fact",
+          "text": "Extended code ElevJam: Elevator Jam (Table 6-1).",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-5",
+            "section": "Section 6: Table 6-1. Error Display",
+            "pdf_page": 5
+          }
+        },
+        {
+          "fact_id": "ej_trigger_local",
+          "kind": "fact",
+          "text": "The EC switch on the elevator is not being pulsed by a pin shovel at least once every 6 seconds.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        },
+        {
+          "fact_id": "ej_trigger_kyle",
+          "kind": "fact",
+          "text": "The EC switch on the elevator is pulsed by rollers on the shovel shaft. If it gets no pulse for 6.0 s while the distributor motor is running, the fault fires.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-5",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Elevator Control Switch (EC), Figure 2-3",
+            "pdf_page": 65,
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "conflict": "GS-TS p.6-12 (and GS-X OM p.52) say EC is pulsed 'by a pin shovel'; OSM 2-5 says 'by rollers on the pin shovel shaft', matching Kyle. Both kept (docs/VERIFICATION_LOG.md)."
+        },
+        {
+          "fact_id": "ej_trigger_osm_operations",
+          "kind": "fact",
+          "text": "Anytime the distributor motor is running the elevator shovels are expected to rotate; the EC switch is actuated whenever a shovel passes it (about every 2.5 seconds). If EC is not actuated at least once every 6 seconds while the distributor motor is on, the machine shuts off with an Elevator Jam (EJ) code: something is jammed in the elevator, there is too much weight on the transport band, or there is a problem with the distributor.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "1-10",
+            "section": "Section 1: Operations, Pin Elevator",
+            "pdf_page": 34
+          }
+        },
+        {
+          "fact_id": "ej_table_om",
+          "kind": "fact",
+          "text": "GS-X Table 1: standard code EJ, extended code ElevJam, Elevator Jam.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "46",
+            "section": "Troubleshooting, Error Codes, Table 1. Error Display",
+            "pdf_page": 46
+          }
+        },
+        {
+          "fact_id": "ej_causes",
+          "kind": "fact",
+          "text": "Causes: an elevator pin shovel flipped and wedged in the elevator; a pin caught in the elevator preventing rotation of the shovels; a bind in the transport drive that stops the rear distributor shaft turning the elevator fast enough to keep pulsing EC; a defective distributor motor; the belt drive from the motor to the distributor shafts too loose.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          },
+          "cause_ids": [
+            "shovel_wedged",
+            "pin_caught",
+            "transport_bind",
+            "distributor_motor",
+            "belt_loose"
+          ]
+        },
+        {
+          "fact_id": "ej_causes_kyle",
+          "kind": "fact",
+          "text": "Causes: a pin preventing shovel rotation, a flipped shovel, a binding transport drive, a loose distributor belt, or a defective distributor motor.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "52",
+            "section": "Troubleshooting, Error Codes Description and Causes",
+            "pdf_page": 52,
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "cause_ids": [
+            "shovel_wedged",
+            "pin_caught",
+            "transport_bind",
+            "distributor_motor",
+            "belt_loose"
+          ]
+        },
+        {
+          "fact_id": "ej_shuts_off_kyle",
+          "kind": "fact",
+          "text": "The machine shuts off.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-5",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Elevator Control Switch (EC), Figure 2-3",
+            "pdf_page": 65,
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "fact_id": "ej_six_seconds",
+          "kind": "fact",
+          "text": "A pinsetter that runs for six seconds and then shuts off: the elevator switch is defective, pins are jammed in the elevator, or the Nexgen CPU PCB is faulty.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-17",
+            "section": "Section 6: Problem/Cause/Corrective Action",
+            "pdf_page": 17
+          },
+          "cause_ids": [
+            "pin_caught"
+          ]
+        },
+        {
+          "fact_id": "ej_field_pin_locations",
+          "kind": "fact",
+          "text": "A pin jams at the bottom of the elevator, or sticks at the top against the gray metal bracket with the green circle sticker, so the elevator can't move.",
+          "source_tag": "field_experience",
+          "source": {
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "cause_ids": [
+            "pin_caught"
+          ],
+          "variant_ids": [
+            "pin_at_bottom",
+            "pin_at_top_bracket"
+          ]
+        },
+        {
+          "fact_id": "ej_clear_kyle",
+          "kind": "clear",
+          "text": "Stop, lock out power, and remove the rear elevator guard. Clear the pin or flipped shovel; for a flipped shovel, rotate the elevator in reverse. Reinstall the guards, restart the safety controller, and toggle stop/run to clear the PF code.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "38",
+            "section": "Clearing an Elevator Jam",
+            "pdf_page": 38,
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "conflict": "Kyle's wording is a summary of OM p.38 'Clearing an Elevator Jam'. The page also has checks Kyle did not list (pins between the pinfeed deflector and the transport band, other obstructions) and how to restart the safety controller (by its LEDs): ej_clear_om. The PF code is not in Table 6-1 of the GS manual: it is the GS-X OM Table 1 'PF PwrFail Power Failure has Occured' (p.46)."
+        },
+        {
+          "fact_id": "ej_clear_om",
+          "kind": "clear",
+          "text": "Clearing an elevator jam (GS-X): 1. Turn STOP/RUN to stop; turn off the main power switch on the Power Safety Controller and lock it off with an approved lockout device. 2. Remove the guard from the back of the elevator assembly. 3. Check for the cause: pins jammed in the elevator; pins jammed between the pinfeed deflector and the transport band; a flipped shovel at the bottom of the elevator; any other obstruction of the shovels. 4. Remove the cause; for a flipped shovel, rotate the elevator by hand in reverse to bring the shovel where it can be turned to its proper position. 5. Re-install all guards and restart the safety controller: if the green Restart Photocell LED is on, press the photo sensor restart button (yellow Ready for Restart LED comes on), then the restart button; if only the yellow LED is on, press the restart button. 6. Once the machine has initialized, toggle the stop/run switches to clear the power failure (PF) codes. 7. Check pinsetter operation.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "38",
+            "section": "Clearing an Elevator Jam",
+            "pdf_page": 38
+          }
+        },
+        {
+          "fact_id": "ej_distributor_motor_variants",
+          "kind": "fact",
+          "text": "The defective distributor motor is simulated as either an open winding or a broken motor.",
+          "source_tag": "gameplay_assumption",
+          "source": "gameplay_assumption",
+          "cause_ids": [
+            "distributor_motor"
+          ]
+        }
+      ],
+      "unspecified": [
+        {
+          "field": "machine_response.other_motors_stopped",
+          "value": null,
+          "text": "Which motors stop beyond the distributor motor: unspecified in manual.",
+          "source_fact_ids": [
+            "ej_shuts_off_kyle"
+          ]
+        }
+      ],
+      "clear_flow": {
+        "source_tag": "manual",
+        "source_fact_ids": [
+          "ej_clear_om",
+          "ej_clear_kyle"
+        ],
+        "applies_to_causes": [
+          "shovel_wedged",
+          "pin_caught"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "text": "STOP/RUN to stop; main power switch on the Safety Power Controller off and locked out.",
+            "modelled": true,
+            "core": "stop_run_changed {run: false}, main_power_switch_changed {on: false}, main_power_lockout_changed {locked: true}; the EJ repair procedures need safety flag main_power_locked_out."
+          },
+          {
+            "step": 2,
+            "text": "Remove the guard from the back of the elevator assembly.",
+            "modelled": true,
+            "core": "component_interacted remove on elevator.rear_guard (order 1 of ej_shovel_wedged / ej_pin_caught)."
+          },
+          {
+            "step": 3,
+            "text": "Check for the cause.",
+            "modelled": true,
+            "core": "inspect interactions (DiagnosticEngine)."
+          },
+          {
+            "step": 4,
+            "text": "Remove the cause; for a flipped shovel, rotate the elevator in reverse.",
+            "modelled": true,
+            "core": "order 2 of the procedure (clear_obstruction / adjust); reverse rotation is folded into free_flipped_shovel."
+          },
+          {
+            "step": 5,
+            "text": "Re-install all guards; restart the safety controller (photosensor restart if green, then restart).",
+            "modelled": true,
+            "core": "reinstall elevator.rear_guard (order 3; verification needs it connected); main power on, photosensor_restart_pressed, safety_restart_pressed (SafetyPowerController)."
+          },
+          {
+            "step": 6,
+            "text": "Toggle the stop/run switches to clear the PF codes.",
+            "modelled": true,
+            "core": "power_failure state shows PF; STOP/RUN off then on clears it and is the restart (test cycle) that verifies the repair."
+          },
+          {
+            "step": 7,
+            "text": "Check pinsetter operation.",
+            "modelled": true,
+            "core": "the restart verifies; an unrepaired cause raises EJ again after 6 s."
+          }
+        ],
+        "not_applied_to": "transport_bind, distributor_motor and belt_loose keep the GS-TS p.6-3 stop as their prerequisite: OM p.38 is about a jam in the elevator; the general OM p.36 procedure applies to them (no guard named).",
+        "procedures": "data/repair_procedures/EJ.json"
+      }
+    },
+    "EL": {
+      "title": "Pin Count",
+      "trigger": {
+        "kind": "held_closed",
+        "switch": "shark.pin_count_switch",
+        "limit_s": 5.0,
+        "armed_while": "pinsetter running",
+        "reset_by": "the switch opening",
+        "core": "ControllerMonitors pin_count_closed_5s",
+        "source_fact_ids": [
+          "el_table",
+          "el_trigger_local",
+          "el_trigger_kyle"
+        ]
+      },
+      "machine_response": null,
+      "facts": [
+        {
+          "fact_id": "el_table",
+          "kind": "fact",
+          "text": "Extended code Pin Cnt: Pin Count Switch Shorted for 5 Seconds (Table 6-1).",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-5",
+            "section": "Section 6: Table 6-1. Error Display",
+            "pdf_page": 5
+          }
+        },
+        {
+          "fact_id": "el_trigger_local",
+          "kind": "fact",
+          "text": "The pin count switch is closed continuously.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        },
+        {
+          "fact_id": "el_trigger_kyle",
+          "kind": "fact",
+          "text": "The pin count switch (SS) has been continuously closed for 5.0 s.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-15",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Pin Count Switch, Figure 2-13",
+            "pdf_page": 75,
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "fact_id": "el_table_om",
+          "kind": "fact",
+          "text": "GS-X Table 1: standard code EL, extended code Pin Cnt, Pin Count Switch Shorted for 5 Seconds.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "46",
+            "section": "Troubleshooting, Error Codes, Table 1. Error Display",
+            "pdf_page": 46
+          }
+        },
+        {
+          "fact_id": "el_ss_is_pincount",
+          "kind": "fact",
+          "text": "In the switch diagnostics the machine switches include SS, the Pincount Switch.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "44",
+            "section": "Troubleshooting, Using the Diagnostics, Contact Closure Diagnostics (Switch Diagnostics)",
+            "pdf_page": 44
+          }
+        },
+        {
+          "fact_id": "el_switch_function_kyle",
+          "kind": "fact",
+          "text": "The pin count switch counts pins and tells the electronics when to energize the shark solenoid, which steers pins left or right.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-15",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Pin Count Switch, Figure 2-13",
+            "pdf_page": 75,
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "conflict": "OSM 2-15 says the switch information is used to decide when to energize the shark solenoid; how the solenoid steers pins is OSM 2-24 (el_shark_solenoid_osm)."
+        },
+        {
+          "fact_id": "el_shark_solenoid_osm",
+          "kind": "fact",
+          "text": "The shark solenoid controls the shark fin guide: energized, the guide flips left to direct the pin to the right side of the distributor; de-energized, a return spring pulls it back and pins go to the left. Pins are deflected L-R-L-L-R. The electronics decide when to energize it from the pin count switch signal.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-24",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Shark Solenoid, Figure 2-21",
+            "pdf_page": 84
+          }
+        },
+        {
+          "fact_id": "el_linkage_pm",
+          "kind": "fact",
+          "text": "Preventive maintenance: check the smart shark solenoid and solenoid linkage, and the condition, alignment, adjustment and operation of the pin count switch.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "7-5",
+            "section": "Section 7: Preventative Maintenance, Sub-Assembly Preventive Maintenance Inspection, Elevator Assembly",
+            "pdf_page": 239
+          },
+          "cause_ids": [
+            "shark_jam"
+          ]
+        },
+        {
+          "fact_id": "el_causes",
+          "kind": "fact",
+          "text": "Causes: a pin jam at the Shark assembly pin guides; the switch stuck in the closed position; the wiring between the Nexgen Controller and the switch shorted; a defective Nexgen Controller CPU PCB.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          },
+          "cause_ids": [
+            "shark_jam",
+            "switch_stuck",
+            "wiring",
+            "cpu"
+          ]
+        },
+        {
+          "fact_id": "el_shark_switch_problem",
+          "kind": "clear",
+          "text": "A different symptom on the same part: when the shark switch does not flip because the pin count switch does not close, the corrective action is to check and repair the wiring, and adjust, replace or repair the switch. The manual gives no corrective action for EL itself (the switch closed continuously).",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-16",
+            "section": "Section 6: Problem/Cause/Corrective Action",
+            "pdf_page": 16
+          }
+        },
+        {
+          "fact_id": "el_field_linkage",
+          "kind": "fact",
+          "text": "Pins jam and hold the white stick (the shark solenoid linkage) up. That keeps the shark switch closed.",
+          "source_tag": "field_experience",
+          "source": {
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "cause_ids": [
+            "shark_jam"
+          ],
+          "variant_ids": [
+            "pins_hold_solenoid_linkage"
+          ]
+        },
+        {
+          "fact_id": "el_inferred_ss",
+          "kind": "fact",
+          "text": "SS is the shark switch, and the shark solenoid linkage actuates it.",
+          "source_tag": "inferred",
+          "source": {
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "conflict": "The manual's SS is the Pincount Switch (OM p.44); 'shark switch' in the manuals is the shark fin / Shark Switch Assembly (OM p.56 problem 10, parts 26J). Kyle's inference kept as his (docs/VERIFICATION_LOG.md)."
+        },
+        {
+          "fact_id": "el_clear_generic",
+          "kind": "clear",
+          "text": "No EL-specific clear procedure is in the manuals. The general GS-X procedure for clearing error codes (OM p.36) is used: stop, find and clear the jam or fix the switch, wiring or CPU PCB, re-install the guards, restart the safety controller, toggle STOP/RUN to clear PF.",
+          "source_tag": "generic",
+          "source": {
+            "based_on": "om_clear_general"
+          }
+        },
+        {
+          "fact_id": "om_clear_general",
+          "kind": "clear",
+          "text": "Clearing error codes and correcting pinsetter stops (GS-X): 1. From the rear, turn STOP/RUN on the mechanic's remote display to stop; from the front, power to the Nexgen box is disconnected automatically when the masking unit is lifted, the safety photo sensor is blocked, or the rear access door is opened. 2. Find the reason: look for pins on the shark switch assembly, the distributor or the setting table, and read the code. 3. Clear the jam, repair or replace the part, or adjust. 4. Re-install all guards; verify the interlocks and sensors are in their proper position. 5. Restart the Safety Controller (photo sensor restart if the green LED is on, then restart). 6. Once initialized, toggle each STOP/RUN switch off/on to clear the PF code. 7. If the machine will not restart and an invalid state shows, return the table (up) or the sweep (forward) home.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "36",
+            "section": "Clearing Error Codes and Correcting Pinsetter Stops",
+            "pdf_page": 36
+          }
+        },
+        {
+          "fact_id": "el_cpu_variant",
+          "kind": "fact",
+          "text": "A defective CPU PCB is simulated as one that reads the pin count switch as closed.",
+          "source_tag": "gameplay_assumption",
+          "source": "gameplay_assumption",
+          "cause_ids": [
+            "cpu"
+          ]
+        }
+      ],
+      "unspecified": [
+        {
+          "field": "machine_response",
+          "value": null,
+          "text": "The machine's response to EL (what stops): unspecified in manual.",
+          "source_fact_ids": []
+        },
+        {
+          "field": "clear_flow.specific",
+          "value": null,
+          "text": "An EL-specific clear procedure: unspecified in manual.",
+          "source_fact_ids": []
+        }
+      ],
+      "clear_flow": {
+        "source_tag": "generic",
+        "source_fact_ids": [
+          "el_clear_generic",
+          "om_clear_general"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "text": "Stop the pinsetter (STOP/RUN to stop, or the front access cuts the power).",
+            "modelled": true,
+            "core": "safety_prerequisites: STOP/RUN at STOP or the rear stop switch off (GS-TS p.6-3); an interlock trip also isolates (SafetyState.main_power_off)."
+          },
+          {
+            "step": 2,
+            "text": "Find the reason (pins on the shark switch assembly; the code).",
+            "modelled": true,
+            "core": "inspect interactions."
+          },
+          {
+            "step": 3,
+            "text": "Clear the jam, or fix the switch, wiring or CPU PCB.",
+            "modelled": true,
+            "core": "data/repair_procedures/EL.json."
+          },
+          {
+            "step": 4,
+            "text": "Re-install all guards; verify interlocks and sensors.",
+            "modelled": "partial",
+            "core": "the interlocks are modelled (safety_controller.*); OM p.36 names no specific guard for EL, so no guard step is required."
+          },
+          {
+            "step": 5,
+            "text": "Restart the safety controller.",
+            "modelled": true,
+            "core": "only when power was cut (SafetyPowerController)."
+          },
+          {
+            "step": 6,
+            "text": "Toggle STOP/RUN to clear PF.",
+            "modelled": true,
+            "core": "power_failure state; STOP/RUN off then on."
+          }
+        ],
+        "procedures": "data/repair_procedures/EL.json"
+      },
+      "conflicts": [
+        "The registry cites the p.6-3 stop (the CPU stops the pinsetter and lights the trouble light) for every code, EL included; Kyle says the EL machine response is unspecified. Both kept: the core stops the pinsetter as for every code (p.6-3), and the facts say the EL-specific response is unspecified."
+      ]
+    },
+    "BA": {
+      "title": "Ball Accelerator",
+      "trigger": {
+        "kind": "overload_flag",
+        "limit_s": null,
+        "signal": "AS cable overload",
+        "core": "AcceleratorLink (boolean latch)",
+        "source_fact_ids": [
+          "ba_overload_kyle",
+          "ba_overload_osm"
+        ]
+      },
+      "machine_response": {
+        "shuts_off": "both pinsetters of the pair",
+        "display": [
+          "BA",
+          "AcelOff"
+        ],
+        "source_fact_ids": [
+          "ba_overload_kyle",
+          "ba_overload_osm",
+          "ba_table_om"
+        ]
+      },
+      "facts": [
+        {
+          "fact_id": "ba_table",
+          "kind": "fact",
+          "text": "Extended code BA: Accelerator Motor (overload); no standard code (Table 6-1).",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-5",
+            "section": "Section 6: Table 6-1. Error Display",
+            "pdf_page": 5
+          }
+        },
+        {
+          "fact_id": "ba_description",
+          "kind": "fact",
+          "text": "Thermal protection activated or accelerator cable not connected (Nexgen Electronics only).",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        },
+        {
+          "fact_id": "ba_causes",
+          "kind": "fact",
+          "text": "Causes: a ball or pin stuck in the accelerator (clear the obstruction); the accelerator (AS) cable broken or disconnected (check the accelerator cable).",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          },
+          "cause_ids": [
+            "stuck_object",
+            "as_cable"
+          ]
+        },
+        {
+          "fact_id": "ba_pins_in_accelerator",
+          "kind": "clear",
+          "text": "Pins in the accelerator: remove the pins.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-13",
+            "section": "Section 6: Problem/Cause/Corrective Action",
+            "pdf_page": 13
+          },
+          "cause_ids": [
+            "stuck_object"
+          ]
+        },
+        {
+          "fact_id": "ba_cpu_may_not_detect",
+          "kind": "fact",
+          "text": "The CPU may not detect some ball accelerator problems.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        },
+        {
+          "fact_id": "ba_cpu_may_not_detect_om",
+          "kind": "fact",
+          "text": "Some problems may not be detected by the Pinsetter CPU, for example ball accelerator problems; the status light then does not flash.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "36",
+            "section": "Clearing Error Codes and Correcting Pinsetter Stops",
+            "pdf_page": 36
+          }
+        },
+        {
+          "fact_id": "ba_overload_kyle",
+          "kind": "fact",
+          "text": "The accelerator motor runs continuously whenever either pinsetter operates. The controller monitors an overload via the AS cable. Both pinsetters shut off and the display shows BA or AcelOff.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-26",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Ball Accelerator Motor",
+            "pdf_page": 86,
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "conflict": "OSM 2-26 says 'the pinsetters will shut off' (Kyle: 'both pinsetters') and 'monitored by the Nexgen electronics' (Kyle: 'the controller'). GS-TS Table 6-1 gives BA no standard code; GS-X OM Table 1 (p.46) lists standard code BA with extended code AcelOff. Both kept; the registry keeps standard_code null (docs/VERIFICATION_LOG.md)."
+        },
+        {
+          "fact_id": "ba_overload_osm",
+          "kind": "fact",
+          "text": "The ball accelerator motor is in the rear accelerator drum and runs continuously at full speed when either one or both pinsetters is in operation. An internal overload is monitored by the Nexgen electronics through the AS cable; on an overload the pinsetters shut off and a 'BA' or 'AcelOff' code displays.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-26",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Ball Accelerator Motor",
+            "pdf_page": 86
+          }
+        },
+        {
+          "fact_id": "ba_table_om",
+          "kind": "fact",
+          "text": "GS-X Table 1: standard code BA, extended code AcelOff, Accelerator Motor (overload).",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "46",
+            "section": "Troubleshooting, Error Codes, Table 1. Error Display",
+            "pdf_page": 46
+          },
+          "conflict": "GS-TS Table 6-1 (p.6-5) leaves the standard code cell blank for BA."
+        },
+        {
+          "fact_id": "ba_main_switch_om",
+          "kind": "fact",
+          "text": "The main power switch of the Safety Power Controller, when off, disconnects power to the Nexgen box and disables both pinsetters and the ball accelerator.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "16",
+            "section": "Safety Power Controller",
+            "pdf_page": 16
+          }
+        },
+        {
+          "fact_id": "ba_field_cause",
+          "kind": "fact",
+          "text": "A ball jams in the ball return after entering the machinery, which overheats the accelerator.",
+          "source_tag": "field_experience",
+          "source": {
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "cause_ids": [
+            "stuck_object"
+          ]
+        },
+        {
+          "fact_id": "ba_field_clear",
+          "kind": "clear",
+          "text": "BA clears per pair, so both lanes must be reset together. Check the AS cable is plugged in and there are no jams in the accelerator. Turn both lanes off, wait 5 seconds, then turn both back on.",
+          "source_tag": "field_experience",
+          "source": {
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          },
+          "conflict": "The GS-X OM p.40 ball return clear flow uses lockout, the rear door, a safety controller restart and the PF toggle; it has no 5-second wait. Kyle's field method is kept as field_experience next to it (ba_clear_om)."
+        },
+        {
+          "fact_id": "ba_clear_om",
+          "kind": "clear",
+          "text": "Correcting ball return stops (GS-X): the ball return is common to the lane pair, so lower the sweep on both lanes and turn both STOP/RUN switches to stop; turn off the main power switch on the Power Safety Controller and lock it out; open the ball return rear door; check for pins blocking the ball door opening, pins inside the ball accelerator, the ball door locking assembly, and other obstructions; correct the issue; close the rear door; restart the safety controller (photo sensor restart if the green LED is on, then restart); once the machines have initialized, toggle the stop/run switches to clear the PF codes; check operation.",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "40",
+            "section": "Correcting Ball Return Stops",
+            "pdf_page": 40
+          },
+          "cause_ids": [
+            "stuck_object"
+          ]
+        },
+        {
+          "fact_id": "ba_power_cycle_clears_latch",
+          "kind": "fact",
+          "text": "A power cut of the Nexgen (main power off or a safety-controller trip) clears the BA overload the Nexgen latched; an overload still present is read again when the accelerator is powered.",
+          "source_tag": "inferred",
+          "source": {
+            "source_tag": "inferred",
+            "note": "Inferred from OM p.40: the manual's ball return clear flow cuts the Nexgen power, restarts and clears PF, with no other BA reset step. Not stated in any manual.",
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "fact_id": "ba_flag_model",
+          "kind": "fact",
+          "text": "The overload is simulated as a boolean flag: no timing and no physical sensor.",
+          "source_tag": "gameplay_assumption",
+          "source": "gameplay_assumption"
+        }
+      ],
+      "unspecified": [
+        {
+          "field": "trigger.limit_s",
+          "value": null,
+          "text": "How long the overload must last before BA: unspecified in manual.",
+          "source_fact_ids": []
+        },
+        {
+          "field": "overload_sensor",
+          "value": null,
+          "text": "The physical overload sensor beyond 'an internal overload' of the accelerator motor, monitored through the AS cable (OSM 2-26): unspecified in manual.",
+          "source_fact_ids": []
+        }
+      ],
+      "clear_flow": {
+        "source_tag": "field_experience",
+        "source_fact_ids": [
+          "ba_field_clear"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "text": "Check the AS cable is plugged in and there are no jams in the accelerator.",
+            "modelled": true,
+            "core": "ba_as_cable / ba_stuck_object repair steps (data/repair_procedures/BA.json)."
+          },
+          {
+            "step": 2,
+            "text": "Turn both lanes off.",
+            "modelled": true,
+            "core": "LanePair.set_run_both(false) (STOP/RUN at STOP on each lane)."
+          },
+          {
+            "step": 3,
+            "text": "Wait 5 seconds.",
+            "modelled": true,
+            "core": "LanePair.advance_time(5.0); AcceleratorLink.OFF_CLEAR_MS = 5000, counted only while every lane is off."
+          },
+          {
+            "step": 4,
+            "text": "Turn both lanes back on.",
+            "modelled": true,
+            "core": "LanePair.set_run_both(true): the restart verifies the repair."
+          }
+        ],
+        "procedures": "data/repair_procedures/BA.json"
+      },
+      "clear_flows": {
+        "field": "clear_flow (Kyle, field_experience): both lanes off, wait 5 s, both on.",
+        "manual": {
+          "source_fact_ids": [
+            "ba_clear_om"
+          ],
+          "modelled": true,
+          "core": "main power off clears the latch (inferred, ba_power_cycle_clears_latch); lockout, rear door (safety_controller.rear_door_interlock), restart and the PF toggle as for EJ."
+        }
+      }
+    }
+  },
+  "documents_located_2026_12_11": "Kyle's GS-X facts were located on 2026-12-11 in the Operations & Service Manual 47-902735-000 (bb_osm_47_902735_000) and the GS-X Operation Manual 47-902005-GBR (bb_om_47_902005_gbr), both registered in data/error_codes/error_codes.json other_documents (Kyle approved downloading and using them). docs/VERIFICATION_LOG.md lists each fact, its page and the conflicts."
+}

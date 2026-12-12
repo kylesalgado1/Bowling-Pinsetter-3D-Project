@@ -28,6 +28,7 @@ from backend.diagnostics.registry import DataRegistry
 from backend.providers.base import Provider, ProviderError, ProviderPrompt
 from backend.providers.offline import OfflineFallbackProvider
 from backend.retrieval.chunks import CONTEXT_CHUNK_ID, Chunk
+from backend.retrieval.fact_chunks import fact_chunks
 from backend.retrieval.store import ChunkStore
 from backend.schemas.models import AssistantContext, AssistantQuery, AssistantResponse
 
@@ -98,7 +99,17 @@ class AssistantService:
                 chunks = []
         else:
             logger.warning("No chunk index available; answering from the snapshot only")
-        return tuple(chunks) + (context_chunk(),)
+        # Source-tagged fault facts for the codes in play and the codes the question names. They
+        # come from the data files, so they are there with or without the index.
+        codes = sorted(policy.active_codes | set(self.registry.codes_in_text(question)))
+        seen = {c.chunk_id for c in chunks}
+        include_clear = policy.context.permissions.step_guidance and not policy.case_closed
+        facts = [
+            c
+            for c in fact_chunks(self.registry, codes, policy.allowed_causes, include_clear)
+            if c.chunk_id not in seen
+        ]
+        return tuple(chunks) + tuple(facts) + (context_chunk(),)
 
     def _retrieve_from(
         self, store: ChunkStore, question: str, context: AssistantContext, policy: AssistancePolicy

@@ -104,6 +104,10 @@ func test_expert_challenge_stats_survive_a_save_and_stay_hidden() -> void:
 
 func test_center_operations_incident_schedule_survives_a_save() -> void:
 	var seed_value: int = 4040
+	# The two runs take different numbers of physics frames, so the game clock (LaneController's
+	# physics-driven core time) would differ; this test compares deliveries, so the clock is held.
+	# Clock replay in a save is covered by test_lane_pair_game.
+	lane.clock_running = false
 	# Reference run, never saved: the delivery on which the incident fires.
 	assert_eq(session.start(Config.MODE_CENTER_OPERATIONS, &"beginner", seed_value), "")
 	var fired_at: int = -1

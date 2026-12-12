@@ -78,7 +78,7 @@ CONTEXT_BLOCK = re.compile(r"CONTEXT \(simulator snapshot, JSON\):\n\{.*?\n\}\n"
 HIDDEN_SCENARIOS: dict[str, dict[str, Any]] = {
     "expert": make_context("expert"),
     "expert_isolated_off": make_context(
-        "expert", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "isolated": False}
+        "expert", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "main_power_off": False, "main_power_locked_out": False, "nexgen_power_off": False, "isolated": False}
     ),
     "intermediate_narrowed": make_context("intermediate", suspected_causes=PARTIAL_SUSPECTS),
     "intermediate_confirmed_other": make_context(
@@ -211,7 +211,7 @@ class HiddenInformationTest(unittest.TestCase):
         scenarios = {
             "beginner_all_suspects": make_context("beginner"),
             "beginner_not_isolated": make_context(
-                "beginner", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "isolated": False}),
+                "beginner", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "main_power_off": False, "main_power_locked_out": False, "nexgen_power_off": False, "isolated": False}),
             "intermediate_confirmed": make_context(
                 "intermediate", confirmed_root_cause={"code": "J1", "cause_id": "foreign_object"},
                 permissions=INTERMEDIATE_CONFIRMED_PERMS,

@@ -41,7 +41,7 @@ func test_exact_key_set_and_json_values() -> void:
 			assert_true(parsed is Dictionary)
 			assert_eq(_sorted_keys(parsed), BRIEF_KEYS)
 			assert_eq(JSON.stringify(parsed).length() > 0, true)
-			assert_eq(_sorted_keys(ctx["safety"]), ["isolated", "mechanic_stop_switch_off", "stop_run_at_stop"])
+			assert_eq(_sorted_keys(ctx["safety"]), ["isolated", "main_power_locked_out", "main_power_off", "mechanic_stop_switch_off", "nexgen_power_off", "stop_run_at_stop"])
 			assert_eq(_sorted_keys(ctx["permissions"]), ["auto_camera", "highlight_suspects", "reveal_root_cause", "step_guidance"])
 
 
@@ -55,11 +55,11 @@ func test_values_from_the_simulation() -> void:
 	assert_eq(ctx["trouble_light"], true)
 	assert_eq((ctx["sensor_readings"] as Dictionary)["table.switch_ts1"], "closed")
 	assert_eq((ctx["sensor_readings"] as Dictionary).size(), sim.store.switch_ids().size())
-	assert_eq(ctx["safety"], {"mechanic_stop_switch_off": true, "stop_run_at_stop": false, "isolated": true})
+	assert_eq(ctx["safety"], {"mechanic_stop_switch_off": true, "stop_run_at_stop": false, "main_power_off": false, "main_power_locked_out": false, "nexgen_power_off": false, "isolated": true})
 	assert_eq(ctx["player_location"], "mechanic_area")
 	assert_eq(ctx["camera_target"], "table.swing_shaft")
 	assert_eq(ctx["selected_tool"], null, "an empty tool is null")
-	assert_eq(ctx["available_docs"], ["GS-TS-47-902739-000", "bb_osm_47_902735_000", "bb_parts_47_902712_000"])
+	assert_eq(ctx["available_docs"], ["GS-TS-47-902739-000", "bb_osm_47_902735_000", "bb_parts_47_902712_000", "bb_om_47_902005_gbr"])
 	assert_eq(ctx["verification_status"], "none")
 	assert_eq(ctx["repair_progress"], [
 		{"procedure_id": "j1_foreign_object", "completed": 0, "total": 1},
@@ -93,7 +93,10 @@ func test_expert_hides_suspects() -> void:
 
 func test_actual_fault_only_for_beginner_with_reveal() -> void:
 	var sim: LaneSimulation = _stopped_sim()
-	assert_eq(sim.context_snapshot(&"beginner", true, SCENE)["revealed_fault"], {"code": "J1", "cause_id": "foreign_object"})
+	var revealed: Dictionary = sim.context_snapshot(&"beginner", true, SCENE)["revealed_fault"]
+	assert_eq([revealed["code"], revealed["cause_id"]], ["J1", "foreign_object"])
+	# variant_id (2026-12-11): the actual variant's id, hidden like the rest of actual_fault.
+	assert_eq(revealed["variant_id"], FaultEffects.variant_ids("J1", "foreign_object")[sim.diagnostics.actual_fault.variant_index])
 	for combo: Array in [[&"beginner", false], [&"intermediate", true], [&"expert", true]]:
 		var ctx: Dictionary = sim.context_snapshot(combo[0], combo[1], SCENE)
 		assert_eq(ctx["revealed_fault"], null)
@@ -117,7 +120,7 @@ func test_only_inspected_observations() -> void:
 	var shaft: Dictionary = inspected[2]
 	assert_eq((shaft["observed"] as Dictionary)["obstruction"], "broken_part", "observed by the player, so visible")
 	assert_false((shaft["observed"] as Dictionary).has("electrical_condition"))
-	assert_eq(ctx["confirmed_root_cause"], {"code": "J1", "cause_id": "foreign_object"})
+	assert_eq(ctx["confirmed_root_cause"], {"code": "J1", "cause_id": "foreign_object", "variant_id": null}, "observations confirm a cause, never a variant")
 	assert_false(JSON.stringify(ctx).contains("wiring.switch_ts1\":{"), "uninspected components are absent")
 	assert_eq(ctx["verification_status"], "none", "inspect/measure never start verification")
 

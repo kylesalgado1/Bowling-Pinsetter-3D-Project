@@ -4,7 +4,8 @@
     "Blockout materials (Principled BSDF base colour, metallic, roughness). They make parts readable, not photoreal. All values are gameplay_assumption; refine by hand in Blender.",
     "base_color is linear RGBA, as Blender stores it.",
     "scroll_* materials are for circulating loops (belts, chains, the transport band). Each has a small repeating base-colour texture (pattern, accent_color) exported in the GLB; the loop's UVs run along its travel (U) so Godot scrolls it by moving the material's UV offset. One material per loop, so each can be driven on its own. Which node carries which, the loop length and the U scale are in assets/build_records/<asset>.json under driven_materials and in assets/README.md.",
-    "nexgen_lcd is the Nexgen diagnostic display's screen: its face has UVs 0-1 (U to the right, V up, as read), so Godot can put a texture or a viewport on it. label_light and label_dark are raised lettering."
+    "nexgen_lcd is the Nexgen diagnostic display's screen: its face has UVs 0-1 (U to the right, V up, as read), so Godot can put a texture or a viewport on it. label_light and label_dark are raised lettering.",
+    "led_red, led_yellow and led_green are the three Safety Power Controller LEDs (GS-X Operation Manual 47-902005-GBR p.15 items 4-6: red Power On, yellow Ready for Restart, green Restart Photosensors), one material per LED and each used by that LED's node only, shown unlit; Godot lights one by giving its node an emissive material override. sticker_green is the green circle sticker on elevator.top_bracket (Kyle, field experience). bracket_grey, guard_steel, button_blue and estop_yellow are GS-X additions. Colours are gameplay_assumption except the LED, restart button and e-stop colours the Operation Manual names (p.15, p.17)."
   ],
   "materials": {
     "lane_maple": {
@@ -830,6 +831,86 @@
       ],
       "metallic": 0.0,
       "roughness": 0.5
+    },
+    "bracket_grey": {
+      "base_color": [
+        0.4,
+        0.41,
+        0.43,
+        1.0
+      ],
+      "metallic": 0.6,
+      "roughness": 0.45
+    },
+    "sticker_green": {
+      "base_color": [
+        0.04,
+        0.5,
+        0.1,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6
+    },
+    "guard_steel": {
+      "base_color": [
+        0.3,
+        0.31,
+        0.33,
+        1.0
+      ],
+      "metallic": 0.5,
+      "roughness": 0.5
+    },
+    "button_blue": {
+      "base_color": [
+        0.03,
+        0.12,
+        0.55,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4
+    },
+    "estop_yellow": {
+      "base_color": [
+        0.85,
+        0.68,
+        0.03,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5
+    },
+    "led_red": {
+      "base_color": [
+        0.45,
+        0.02,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.15
+    },
+    "led_yellow": {
+      "base_color": [
+        0.55,
+        0.42,
+        0.02,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.15
+    },
+    "led_green": {
+      "base_color": [
+        0.03,
+        0.4,
+        0.06,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.15
     }
   }
 }

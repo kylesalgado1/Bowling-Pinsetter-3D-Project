@@ -4,10 +4,15 @@ extends Node
 ##
 ## A slot is user://saves/slot_<n>.json:
 ##   {"format": FORMAT, "version": VERSION, "checksum": sha256 of the canonical body,
-##    "body": {"saved_at_unix", "lane_seed", "lane": LaneController.to_save(), "session": ...}}
-## The lane part is LaneController's own save (seed, mode, initial state, event log, scored
-## deliveries, assistance); the session part is GameSession.to_save() (mode, level, scenario,
-## challenge stats, incident schedule) or, without a GameSession, the Config mode and level.
+##    "body": {"saved_at_unix", "lane_seed", "lane": LaneController.to_save(), "session": ..., "ladders": ...}}
+## The lane part is LaneController's own save (seed, mode, initial state, the GS-X lane pair's
+## input log with its clock records, the EC chain phases, scored deliveries, assistance); the
+## session part is GameSession.to_save() (mode, level, scenario, challenge stats, incident
+## schedule) or, without a GameSession, the Config mode and level.
+##
+## Version 2 (2026-12-11): the lane is a LanePair and its log carries the clock (docs/adr/0005,
+## 0006). A version 1 file (one lane, no clock, faults drawn on the older probability windows) is
+## refused with that reason: replaying it on the pair would not rebuild the saved machine.
 ##
 ## Loading refuses, with a reason and without changing anything, a file that is not JSON, has
 ## another format or version, fails its checksum or holds a lane or session the game cannot
@@ -24,7 +29,7 @@ signal loaded(slot: int, error: String)
 
 const GROUP: StringName = &"save_service"
 const FORMAT: String = "bowlingsim2027-save"
-const VERSION: int = 1
+const VERSION: int = 2
 const SLOT_COUNT: int = 10
 const HOTKEY_SLOT: int = 0
 const DEFAULT_DIR: String = "user://saves"
@@ -124,6 +129,8 @@ static func check_document(document: Variant) -> String:
 	if str(doc.get("format", "")) != FORMAT:
 		return "the file is not a BowlingSim2027 save"
 	var version: Variant = doc.get("version")
+	if (version is int or version is float) and int(version) == 1:
+		return "this save was made by an older version of the game (save version 1: one lane, no GS-X lane pair, no clock) and cannot be rebuilt faithfully: start a new game"
 	if not (version is int or version is float) or int(version) != VERSION:
 		return "unknown save version %s (this game reads version %d)" % [str(version), VERSION]
 	var body_value: Variant = doc.get("body")
@@ -142,7 +149,7 @@ static func check_document(document: Variant) -> String:
 	var lane_block: Dictionary = body["lane"]
 	if str((session_value as Dictionary)["mode"]) != str(lane_block["mode"]):
 		return "the session mode and the lane mode differ"
-	return ""
+	return RearLadder.check_save(body.get("ladders", {}))
 
 
 ## sha256 of the body as canonical JSON (sorted keys, the values as JSON parses them back).
@@ -156,9 +163,9 @@ static func check_lane(lane_value: Variant, seed_text: Variant) -> String:
 	if not (lane_value is Dictionary):
 		return "the lane state is missing"
 	var lane: Dictionary = lane_value
-	var version: Variant = lane.get("version")
-	if not (version is int or version is float) or int(version) != LaneController.SAVE_VERSION:
-		return "unknown lane save version %s" % str(version)
+	var shape: String = LaneController.check_save_shape(lane)
+	if not shape.is_empty():
+		return shape
 	if not (seed_text is String) or not (seed_text as String).is_valid_int():
 		return "the lane seed is missing"
 	if not Config.modes().has(StringName(str(lane.get("mode", "")))):
@@ -173,26 +180,6 @@ static func check_lane(lane_value: Variant, seed_text: Variant) -> String:
 		return "unknown assistance level '%s'" % str(lane.get("assistance_level", ""))
 	if not (lane.get("reveal_root_cause") is bool):
 		return "the reveal setting is missing"
-	var log_value: Variant = lane.get("event_log")
-	if not (log_value is Array):
-		return "the event log is missing"
-	var inputs: PackedStringArray = LaneSimulation.input_event_names()
-	for entry: Variant in log_value:
-		if not (entry is Dictionary):
-			return "the event log is corrupted"
-		var e: Dictionary = entry
-		var event: String = str(e.get("event", ""))
-		if not (e.get("payload") is Dictionary):
-			return "the event log is corrupted (an entry has no payload)"
-		var payload: Dictionary = e["payload"]
-		if (event == LaneSimulation.DEVELOPER_FORCE_FAULT and bool(e.get("developer", false))) or (event == LaneSimulation.INCIDENT_EVENT and bool(e.get("incident", false))):
-			if not (payload.get("code") is String) or not (payload.get("cause_id") is String):
-				return "the event log is corrupted (a fault entry)"
-			var variant: Variant = payload.get("variant_index")
-			if not (variant is int or variant is float):
-				return "the event log is corrupted (a fault entry)"
-		elif not inputs.has(event):
-			return "the event log holds an unknown event '%s'" % event
 	var deliveries_value: Variant = lane.get("deliveries")
 	if not (deliveries_value is Array):
 		return "the scored deliveries are missing"
@@ -224,6 +211,7 @@ func _save(slot: int) -> String:
 		"saved_at_unix": Time.get_unix_time_from_system(),
 		"lane_seed": str(int(lane_save.get("seed", 0))),
 		"lane": lane_save,
+		"ladders": RearLadder.save_all(get_tree()),
 		"session": session.to_save() if session != null and session.active else _session_from_config(lane_save),
 	}
 	var document: Dictionary = {"format": FORMAT, "version": VERSION, "checksum": checksum(body), "body": body}
@@ -253,6 +241,10 @@ func _load(slot: int) -> String:
 	if lane == null:
 		return "no lane is running"
 	var body: Dictionary = read["body"]
+	var ladders: Dictionary = body.get("ladders", {})
+	var placement_error: String = RearLadder.check_placements(get_tree(), ladders)
+	if not placement_error.is_empty():
+		return placement_error
 	var lane_save: Dictionary = (body["lane"] as Dictionary).duplicate(true)
 	lane_save["seed"] = str(body["lane_seed"]).to_int()
 	# JSON numbers come back as floats: hand LaneController the scored deliveries as ints again.
@@ -261,6 +253,10 @@ func _load(slot: int) -> String:
 		var d: Dictionary = delivery
 		deliveries.append({"before": int(d["before"]), "after": int(d["after"]), "foul": bool(d["foul"])})
 	lane_save["deliveries"] = deliveries
+	var phases: Array = []
+	for phase: Variant in lane_save["ec_phase_ms"]:
+		phases.append(int(phase))
+	lane_save["ec_phase_ms"] = phases
 	if not lane.load_save(lane_save):
 		return "slot %d: the lane state was refused" % slot
 	var session: GameSession = GameSession.find(get_tree())
@@ -270,6 +266,7 @@ func _load(slot: int) -> String:
 			# check_document already accepted it: a broken invariant.
 			push_error("SaveService: the session was refused after the lane loaded: " + problem)
 			return problem
+	RearLadder.restore_all(get_tree(), ladders)
 	return ""
 
 

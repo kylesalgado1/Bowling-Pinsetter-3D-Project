@@ -9,7 +9,9 @@ extends RigidBody3D
 ## Track 2: the pit-to-holder transfers cannot be done by rigid bodies in this layout and must be
 ## carried on a path in Godot (assets/README.md "Open issues").
 
-enum State { DECK, PIT, PATH, DISTRIBUTOR, HOLDER, GRIPPED }
+## HELD: in the mechanic's hand (HandGrab): not free, not carried by the machine; PinDeck leaves it
+## alone until it is dropped back as a free pin.
+enum State { DECK, PIT, PATH, DISTRIBUTOR, HOLDER, GRIPPED, HELD }
 
 const GLB_PATH: String = "res://assets/models/pin.glb"
 ## pin.weight (USBC, assets/dimensions.json).
@@ -58,8 +60,16 @@ static func create(index: int) -> Pin:
 		body.get_parent().remove_child(body)
 		body.free()
 	pin.add_child(scene)
+	keep_stripes_visible(scene)
 	pin.set_meta(ComponentRegistry.META_PROP, "pin")
 	return pin
+
+
+## The red collar is only 0.4 mm proud of the neck (build_pin.py). Independently
+## simplifying the two meshes cuts the stripes into fragments, even at arm's length.
+static func keep_stripes_visible(scene: Node3D) -> void:
+	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		mesh.lod_bias = 128.0
 
 
 ## True when the pin stands upright and still is a free body.
@@ -89,6 +99,19 @@ func carry(node: Node3D, offset: Transform3D, new_state: State) -> void:
 func follow_carrier() -> void:
 	if carrier_node != null and is_instance_valid(carrier_node):
 		global_transform = carrier_node.global_transform * carrier_offset
+
+
+## Takes the pin into the mechanic's hand: kinematic, no collisions (the hand places it), no spot.
+func hold() -> void:
+	state = State.HELD
+	spot = 0
+	carrier_node = null
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = true
+	collision_layer = 0
+	collision_mask = 0
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
 
 
 ## Places a carried pin at a world transform (path carriers that have no node).

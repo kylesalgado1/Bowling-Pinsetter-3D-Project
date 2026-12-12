@@ -124,7 +124,7 @@ func test_roles_switch_the_bowler_input() -> void:
 	assert_true(lane.bowler.input_enabled)
 	assert_eq(PlayerController.find(get_tree()), player)
 	assert_eq(player.collision_layer, PhysicsLayers.PLAYER)
-	assert_eq(player.collision_mask, PhysicsLayers.WORLD | PhysicsLayers.TABLE)
+	assert_eq(player.collision_mask, PhysicsLayers.WORLD | PhysicsLayers.TABLE | PhysicsLayers.WALK_DETAIL)
 	assert_eq(player.toggle_role(), "")
 	assert_eq(player.role, PlayerController.ROLE_MECHANIC)
 	assert_false(lane.bowler.input_enabled, "the bowler gets no input while the player is the mechanic")

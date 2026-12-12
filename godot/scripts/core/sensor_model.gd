@@ -6,17 +6,38 @@ extends RefCounted
 ## Precedence, highest first:
 ##   (a) forced closed: the switch's own electrical_condition "shorted", or its wiring's
 ##       (registry components of kind "wiring" whose parent_id is the switch).
-##       Documented for TS1 only: "the TS1 switch or its wiring to the Nexgen Controller is
-##       shorted" makes the switch read made (GS-TS-47-902739-000 p.6-12, J1 item 3). Applying it
-##       to every switch is a gameplay_assumption.
+##       Documented for TS1: "the TS1 switch or its wiring to the Nexgen Controller is shorted"
+##       makes the switch read made (GS-TS-47-902739-000 p.6-12, J1 item 3). Documented for the
+##       TS2 wiring: "The wiring to the Nexgen Controller is possibly shorted" is a J2 cause, and J2
+##       means TS2 made (p.6-12, J2 item 4; wiring.switch_ts2 is a wiring child of
+##       tower.switch_ts2 in the registry). Applying it to every other switch, and to a short in the
+##       TS2 switch itself, is a gameplay_assumption.
 ##   (b) forced open: own electrical "open_circuit"/"blown" or connection "disconnected", or the
 ##       wiring's electrical "open_circuit" or connection "disconnected". gameplay_assumption (an
 ##       open circuit fails the continuity check of p.6-7, so the CPU cannot see the switch made).
-##   (c) mechanism rules (MECHANISM_RULES): only the documented J1 rules today.
+##       Documented for the pin count switch wiring too: "The wiring between the Nexgen
+##       Controller and the switch is shorted" is an EL cause, and EL means the switch closed
+##       continuously (p.6-12, EL item 3; wiring.pin_count_switch is a wiring child of
+##       shark.pin_count_switch).
+##   (c) mechanism rules (MECHANISM_RULES): the J1 (TS1), J2 (TS2) and EL (pin count switch) rules.
 ##   (d) the last physically reported actuation (switch_changed from the scenes).
 ##   (e) the default reading (ComponentStore.default_reading).
 ## Rules are data-shaped Dictionaries using the common.schema.json predicate shape so they can
 ## move to data/ later.
+##
+## Driven parts (DRIVE_RULES, docs/adr/0005): SensorModel also derives the operational_status of
+## the parts the Pinsetter CPU drives, from the CPU's outputs and the root conditions:
+##   distributor.motor          running (energized, healthy) / failed (energized, defective) /
+##                              stopped (not energized)
+##   elevator.assembly          running (the shovels turn) / failed (energized but jammed or not
+##                              driven) / stopped
+##   ball_accelerator.motor     running / failed (the AS overload latch, as the controller reads it)
+##                              / stopped
+## The CPU outputs come from LaneSimulation (set_cpu_inputs): the distributor motor is energized
+## while the machine is in the running state, and the accelerator motor while either pinsetter of
+## the pair runs (AcceleratorLink). Both are gameplay_assumption beyond Kyle's facts: the operating
+## cycle is TODO(UNVERIFIED). operational_status is not a root condition: causes and repairs never
+## write it, and fault_status ignores it.
 
 const OPEN: String = "open"
 const CLOSED: String = "closed"
@@ -42,6 +63,134 @@ const MECHANISM_RULES: Array[Dictionary] = [
 		"when": {"component_id": "table.ts1_mechanism", "field": "mechanical_condition", "op": "eq", "value": "out_of_adjustment"},
 		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
 	},
+	{
+		"rule_id": "ts2_table_obstructed",
+		"switch_id": "tower.switch_ts2",
+		"reading": "closed",
+		# p.6-12 J2: TS2 "is made when the table is prevented from raising to its home position";
+		# item 1: a pin, broken part or tool wedged between the table and distributor. The fault
+		# engine puts the object on table.assembly (see FaultEffects); any obstruction other than
+		# "none" stands for "something wedged".
+		"when": {"component_id": "table.assembly", "field": "obstruction", "op": "neq", "value": "none"},
+		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
+	},
+	{
+		"rule_id": "ts2_table_height_out_of_adjustment",
+		"switch_id": "tower.switch_ts2",
+		"reading": "closed",
+		# p.6-12 J2 item 2: the table height adjustment is wrong, allowing the table to be pulled up
+		# against the distributor, so TS2 is made.
+		"when": {"component_id": "table.height_adjustment", "field": "mechanical_condition", "op": "eq", "value": "out_of_adjustment"},
+		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
+	},
+	{
+		"rule_id": "ts2_table_angle_out_of_adjustment",
+		"switch_id": "tower.switch_ts2",
+		"reading": "closed",
+		# gameplay_assumption, inferred from p.6-12 J2 item 2, which tells the mechanic to "Check the
+		# Angle "1" & "2" adjustment of the table" for this cause but does not say that a wrong angle
+		# adjustment on its own makes TS2.
+		"when": {"any": [
+			{"component_id": "table.angle_adjustment.01", "field": "mechanical_condition", "op": "eq", "value": "out_of_adjustment"},
+			{"component_id": "table.angle_adjustment.02", "field": "mechanical_condition", "op": "eq", "value": "out_of_adjustment"},
+		]},
+		"source": "gameplay_assumption",
+	},
+	{
+		"rule_id": "ts2_spring_out_of_adjustment",
+		"switch_id": "tower.switch_ts2",
+		"reading": "closed",
+		# p.6-12 J2 item 3: the TS2 spring tension not adjusted properly is a cause of J2 (TS2 made).
+		# The page does not describe how the tension trips the switch; only that it does.
+		"when": {"component_id": "tower.ts2_spring", "field": "mechanical_condition", "op": "eq", "value": "out_of_adjustment"},
+		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
+	},
+	{
+		"rule_id": "pin_count_shark_jam_holds_linkage",
+		"switch_id": "shark.pin_count_switch",
+		"reading": "closed",
+		# p.6-12 EL item 1: a pin jam at the Shark assembly pin guides is a cause of EL (pin count
+		# switch closed continuously). Kyle (field_experience): the jammed pins hold the white stick
+		# (shark solenoid linkage) up, which keeps the shark switch closed; that this shark switch is
+		# the pin count switch SS and that the linkage actuates it is inferred (Kyle). Any obstruction
+		# other than "none" stands for "pins jammed".
+		"when": {"component_id": "shark.pin_guide", "field": "obstruction", "op": "neq", "value": "none"},
+		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
+	},
+	{
+		"rule_id": "pin_count_solenoid_linkage_held_up",
+		"switch_id": "shark.pin_count_switch",
+		"reading": "closed",
+		# Kyle (field_experience, 2026-12-11): jammed pins hold the white stick (the shark solenoid
+		# linkage, shark.solenoid_linkage) up, which keeps the switch closed. No manual page says the
+		# linkage holds the pin count switch; any obstruction other than "none" stands for the pins.
+		"when": {"component_id": "shark.solenoid_linkage", "field": "obstruction", "op": "neq", "value": "none"},
+		"source": "field_experience",
+	},
+	{
+		"rule_id": "pin_count_switch_stuck_closed",
+		"switch_id": "shark.pin_count_switch",
+		"reading": "closed",
+		# p.6-12 EL item 2: "Switch is stuck in the closed position" ("binding" in the domain).
+		"when": {"component_id": "shark.pin_count_switch", "field": "mechanical_condition", "op": "eq", "value": "binding"},
+		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
+	},
+	{
+		"rule_id": "pin_count_cpu_pcb_defective",
+		"switch_id": "shark.pin_count_switch",
+		"reading": "closed",
+		# gameplay_assumption (inferred from p.6-12 EL item 4, "The Nexgen Controller CPU PCB is
+		# defective", a cause of EL): a short on the CPU board holds the pin count input made, so
+		# the CPU reads the switch closed. The page does not say how the defect shows.
+		"when": {"component_id": "nexgen.cpu_pcb", "field": "electrical_condition", "op": "eq", "value": "shorted"},
+		"source": "gameplay_assumption",
+	},
+]
+
+const STATUS_RUNNING: String = "running"
+const STATUS_FAILED: String = "failed"
+const STATUS_STOPPED: String = "stopped"
+## Driven parts: component -> {"input": which CPU output energizes it, "healthy": predicate that
+## must hold for it to run when energized, "source"}. Evaluated in this order (the elevator reads
+## the distributor motor's derived status).
+const DRIVE_RULES: Array[Dictionary] = [
+	{
+		"component_id": "distributor.motor",
+		"input": "distributor",
+		# p.6-12 EJ item 4: a defective distributor motor. Which root values mean "defective" is a
+		# gameplay_assumption (FaultEffects: open winding or broken).
+		"healthy": {"all": [
+			{"component_id": "distributor.motor", "field": "electrical_condition", "op": "eq", "value": "ok"},
+			{"component_id": "distributor.motor", "field": "mechanical_condition", "op": "eq", "value": "ok"},
+		]},
+		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
+	},
+	{
+		"component_id": "elevator.assembly",
+		"input": "distributor",
+		# p.6-12 EJ items 1-5: a flipped and wedged shovel, a pin caught in the elevator, a bind in
+		# the transport drive (the rear distributor shaft turns the elevator), a defective
+		# distributor motor, or a loose motor-to-distributor belt each keep the shovels from
+		# turning. The motor -> belt -> transport drive -> elevator chain is from items 3-5.
+		"healthy": {"all": [
+			{"component_id": "distributor.motor", "field": "operational_status", "op": "eq", "value": "running"},
+			{"component_id": "distributor.motor_belt", "field": "mechanical_condition", "op": "eq", "value": "ok"},
+			{"component_id": "distributor.transport_drive", "field": "mechanical_condition", "op": "eq", "value": "ok"},
+			{"component_id": "elevator.assembly", "field": "obstruction", "op": "eq", "value": "none"},
+			{"component_id": "elevator.shovel", "field": "obstruction", "op": "eq", "value": "none"},
+			{"component_id": "elevator.shovel", "field": "mechanical_condition", "op": "eq", "value": "ok"},
+			# Kyle (field_experience): a pin stuck against the top bracket stops the elevator.
+			{"component_id": "elevator.top_bracket", "field": "obstruction", "op": "eq", "value": "none"},
+		]},
+		"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
+	},
+	{
+		"component_id": "ball_accelerator.motor",
+		"input": "accelerator",
+		# The overload latch (AcceleratorLink) is the controller's view; "failed" while latched.
+		"healthy": {},
+		"source": "gameplay_assumption",
+	},
 ]
 
 var _store: ComponentStore
@@ -50,6 +199,10 @@ var _store: ComponentStore
 var _rules: Dictionary = {}
 ## switch id -> "open"/"closed": last actuation reported by switch_changed.
 var _reported: Dictionary = {}
+## CPU outputs (set_cpu_inputs). Default: a running machine, as ComponentStore's default readings.
+var distributor_energized: bool = true
+var accelerator_energized: bool = true
+var accelerator_latched: bool = false
 
 
 func _init(store: ComponentStore) -> void:
@@ -101,10 +254,34 @@ func reading_for(id: StringName) -> String:
 	return _store.default_reading(id)
 
 
-## Writes every switch/sensor reading through ComponentStore.set_sensor_reading.
+## The CPU outputs the driven parts follow: the distributor motor energized (the machine runs),
+## the accelerator motor energized (either pinsetter of the pair runs) and the BA overload latch.
+func set_cpu_inputs(distributor_on: bool, accelerator_on: bool, overload_latched: bool) -> void:
+	distributor_energized = distributor_on
+	accelerator_energized = accelerator_on
+	accelerator_latched = overload_latched
+
+
+## Writes every switch/sensor reading through ComponentStore.set_sensor_reading, then the driven
+## parts' operational_status.
 func recompute() -> void:
 	for id: String in _store.switch_ids():
 		_store.set_sensor_reading(id, reading_for(id))
+	for rule: Dictionary in DRIVE_RULES:
+		_store.set_field(StringName(str(rule["component_id"])), ComponentStore.FIELD_OPERATIONAL_STATUS, drive_status(rule))
+
+
+## The operational_status a driven part should have now.
+func drive_status(rule: Dictionary) -> String:
+	var energized: bool = distributor_energized if str(rule["input"]) == "distributor" else accelerator_energized
+	if str(rule["input"]) == "accelerator" and accelerator_latched:
+		return STATUS_FAILED
+	if not energized:
+		return STATUS_STOPPED
+	var healthy: Dictionary = rule["healthy"]
+	if healthy.is_empty() or Predicate.evaluate(healthy, _store, null):
+		return STATUS_RUNNING
+	return STATUS_FAILED
 
 
 ## Last reported actuations, sorted (for snapshots and replay comparison).
@@ -138,7 +315,8 @@ func _build_rules(id: String) -> Array:
 			"switch_id": id,
 			"reading": CLOSED,
 			"when": {"any": closed_any},
-			# p.6-12 J1 item 3 for TS1; gameplay_assumption for the other switches.
+			# p.6-12 J1 item 3 for TS1 (switch or wiring) and J2 item 4 for the TS2 wiring;
+			# gameplay_assumption for the other switches (see the header).
 			"source": "gameplay_assumption",
 		},
 		{

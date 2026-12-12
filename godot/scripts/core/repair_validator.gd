@@ -28,7 +28,8 @@ const OBSERVE_INTERACTIONS: PackedStringArray = ["inspect", "measure"]
 ## gameplay_assumption: the Nexgen Controller panel, the rear controls, the power supply and the
 ## lane are reachable without stopping the pinsetter; everything else is inside the machine and
 ## needs it stopped first (p.6-3 step 1).
-const UNISOLATED_SUBSYSTEMS: PackedStringArray = ["nexgen", "controls", "power", "lane"]
+## The GS-X Safety Power Controller box (safety_controller) is outside the machine too.
+const UNISOLATED_SUBSYSTEMS: PackedStringArray = ["nexgen", "controls", "power", "lane", "safety_controller"]
 ## Generic physical effects of an interaction (gameplay_assumption): field -> value.
 const EFFECTS: Dictionary = {
 	"clear_obstruction": {"obstruction": "none"},
@@ -188,7 +189,9 @@ func _repair(result: InteractionResult, tool: StringName, code: String, store: C
 	for candidate: Dictionary in candidates:
 		var refusal: Dictionary = _check_step(candidate["procedure"], candidate["step"], tool, store, safety)
 		if refusal.is_empty():
-			return _perform(result, candidate["procedure"], candidate["step"], store, safety, sensors)
+			_perform(result, candidate["procedure"], candidate["step"], store, safety, sensors)
+			_mark_shared_steps(candidates, candidate, tool, store, safety)
+			return result
 		if first_refusal.is_empty():
 			first_refusal = refusal
 	return _block(result, StringName(str(first_refusal["id"])), str(first_refusal["reason"]))
@@ -198,6 +201,8 @@ func _repair(result: InteractionResult, tool: StringName, code: String, store: C
 func _check_step(procedure: Dictionary, step: Dictionary, tool: StringName, store: ComponentStore, safety: SafetyState) -> Dictionary:
 	var procedure_id: String = str(procedure["procedure_id"])
 	if not Predicate.evaluate_all(procedure.get("safety_prerequisites", []), store, safety):
+		if JSON.stringify(procedure.get("safety_prerequisites", [])).contains(String(SafetyState.FLAG_MAIN_POWER_LOCKED_OUT)):
+			return {"id": "safety_prerequisite", "reason": "the safety prerequisites of %s do not hold: turn STOP/RUN to STOP, turn off the main power switch on the Power Safety Controller and lock it off (bb_om_47_902005_gbr p.38, step 1)" % procedure_id}
 		return {"id": "safety_prerequisite", "reason": "the safety prerequisites of %s do not hold (%s p.6-3, step 1)" % [procedure_id, DOC_ID]}
 	var step_tool: Variant = step.get("tool")
 	if step_tool is String and StringName(step_tool) != tool:
@@ -246,6 +251,22 @@ func _perform(result: InteractionResult, procedure: Dictionary, step: Dictionary
 	return result
 
 
+## One physical action can be a step of several procedures of the code (e.g. removing the rear
+## elevator guard, GS-X OM p.38 step 2, in ej_shovel_wedged and ej_pin_caught): after the action,
+## every other candidate step whose checks pass and whose validation holds is validated too
+## (gameplay_assumption: the guard is off for every procedure, not only the first listed).
+func _mark_shared_steps(candidates: Array, performed: Dictionary, tool: StringName, store: ComponentStore, safety: SafetyState) -> void:
+	for candidate: Dictionary in candidates:
+		if is_same(candidate, performed):
+			continue
+		var procedure: Dictionary = candidate["procedure"]
+		var step: Dictionary = candidate["step"]
+		if not _check_step(procedure, step, tool, store, safety).is_empty():
+			continue
+		if Predicate.evaluate(step.get("validation", {}), store, safety):
+			_mark_validated(StringName(str(procedure["procedure_id"])), StringName(str(step["step_id"])))
+
+
 func _mark_validated(procedure_id: StringName, step_id: StringName) -> void:
 	if is_step_validated(procedure_id, step_id):
 		return
@@ -259,7 +280,7 @@ func _mark_validated(procedure_id: StringName, step_id: StringName) -> void:
 func _isolation_reason(safety: SafetyState) -> String:
 	if safety.diagnostic_mode:
 		return "the pinsetter is cycling in Machine Cycling diagnostics: leave diagnostics and stop the pinsetter first (%s p.6-3, step 1)" % DOC_ID
-	return "stop the pinsetter first: turn off the rear mechanic's stop switch or set STOP/RUN to STOP (%s p.6-3, step 1)" % DOC_ID
+	return "stop the pinsetter first: turn off the rear mechanic's stop switch or set STOP/RUN to STOP (%s p.6-3, step 1), or cut the Nexgen power (bb_om_47_902005_gbr p.36, step 1)" % DOC_ID
 
 
 func _block(result: InteractionResult, reason_id: StringName, reason: String) -> InteractionResult:

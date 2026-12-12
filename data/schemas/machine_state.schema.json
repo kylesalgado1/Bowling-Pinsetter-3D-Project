@@ -11,7 +11,8 @@
     "switches": { "type": "array", "items": { "$ref": "#/$defs/switch" } },
     "interlocks": { "type": "array", "items": { "$ref": "#/$defs/interlock" } },
     "states": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/state" } },
-    "transitions": { "type": "array", "items": { "$ref": "#/$defs/transition" } }
+    "transitions": { "type": "array", "items": { "$ref": "#/$defs/transition" } },
+    "safety_controller": { "$ref": "#/$defs/safety_controller" }
   },
   "required": ["schema_version", "source_documents", "switches", "interlocks", "states", "transitions"],
   "additionalProperties": false,
@@ -47,6 +48,11 @@
         "kind": { "enum": ["operating", "stopped", "clearing", "invalid", "diagnostic"] },
         "description": { "type": "string", "minLength": 1 },
         "error_code": { "$ref": "common.schema.json#/$defs/error_code" },
+        "display_code": {
+          "description": "What the Nexgen display shows in this state when it is not an error_codes.json code: \"PF\" (PwrFail, GS-X Operation Manual Table 1), or \"\" when the display has no power. Added 2026-12-11 with Kyle's approval.",
+          "type": "string",
+          "pattern": "^(|PF)$"
+        },
         "switch_signature": {
           "description": "Switch positions that identify the state, keyed by switch_id.",
           "type": "object",
@@ -56,6 +62,59 @@
         "source": { "$ref": "common.schema.json#/$defs/provenance_or_unverified" }
       },
       "required": ["state_id", "display_name", "kind", "description", "source"],
+      "additionalProperties": false
+    },
+    "safety_controller": {
+      "description": "The GS-X Safety Power Controller of a lane pair (Advanced (CE) guarding): its inputs, LEDs and restart sequences. Added 2026-12-11 with Kyle's approval.",
+      "type": "object",
+      "properties": {
+        "component_id": { "$ref": "common.schema.json#/$defs/component_id" },
+        "scope": { "const": "lane_pair" },
+        "description": { "type": "string", "minLength": 1 },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "component_id": { "$ref": "common.schema.json#/$defs/component_id" },
+              "trips_power_when": { "type": "string", "minLength": 1 },
+              "event": { "$ref": "common.schema.json#/$defs/snake_id" },
+              "source": { "$ref": "common.schema.json#/$defs/provenance_or_unverified" }
+            },
+            "required": ["component_id", "trips_power_when", "event", "source"],
+            "additionalProperties": false
+          }
+        },
+        "leds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "component_id": { "$ref": "common.schema.json#/$defs/component_id" },
+              "on_when": { "type": "string", "minLength": 1 },
+              "source": { "$ref": "common.schema.json#/$defs/provenance_or_unverified" }
+            },
+            "required": ["component_id", "on_when", "source"],
+            "additionalProperties": false
+          }
+        },
+        "restart_sequences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sequence_id": { "$ref": "common.schema.json#/$defs/snake_id" },
+              "when": { "type": "string", "minLength": 1 },
+              "steps": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+              "events": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/snake_id" } },
+              "source": { "$ref": "common.schema.json#/$defs/provenance_or_unverified" }
+            },
+            "required": ["sequence_id", "when", "steps", "events", "source"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["component_id", "scope", "description", "inputs", "leds", "restart_sequences"],
       "additionalProperties": false
     },
     "transition": {

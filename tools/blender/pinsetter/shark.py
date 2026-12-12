@@ -1,4 +1,4 @@
-"""The shark switch assembly (4 registry components).
+"""The shark switch assembly (5 registry components).
 
 Pins tipped off the elevator shovels land on the shark's pin turn wedges, which turn them so they go
 onto the round belts bottom first (OSM p.1-13). The pin count switch on top of the elevator counts
@@ -12,7 +12,8 @@ Hierarchy (carriage pattern, common.py). The registry makes ``shark.assembly`` m
 pins on the right pin side", GS-TS p.6-16) and its children static. ``shark.assembly`` is the static
 shark body (side rails, turn wedges, round-belt pulleys and belts); its ``shark.assembly__pivot``
 empty is the fin hinge, and ``shark.pin_guide`` (the shark fin guide: Figure 5-22 labels the fin
-"PIN GUIDE") rides it. The solenoid and the pin count switch are direct children of the assembly.
+"PIN GUIDE") rides it. The solenoid, its linkage (``shark.solenoid_linkage``, Kyle's white stick: see
+``_solenoid_linkage``) and the pin count switch are direct children of the assembly.
 
 Positions are figure estimates from OSM Figures 1-9, 5-20 and the Safety Working Areas views
 (scaled by Track 2), shifted with the layout's raised distributor: z is measured from
@@ -23,6 +24,7 @@ figure estimate (see ``_turn_wedge``); their length is what the Layout leaves be
 from __future__ import annotations
 
 import math
+from typing import Any
 
 from bslib.build import Geo
 from pinsetter.common import MOTIONS, OSM, SCROLL_PITCH, Ctx, Vec, doc, pivot, ref, solenoid_geo, switch_geo
@@ -138,6 +140,71 @@ def _turn_wedge(g: Geo, sx: float, y_front: float, y_rear: float, rod_y: float, 
     _loft(g, [section(y_notch - 0.002, z_bottom, x_n, z_notch, wall=abs(front[1][0]) - x_n),
               section(y_mid, z_bottom, x_n + (x_c - x_n) * t, z_notch + (z_corner - z_notch) * t),
               section(y_rear, z_corner - tip_h, x_c, z_corner, x_bot_in=x_c - tip_in, wall=WEDGE_WALL)])
+
+
+# -- shark.solenoid_linkage: the white stick (Kyle, field experience) ------------------------------------------
+# Registry (2026-12-11, Kyle approved): the "solenoid linkage" of OSM p.7-5 ("Check the smart shark solenoid and solenoid
+# linkage"), parts 28J item 4 "Solenoid Link" (GS-96 Smart Shark, drawn on 29J between the solenoid plunger and the see-saw
+# on the fin guide's shaft). The GS-X Smart Shark (parts 30J, drawn on 31J) lists no link; its exploded view draws the solenoid plunger (item 13)
+# in line with a Slide (item 7) beside the fin switch (figure reading). This build keeps the solenoid lying along X and
+# puts the link where the old link bar of shark.solenoid was: from the coil's -X end toward the fin hinge.
+# Whether Kyle's white stick is this link or the pin count switch's actuator (OSM p.5-18 Figure 5-19 item 3, a rod inside
+# shark.pin_count_switch's mesh) is an open question (docs/VERIFICATION_LOG.md, conflict 5). Every value below is a
+# gameplay_assumption; one block so the part can be moved when Kyle answers.
+LINK_X0 = -0.085          # free (fin) end of the stick, from the solenoid centre along X
+LINK_X1 = -0.031          # plunger end, 1 mm off the coil's -X face (the coil spans +-0.03)
+LINK_W = 0.008            # square section of the stick
+LINK_EYE_R = 0.006        # end eyes (pins through them, vertical)
+LINK_STROKE = 0.012       # = the solenoid's plunger stroke (shark.solenoid pivot record)
+LINK_PICK_PAD = 0.012     # collision box half depth in y, so a ray from the rear finds the thin stick
+
+
+def _solenoid_linkage(ctx: Ctx, asm: Any, sc: Vec) -> None:
+    b = ctx.b
+    x0, x1 = sc[0] + LINK_X0, sc[0] + LINK_X1
+    eye1 = (x1 - LINK_EYE_R, sc[1], sc[2])          # the plunger end: the link's origin (a point on its travel)
+    eye0 = (x0 + LINK_EYE_R, sc[1], sc[2])
+    g = Geo().box_between((x0 + LINK_EYE_R, sc[1] - LINK_W / 2, sc[2] - LINK_W / 2),
+                          (x1 - LINK_EYE_R, sc[1] + LINK_W / 2, sc[2] + LINK_W / 2))
+    for e in (eye0, eye1):
+        g.cylinder(LINK_EYE_R, LINK_W + 0.002, "Z", e, segments=16)
+    col = Geo().box_between((x0, sc[1] - LINK_PICK_PAD, sc[2] - 0.008), (x1, sc[1] + LINK_PICK_PAD, sc[2] + 0.008))
+    lk = b.part("shark.solenoid_linkage", g, eye1, asm, "plastic_white", collision="convex", collision_geo=col,
+                source=doc(OSM, "7-5", "Section 7 Preventative Maintenance, Sub-Assembly Preventive Maintenance Inspection, "
+                                       "Elevator Assembly ('the smart shark solenoid and solenoid linkage')"),
+                note="The shark solenoid linkage (OSM p.7-5; parts 28J item 4 'Solenoid Link', GS-96 Smart Shark, drawn on 29J "
+                     "from the solenoid plunger to the see-saw on the fin guide's shaft). The GS-X Smart Shark page (parts 30J, "
+                     "drawn on 31J) lists no link; 31J draws the plunger (item 13) in line with a Slide (item 7) (figure reading), so "
+                     "the link here lies along X from the plunger end of shark.solenoid toward the fin hinge, where the old link bar "
+                     "(shark.solenoid__mesh_01, now removed) was. White plastic and 'pins jam and hold it up' are Kyle's field "
+                     "experience (2026-12-11; EL variant pins_hold_solenoid_linkage); whether his white stick is this link or "
+                     "the pin count switch's actuator rod (OSM p.5-18 Figure 5-19 item 3, static inside shark.pin_count_switch) "
+                     "is open (docs/VERIFICATION_LOG.md conflict 5). The see-saw / slide it drives has no registry ID and is "
+                     "not modelled. Size, section and place are gameplay_assumption. Collision: a box padded to "
+                     f"{2 * LINK_PICK_PAD * 1000:.0f} mm deep so a pointing ray finds the {LINK_W * 1000:.0f} mm stick.")
+    b.pivot(lk, pivot("linear", "-X", 0.0, LINK_STROKE, "m",
+                      "de-energised: the return spring holds the guide in its original position, deflecting pins to the left "
+                      "distributor lanes (OSM p.2-24)",
+                      doc(OSM, "2-24", "Section 2 Shark Solenoid ('Energizing the solenoid will cause the pin guide to flip "
+                                       "left'; a return spring pulls it back)"),
+                      note="Moves with the shark solenoid's plunger: -X by up to the plunger stroke while the solenoid is "
+                           "energised (the fin guide flipped left), back to 0 when the return spring pulls the guide back. "
+                           "Travel and direction are gameplay_assumption (the solenoid's own record). No action: play it "
+                           "from shark.assembly__flip_left (keyed_from).",
+                      driven_by="shark.solenoid",
+                      keyed_from={"action": "shark.assembly__flip_left", "rule": "travel_m = stroke_m * fin_angle_deg / flip_deg",
+                                  "stroke_m": LINK_STROKE, "flip_deg": FIN_FLIP_DEG},
+                      held_by_pins={"variant_id": "pins_hold_solenoid_linkage", "code": "EL",
+                                    "hold_travel_m": 0.0,
+                                    "source_tag": "field_experience",
+                                    "note": "Kyle (2026-12-11): pins jam and hold the white stick up, which keeps the switch "
+                                            "closed. Here 'held' only means the travel is clamped at 0 while the solenoid is "
+                                            "energised. At this place (under the hinge support bar and the belts' lower runs) no "
+                                            "pin can reach the link, and 'up' has no meaning on a part that travels along X, so "
+                                            "pin contact cannot be shown on it: open with docs/VERIFICATION_LOG.md conflict 5 "
+                                            "(gameplay_assumption)."},
+                      open_question="docs/VERIFICATION_LOG.md conflict 5: the white stick may be the pin count switch actuator "
+                                    "(OSM p.5-18 Figure 5-19 item 3) instead"))
 
 
 def build(ctx: Ctx) -> None:
@@ -291,13 +358,13 @@ def build(ctx: Ctx) -> None:
     so = b.part("shark.solenoid", solenoid_geo(sc, "X", 0.022, 0.06), sc, asm, "solenoid_coil", collision="convex",
                 source=R("shark.solenoid"),
                 note="Shark solenoid below the green belts under the fin guide (OSM p.2-24, Figure 2-21 item 3). Its "
-                     "plunger and link pull the fin guide left. Placement is a figure estimate.")
+                     "plunger and link (shark.solenoid_linkage) pull the fin guide left. Placement is a figure estimate; "
+                     "the solenoid lies along X, in line with the GS-X Smart Shark exploded view (parts 31J items 6, 13, 7: figure "
+                     "reading).")
     b.pivot(so, pivot("linear", "-X", 0.0, 0.012, "m", "de-energised (return spring holds the guide)",
                       doc(OSM, "2-24", "Section 2 Shark Solenoid"),
                       note="Energising flips the pin guide left (OSM p.2-24); plunger stroke is a gameplay_assumption."))
-    # The solenoid link (it moves with the plunger) runs toward the fin hinge.
-    link = Geo().box_between((sc[0] - 0.085, sc[1] - 0.005, sc[2] - 0.005), (sc[0] - 0.035, sc[1] + 0.005, sc[2] + 0.005))
-    b.extra_mesh(so, 1, link, "machined_steel")
+    _solenoid_linkage(ctx, asm, sc)
 
     # -- pin count switch: on the top of the elevator, centred over the shark entry ---------------
     # It hangs from a bracket on the elevator front (elevator.py) under the drive frame's rear cross

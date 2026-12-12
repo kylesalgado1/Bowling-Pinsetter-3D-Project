@@ -13,7 +13,7 @@ import logging
 import re
 import threading
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from backend.assistant.service import AssistantService
 from backend.config import Settings
@@ -27,6 +27,8 @@ from backend.schemas.models import (
     PAGE_LABEL_PATTERN,
     AssistantQuery,
     AssistantResponse,
+    FaultFactOut,
+    FaultFactsResponse,
     HealthResponse,
     IndexHealth,
 )
@@ -135,6 +137,38 @@ def create_app(
     @app.post("/assistant/query", response_model=AssistantResponse, response_model_exclude_none=True)
     def assistant_query(query: AssistantQuery) -> AssistantResponse:
         return runtime.service.answer(query)
+
+    @app.get("/fault_facts/{code}", response_model=FaultFactsResponse, response_model_exclude_none=True)
+    def fault_facts(code: str) -> FaultFactsResponse:
+        """Source-tagged facts for an error code (general knowledge only: no game state, no hidden
+        fault). 404 for a code the registry does not have; empty lists for a code with no facts."""
+        registry = runtime.registry
+        info = registry.error_codes.get(code)
+        if info is None:
+            raise HTTPException(status_code=404, detail=f"unknown error code {code!r}")
+        entry = registry.fault_facts.for_code(code)
+        groups: dict[str, list[FaultFactOut]] = {
+            "manual": [],
+            "field_experience": [],
+            "inferred": [],
+            "generic": [],
+            "gameplay_assumption": [],
+        }
+        unspecified: list[str] = []
+        if entry is not None:
+            for fact in entry.facts:
+                groups[fact.source_tag].append(FaultFactOut.model_validate(fact.as_dict()))
+            unspecified = [u.text for u in entry.unspecified]
+        return FaultFactsResponse(
+            code=code,
+            title=entry.title if entry is not None and entry.title else info.title,
+            manual=groups["manual"],
+            field_experience=groups["field_experience"],
+            inferred=groups["inferred"],
+            generic=groups["generic"],
+            gameplay_assumption=groups["gameplay_assumption"],
+            unspecified_in_manual=unspecified,
+        )
 
     return app
 

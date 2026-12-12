@@ -68,7 +68,7 @@ func test_bad_starts_are_refused_and_change_nothing() -> void:
 	assert_string_contains(session.start(Config.MODE_FREE_BOWLING, &"wizard", 2), "unknown assistance level")
 	assert_string_contains(session.start(Config.MODE_FREE_BOWLING, &"beginner", 2, "J1"), "has no scenario")
 	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2), "pick a code")
-	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2, "J2"), "not supported")
+	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2, "P0"), "not supported")
 	assert_string_contains(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 2, "01"), "not supported")
 	assert_same(lane.sim, sim_before, "the lane was not restarted")
 	assert_eq(Config.game_mode, Config.MODE_FREE_BOWLING)
@@ -78,7 +78,7 @@ func test_bad_starts_are_refused_and_change_nothing() -> void:
 
 func test_mechanic_training_raises_the_picked_supported_code() -> void:
 	assert_eq(GameSession.training_codes(), FaultEffects.supported_codes())
-	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "J2"), "not supported")
+	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "P0"), "not supported")
 	assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "J1"), "")
 	assert_eq(started, [[Config.MODE_MECHANIC_TRAINING, &"intermediate", "J1"]])
 	assert_eq(session.visible_state()["scenario"], "J1", "training shows its scenario")
@@ -245,16 +245,53 @@ func test_center_operations_injects_a_scheduled_customer_incident() -> void:
 	EventBus.pins_settled.emit(1023)
 	await wait_physics_frames(1)
 	assert_eq(session.incidents.injected_count, 1, "the incident was applied")
-	assert_eq(lane.displayed_code(), "J1")
-	assert_eq(lane.machine_state(), &"stopped_fault")
+	# J1 and BA show at once; EL (switch closed 5 s) and EJ (no EC pulse for 6 s) need the
+	# core's clock, which the game drives (LaneController.advance_clock).
+	if lane.displayed_code().is_empty():
+		lane.advance_clock(7.0)
+	var catalog: Array[Dictionary] = SessionIncidentSchedule.available()
+	var codes: PackedStringArray = PackedStringArray()
+	for entry: Dictionary in catalog:
+		codes.append(str(entry["code"]))
+	assert_true(codes.has(lane.displayed_code()), "a catalog incident's code shows: '%s'" % lane.displayed_code())
+	assert_true(String(lane.machine_state()).begins_with("stopped"), "the machine stopped: %s" % lane.machine_state())
 	var incident_entries: int = 0
-	for entry: Variant in lane.sim.event_log:
-		if bool((entry as Dictionary).get("incident", false)):
+	for entry: Variant in lane.pair.input_log:
+		var record: Dictionary = (entry as Dictionary).get("entry", {})
+		if bool(record.get("incident", false)):
 			incident_entries += 1
 	assert_eq(incident_entries, 1, "logged by the core, so a replay reproduces it")
-	var replayed: LaneSimulation = LaneSimulation.replay(lane.data, lane.sim.rng_seed, lane.sim.mode, lane.sim.initial_state, lane.sim.event_log)
-	assert_eq(JSON.stringify(replayed.snapshot()), JSON.stringify(lane.sim.snapshot()))
+	# The pair (both lanes and the clock) is what a save replays.
+	var replayed: LanePair = LanePair.replay(lane.data, lane.sim.rng_seed, lane.sim.mode, lane.sim.initial_state, lane.pair.input_log)
+	for i: int in 2:
+		assert_eq(JSON.stringify(replayed.lanes[i].snapshot()), JSON.stringify(lane.pair.lanes[i].snapshot()), "lane %d replays" % i)
 	assert_eq(session.visible_state()["incidents"], {"incidents": 1}, "a count, never the cause")
-	var catalog: Array[Dictionary] = SessionIncidentSchedule.available()
-	assert_eq(catalog.size(), 1)
-	assert_eq(catalog[0]["cause_source"]["page"], "6-12", "the cause is cited")
+	assert_eq(catalog.size(), SessionIncidentSchedule.CATALOG.size())
+	for entry: Dictionary in catalog:
+		assert_eq(entry["cause_source"]["page"], "6-12", "the cause is cited: %s" % entry["incident_id"])
+
+
+## Every supported code can be the Expert Challenge's hidden scenario (seed search over
+## GameSession.pick_hidden_scenario), stays hidden until the controller shows it, and shows once
+## its condition holds on the game clock: J1, J2 and BA at once; EL after the pin count switch is
+## closed for 5 s and EJ after 6 s without an EC pulse (GS-TS-47-902739-000 p.6-5, p.6-12).
+func test_every_supported_code_can_be_the_hidden_scenario() -> void:
+	for code: String in FaultEffects.supported_codes():
+		var seed_found: int = -1
+		for seed_value: int in range(1, 400):
+			if GameSession.pick_hidden_scenario(seed_value) == code:
+				seed_found = seed_value
+				break
+		assert_gt(seed_found, 0, "a seed hides %s" % code)
+		if seed_found < 0:
+			continue
+		lane.clock_running = false
+		assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", seed_found), "")
+		assert_false(JSON.stringify(session.visible_state()).contains('"%s"' % code), "%s hidden" % code)
+		EventBus.ball_released.emit(&"ball_14lb", 14.0)
+		EventBus.ball_detected.emit()
+		if lane.displayed_code().is_empty():
+			lane.advance_clock(7.0)
+		assert_eq(lane.displayed_code(), code, "seed %d shows its hidden %s" % [seed_found, code])
+		assert_eq(session.visible_state()["challenge"]["code"], code, "the challenge starts with the code")
+		lane.clock_running = true

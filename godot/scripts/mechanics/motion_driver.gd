@@ -29,7 +29,8 @@ signal pose_applied()
 ## - detect stroke: table.assembly__lower_to_detect with the tower parts; the detector plates and
 ##   switch fingers of standing pins are added per call (extra clips);
 ## - sweep: lower_guard (13 frames), sweep_once (61 frames, seven actions), raise_waiting;
-## - J1 jam: table.swing_shaft__jam_ts1 with table.ts1_actuator_arm__jam_ts1 (36 frames).
+## - J1 jam: table.swing_shaft__jam_ts1 with table.ts1_actuator_arm__jam_ts1 (36 frames);
+## - J2 jam: tower.ts2_lever__swing_on_jam with tower.sprocket__swing_on_jam (36 frames).
 const MOTION_GROUPS: Dictionary = {
 	"table.assembly__lower_to_set": ["lower_to_set", "swing_to_set", "swing_and_return"],
 	# gameplay_assumption: a respot lowers the table with the gripped pins and leaves the pin
@@ -40,6 +41,14 @@ const MOTION_GROUPS: Dictionary = {
 	"sweep.assembly__sweep_once": ["sweep_once"],
 	"sweep.assembly__raise_waiting": ["raise_waiting"],
 	"table.swing_shaft__jam_ts1": ["jam_ts1"],
+	# J2 (TS2 jam, PinsetterView): the TS-2 lever and the sprocket riding its stub swing together on
+	# one 36-frame clock (assets/README.md "TS-2 jam (J2)").
+	"tower.ts2_lever__swing_on_jam": ["swing_on_jam"],
+	# J2 wedged object: the table held short of home, and its rise home after the repair, are poses
+	# of the set stroke's lift (the table and the tower parts it drives, no pin holder swing).
+	# Track 3 motion names; never reported to the core (PinsetterView.REPORTED_MOTIONS).
+	"table.assembly__held_short": ["lower_to_set"],
+	"table.assembly__rise_home": ["lower_to_set"],
 	"table.spotting_tongs__close": ["close"],
 	"shark.assembly__flip_left": ["flip_left"],
 	"ball_return.ball_door__open_close": ["open_close"],

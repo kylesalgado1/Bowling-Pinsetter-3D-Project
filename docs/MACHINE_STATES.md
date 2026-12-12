@@ -17,6 +17,8 @@ Data: `data/machine_states.json` (schema `data/schemas/machine_state.schema.json
 | `clearing` | clearing | The mechanic is working through the clearing procedure | p.6-3 to 6-6 |
 | `machine_cycling_diagnostics` | diagnostic | Diagnostic cycling; codes 50–59 only with "Enable 50 Err" = Y | p.6-9 |
 | `invalid_0` … `invalid_5` | invalid | The switch states in Table 6-2; displayed as 90–95 | p.6-6, p.6-12 |
+| `powered_off` | stopped | GS-X: the Safety Power Controller's contactors are off (main power off, e-stop, interlock or photo sensor). No power to the Nexgen: display blank (`display_code` `""`) | GS-X OM p.15–16 |
+| `power_failure` | stopped | GS-X: power restored after a loss; display `PF` (PwrFail) until STOP/RUN is toggled off then on | GS-X OM p.46 (Table 1), p.35; OSM 1-10 |
 
 ## Invalid states (Table 6-2, p.6-6)
 | State | Code | ST switch | A switch (table) | G switch (sweep) | SM switch |
@@ -33,6 +35,20 @@ The ST column is the spotting tong **switch** state. Section 6 does not say whic
 ## Interlocks (p.6-12, codes 90–95 causes 2 and 3)
 - `table_motor_needs_sm`: the table motor runs only while switch SM is made (sweep forward).
 - `sweep_motor_needs_a`: the sweep motor runs only while switch A is made (table up).
+- `nexgen_power_needs_safety_controller` (GS-X, OM p.15–16): the controller powers `nexgen.assembly` only while `safety_controller.rear_door_interlock` and `safety_controller.masking_unit_interlock` are closed and `safety_controller.safety_photosensor` is open (beam clear), the main switch is on, the e-stop is out and the controller has been restarted.
+
+## GS-X Safety Power Controller (added 2026-12-11, Kyle approved; docs/adr/0006)
+The simulated machine is a GS-X Pinsetter with Advanced (CE) Guarding (Operation Manual 47-902005-GBR, `bb_om_47_902005_gbr`). The `safety_controller` block of `data/machine_states.json` lists its inputs, LEDs and restart sequences. One controller serves both pinsetters of a lane pair (`scope: lane_pair`); the core is `godot/scripts/core/safety_power_controller.gd`.
+
+| Input | Trips the Nexgen power when | Event |
+|---|---|---|
+| `safety_controller.main_power_switch` | switched off (lockable off) | `main_power_switch_changed`, `main_power_lockout_changed` |
+| `safety_controller.emergency_stop_button` | pressed | `emergency_stop_changed` |
+| `safety_controller.rear_door_interlock` | a rear access door or the ball return door opens | `switch_changed` |
+| `safety_controller.masking_unit_interlock` | the masking unit is lifted | `switch_changed` |
+| `safety_controller.safety_photosensor` | the beam is interrupted (also lights the green LED) | `switch_changed` |
+
+Restart (OM p.17): green LED on → `photosensor_restart_pressed` → yellow → `safety_restart_pressed` → red, power to the Nexgen. Only yellow on → `safety_restart_pressed`. Then PF on each lane until its STOP/RUN is toggled off then on (OM p.35, p.36 step 6, p.38 step 6). Neither the restart nor the PF toggle changes a root condition: an unrepaired cause is derived again after the restart.
 
 ## Transitions
 | From | To | Event | Guard | Source |
@@ -47,6 +63,9 @@ The ST column is the spotting tong **switch** state. Section 6 does not say whic
 | `machine_cycling_diagnostics` | `stopped_fault` | `fault_raised` | standing pin not detected, Enable 50 Err = Y | p.6-9 |
 | `stopped_by_operator` ↔ `machine_cycling_diagnostics` | | `diagnostic_mode_changed` | — | **TODO(UNVERIFIED)**: the Nexgen section |
 | `stopped_fault` | `stopped_fault` | `controller_reset` | — | `gameplay_assumption` (SPEC hard rule: a reset clears only the display) |
+| every state except `powered_off` | `powered_off` | `nexgen_power_changed` (`on: false`) | — | GS-X OM p.16 (items 8, 11) |
+| `powered_off` | `power_failure` | `nexgen_power_changed` (`on: true`) | — | OSM 1-10 (PF must be cleared before the machine turns on) |
+| `power_failure` | `running` | `stop_run_changed` (RUN after STOP) | A made and SM made, as `restart` | GS-X OM p.35; "already at STOP counts as off" is a `gameplay_assumption` |
 | running phases, in any order | | | | **TODO(UNVERIFIED)**: the operating-cycle documentation |
 
 ## Timers the manual names

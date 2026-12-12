@@ -87,7 +87,7 @@ class CommandValidationTest(unittest.TestCase):
         # Running with a blank display after a verified repair: a model cannot offer more steps.
         pol = policy(
             "beginner", machine_state="running", displayed_code="", trouble_light=False,
-            safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "isolated": False},
+            safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "main_power_off": False, "main_power_locked_out": False, "nexgen_power_off": False, "isolated": False},
             verification_status="passed", confirmed_root_cause={"code": "J1", "cause_id": "ts1_short"},
             completed_steps=[{"procedure_id": "j1_ts1_short", "step_id": "replace_ts1_switch"}],
         )

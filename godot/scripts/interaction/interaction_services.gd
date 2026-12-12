@@ -1,14 +1,15 @@
 class_name InteractionServices
 extends RefCounted
 ## Adds the mechanic-mode scene services of Track 3 deliverables 4 to 6 next to a lane:
-## HighlightService, CameraRig, PlayerController (with the ServiceAisle route), InteractionSystem,
-## ComponentStateView, ExplodedView and DemonstrationService. Each is found by its group, so a
+## HighlightService, CameraRig, PlayerController (with the ServiceAisle route and the RearLadder),
+## InteractionSystem, HandGrab, ComponentStateView, ExplodedView and DemonstrationService. Each is found by its group, so a
 ## scene may also add them one by one; this keeps the order right (the rig's camera is current,
 ## the player knows its lane).
 
 
 ## Installs every service under `parent` (the game scene root, beside `lane`). Returns them by
-## name: {"highlight", "camera", "player", "interaction", "state_view", "exploded", "demonstration"}.
+## name: {"highlight", "camera", "player", "interaction", "hand", "state_view", "exploded",
+## "demonstration"}.
 static func install(parent: Node, lane: BowlingLane) -> Dictionary:
 	var highlight: HighlightService = HighlightService.new()
 	highlight.name = "HighlightService"
@@ -21,9 +22,15 @@ static func install(parent: Node, lane: BowlingLane) -> Dictionary:
 	player.lane = lane
 	parent.add_child(player)
 	rig.follow_target = player.eye
+	# The mechanic's flashlight rides on the eye (L toggles it).
+	Flashlight.attach(player)
 	var interaction: InteractionSystem = InteractionSystem.new()
 	interaction.name = "InteractionSystem"
 	parent.add_child(interaction)
+	# After the interaction system: its toss input is read before the player's click-to-capture.
+	var hand: HandGrab = HandGrab.new()
+	hand.name = "HandGrab"
+	parent.add_child(hand)
 	var state_view: ComponentStateView = ComponentStateView.new()
 	state_view.name = "ComponentStateView"
 	parent.add_child(state_view)
@@ -38,6 +45,7 @@ static func install(parent: Node, lane: BowlingLane) -> Dictionary:
 		"camera": rig,
 		"player": player,
 		"interaction": interaction,
+		"hand": hand,
 		"state_view": state_view,
 		"exploded": exploded,
 		"demonstration": demonstration,

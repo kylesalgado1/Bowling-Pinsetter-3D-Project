@@ -45,7 +45,8 @@ class AssistancePolicy:
     def from_context(cls, context: AssistantContext, registry: DataRegistry, question: str = "") -> AssistancePolicy:
         perms = context.permissions
         codes: set[str] = set()
-        if context.displayed_code:
+        # PF (GS-X power failure, OM p.46) is a display value, not an error code (docs/adr/0006).
+        if context.displayed_code and context.displayed_code in registry.error_codes:
             codes.add(context.displayed_code)
         # After a controller reset the display can be blank while a repair is in progress;
         # the repair's procedures still identify the case's code.

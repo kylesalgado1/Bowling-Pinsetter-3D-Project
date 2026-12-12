@@ -27,6 +27,15 @@
       "local_path": "data/documentation/bb_parts_47_902712_000.pdf",
       "sha256": "5800a602013aae3545f2f7bd67e26dda8e6742b68c78e3471469646ebc82090a",
       "page_count": 344
+    },
+    {
+      "doc_id": "bb_om_47_902005_gbr",
+      "title": "GS-X Pinsetter with Advanced (CE) Guarding Operation Manual",
+      "part_number": "47-902005-GBR (August 2019)",
+      "url": "https://brunswickbowling.com/uploads/document-library/Operation-Manuals-User-Guides/Pinsetters/GS/47-902005-GBR-GS-Operators-Guide-Complete-8-13-19.pdf",
+      "local_path": "data/documentation/bb_om_47_902005_gbr.pdf",
+      "sha256": "9639d97c04ed96d00a1192961d8aeccaf211be641fbfd191b50a00054ef92b2e",
+      "page_count": 62
     }
   ],
   "notes": [
@@ -36,8 +45,8 @@
     "electronics: the simulator models Nexgen electronics. The manual marks extended codes, and BA as a whole, as Nexgen Electronics only (p.6-12).",
     "Component IDs come from data/components/components.json.",
     "base_probability values are gameplay assumptions, not Brunswick statistics.",
-    "Track 1 (2026-12-10) added the SPEC section 7 fields. eligible_states, expected_mechanical_behavior, diagnostic_procedure, safety_prerequisites and doc_refs come from pp. 6-3, 6-5, 6-6 and each code's own page. sensor_conditions, verification_conditions and generation_conditions exist only for J1, J2 and 90-95, and their provenance differs. sensor_conditions are page-sourced: J1 and J2 from p.6-12 (TS1/TS2 made), 90-95 from Table 6-2 (p.6-6). The rest are gameplay_assumption: J1 generation_conditions and J1 verification_conditions (TS1 open) are inferred from the p.6-12 statement that TS1 is made when the swing shaft cannot return to horizontal; J2 verification_conditions (TS2 open) likewise from p.6-12; 90-95 verification_conditions (A and SM both closed) are the home state after a test cycle, not a page-stated restart condition (p.6-6 step 6 says return the table (up) or the sweep (forward); p.6-12 says moving the sweep fully forward normally lets the pinsetter restart). Timer codes (01-10, EL, EJ) and the 'found'/'not found' codes (60-76) need the undocumented operating cycle, so those fields stay absent: TODO(UNVERIFIED), listed in docs/VERIFICATION_LOG.md (Track 1 section).",
-    "A code is supported only when its generate -> diagnose -> repair -> verify -> recover workflow passes automated tests. Supported now: J1. The authoritative list is supported_codes() in godot/scripts/core/fault_effects.gd; docs/VERIFICATION_LOG.md (Track 1 section) mirrors it with the test that proves each code."
+    "Track 1 (2026-12-10) added the SPEC section 7 fields. eligible_states, expected_mechanical_behavior, diagnostic_procedure, safety_prerequisites and doc_refs come from pp. 6-3, 6-5, 6-6 and each code's own page. sensor_conditions, verification_conditions and generation_conditions exist only for J1, J2, EL, EJ, BA and 90-95, and their provenance differs. sensor_conditions are page-sourced: J1 and J2 from p.6-12 (TS1/TS2 made), 90-95 from Table 6-2 (p.6-6). The rest are gameplay_assumption: J1 generation_conditions and J1 verification_conditions (TS1 open) are inferred from the p.6-12 statement that TS1 is made when the swing shaft cannot return to horizontal; J2 verification_conditions (TS2 open) likewise from p.6-12; 90-95 verification_conditions (A and SM both closed) are the home state after a test cycle, not a page-stated restart condition (p.6-6 step 6 says return the table (up) or the sweep (forward); p.6-12 says moving the sweep fully forward normally lets the pinsetter restart). EL, EJ and BA (Track 1, 2026-12-11, with facts Kyle supplied): EL and EJ are timer codes whose sensor_conditions are what the core's watchdog watches (EL: pin count switch closed, Table 6-1 p.6-5; EJ: distributor motor energized, Kyle); BA's sensor_conditions read the overload flag the core writes as ball_accelerator.motor operational_status 'failed' (Kyle); their generation and verification conditions are gameplay_assumption (docs/adr/0005). Timer codes 01-10 and the 'found'/'not found' codes (60-76) need the undocumented operating cycle, so those fields stay absent: TODO(UNVERIFIED), listed in docs/VERIFICATION_LOG.md (Track 1 section).",
+    "A code is supported only when its generate -> diagnose -> repair -> verify -> recover workflow passes automated tests. Supported now: J1, J2, EL, EJ and BA. The authoritative list is supported_codes() in godot/scripts/core/fault_effects.gd; docs/VERIFICATION_LOG.md (Track 1 section) mirrors it with the test that proves each code."
   ],
   "codes": [
     {
@@ -10885,10 +10894,26 @@
           "cause_id": "shark_jam",
           "description": "Pin jam at the Shark assembly pin guides.",
           "component_ids": [
-            "shark.pin_guide"
+            "shark.pin_guide",
+            "shark.solenoid_linkage"
           ],
           "manual_items": [
             1
+          ],
+          "repair_procedure_id": "el_shark_jam",
+          "variants": [
+            {
+              "variant_id": "pin_jam_at_shark_guides",
+              "description": "A pin jammed at the shark assembly pin guides (obstruction on shark.pin_guide).",
+              "source_tag": "manual",
+              "location": "shark_pin_guides"
+            },
+            {
+              "variant_id": "pins_hold_solenoid_linkage",
+              "description": "Jammed pins hold the white stick (shark solenoid linkage) up, which keeps the switch closed (obstruction on shark.solenoid_linkage).",
+              "source_tag": "field_experience",
+              "location": "shark_solenoid_linkage"
+            }
           ]
         },
         {
@@ -10899,6 +10924,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "el_switch_stuck",
+          "variants": [
+            {
+              "variant_id": "pin_count_switch_stuck_closed",
+              "description": "Pin count switch stuck in the closed position.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -10909,6 +10942,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "el_wiring",
+          "variants": [
+            {
+              "variant_id": "pin_count_wiring_shorted",
+              "description": "The wiring between the Nexgen Controller and the switch is shorted.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -10919,6 +10960,14 @@
           ],
           "manual_items": [
             4
+          ],
+          "repair_procedure_id": "el_cpu",
+          "variants": [
+            {
+              "variant_id": "cpu_pcb_defective",
+              "description": "The Nexgen Controller CPU PCB is defective.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         }
       ],
@@ -10949,6 +10998,24 @@
             "page": "6-12",
             "section": "Section 6: Error Code Description and Causes",
             "pdf_page": 12
+          }
+        },
+        {
+          "description": "The pin count switch (SS) counts each pin as it leaves the elevator into the shark assembly; the electronics use it to decide when to energize the shark solenoid, which flips the shark fin guide to send pins to the right or left side of the distributor (OSM 2-15, 2-24). Kyle supplied this 2026-12-11; located 2026-12-11.",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-15",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Pin Count Switch, Figure 2-13",
+            "pdf_page": 75
+          }
+        },
+        {
+          "description": "Error code EL: pin count switch shorted for at least 5 seconds.",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-15",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Pin Count Switch, Figure 2-13",
+            "pdf_page": 75
           }
         }
       ],
@@ -11061,6 +11128,36 @@
           ]
         }
       ],
+      "sensor_conditions": [
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "repair_procedure_ids": [
+        "el_shark_jam",
+        "el_switch_stuck",
+        "el_wiring",
+        "el_cpu"
+      ],
       "doc_refs": [
         {
           "doc_id": "GS-TS-47-902739-000",
@@ -11079,8 +11176,57 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-16",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-15",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, Pin Count Switch, Figure 2-13",
+          "pdf_page": 75
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-24",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, Shark Solenoid, Figure 2-21",
+          "pdf_page": 84
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "46",
+          "section": "Troubleshooting, Error Codes, Table 1. Error Display",
+          "pdf_page": 46
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "52",
+          "section": "Troubleshooting, Error Codes Description and Causes",
+          "pdf_page": 52
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "44",
+          "section": "Troubleshooting, Using the Diagnostics, Contact Closure Diagnostics (Switch Diagnostics)",
+          "pdf_page": 44
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "36",
+          "section": "Clearing Error Codes and Correcting Pinsetter Stops",
+          "pdf_page": 36
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "7-5",
+          "section": "Section 7: Preventative Maintenance, Sub-Assembly Preventive Maintenance Inspection, Elevator Assembly",
+          "pdf_page": 239
         }
-      ]
+      ],
+      "note": "Timer code: the core raises EL only after the pin count switch reads closed for 5.0 s continuously (Table 6-1 p.6-5 'Pin Count Switch Shorted for 5 Seconds'; ControllerMonitors in godot/scripts/core). sensor_conditions is the reading the timer watches. Kyle (2026-12-11) says the machine response and the EL clear procedure are unspecified in the manual; the p.6-3 stop applies to every stop, and the repair procedures are a generic clear flow. Source-tagged facts: data/documentation/fault_facts.json. 2026-12-11 (Kyle approved): shark_jam gained the field_experience variant pins_hold_solenoid_linkage on the new component shark.solenoid_linkage; Kyle's facts are cited to OSM 2-15 and GS-X OM p.44/p.46."
     },
     {
       "code": "EJ",
@@ -11101,6 +11247,14 @@
           ],
           "manual_items": [
             1
+          ],
+          "repair_procedure_id": "ej_shovel_wedged",
+          "variants": [
+            {
+              "variant_id": "flipped_shovel",
+              "description": "Elevator pin shovel flipped and wedged in the elevator.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -11108,10 +11262,25 @@
           "description": "Pin caught in the elevator, preventing rotation of the shovels.",
           "component_ids": [
             "elevator.assembly",
-            "elevator.shovel"
+            "elevator.top_bracket"
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "ej_pin_caught",
+          "variants": [
+            {
+              "variant_id": "pin_at_top_bracket",
+              "description": "A pin stuck at the top of the elevator against the gray metal bracket with the green circle sticker (obstruction on elevator.top_bracket).",
+              "source_tag": "field_experience",
+              "location": "elevator_top_bracket"
+            },
+            {
+              "variant_id": "pin_at_bottom",
+              "description": "A pin jammed at the bottom of the elevator (obstruction on elevator.assembly).",
+              "source_tag": "field_experience",
+              "location": "elevator_bottom"
+            }
           ]
         },
         {
@@ -11123,6 +11292,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "ej_transport_bind",
+          "variants": [
+            {
+              "variant_id": "transport_bind",
+              "description": "A bind in the transport drive keeps the rear distributor shaft from turning the elevator fast enough to keep pulsing the \"EC\" switch.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -11133,6 +11310,19 @@
           ],
           "manual_items": [
             4
+          ],
+          "repair_procedure_id": "ej_distributor_motor",
+          "variants": [
+            {
+              "variant_id": "distributor_motor_open_circuit",
+              "description": "Defective distributor motor: open winding.",
+              "source_tag": "gameplay_assumption"
+            },
+            {
+              "variant_id": "distributor_motor_broken",
+              "description": "Defective distributor motor: broken.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -11143,6 +11333,14 @@
           ],
           "manual_items": [
             5
+          ],
+          "repair_procedure_id": "ej_belt_loose",
+          "variants": [
+            {
+              "variant_id": "belt_loose",
+              "description": "Belt drive from the motor to the distributor shafts too loose.",
+              "source_tag": "manual"
+            }
           ]
         }
       ],
@@ -11153,7 +11351,7 @@
         "pdf_page": 12
       },
       "extraction_status": "verified",
-      "note": "Extended code from Table 6-1 ('ElevJam'); p.6-12 prints 'Elev Jam'.",
+      "note": "Extended code from Table 6-1 ('ElevJam'); p.6-12 prints 'Elev Jam'. Timer code: the core raises EJ only after 6.0 s without an accepted EC pulse while the distributor motor is energized (p.6-12; ControllerMonitors in godot/scripts/core). sensor_conditions is that arming condition. Source-tagged facts, including Kyle's clear procedure and field experience: data/documentation/fault_facts.json. 2026-12-11 (Kyle approved): GS-X with Safety Power Controller. The shovel_wedged and pin_caught procedures follow GS-X OM p.38 (lockout, rear elevator guard off, clear, guard on, safety-controller restart, PF toggle); pin_at_top_bracket is on the new component elevator.top_bracket (field_experience).",
       "eligible_states": [
         "running"
       ],
@@ -11174,6 +11372,33 @@
             "page": "6-12",
             "section": "Section 6: Error Code Description and Causes",
             "pdf_page": 12
+          }
+        },
+        {
+          "description": "The EC switch on the left rear frame of the elevator is pulsed by rollers on the pin shovel shaft as the shovels rotate; if it is not pulsed at least once every six seconds while the distributor motor is running, the Pinsetter CPU shuts the pinsetter off and shows an error (OSM 2-5; Kyle supplied this 2026-12-11). p.6-12 says EC is pulsed 'by a pin shovel'.",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-5",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Elevator Control Switch (EC), Figure 2-3",
+            "pdf_page": 65
+          }
+        },
+        {
+          "description": "The machine shuts off with an Elevator Jam (EJ) code; EC is normally actuated about every 2.5 seconds (OSM 1-10). Which motors stop beyond the distributor is unspecified in the manuals.",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "1-10",
+            "section": "Section 1: Operations, Pin Elevator",
+            "pdf_page": 34
+          }
+        },
+        {
+          "description": "A pinsetter that runs for six seconds and then shuts off: elevator switch defective, pins jammed in the elevator, or the Nexgen CPU PCB faulty.",
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-17",
+            "section": "Section 6: Problem/Cause/Corrective Action",
+            "pdf_page": 17
           }
         }
       ],
@@ -11301,6 +11526,47 @@
           ]
         }
       ],
+      "sensor_conditions": [
+        {
+          "any": [
+            {
+              "component_id": "distributor.motor",
+              "field": "operational_status",
+              "op": "eq",
+              "value": "running"
+            },
+            {
+              "component_id": "distributor.motor",
+              "field": "operational_status",
+              "op": "eq",
+              "value": "failed"
+            }
+          ]
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "elevator.assembly",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "running"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "elevator.assembly",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "running"
+        }
+      ],
+      "repair_procedure_ids": [
+        "ej_shovel_wedged",
+        "ej_pin_caught",
+        "ej_transport_bind",
+        "ej_distributor_motor",
+        "ej_belt_loose"
+      ],
       "doc_refs": [
         {
           "doc_id": "GS-TS-47-902739-000",
@@ -11325,6 +11591,36 @@
           "page": "6-17",
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 17
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-5",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, Elevator Control Switch (EC), Figure 2-3",
+          "pdf_page": 65
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "1-10",
+          "section": "Section 1: Operations, Pin Elevator",
+          "pdf_page": 34
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "46",
+          "section": "Troubleshooting, Error Codes, Table 1. Error Display",
+          "pdf_page": 46
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "52",
+          "section": "Troubleshooting, Error Codes Description and Causes",
+          "pdf_page": 52
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "38",
+          "section": "Clearing an Elevator Jam",
+          "pdf_page": 38
         }
       ]
     },
@@ -11679,7 +11975,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "j2_wedged_object"
         },
         {
           "cause_id": "table_height",
@@ -11691,6 +11988,24 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "j2_table_height",
+          "variants": [
+            {
+              "variant_id": "table_height_wrong",
+              "description": "Raised-position table height out of adjustment.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "angle_1_wrong",
+              "description": "Angle \"1\" out of adjustment.",
+              "source_tag": "gameplay_assumption"
+            },
+            {
+              "variant_id": "angle_2_wrong",
+              "description": "Angle \"2\" out of adjustment.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -11702,7 +12017,8 @@
           ],
           "manual_items": [
             3
-          ]
+          ],
+          "repair_procedure_id": "j2_ts2_spring"
         },
         {
           "cause_id": "wiring",
@@ -11712,7 +12028,8 @@
           ],
           "manual_items": [
             4
-          ]
+          ],
+          "repair_procedure_id": "j2_wiring"
         }
       ],
       "source": {
@@ -11866,6 +12183,14 @@
           "value": "closed"
         }
       ],
+      "generation_conditions": [
+        {
+          "component_id": "tower.switch_ts2",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
       "verification_conditions": [
         {
           "component_id": "tower.switch_ts2",
@@ -11873,6 +12198,12 @@
           "op": "eq",
           "value": "open"
         }
+      ],
+      "repair_procedure_ids": [
+        "j2_wedged_object",
+        "j2_table_height",
+        "j2_ts2_spring",
+        "j2_wiring"
       ],
       "doc_refs": [
         {
@@ -11904,6 +12235,36 @@
           "page": "6-15",
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "52",
+          "section": "Troubleshooting, Error Codes Description and Causes",
+          "pdf_page": 52
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "5-26",
+          "section": "Section 5: Adjustments, Switch Cluster Cam Timing, Figures 5-29 and 5-30",
+          "pdf_page": 186
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "5-27",
+          "section": "Section 5: Adjustments, Table Height Adjustment, Raised Position Measurement, Figure 5-31",
+          "pdf_page": 187
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "5-29",
+          "section": "Section 5: Adjustments, Table Height Adjustment, Position Adjustment",
+          "pdf_page": 189
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-14",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, TS-2 Switch, Figure 2-12 TS-2 Table Jam Switch",
+          "pdf_page": 74
         }
       ]
     },
@@ -11926,6 +12287,19 @@
           ],
           "manual_items": [
             1
+          ],
+          "repair_procedure_id": "ba_stuck_object",
+          "variants": [
+            {
+              "variant_id": "ball_in_accelerator",
+              "description": "Ball stuck in the accelerator.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "pin_in_accelerator",
+              "description": "Pin stuck in the accelerator.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -11936,6 +12310,19 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "ba_as_cable",
+          "variants": [
+            {
+              "variant_id": "as_cable_disconnected",
+              "description": "AS cable disconnected.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "as_cable_broken",
+              "description": "AS cable broken.",
+              "source_tag": "manual"
+            }
           ]
         }
       ],
@@ -11947,7 +12334,7 @@
       },
       "extraction_status": "verified",
       "applicability": "Nexgen Electronics only",
-      "note": "No standard code: Table 6-1 leaves the Std. Code cell blank and p.6-12 prints '*' (Nexgen Electronics only) in the CODE column. 'BA' is the extended code and is used as the registry key. p.6-6: the CPU may not detect some ball accelerator problems.",
+      "note": "No standard code: Table 6-1 leaves the Std. Code cell blank and p.6-12 prints '*' (Nexgen Electronics only) in the CODE column. 'BA' is the extended code and is used as the registry key. p.6-6: the CPU may not detect some ball accelerator problems. The overload is a boolean flag the controller reads through the AS cable (Kyle); the core writes it as ball_accelerator.motor operational_status 'failed' (AcceleratorLink in godot/scripts/core), which sensor_conditions reads. Source-tagged facts: data/documentation/fault_facts.json. 2026-12-11: GS-X OM Table 1 (p.46) lists standard code BA with extended code AcelOff; GS-TS Table 6-1 has no standard code. standard_code stays null (Track 0 contract, GS-TS is the registry's source); conflict logged in docs/VERIFICATION_LOG.md. The manual clear flow is OM p.40 (lockout, ball return rear door, safety-controller restart, PF toggle); Kyle's field clear (both lanes off 5 s) is kept.",
       "eligible_states": [
         "running"
       ],
@@ -11968,6 +12355,15 @@
             "page": "6-12",
             "section": "Section 6: Error Code Description and Causes",
             "pdf_page": 12
+          }
+        },
+        {
+          "description": "The ball accelerator motor runs continuously at full speed when either one or both pinsetters is in operation; an internal overload is monitored by the Nexgen electronics through the AS cable; on an overload the pinsetters shut off and 'BA' or 'AcelOff' displays (OSM 2-26; Kyle supplied this 2026-12-11 as 'both pinsetters shut off').",
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "2-26",
+            "section": "Section 2: Electronics, Switches, Solenoids and Motors, Ball Accelerator Motor",
+            "pdf_page": 86
           }
         }
       ],
@@ -12054,6 +12450,34 @@
           ]
         }
       ],
+      "sensor_conditions": [
+        {
+          "component_id": "ball_accelerator.motor",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "ball_accelerator.motor",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "running"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "ball_accelerator.motor",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "running"
+        }
+      ],
+      "repair_procedure_ids": [
+        "ba_stuck_object",
+        "ba_as_cable"
+      ],
       "doc_refs": [
         {
           "doc_id": "GS-TS-47-902739-000",
@@ -12072,6 +12496,42 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "GS-TS-47-902739-000",
+          "page": "6-13",
+          "section": "Section 6: Problem/Cause/Corrective Action",
+          "pdf_page": 13
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-26",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, Ball Accelerator Motor",
+          "pdf_page": 86
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "46",
+          "section": "Troubleshooting, Error Codes, Table 1. Error Display",
+          "pdf_page": 46
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "40",
+          "section": "Correcting Ball Return Stops",
+          "pdf_page": 40
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "36",
+          "section": "Clearing Error Codes and Correcting Pinsetter Stops",
+          "pdf_page": 36
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
         }
       ]
     }

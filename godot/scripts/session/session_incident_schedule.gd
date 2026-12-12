@@ -10,11 +10,16 @@ extends RefCounted
 ## SPEC section 9: "An incident maps to an error code only when the mechanical link is justified."
 ## The catalog therefore holds only incidents whose code is supported (FaultEffects.supported_codes,
 ## the full generate -> diagnose -> repair -> verify -> recover chain is tested) and whose effect is
-## one of the cause variants FaultEffects cites. Today that is one incident:
-## - pin_lodged_in_table: a pin thrown about by a customer's delivery ends up stuck in the table.
-##   The cause itself is documented (GS-TS-47-902739-000 p.6-12, J1 item 1: "a pin, broken part or
-##   tool" stuck in the table prevents rotation of the swing shafts); that a CUSTOMER's delivery
-##   puts it there is a gameplay_assumption.
+## one of the cause variants FaultEffects cites. Each one's cause is documented (GS-TS-47-902739-000
+## p.6-12); that a CUSTOMER's delivery causes it is a gameplay_assumption ("link"). Causes that a
+## delivery cannot plausibly cause (a shorted wire, a defective board, a loose belt) are not here.
+## - pin_lodged_in_table (J1 item 1: "a pin, broken part or tool" stuck in the table).
+## - ball_stuck_in_accelerator (BA item 1: "Ball or pin stuck in accelerator"; Kyle,
+##   field_experience: a ball jams in the ball return after entering the machinery).
+## - pin_in_accelerator (BA item 1, a pin from the pit carried into the ball return path).
+## - pin_caught_in_elevator (EJ item 2: "Pin caught in the elevator preventing rotation of the
+##   shovels"; Kyle, field_experience: jammed at the bottom of the elevator).
+## - pin_jam_at_shark (EL item 1: "Pin jam at the Shark assembly pin guides").
 ##
 ## Timing (gameplay_assumption, not a Brunswick fact): the next incident is due after a number of
 ## scored deliveries drawn uniformly from [MIN_DELIVERIES, MAX_DELIVERIES] by a RandomNumberGenerator
@@ -39,6 +44,38 @@ const CATALOG: Array[Dictionary] = [
 		"code": "J1",
 		"cause_id": "foreign_object",
 		"effect": {"component_id": "table.swing_shaft", "field": "obstruction", "value": "pin"},
+		"link": "gameplay_assumption",
+	},
+	{
+		"incident_id": "ball_stuck_in_accelerator",
+		"description": "A customer's ball jams in the ball accelerator on its way back.",
+		"code": "BA",
+		"cause_id": "stuck_object",
+		"effect": {"component_id": "ball_accelerator.assembly", "field": "obstruction", "value": "ball"},
+		"link": "gameplay_assumption",
+	},
+	{
+		"incident_id": "pin_in_accelerator",
+		"description": "A pin knocked into the ball return path sticks in the ball accelerator.",
+		"code": "BA",
+		"cause_id": "stuck_object",
+		"effect": {"component_id": "ball_accelerator.assembly", "field": "obstruction", "value": "pin"},
+		"link": "gameplay_assumption",
+	},
+	{
+		"incident_id": "pin_caught_in_elevator",
+		"description": "A pin from a customer's delivery is caught at the bottom of the elevator.",
+		"code": "EJ",
+		"cause_id": "pin_caught",
+		"effect": {"component_id": "elevator.assembly", "field": "obstruction", "value": "pin"},
+		"link": "gameplay_assumption",
+	},
+	{
+		"incident_id": "pin_jam_at_shark",
+		"description": "Pins from a customer's delivery jam at the shark assembly's pin guides.",
+		"code": "EL",
+		"cause_id": "shark_jam",
+		"effect": {"component_id": "shark.pin_guide", "field": "obstruction", "value": "pin"},
 		"link": "gameplay_assumption",
 	},
 ]

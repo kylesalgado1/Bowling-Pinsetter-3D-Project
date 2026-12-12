@@ -168,6 +168,36 @@ func variant_count(code: String, cause_id: String) -> int:
 	return FaultEffects.variants(code, cause_id).size() if supported_codes().has(code) else 0
 
 
+## The named variants of a code's cause (FaultEffects variant ids, e.g. EJ "pin_at_top_bracket").
+func variant_ids(code: String, cause_id: String) -> PackedStringArray:
+	return FaultEffects.variant_ids(code, cause_id) if supported_codes().has(code) else PackedStringArray()
+
+
+## A variant as the sandbox lists it: its id and its source tag (manual, field_experience,
+## inferred, gameplay_assumption: FaultEffects variant_notes).
+func variant_label(code: String, cause_id: String, variant_index: int) -> String:
+	var id: String = FaultEffects.variant_id(code, cause_id, variant_index)
+	var tag: String = str(FaultEffects.variant_note(code, cause_id, variant_index).get("source_tag", ""))
+	var label: String = id if not id.is_empty() else "variant %d" % variant_index
+	return label + (" (%s)" % tag.replace("_", " ") if not tag.is_empty() else "")
+
+
+## force_fault by variant id (unique within a code).
+func force_variant(code: String, variant_id: String) -> String:
+	var found: Dictionary = FaultEffects.find_variant(code, variant_id) if supported_codes().has(code) else {}
+	if found.is_empty():
+		return "code %s has no variant '%s'" % [code, variant_id]
+	return force_fault(code, str(found["cause_id"]), int(found["variant_index"]))
+
+
+## inject_incident by variant id.
+func inject_variant(code: String, variant_id: String) -> String:
+	var found: Dictionary = FaultEffects.find_variant(code, variant_id) if supported_codes().has(code) else {}
+	if found.is_empty():
+		return "code %s has no variant '%s'" % [code, variant_id]
+	return inject_incident(code, str(found["cause_id"]), int(found["variant_index"]))
+
+
 ## "" when the core can be asked for this code, cause and variant, else why not. An empty cause
 ## and variant -1 leave the choice to the core's seeded RNG.
 func check_choice(code: String, cause_id: String = "", variant_index: int = -1) -> String:

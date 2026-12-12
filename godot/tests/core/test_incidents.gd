@@ -14,7 +14,7 @@ func test_an_incident_takes_effect_at_once() -> void:
 	assert_signal_emitted_with_parameters(sim, "fault_raised", ["J1"])
 	assert_not_null(sim.diagnostics.actual_fault)
 	assert_eq([sim.diagnostics.actual_fault.code, sim.diagnostics.actual_fault.cause_id], ["J1", "foreign_object"])
-	assert_eq(sim.context_snapshot(&"beginner", true)["revealed_fault"], {"code": "J1", "cause_id": "foreign_object"})
+	assert_eq(sim.context_snapshot(&"beginner", true)["revealed_fault"], {"code": "J1", "cause_id": "foreign_object", "variant_id": FaultEffects.variant_ids("J1", "foreign_object")[0]})
 	assert_eq(sim.draw_log.size(), 1)
 	assert_eq((sim.draw_log[0] as Dictionary)["origin"], String(FaultDraw.ORIGIN_INCIDENT))
 	assert_eq(sim.event_log.size(), 1)

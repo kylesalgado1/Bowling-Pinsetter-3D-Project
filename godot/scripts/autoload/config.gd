@@ -10,6 +10,8 @@ signal settings_changed()
 const BACKEND_URL_DEFAULT: String = "http://127.0.0.1:8765"
 const BACKEND_URL_ENV: String = "BOWLINGSIM_BACKEND_URL"
 const LANE_ID: String = "lane_01"
+const TOGGLE_SIDEWAYS: StringName = &"toggle_sideways"
+const DEFAULT_SIDEWAYS_KEY: Key = KEY_B
 const LEVELS: Array[StringName] = [&"beginner", &"intermediate", &"expert"]
 const MODE_FREE_BOWLING: StringName = &"free_bowling"
 const MODE_CENTER_OPERATIONS: StringName = &"center_operations"
@@ -25,6 +27,10 @@ const MODE_TITLES: Dictionary = {
 	MODE_SANDBOX: "Sandbox",
 }
 ## SPEC section 25: shown in the menu and the HUD.
+## Default and limits of fov_deg (see there).
+const FOV_DEFAULT_DEG: float = 49.0
+const FOV_MIN_DEG: float = 40.0
+const FOV_MAX_DEG: float = 90.0
 const DISCLAIMER: String = "Training and entertainment simulator. Not a replacement for manufacturer-approved technician training. Fault probabilities are gameplay values, not real Brunswick failure rates."
 
 ## Base URL of the assistant backend (POST /assistant/query). The env var overrides it.
@@ -37,6 +43,13 @@ var reveal_root_cause: bool = false
 var rng_seed: int = 20261211
 ## Mouse look sensitivity (radians per pixel).
 var mouse_sensitivity: float = 0.0025
+## Vertical field of view, shared by the eye and follow camera. The default gives about
+## 78 degrees horizontally at 16:9. This framing is a gameplay assumption. The menu adjusts it
+## live through set_fov_deg without rescaling the lane or the machine.
+var fov_deg: float = FOV_DEFAULT_DEG
+
+## Keyboard preferences belong to the player across game modes and save slots.
+var controls_path: String = "user://controls.cfg"
 
 var _core_data: CoreData = null
 
@@ -87,6 +100,12 @@ func set_assistance_level(level: StringName) -> bool:
 	return true
 
 
+## Sets the first-person field of view (vertical degrees, clamped to FOV_MIN_DEG..FOV_MAX_DEG).
+func set_fov_deg(degrees: float) -> void:
+	fov_deg = clampf(degrees, FOV_MIN_DEG, FOV_MAX_DEG)
+	settings_changed.emit()
+
+
 ## The reveal toggle exists only at the beginner level (SPEC section 15, ADR 0004).
 func set_reveal_root_cause(on: bool) -> void:
 	reveal_root_cause = on and assistance_level == &"beginner"
@@ -95,6 +114,13 @@ func set_reveal_root_cause(on: bool) -> void:
 
 ## Input actions for mouse, keyboard and controller (SPEC section 5). Registered in code so the
 ## map is reviewable in one place; existing actions (from the editor) are left alone.
+## Some events are shared by role: Space, C, Z, the shoulder buttons and the D-pad down are the
+## bowler's throw, spin and previous ball and the mechanic's jump, crouch and crawl; the left mouse
+## button and the right trigger are the bowler's throw and the mechanic's toss of a held item. Each
+## consumer reads its action only in its own role (Bowler.input_enabled, PlayerController.role,
+## HandGrab), so they never collide.
+## Crouch is C, not Ctrl: on macOS Ctrl+arrow keys switch Spaces and Ctrl+Space switches the input
+## source, and the arrow keys are movement keys here, so a held Ctrl would fight the system.
 func register_input_actions() -> void:
 	_action(&"move_forward", [_key(KEY_W), _key(KEY_UP), _axis(JOY_AXIS_LEFT_Y, -1.0)])
 	_action(&"move_back", [_key(KEY_S), _key(KEY_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)])
@@ -106,6 +132,9 @@ func register_input_actions() -> void:
 	_action(&"look_down", [_axis(JOY_AXIS_RIGHT_Y, 1.0)])
 	_action(&"aim_left", [_key(KEY_LEFT), _button(JOY_BUTTON_DPAD_LEFT)])
 	_action(&"aim_right", [_key(KEY_RIGHT), _button(JOY_BUTTON_DPAD_RIGHT)])
+	# The bowler uses the same horizontal axis for moving and setting a hook.
+	_action(&"toggle_curve", [_key(KEY_R), _mouse(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_A)])
+	_action(&"center_shot", [_key(KEY_X), _button(JOY_BUTTON_X)])
 	_action(&"spin_left", [_key(KEY_Z), _button(JOY_BUTTON_LEFT_SHOULDER)])
 	_action(&"spin_right", [_key(KEY_C), _button(JOY_BUTTON_RIGHT_SHOULDER)])
 	_action(&"throw", [_key(KEY_SPACE), _mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
@@ -126,6 +155,68 @@ func register_input_actions() -> void:
 	_action(&"tool_prev", [_key(KEY_G)])
 	_action(&"close_up", [_key(KEY_V), _button(JOY_BUTTON_RIGHT_STICK)])
 	_action(&"action_menu", [_key(KEY_F), _button(JOY_BUTTON_LEFT_STICK)])
+	_action(&"operate_machine", [_key(KEY_R), _mouse(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_DPAD_RIGHT)])
+	_action(&"toggle_lockout", [_key(KEY_K), _button(JOY_BUTTON_DPAD_UP)])
+	_action(&"mechanic_details", [_key(KEY_H)])
+	# Mechanic only (see the header): jump / climb, crouch (held), toss what the hand holds, sprint, light.
+	_action(&"jump", [_key(KEY_SPACE), _button(JOY_BUTTON_RIGHT_SHOULDER)])
+	_action(&"crouch", [_key(KEY_C), _button(JOY_BUTTON_LEFT_SHOULDER)])
+	# Crawl (toggle, from a crouch): Z and the D-pad down are the bowler's spin and previous ball,
+	# read only in the bowler role (see the header), so the mechanic may share them.
+	_action(&"crawl", [_key(KEY_Z), _button(JOY_BUTTON_DPAD_DOWN)])
+	_action(&"toss", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
+	# Sprint (held, keyboard only: every controller button is taken) and the flashlight toggle.
+	_action(&"sprint", [_key(KEY_SHIFT)])
+	_action(&"flashlight", [_key(KEY_L), _button(JOY_BUTTON_DPAD_LEFT)])
+	# Check saved bindings after all other controls have been registered.
+	if not InputMap.has_action(TOGGLE_SIDEWAYS):
+		_action(TOGGLE_SIDEWAYS, [_key(_saved_sideways_key())])
+
+
+func _saved_sideways_key() -> Key:
+	var controls: ConfigFile = ConfigFile.new()
+	if controls.load(controls_path) == OK:
+		var saved: Variant = controls.get_value("keyboard", TOGGLE_SIDEWAYS, DEFAULT_SIDEWAYS_KEY)
+		if saved is int and _key_refusal(saved as Key).is_empty():
+			return saved as Key
+	return DEFAULT_SIDEWAYS_KEY
+
+
+## Avoid taking any plain key already assigned to gameplay or menu navigation.
+func _key_refusal(code: Key) -> String:
+	var label: String = OS.get_keycode_string(code)
+	if code in [KEY_NONE, KEY_UNKNOWN, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK, KEY_NUMLOCK, KEY_SCROLLLOCK] or label.is_empty():
+		return "Choose a single key without modifiers."
+	for action: StringName in InputMap.get_actions():
+		if action == TOGGLE_SIDEWAYS:
+			continue
+		for binding: InputEvent in InputMap.action_get_events(action):
+			var key: InputEventKey = binding as InputEventKey
+			if key == null or key.get_modifiers_mask() != 0:
+				continue
+			if code == key.physical_keycode or code == key.keycode:
+				var use: String = "menu navigation" if action.begins_with("ui_") else String(action).capitalize()
+				return "%s is already used for %s." % [label, use]
+	return ""
+
+
+## Persist before applying so a failed save leaves the current key usable.
+func set_sideways_key(code: Key) -> String:
+	var problem: String = _key_refusal(code)
+	if not problem.is_empty():
+		return problem
+	var controls: ConfigFile = ConfigFile.new()
+	if FileAccess.file_exists(controls_path) and controls.load(controls_path) != OK:
+		return "Could not read the keyboard settings."
+	controls.set_value("keyboard", TOGGLE_SIDEWAYS, code)
+	if controls.save(controls_path) != OK:
+		return "Could not save the keyboard settings."
+	for binding: InputEvent in InputMap.action_get_events(TOGGLE_SIDEWAYS):
+		if binding is InputEventKey:
+			InputMap.action_erase_event(TOGGLE_SIDEWAYS, binding)
+	InputMap.action_add_event(TOGGLE_SIDEWAYS, _key(code))
+	settings_changed.emit()
+	return ""
 
 
 func _action(action: StringName, events: Array[InputEvent]) -> void:

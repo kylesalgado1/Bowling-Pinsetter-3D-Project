@@ -19,6 +19,12 @@ extends RefCounted
 ##   stays visible until the next case opens.
 ## - fault_raised from machine_cycling_diagnostics takes diagnostics_detect_stop for any derived
 ##   code. Its p.6-9 citation covers codes 50-59; using it for other codes is a gameplay_assumption.
+## - A state with a display_code in data/machine_states.json shows that value and derives nothing:
+##   powered_off shows "" (the Nexgen box has no power) and power_failure shows "PF" (GS-X OM Table
+##   1, p.46). PF is a display value only, never an error_codes.json code, a case or a cause.
+##   Losing power also loses the CPU's latched stop reason (on_power_lost); the case (code, repair
+##   progress, verification) survives, so the restart after the PF toggle verifies the repair and
+##   an unrepaired cause is derived again (gameplay_assumption, docs/adr/0006).
 ## - controller_reset blanks the display only (SPEC hard rule; the controller_reset transition is
 ##   a gameplay_assumption in data/machine_states.json). The latch comes back on the next restart
 ##   attempt: the CPU re-reads the switches and an unresolved fault is derived again.
@@ -56,11 +62,15 @@ var derived_code: String = ""
 ## case opens). "" before any fault.
 var case_code: String = ""
 var case_number: int = 0
+## The lane's watchdog timers (set by LaneSimulation); null for an engine used on its own.
+var monitors: ControllerMonitors = null
 
 var _data: CoreData
 var _code_order: PackedStringArray = PackedStringArray()
 var _state_kind: Dictionary = {}
 var _state_code: Dictionary = {}
+## state_id -> display_code (powered_off "", power_failure "PF").
+var _state_display: Dictionary = {}
 var _raising_states: PackedStringArray = PackedStringArray()
 var _invalid_states: Array = []
 var _switch_map: Dictionary = {}
@@ -82,6 +92,8 @@ func _init(data: CoreData) -> void:
 		_state_kind[state_id] = str(entry.get("kind", ""))
 		if entry.get("error_code") is String:
 			_state_code[state_id] = str(entry["error_code"])
+		if entry.get("display_code") is String:
+			_state_display[state_id] = str(entry["display_code"])
 		if str(entry.get("kind", "")) == "invalid":
 			_invalid_states.append(entry)
 			invalid_codes.append(str(entry.get("error_code", "")))
@@ -96,12 +108,16 @@ func _init(data: CoreData) -> void:
 
 
 ## The first code in data order (excluding the invalid-state codes) whose sensor_conditions all
-## hold, or "". Codes without sensor_conditions can never be derived.
+## hold, or "". Codes without sensor_conditions can never be derived. A timer code (EL, EJ:
+## ControllerMonitors) is derived only when its monitor has also tripped; without monitors
+## (an engine used on its own) it is never derived.
 func derive_code(store: ComponentStore) -> String:
 	for code: String in _code_order:
 		var entry: Dictionary = _data.error_codes[code]
 		var conditions: Variant = entry.get("sensor_conditions", [])
 		if conditions is Array and not (conditions as Array).is_empty():
+			if ControllerMonitors.has_monitor(code) and (monitors == null or not monitors.is_tripped(code)):
+				continue
 			if Predicate.evaluate_all(conditions, store, null):
 				return code
 	return ""
@@ -121,6 +137,11 @@ func refresh(store: ComponentStore, machine_state: StringName) -> String:
 	derived_code = derive_code(store)
 	var state: String = String(machine_state)
 	var kind: String = str(_state_kind.get(state, ""))
+	if _state_display.has(state):
+		_blanked = false
+		_latched = ""
+		_set_display(str(_state_display[state]))
+		return ""
 	if kind == "invalid":
 		_blanked = false
 		_latched = str(_state_code.get(state, ""))
@@ -143,6 +164,13 @@ func refresh(store: ComponentStore, machine_state: StringName) -> String:
 func on_controller_reset() -> void:
 	_blanked = true
 	_set_display("")
+
+
+## The Nexgen box lost its power: the CPU's latched stop reason and a reset blank are gone. The
+## case stays open (see the display model).
+func on_power_lost() -> void:
+	_latched = ""
+	_blanked = false
 
 
 ## Ends the blank of a reset: called on a restart attempt, when the CPU re-reads the switches.

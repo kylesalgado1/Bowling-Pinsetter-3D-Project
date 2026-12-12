@@ -10,9 +10,31 @@ extends RefCounted
 ## Everything is deterministic given (seed, mode, initial_state, event_log): replay() rebuilds an
 ## identical simulation.
 ##
-## Entry points: handle_event (input events), force_fault (developer hook) and inject_incident
-## (customer incidents, SPEC section 9). FaultEngine.inject is internal: call inject_incident so
-## the incident is logged, replayed, revealed and settled like every other input.
+## Entry points: handle_event (input events), force_fault / force_variant (developer hook),
+## inject_incident / inject_variant (customer incidents, SPEC section 9) and advance_time (the
+## injected clock of the watchdog timers, docs/adr/0005). FaultEngine.inject is internal: call
+## inject_incident so the incident is logged, replayed, revealed and settled like every other input.
+##
+## Time (docs/adr/0005): the core never reads a frame clock. advance_time(seconds) moves this
+## lane's clock in whole milliseconds; the watchdog timers (ControllerMonitors: EL 5.0 s, EJ 6.0 s)
+## and the BA reset wait (AcceleratorLink: 5 s with both lanes off) step to each deadline exactly,
+## so one long advance equals many short ones. It is logged as {"event": "advance_time",
+## "clock": true, "payload": {"ms": int}} and replayed. Scenes feed it (and elevator_pulsed while
+## the elevator turns); without it no timer code is ever raised.
+##
+## Lane pair (BA): the ball accelerator is shared by the two pinsetters of a pair. A solo lane
+## has a one-slot AcceleratorLink (its partner is not simulated); LanePair builds two lanes on one
+## two-slot link, owns the clock and keeps both lanes settled.
+##
+## GS-X Safety Power Controller (docs/adr/0006, 2026-12-11, Kyle approved): the simulated machine
+## is a GS-X with Advanced (CE) guarding. A solo lane owns a one-slot SafetyPowerController;
+## LanePair shares a two-slot one. The operator events (main power switch, lockout, restart,
+## photosensor restart, e-stop) drive it; the interlocks and the photo sensor are switches
+## (switch_changed) whose readings each lane pushes to it. When the contactors drop out the lane
+## takes nexgen_power_changed {on: false} (powered_off: no display, CPU stop reason lost, BA latch
+## lost); when they close again it takes {on: true} (power_failure, display PF) and STOP/RUN off
+## then on clears PF and restarts. Neither a restart of the controller nor the PF toggle changes a
+## root condition: an unrepaired cause is derived again after the restart.
 ##
 ## Signal delivery and re-entrancy: every "Core -> scenes" signal is buffered while an input is
 ## processed and flushed once that input has fully settled, so a listener always sees a
@@ -37,6 +59,8 @@ signal trouble_light_changed(on: bool)
 signal interaction_result(component_id: StringName, interaction: StringName, allowed: bool, reason: String)
 signal repair_step_validated(procedure_id: StringName, step_id: StringName)
 signal verification_changed(code: String, status: StringName)
+signal nexgen_power_changed(on: bool)
+signal safety_controller_changed(power_on: bool, ready_for_restart: bool, restart_photosensors: bool)
 
 ## Input events of docs/EVENTS.md (Physics -> core, Sensors and timers -> core, Operator -> core):
 ## event -> {payload key: Variant type} in contract order.
@@ -59,13 +83,22 @@ const INPUT_EVENTS: Dictionary = {
 	&"controller_reset": {},
 	&"diagnostic_mode_changed": {"mode": TYPE_STRING_NAME, "enable_50_err": TYPE_BOOL},
 	&"component_interacted": {"component_id": TYPE_STRING_NAME, "interaction": TYPE_STRING_NAME, "tool": TYPE_STRING_NAME},
+	&"main_power_switch_changed": {"on": TYPE_BOOL},
+	&"main_power_lockout_changed": {"locked": TYPE_BOOL},
+	&"safety_restart_pressed": {},
+	&"photosensor_restart_pressed": {},
+	&"emergency_stop_changed": {"pressed": TYPE_BOOL},
 }
 ## gameplay_assumption: the operating cycle is undocumented (TODO(UNVERIFIED)), so faults are
 ## evaluated on these machine events only (SPEC section 8 step 1: never per frame).
 const EVALUATION_EVENTS: Array[StringName] = [&"ball_detected", &"pins_settled", &"motion_completed"]
-## Watchdog timers docs/EVENTS.md names (pp.6-5, 6-8, 6-12). Accepted and logged; the timer codes
-## (01-10, EJ, EL) are not modelled yet (their operating cycle is TODO(UNVERIFIED)).
+## Watchdog timers docs/EVENTS.md names (pp.6-5, 6-8, 6-12). The core runs elevator_pulse_6s (EJ)
+## and pin_count_closed_5s (EL) itself (ControllerMonitors, fed by advance_time); pin_load_90s
+## (01-10) is not modelled (its operating cycle is TODO(UNVERIFIED)). A timer_expired event sent by
+## a scene is accepted and logged but never raises a code: the core owns its timers.
 const TIMER_IDS: Array[StringName] = [&"pin_load_90s", &"elevator_pulse_6s", &"pin_count_closed_5s"]
+## event_log marker of a clock advance: {"event": "advance_time", "clock": true, "payload": {"ms"}}.
+const CLOCK_EVENT: String = "advance_time"
 const GUTTER_SIDES: Array[StringName] = [&"left", &"right"]
 const DIAGNOSTIC_MODES: Array[StringName] = [MachineStateMachine.MODE_MACHINE_CYCLING, MachineStateMachine.MODE_OFF]
 const DEVELOPER_FORCE_FAULT: String = "force_fault"
@@ -85,6 +118,19 @@ var faults: FaultEngine
 var diagnostics: DiagnosticEngine
 var state_machine: MachineStateMachine
 var validator: RepairValidator
+## The Pinsetter CPU's watchdog timers of this lane (EL, EJ).
+var monitors: ControllerMonitors
+## The pair's shared ball accelerator (BA); own one-slot link for a solo lane.
+var accelerator: AcceleratorLink
+var accelerator_slot: int = 0
+## The pair's GS-X Safety Power Controller (own one-slot controller for a solo lane).
+var power: SafetyPowerController
+var power_slot: int = 0
+## True when this lane advances the accelerator link's clock (a solo lane); LanePair owns it
+## otherwise.
+var owns_link: bool = true
+## Milliseconds advanced so far (advance_time).
+var clock_ms: int = 0
 ## Flashing red trouble light on top of the elevator assembly (p.6-3).
 var trouble_light: bool = false
 ## Accepted inputs in order: {"event": String, "payload": Dictionary} (deep copies). Developer
@@ -110,9 +156,18 @@ var _outbox: Array = []
 ## The incident entry a top-level inject_incident call waits for, and whether it was applied.
 var _awaited_incident: Dictionary = {}
 var _awaited_ok: bool = false
+## The accelerator link version this lane last settled against.
+var _seen_link_version: int = -1
+## The safety controller version this lane last settled against.
+var _seen_power_version: int = -1
+## The Nexgen box has power (the controller's contactors as this lane last saw them).
+var _nexgen_powered: bool = true
+## The controller LEDs last posted (safety_controller_changed).
+var _last_leds: Dictionary = {}
 
 
-func _init(core_data: CoreData, seed_value: int, game_mode: StringName = &"center_operations", start_state: StringName = &"running") -> void:
+## `link` / `slot`: LanePair passes its shared two-slot link; a solo lane makes its own.
+func _init(core_data: CoreData, seed_value: int, game_mode: StringName = &"center_operations", start_state: StringName = &"running", link: AcceleratorLink = null, slot: int = 0, power_controller: SafetyPowerController = null) -> void:
 	data = core_data
 	rng_seed = seed_value
 	mode = game_mode
@@ -124,6 +179,13 @@ func _init(core_data: CoreData, seed_value: int, game_mode: StringName = &"cente
 	diagnostics = DiagnosticEngine.new(data)
 	state_machine = MachineStateMachine.new(data, start_state)
 	validator = RepairValidator.new(data)
+	monitors = ControllerMonitors.new(data)
+	diagnostics.monitors = monitors
+	owns_link = link == null
+	accelerator = link if link != null else AcceleratorLink.new(1)
+	accelerator_slot = slot
+	power = power_controller if power_controller != null else SafetyPowerController.new(1)
+	power_slot = slot
 	for code: String in data.code_order:
 		var entry: Dictionary = data.error_codes[code]
 		for state_id: Variant in entry.get("eligible_states", []):
@@ -135,7 +197,9 @@ func _init(core_data: CoreData, seed_value: int, game_mode: StringName = &"cente
 	validator.repair_step_validated.connect(_on_repair_step_validated)
 	validator.verification_changed.connect(_on_verification_changed)
 	state_machine.machine_state_changed.connect(_on_machine_state_changed)
-	sensors.recompute()
+	_last_leds = power.leds()
+	_nexgen_powered = power.contactors_on
+	_recompute()
 	diagnostics.refresh(store, state_machine.state)
 
 
@@ -149,6 +213,8 @@ static func replay(core_data: CoreData, seed_value: int, game_mode: StringName, 
 			sim.force_fault(str(payload["code"]), str(payload["cause_id"]), int(payload["variant_index"]))
 		elif bool(entry.get("incident", false)) and str(entry.get("event", "")) == INCIDENT_EVENT:
 			sim.inject_incident(str(payload["code"]), str(payload["cause_id"]), int(payload["variant_index"]))
+		elif bool(entry.get("clock", false)) and str(entry.get("event", "")) == CLOCK_EVENT:
+			sim.advance_time_ms(int(payload["ms"]))
 		else:
 			sim.handle_event(StringName(str(entry.get("event", ""))), payload)
 	return sim
@@ -224,6 +290,68 @@ func inject_incident(code: String, cause_id: String = "", variant_index: int = -
 	return true if queued else _awaited_ok
 
 
+## force_fault by variant id (FaultEffects variant_ids, unique within a code), e.g.
+## force_variant("EJ", "pin_at_top_bracket"). Logged as the cause and variant index.
+func force_variant(code: String, variant_id: String) -> bool:
+	var found: Dictionary = FaultEffects.find_variant(code, variant_id)
+	if found.is_empty():
+		faults.last_error = "code %s has no variant '%s'" % [code, variant_id]
+		return false
+	return force_fault(code, str(found["cause_id"]), int(found["variant_index"]))
+
+
+## inject_incident by variant id, e.g. inject_variant("BA", "as_cable_disconnected").
+func inject_variant(code: String, variant_id: String) -> bool:
+	var found: Dictionary = FaultEffects.find_variant(code, variant_id)
+	if found.is_empty():
+		last_event_error = "incident refused: code %s has no variant '%s'" % [code, variant_id]
+		return false
+	return inject_incident(code, str(found["cause_id"]), int(found["variant_index"]))
+
+
+## Advances this lane's clock (see the header). Returns false (last_event_error set) for a
+## negative or non-finite duration, or for a lane of a LanePair (the pair owns the clock).
+func advance_time(seconds: float) -> bool:
+	last_event_error = ""
+	if is_nan(seconds) or is_inf(seconds) or seconds < 0.0:
+		_reject("advance_time: seconds must be a finite number >= 0, got %s" % str(seconds))
+		return false
+	return advance_time_ms(roundi(seconds * 1000.0))
+
+
+func advance_time_ms(ms: int) -> bool:
+	last_event_error = ""
+	if ms < 0:
+		_reject("advance_time: ms must be >= 0, got %d" % ms)
+		return false
+	if not owns_link:
+		_reject("advance_time: this lane belongs to a LanePair; advance the pair's clock")
+		return false
+	_enqueue({"event": CLOCK_EVENT, "clock": true, "payload": {"ms": ms}})
+	return true
+
+
+## LanePair: one clock step of `ms` (not logged here; the pair logs its clock).
+func step_clock(ms: int) -> void:
+	_enqueue({"event": "_clock_step", "internal": true, "payload": {"ms": ms}})
+
+
+## LanePair: true when the shared accelerator or the shared safety controller changed since this
+## lane last settled.
+func needs_accelerator_sync() -> bool:
+	return _seen_link_version != accelerator.version or _seen_power_version != power.version
+
+
+## LanePair: settle again against the shared accelerator (not logged: it is derived).
+func sync_accelerator() -> void:
+	_enqueue({"event": "_sync", "internal": true, "payload": {}})
+
+
+## True when `code` needs the injected clock to be raised (a watchdog timer code).
+static func code_needs_clock(code: String) -> bool:
+	return ControllerMonitors.has_monitor(code)
+
+
 ## The assistant context snapshot for this lane (AssistanceFilter whitelist).
 func context_snapshot(level: StringName, reveal_toggle: bool, scene_info: Dictionary = {}) -> Dictionary:
 	return AssistanceFilter.build(level, reveal_toggle, state_machine.state, trouble_light, store, safety, diagnostics, validator, data.doc_ids, scene_info)
@@ -232,6 +360,8 @@ func context_snapshot(level: StringName, reveal_toggle: bool, scene_info: Dictio
 ## Everything that defines the simulation's state, deterministic, for replay comparison.
 func snapshot() -> Dictionary:
 	return {
+		"accelerator": accelerator.snapshot(),
+		"clock_ms": clock_ms,
 		"components": store.snapshot(),
 		"diagnostics": {"hidden": diagnostics.hidden_state(), "visible": diagnostics.visible_state()},
 		"display": diagnostics.displayed_code,
@@ -239,6 +369,8 @@ func snapshot() -> Dictionary:
 		"event_count": event_log.size(),
 		"faults": faults.snapshot(),
 		"machine": state_machine.snapshot(),
+		"monitors": monitors.snapshot(),
+		"power": power.snapshot(),
 		"reported_switches": sensors.snapshot(),
 		"safety": safety.snapshot(),
 		"trouble_light": trouble_light,
@@ -264,6 +396,16 @@ func _enqueue(entry: Dictionary) -> void:
 func _run(entry: Dictionary) -> void:
 	var event: String = str(entry["event"])
 	var payload: Dictionary = entry["payload"]
+	if bool(entry.get("internal", false)):
+		if event == "_clock_step":
+			_step(int(payload["ms"]), false)
+		else:
+			_settle()
+		return
+	if bool(entry.get("clock", false)) and event == CLOCK_EVENT:
+		event_log.append(entry)
+		_advance(int(payload["ms"]))
+		return
 	if bool(entry.get("developer", false)) and event == DEVELOPER_FORCE_FAULT:
 		if faults.force_next(str(payload["code"]), str(payload["cause_id"]), int(payload["variant_index"])):
 			event_log.append(entry)
@@ -322,8 +464,13 @@ func _dispatch(event: StringName, payload: Dictionary) -> void:
 			state_machine.handle(event, payload, store, safety)
 		&"stop_run_changed":
 			var run: bool = bool(payload["run"])
+			var was_at_stop: bool = safety.stop_run_at_stop
 			safety.set_flag(SafetyState.FLAG_STOP_RUN_AT_STOP, not run)
-			if run:
+			if run and state_machine.state == StringName(MachineStateMachine.STATE_POWER_FAILURE) and not was_at_stop:
+				# OM p.35 / p.36 step 6: PF is cleared by toggling STOP/RUN off then on. A switch already
+				# at STOP when the power came back counts as the "off" (gameplay_assumption).
+				state_machine.last_refusal_reason = "PF (power failure): toggle STOP/RUN off then on to clear it (bb_om_47_902005_gbr p.35)"
+			elif run:
 				_restart_attempt(payload)
 			else:
 				state_machine.handle(event, payload, store, safety)
@@ -340,12 +487,52 @@ func _dispatch(event: StringName, payload: Dictionary) -> void:
 			safety.set_diagnostics(state_machine.state == &"machine_cycling_diagnostics", bool(payload["enable_50_err"]))
 		&"component_interacted":
 			_interact(payload["component_id"], payload["interaction"], payload["tool"])
+		&"main_power_switch_changed":
+			power.set_main_power(bool(payload["on"]))
+		&"main_power_lockout_changed":
+			power.set_lockout(bool(payload["locked"]))
+		&"safety_restart_pressed":
+			power.press_restart()
+		&"photosensor_restart_pressed":
+			power.press_photosensor_restart()
+		&"emergency_stop_changed":
+			power.set_estop(bool(payload["pressed"]))
+		&"elevator_pulsed":
+			# EC pulsed by the shovels (p.6-12): resets the EJ watchdog, but only while the elevator
+			# actually turns (ControllerMonitors pulse gate).
+			monitors.pulse(event, store)
 		_:
 			# ball_released, foul_detected, gutter_entered, ball_returned (scoring / scenes),
-			# pin_count_pulsed, elevator_pulsed, pin_loaded, motion_blocked, timer_expired:
-			# accepted and logged. Their pinsetter effects need the operating cycle, which is
-			# TODO(UNVERIFIED), so the core does not act on them yet.
+			# pin_count_pulsed (a momentary closure never holds the switch closed for EL),
+			# pin_loaded, motion_blocked, timer_expired (the core owns its timers): accepted and
+			# logged. Their pinsetter effects need the operating cycle, which is TODO(UNVERIFIED),
+			# so the core does not act on them yet.
 			pass
+
+
+## Advances the clock by `ms`, stepping to each watchdog / accelerator deadline so a timer trips
+## exactly at its limit and the machine reacts before the rest of the time passes.
+func _advance(ms: int) -> void:
+	var remaining: int = ms
+	while remaining > 0:
+		var step: int = remaining
+		var deadline: int = monitors.next_deadline_ms()
+		if deadline > 0 and deadline < step:
+			step = deadline
+		if owns_link:
+			var link_deadline: int = accelerator.next_deadline_ms()
+			if link_deadline > 0 and link_deadline < step:
+				step = link_deadline
+		_step(step, owns_link)
+		remaining -= step
+
+
+func _step(ms: int, advance_link: bool) -> void:
+	if advance_link:
+		accelerator.advance(ms)
+	monitors.advance(ms)
+	clock_ms += ms
+	_settle()
 
 
 ## SPEC section 8 on a machine event, only in states some code lists as eligible.
@@ -372,7 +559,7 @@ func _restart_attempt(payload: Dictionary) -> void:
 		return
 	if state_machine.state != &"running" or from_state == &"running":
 		return
-	sensors.recompute()
+	_recompute()
 	if diagnostics.is_case_open():
 		var status: StringName = validator.verify(diagnostics.case_code, store, safety)
 		diagnostics.set_verification_status(status)
@@ -383,7 +570,10 @@ func _restart_attempt(payload: Dictionary) -> void:
 	if not raised.is_empty():
 		_stop_for(raised)
 		return
-	if diagnostics.is_case_open():
+	# A failed verification keeps the case open: a timer code (EL, EJ) is not derived again at
+	# the restart instant but after its timer runs out ("Pinsetter runs for six seconds and then
+	# shuts off", p.6-17 problem 14), and that stop belongs to the same case.
+	if diagnostics.is_case_open() and diagnostics.verification_status != DiagnosticEngine.STATUS_FAILED:
 		diagnostics.close_case()
 	# gameplay_assumption: the trouble light goes off once the machine runs again without a code
 	# (p.6-3 documents only that the CPU stop turns it on).
@@ -412,7 +602,7 @@ func _interact(component_id: StringName, interaction: StringName, tool: StringNa
 ## After every event: recompute readings, derive the code, stop the CPU on a raise, keep the
 ## hidden actual fault in step with the active faults and the case.
 func _settle() -> void:
-	sensors.recompute()
+	_recompute()
 	var raised: String = diagnostics.refresh(store, state_machine.state)
 	if not raised.is_empty():
 		_stop_for(raised)
@@ -431,9 +621,62 @@ func _settle() -> void:
 ## signal follows the stop, as docs/EVENTS.md defines it.
 func _stop_for(raised: String) -> void:
 	state_machine.handle(&"fault_raised", {"code": raised}, store, safety)
+	# The stopped CPU de-energizes the motors (and leaves the accelerator to the pair).
+	_recompute()
 	diagnostics.refresh(store, state_machine.state)
 	_post(&"fault_raised", [raised])
 
+
+## Layer 2 for this lane: the CPU outputs (distributor motor energized while running), the pair's
+## accelerator link (this lane's inputs pushed, its outputs read), the readings and driven parts,
+## then the watchdog timers. Called before every derivation.
+func _recompute() -> void:
+	# The interlock and photo sensor readings (layer 2) feed the pair's safety controller; a change
+	# of its contactors is the Nexgen power edge.
+	sensors.recompute()
+	power.set_lane(power_slot, _interlocks_closed(), _beam_clear())
+	_apply_power()
+	var running: bool = state_machine.state == &"running"
+	accelerator.set_lane(accelerator_slot, running, safety.stop_run_at_stop, AcceleratorLink.lane_fault(store))
+	sensors.set_cpu_inputs(running, accelerator.energized(), accelerator.latched)
+	sensors.recompute()
+	monitors.update(store, running)
+	_seen_link_version = accelerator.version
+	_seen_power_version = power.version
+
+
+func _interlocks_closed() -> bool:
+	for id: StringName in SafetyPowerController.INTERLOCK_IDS:
+		if store.has_component(id) and str(store.get_field(id, ComponentStore.FIELD_SENSOR_STATE)) != "closed":
+			return false
+	return true
+
+
+func _beam_clear() -> bool:
+	var id: StringName = SafetyPowerController.PHOTOSENSOR_ID
+	return not store.has_component(id) or str(store.get_field(id, ComponentStore.FIELD_SENSOR_STATE)) != "closed"
+
+
+## Mirrors the controller into the safety flags and takes the Nexgen power edge (see the header).
+func _apply_power() -> void:
+	safety.set_flag(SafetyState.FLAG_MAIN_POWER_OFF, not power.main_power_on)
+	safety.set_flag(SafetyState.FLAG_MAIN_POWER_LOCKED_OUT, power.locked_out)
+	safety.set_flag(SafetyState.FLAG_NEXGEN_POWER_OFF, not power.contactors_on)
+	var leds: Dictionary = power.leds()
+	if leds != _last_leds:
+		_last_leds = leds
+		_post(&"safety_controller_changed", [bool(leds["power_on"]), bool(leds["ready_for_restart"]), bool(leds["restart_photosensors"])])
+	var on: bool = power.contactors_on
+	if on == _nexgen_powered:
+		return
+	_nexgen_powered = on
+	if not on:
+		diagnostics.on_power_lost()
+		accelerator.power_lost()
+		# gameplay_assumption: the trouble light has no power either.
+		_set_trouble_light(false)
+	state_machine.handle(&"nexgen_power_changed", {"on": on}, store, safety)
+	_post(&"nexgen_power_changed", [on])
 
 func _on_component_state_changed(id: StringName, field: StringName, value: Variant) -> void:
 	_post(&"component_state_changed", [id, field, value])

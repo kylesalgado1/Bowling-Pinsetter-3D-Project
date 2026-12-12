@@ -353,7 +353,7 @@ func _fill_variants() -> void:
 	var cause: String = selected_cause()
 	if tools != null and not cause.is_empty():
 		for index: int in tools.variant_count(selected_code(), cause):
-			variant_picker.add_item("Variant %d" % index)
+			variant_picker.add_item(tools.variant_label(selected_code(), cause, index))
 			variant_picker.set_item_metadata(variant_picker.item_count - 1, index)
 	variant_picker.select(0)
 

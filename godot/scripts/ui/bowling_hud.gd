@@ -22,6 +22,9 @@ const RUNNING_STATE: StringName = &"running"
 const STOPPED_PREFIX: String = "stopped"
 
 var sheet: ScoreSheet = null
+var guide: ShotGuide = null
+var mode_label: Label = null
+var toggle_label: Label = null
 var frame_label: Label = null
 var status_label: Label = null
 var power_bar: ProgressBar = null
@@ -43,6 +46,9 @@ var _bowler: Bowler = null
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide = ShotGuide.new()
+	guide.name = "ShotGuide"
+	add_child(guide)
 	_build_top()
 	_build_readout()
 	_build_hints()
@@ -57,6 +63,7 @@ func _ready() -> void:
 	EventBus.machine_state_changed.connect(_on_machine_state_changed)
 	EventBus.display_changed.connect(_on_display_changed)
 	EventBus.trouble_light_changed.connect(_on_trouble_light_changed)
+	EventBus.nexgen_power_changed.connect(_on_trouble_light_changed)
 	EventBus.ball_released.connect(_on_ball_released)
 	EventBus.ball_returned.connect(_on_ball_returned)
 	EventBus.foul_detected.connect(_on_foul_detected)
@@ -96,13 +103,25 @@ func refresh_score() -> void:
 func refresh_delivery() -> void:
 	if _bowler == null:
 		return
+	guide.update_shot()
+	var curve: bool = _bowler.curve_mode
+	if mode_label.text != ("CURVE" if curve else "MOVE"):
+		mode_label.text = "CURVE" if curve else "MOVE"
+		var accent: Color = Color("74bcff") if curve else Color("ff7880")
+		mode_label.add_theme_color_override(&"font_color", accent)
+		var badge: StyleBoxFlat = UiTheme.panel_box()
+		badge.set_content_margin_all(3)
+		badge.bg_color = Color(accent, 0.14)
+		badge.border_color = Color(accent, 0.55)
+		mode_label.add_theme_stylebox_override(&"normal", badge)
+		toggle_label.text = "%s   %s" % [_keys([&"toggle_curve"], true), "to move" if curve else "to curve"]
 	power_bar.value = _bowler.power * 100.0 if _bowler.charging else 0.0
-	power_label.text = "Power %d%%" % roundi(_bowler.power * 100.0) if _bowler.charging else "Power: hold the throw key"
+	power_label.text = "Power %d%%    Release to bowl" % roundi(_bowler.power * 100.0) if _bowler.charging else "Guide at %d%% power" % roundi(Bowler.PREVIEW_POWER * 100.0)
 	power_label.add_theme_color_override(&"font_color", UiTheme.WARN_COLOR if _bowler.charging else UiTheme.DIM_TEXT_COLOR)
 	aim_label.text = "Aim %+.1f°" % _bowler.aim_deg
 	spin_label.text = "Spin %+d%%" % roundi(_bowler.spin * 100.0)
 	ball_label.text = "Ball %d lb" % _bowler.ball.weight_lb if _bowler.ball != null else "Ball -"
-	stance_label.text = "Stance %+.2f m  ·  %.1f m behind the foul line" % [_bowler.stance_x, _bowler.start_distance]
+	stance_label.text = "Stance %+.2f m    ·    Approach %.1f m" % [_bowler.stance_x, _bowler.start_distance]
 
 
 func refresh_status() -> void:
@@ -123,8 +142,11 @@ func status_text() -> String:
 	if state != RUNNING_STATE:
 		var text: String = "Machine stopped" if String(state).begins_with(STOPPED_PREFIX) else "Machine not running"
 		var code: String = controller.displayed_code()
-		if not code.is_empty():
-			text += " — code %s on the Nexgen display" % code
+		if not controller.nexgen_powered():
+			text = "Machine without power — the Nexgen display is dark"
+		elif not code.is_empty():
+			var title: String = MechanicUiText.display_title(code)
+			text += " — %s on the Nexgen display%s" % [("code %s" % code) if MechanicUiText.code_title(code) != "" else code, " (%s)" % title if not title.is_empty() and MechanicUiText.code_title(code).is_empty() else ""]
 		if controller.trouble_light():
 			text += "  ·  trouble light on"
 		return text
@@ -132,6 +154,11 @@ func status_text() -> String:
 	if lane == null:
 		return ""
 	if lane.cycle != null and lane.cycle.running:
+		# Pins the mechanic holds or left out of the machine: the rack waits for them.
+		if lane.cycle.waiting_for_pins() and lane.deck != null and lane.deck.pins_out_of_machine() > 0:
+			var short: int = lane.deck.pins_short(lane.cycle.waiting_holders())
+			if short > 0:
+				return "Pinsetter cycling  ·  machine short of pins (%d missing)" % short
 		return "Pinsetter cycling"
 	if controller.scoring.is_complete():
 		return "Game over"
@@ -169,11 +196,17 @@ func _build_top() -> void:
 	sheet.name = "ScoreSheet"
 	sheet.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_child(sheet)
+	var status: PanelContainer = PanelContainer.new()
+	_ignore(status)
+	var backing: StyleBoxFlat = UiTheme.panel_box()
+	backing.set_content_margin_all(4)
+	status.add_theme_stylebox_override(&"panel", backing)
+	top.add_child(status)
 	var row: HBoxContainer = HBoxContainer.new()
 	_ignore(row)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 24)
-	top.add_child(row)
+	status.add_child(row)
 	frame_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
 	frame_label.name = "FrameLabel"
 	row.add_child(frame_label)
@@ -194,6 +227,31 @@ func _build_readout() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	_ignore(column)
 	panel.add_child(column)
+	var mode: HBoxContainer = HBoxContainer.new()
+	_ignore(mode)
+	column.add_child(mode)
+	mode_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
+	mode_label.custom_minimum_size.x = 80.0
+	mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode.add_child(mode_label)
+	toggle_label = _label("", UiTheme.TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
+	toggle_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toggle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mode.add_child(toggle_label)
+	var metrics: HBoxContainer = HBoxContainer.new()
+	_ignore(metrics)
+	metrics.add_theme_constant_override(&"separation", 16)
+	column.add_child(metrics)
+	aim_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
+	aim_label.custom_minimum_size.x = 78.0
+	metrics.add_child(aim_label)
+	spin_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
+	spin_label.custom_minimum_size.x = 102.0
+	metrics.add_child(spin_label)
+	ball_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
+	metrics.add_child(ball_label)
+	stance_label = _label("", UiTheme.TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
+	column.add_child(stance_label)
 	power_label = _label("", UiTheme.DIM_TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
 	column.add_child(power_label)
 	power_bar = ProgressBar.new()
@@ -212,14 +270,6 @@ func _build_readout() -> void:
 	back.set_corner_radius_all(3)
 	power_bar.add_theme_stylebox_override(&"background", back)
 	column.add_child(power_bar)
-	aim_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
-	column.add_child(aim_label)
-	spin_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
-	column.add_child(spin_label)
-	ball_label = _label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
-	column.add_child(ball_label)
-	stance_label = _label("", UiTheme.TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
-	column.add_child(stance_label)
 
 
 func _build_hints() -> void:
@@ -293,12 +343,14 @@ static func _ignore(control: Control) -> void:
 ## The key hints, read from the input map Config registered (keyboard and mouse only).
 func _hints_text() -> String:
 	var parts: PackedStringArray = PackedStringArray()
-	parts.append("Hold %s: throw" % _keys([&"throw"], true))
-	parts.append("%s: aim" % _keys([&"aim_left", &"aim_right"], false))
-	parts.append("%s: spin" % _keys([&"spin_left", &"spin_right"], false))
-	parts.append("%s: ball" % _keys([&"ball_next", &"ball_prev"], false))
-	parts.append("%s: stance" % _keys([&"move_left", &"move_right", &"move_forward", &"move_back"], false))
-	parts.append("%s: mechanic" % _keys([&"toggle_role"], false))
+	parts.append("Hold %s to bowl" % _keys([&"throw"], true))
+	parts.append("%s move or curve" % _keys([&"move_left", &"move_right"], false))
+	parts.append("%s aim" % _keys([&"aim_left", &"aim_right"], false))
+	parts.append("%s spin" % _keys([&"spin_left", &"spin_right"], false))
+	parts.append("%s depth" % _keys([&"move_forward", &"move_back"], false))
+	parts.append("%s ball" % _keys([&"ball_next", &"ball_prev"], false))
+	parts.append("%s center" % _keys([&"center_shot"], false))
+	parts.append("%s mechanic" % _keys([&"toggle_role"], false))
 	return "  ·  ".join(parts)
 
 
@@ -326,6 +378,8 @@ static func _event_name(event: InputEvent) -> String:
 		return OS.get_keycode_string(code)
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	if mouse != null:
+		if mouse.button_index == MOUSE_BUTTON_RIGHT:
+			return "Right click"
 		return "Click" if mouse.button_index == MOUSE_BUTTON_LEFT else "Mouse %d" % mouse.button_index
 	return ""
 
@@ -363,6 +417,7 @@ func _attach_bowler() -> void:
 		_bowler.parameters_changed.disconnect(refresh_delivery)
 	_bowler = bowler
 	if _bowler != null:
+		guide.setup(_bowler, lane.deck.spots[1].origin.z)
 		_bowler.parameters_changed.connect(refresh_delivery)
 
 

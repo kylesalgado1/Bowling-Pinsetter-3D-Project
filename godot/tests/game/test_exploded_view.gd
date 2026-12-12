@@ -98,8 +98,15 @@ func test_explode_shows_offset_copies_and_restores_exactly() -> void:
 	assert_eq(lane.controller.reported_switch(&"table.switch_ts1"), ts1, "the TS1 reading did not change")
 	# A copy can be picked: the ray toward it selects its member.
 	var member_id: StringName = StringName(view.member_ids[0])
-	var target: Vector3 = view.copy_of(member_id).global_position
-	for node: Node in view.copy_of(member_id).find_children("*", "MeshInstance3D", true, false):
+	# A fitted part can have its imported animation pivot outside the mesh.
+	# Aim at the rendered surface bounds even when the copy root is the mesh.
+	var aim_copy: Node3D = view.copy_of(member_id)
+	var meshes: Array[Node] = aim_copy.find_children("*", "MeshInstance3D", true, false)
+	if aim_copy is MeshInstance3D:
+		meshes.push_front(aim_copy)
+	assert_false(meshes.is_empty())
+	var target: Vector3 = aim_copy.global_position
+	for node: Node in meshes:
 		var mesh: MeshInstance3D = node as MeshInstance3D
 		target = (mesh.global_transform * mesh.get_aabb()).get_center()
 		break

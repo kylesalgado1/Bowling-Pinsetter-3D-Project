@@ -58,8 +58,12 @@ const SWITCH_KINDS: PackedStringArray = ["switch", "sensor"]
 ## - sweep.switch_sm closed: SM is made with the sweep forward (p.6-12, 90-95 cause 2); a
 ##   restart guard in data/machine_states.json needs A and SM made (gameplay_assumption, ADR 0003), so a running machine has both made.
 ## - sweep.switch_g open: G is open with the sweep up, "waiting for a ball" (p.6-10).
-## Every other switch or sensor defaults to open.
-const DEFAULT_CLOSED_SWITCHES: PackedStringArray = ["table.switch_a", "sweep.switch_sm"]
+## - safety_controller.rear_door_interlock, safety_controller.masking_unit_interlock closed: an
+##   interlock switch has continuity with the door closed / the masking unit down (GS-X OM
+##   bb_om_47_902005_gbr p.8 a-b, functional checks); the machine runs with every guard in place.
+## Every other switch or sensor defaults to open (safety_controller.safety_photosensor open = beam
+## not interrupted, gameplay_assumption on the polarity).
+const DEFAULT_CLOSED_SWITCHES: PackedStringArray = ["table.switch_a", "sweep.switch_sm", "safety_controller.rear_door_interlock", "safety_controller.masking_unit_interlock"]
 
 ## Last refusal reason of set_field / set_sensor_reading (for callers and tests).
 var last_error: String = ""

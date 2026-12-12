@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "code": "EL",
+  "procedures": [
+    {
+      "procedure_id": "el_shark_jam",
+      "cause_id": "shark_jam",
+      "title": "Generic clear flow: clear the pins jammed at the Shark assembly pin guides",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "clear_shark_pin_guides",
+          "order": 1,
+          "description": "Remove the pins jammed at the Shark assembly pin guides (p.6-12 EL item 1; look for jammed pins on the shark switch assembly, p.6-3 step 2; clear the jam, p.6-6 step 4). The manual gives no EL-specific clear procedure: this is the generic clear flow.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "shark.pin_guide",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "shark.pin_guide",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        },
+        {
+          "step_id": "clear_pins_holding_solenoid_linkage",
+          "order": 1,
+          "description": "Or clear the jammed pins that hold the shark solenoid linkage (the white stick) up and keep the switch closed (Kyle, field experience; clear the jam, p.6-6 step 4). OSM 7-5: check the smart shark solenoid and solenoid linkage.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "shark.solenoid_linkage",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "shark.solenoid_linkage",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "shark.pin_guide",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        },
+        {
+          "component_id": "shark.solenoid_linkage",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-3",
+        "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
+        "pdf_page": 3
+      }
+    },
+    {
+      "procedure_id": "el_switch_stuck",
+      "cause_id": "switch_stuck",
+      "title": "Generic clear flow: free or replace the pin count switch stuck closed",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "adjust_pin_count_switch",
+          "order": 1,
+          "description": "Adjust the pin count switch so it no longer sticks in the closed position (p.6-12 EL item 2; make the adjustment, p.6-6 step 4). p.6-16 problem 10 adjusts the same switch for the opposite symptom (not closing); the manual gives no EL-specific corrective action.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "shark.pin_count_switch",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "shark.pin_count_switch",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        },
+        {
+          "step_id": "replace_pin_count_switch",
+          "order": 1,
+          "description": "Or replace the pin count switch (replace the failed part, p.6-6 step 4).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "shark.pin_count_switch",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "shark.pin_count_switch",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "el_wiring",
+      "cause_id": "wiring",
+      "title": "Generic clear flow: repair the shorted wiring between the Nexgen Controller and the pin count switch",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "repair_pin_count_wiring",
+          "order": 1,
+          "description": "Repair or replace the shorted wiring between the Nexgen Controller and the pin count switch (p.6-12 EL item 3; repair or replace the failed part, p.6-6 step 4; cable repair, p.6-7).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "wiring.pin_count_switch",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "wiring.pin_count_switch",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-7",
+            "section": "Section 6: Cable Repair",
+            "pdf_page": 7
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "wiring.pin_count_switch",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "el_cpu",
+      "cause_id": "cpu",
+      "title": "Generic clear flow: replace the defective Nexgen CPU PCB",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_cpu_pcb",
+          "order": 1,
+          "description": "Replace the defective Nexgen Controller CPU PCB (p.6-12 EL item 4; replace the failed part, p.6-6 step 4).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "nexgen.cpu_pcb",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "nexgen.cpu_pcb",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "shark.pin_count_switch",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "nexgen.cpu_pcb",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    }
+  ]
+}

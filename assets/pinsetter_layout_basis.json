@@ -5435,6 +5435,227 @@
     }
    ],
    "found": true
+  },
+  "shark.solenoid_linkage": {
+   "manual_name": "Solenoid Link (GS-96 Smart Shark); 'smart shark solenoid and solenoid linkage'",
+   "location_text": "Between the shark solenoid's plunger and the fin guide's see-saw (PARTS 29J). The GS-X Smart Shark (30J/31J) lists no link; 31J draws its plunger (item 13) in line with a Slide (item 7) beside the fin switch (figure reading). Kyle calls it the white stick (field experience).",
+   "attached_to": "shark.assembly (moves with shark.solenoid)",
+   "position_m": [
+    0.012,
+    1.27,
+    0.745
+   ],
+   "size_m": [
+    0.054,
+    0.012,
+    0.01
+   ],
+   "confidence": "gameplay_assumption",
+   "basis": "No position printed. Placed where the solenoid's old link bar was: along X from the solenoid toward the fin hinge, under the belts. Whether Kyle's white stick is this link or the pin count switch actuator (OSM 5-18 Fig 5-19 item 3) is open (VERIFICATION_LOG conflict 5).",
+   "motion": "Linear with the solenoid plunger (-X, 12 mm stroke assumed); pins can hold it (EL variant pins_hold_solenoid_linkage).",
+   "sources": [
+    {
+     "doc": "47-902735-000",
+     "page": "7-5",
+     "figure_or_section": "Sub-Assembly Preventive Maintenance Inspection, Elevator Assembly"
+    },
+    {
+     "doc": "47-902712-000",
+     "page": "28J",
+     "figure_or_section": "Smart Shark GS-96 index 4 Solenoid Link (figure 29J)"
+    },
+    {
+     "doc": "47-902712-000",
+     "page": "31J",
+     "figure_or_section": "GS-X Smart Shark (30J index 6 Solenoid, 7 Slide, 13 Solenoid Plunger)"
+    }
+   ],
+   "found": true
+  },
+  "elevator.top_bracket": {
+   "manual_name": "(none in the manuals) Kyle: gray metal bracket with a green circle sticker at the top of the elevator",
+   "location_text": "At the top of the elevator, where a pin sticks so the elevator cannot move (Kyle, field experience). Candidates, unconfirmed: OSM 5-19 Fig 5-20 item 7 Elevator Support Bracket; PARTS 26J item 7.",
+   "attached_to": "elevator.assembly (front posts, under the top cover)",
+   "position_m": [
+    0.0,
+    1.837,
+    1.442
+   ],
+   "size_m": [
+    0.6,
+    0.036,
+    0.104
+   ],
+   "confidence": "gameplay_assumption",
+   "basis": "No figure: placed as an angle bracket across the top of the front opening, where an untipped pin riding a tray meets it.",
+   "motion": "None (static).",
+   "sources": [
+    {
+     "doc": "47-902735-000",
+     "page": "5-19",
+     "figure_or_section": "Fig 5-20 item 7 (candidate only)"
+    },
+    {
+     "doc": "47-902712-000",
+     "page": "26J",
+     "figure_or_section": "item 7 (candidate only)"
+    }
+   ],
+   "found": false
+  },
+  "elevator.rear_guard": {
+   "manual_name": "Elevator Guard / Elevator Rear Guard Assembly",
+   "location_text": "On the back of the elevator assembly; removed to clear an elevator jam (OM p.38 step 2) and re-installed (step 5). OM p.12 item 3 draws one tall panel at the rear.",
+   "attached_to": "elevator.assembly (rear posts, quick-lock fasteners)",
+   "position_m": [
+    0.0,
+    2.118,
+    0.611
+   ],
+   "size_m": [
+    0.687,
+    0.053,
+    1.785
+   ],
+   "confidence": "figure_reading",
+   "basis": "OM p.12 Advanced (CE) Guard Packages figure: a panel over the elevator's rear. Size fitted to the Layout's elevator frame (assumption).",
+   "motion": "Removable: lifts off straight back (+Y, 0.10 m assumed) and is then detached by Godot.",
+   "sources": [
+    {
+     "doc": "47-902005-GBR",
+     "page": "38",
+     "figure_or_section": "Clearing an Elevator Jam, steps 2 and 5"
+    },
+    {
+     "doc": "47-902005-GBR",
+     "page": "12",
+     "figure_or_section": "Advanced (CE) Guard Packages, item 3 Elevator Guard"
+    },
+    {
+     "doc": "47-902712-000",
+     "page": "36N",
+     "figure_or_section": "item 7 Elevator Guard 47-086039-000; items 8, 9, 11 quick lock"
+    },
+    {
+     "doc": "47-902712-000",
+     "page": "4N",
+     "figure_or_section": "item 7 Elevator Rear Guard Assembly"
+    }
+   ],
+   "found": true
+  },
+  "safety_controller.assembly": {
+   "manual_name": "Safety Power Controller",
+   "location_text": "At the back of the machines beside the mechanic's remote display, on the Advanced (CE) rear guarding (OM p.12 item 1). One per lane pair.",
+   "attached_to": "Stand-off arms from the elevator's ball-return rear post (this build has no rear guarding)",
+   "position_m": [
+    0.54,
+    2.046,
+    0.532
+   ],
+   "size_m": [
+    0.4,
+    0.152,
+    0.6
+   ],
+   "confidence": "gameplay_assumption",
+   "basis": "OM p.15 figure gives the face layout and proportions (about 0.3 wide x 0.5 tall; no size printed). Place: figure reading of OM p.12, moved onto the elevator post and below the rear control box so it does not cover that box's face.",
+   "motion": "None (static); switch, buttons and LEDs are Godot state.",
+   "sources": [
+    {
+     "doc": "47-902005-GBR",
+     "page": "12",
+     "figure_or_section": "Advanced (CE) Guard Packages, item 1"
+    },
+    {
+     "doc": "47-902005-GBR",
+     "page": "15",
+     "figure_or_section": "Figure Safety Power Controller, items 1-18"
+    },
+    {
+     "doc": "47-902005-GBR",
+     "page": "16",
+     "figure_or_section": "items 7-18"
+    },
+    {
+     "doc": "47-902712-000",
+     "page": "56N",
+     "figure_or_section": "Safety Power Controller parts list"
+    }
+   ],
+   "found": true
+  },
+  "safety_controller.photosensor_restart_button": {
+   "manual_name": "Front Photosensor Restart (button)",
+   "location_text": "Typically on the back of the odd-lane pinsetter, under the Nexgen display, or at the front on the masking unit frame (OM p.16 item 14).",
+   "attached_to": "Small box under the rear control box on a stand-off from the elevator side",
+   "position_m": [
+    0.391,
+    1.95,
+    1.025
+   ],
+   "size_m": [
+    0.102,
+    0.05,
+    0.06
+   ],
+   "confidence": "figure_reading",
+   "basis": "Text placement (OM p.16 item 14); taking the rear control box as 'the Nexgen display' is an inference.",
+   "motion": "None (static); Godot shows the press.",
+   "sources": [
+    {
+     "doc": "47-902005-GBR",
+     "page": "16",
+     "figure_or_section": "item 14 Front Photosensor Restart"
+    },
+    {
+     "doc": "47-902005-GBR",
+     "page": "17",
+     "figure_or_section": "Restarting the photosensors"
+    }
+   ],
+   "found": true
+  },
+  "safety_controller.safety_photosensor": {
+   "manual_name": "Safety photo sensor (Send Photo Sensor, Receive Photo Sensor)",
+   "location_text": "At the front of the pinsetters (OM p.16 items 17, 18), on the masking unit (p.15 item 6, p.17); sender to receiver at most 7 m (p.7). Bounds here are the sender; the receiver is mesh_01 at the masking unit's other end.",
+   "attached_to": "lane.masking_unit back face (lane.glb), sender at -X end, receiver at +X end",
+   "position_m": [
+    -0.757,
+    -1.933,
+    0.629
+   ],
+   "size_m": [
+    0.038,
+    0.034,
+    0.1
+   ],
+   "confidence": "gameplay_assumption",
+   "basis": "No mounting figure for this build's masking: one housing at each end of this lane's masking unit, near its bottom edge.",
+   "motion": "None (static); the beam is the line between the lenses.",
+   "sources": [
+    {
+     "doc": "47-902005-GBR",
+     "page": "16",
+     "figure_or_section": "items 17 Send Photo Sensor, 18 Receive Photo Sensor"
+    },
+    {
+     "doc": "47-902005-GBR",
+     "page": "17",
+     "figure_or_section": "photosensor located on the masking unit"
+    },
+    {
+     "doc": "47-902005-GBR",
+     "page": "7",
+     "figure_or_section": "Tests Performed Before the First Commissioning (7 m maximum)"
+    },
+    {
+     "doc": "47-902005-GBR",
+     "page": "12",
+     "figure_or_section": "item 11 safety photo sensors"
+    }
+   ],
+   "found": true
   }
  }
 }

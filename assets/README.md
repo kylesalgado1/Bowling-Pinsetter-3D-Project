@@ -181,9 +181,9 @@ the capping, and so on) come from `dimensions.json` with their page.
 
 `tools/blender/build_pinsetter.py` builds the frame and then one module per subsystem from
 `tools/blender/pinsetter/` (frame, table, tower, switch_cluster, sweep, distributor, shark,
-elevator, ball_return, ball_detector, controls_power, nexgen, wiring), all positioned from
-`layout.py`. Every one of the 282 pinsetter components in the registry is a separate object; none
-is deferred. 134 animations cover the documented motions: the table strokes, the table shaft turn,
+elevator, ball_return, ball_detector, controls_power, nexgen, safety_controller, wiring), all
+positioned from `layout.py`. 294 of the 296 registry components homed in `pinsetter.glb` are separate
+objects; two GS-X interlock switches are deferred with a reason (GS-X parts, below). 134 animations cover the documented motions: the table strokes, the table shaft turn,
 the pin holder swing and the rear swing shaft, a J1 jam (rear swing shaft and TS1 actuator arm),
 the detector plates and switch fingers, the spotting
 tongs, the sweep cycle (carriage, drive shaft, crank links, pusher rods), the board lowered and
@@ -213,6 +213,66 @@ Things Track 3 needs to know:
   ball-return kickback, where the accelerator box and the transition track stand.
 - Cables on moving parts are short pigtails ending in a connector; the flexible run is not modelled.
   The TS1 and OOR switch cables leave their switches outboard and climb outside the side frames.
+
+### GS-X parts (2026-12-11)
+
+Kyle approved simulating the GS-X with its Safety Power Controller and added 14 component IDs (Stage 1
+of the GS-X work). Track 2 built 12 of them and deferred 2. Sources: the GS-X Operation Manual
+47-902005-GBR (`OM`, now a source in `assets/dimensions.json`), the OSM and the parts catalogue.
+Every size and every place not printed is a gameplay_assumption; the notes in the build record say
+which. The new materials are `led_red`, `led_yellow`, `led_green`, `button_blue`, `estop_yellow`,
+`sticker_green`, `bracket_grey` and `guard_steel`.
+
+- `shark.solenoid_linkage` (`shark.py`, `_solenoid_linkage`): Kyle's white stick. The solenoid
+  linkage of OSM p.7-5 and the Solenoid Link of parts 28J item 4. The GS-X Smart Shark (parts 30J/31J)
+  lists no link, so the stick lies along X from the solenoid toward the fin hinge, where the
+  solenoid's old link bar (`shark.solenoid__mesh_01`, removed) was. It is white plastic, 54 mm long,
+  8 mm square, with end eyes. Pivot: linear `-X`, 0 to 12 mm, with the solenoid's plunger. Extras:
+  `driven_by: shark.solenoid`; `keyed_from` with `shark.assembly__flip_left` and the rule
+  `travel_m = stroke_m * fin_angle_deg / flip_deg`; `held_by_pins` (EL variant
+  `pins_hold_solenoid_linkage`, `hold_travel_m` 0.0: held means the travel is clamped at 0 while the
+  solenoid is energised). No pin can reach the link where it is (under the hinge support bar and the
+  belts' lower runs), so pin contact cannot be shown on it; that is part of conflict 5. It has no action. The collision box is padded
+  to 24 mm deep so a ray can find the stick. Whether the white stick is this link or the pin count
+  switch's actuator rod (OSM Figure 5-19 item 3) is still open (VERIFICATION_LOG conflict 5).
+- `elevator.top_bracket` (`elevator.py`, `_top_bracket`): Kyle's gray bracket with the green circle
+  sticker. No manual names it. It is a grey angle bracket across the top of the front opening,
+  under the top cover and between the front posts (x ±0.30, z 1.39 to 1.494). Its vertical flange
+  is 9 to 12 mm behind the elevator front. A pin that was not tipped at the cam rides up into it,
+  because a carried pin's front is 7 mm behind that plane; empty shovels and tipped pins stay
+  clear. The sticker is `__mesh_01`, a 50 mm disc on the flange's rear face (+Y), which you see
+  from behind with the rear guard off. It is static.
+- `elevator.rear_guard` (`elevator.py`, `_rear_guard`): the guard removed in step 2 of "Clearing
+  an Elevator Jam" (OM p.38) and re-installed in step 5; OM p.12 item 3; parts 36N item 7 and 4N
+  item 7. It is one steel sheet over the whole rear of the elevator (x ±0.3435, z -0.28 to 1.50),
+  with return flanges, six quick-lock heads (parts 36N items 8, 9, 11) and two handles. It replaces the frame's old static
+  rear top sheet, so removing it opens the return run, the drive shaft and the top bracket. Pivot:
+  linear `+Y` (toward the mechanic), 0 to 0.10 m. Extras: `removable`, `detach_after_m` 0.10,
+  `state_field` connection_status (`connected`/`disconnected`), `handles` and `interlocked` false.
+  It has no action and its own convex collider.
+- `safety_controller.*` (`safety_controller.py`; a new root in `asset_manifest.json`, homed in
+  `pinsetter.glb`). The Safety Power Controller box follows the OM p.15 figure: 0.28 × 0.14 × 0.50 m
+  with its face to the rear. Its control column holds the main power rotary switch, the three LEDs
+  (green, yellow, red, left to right as seen from behind), the e-stop on a yellow disc, the blue
+  restart button and the hold-to-run cover. Cable glands are on top and five connectors are below.
+  It stands on two arms from the elevator's ball-return rear post (x 0.46 to 0.74, z 0.25 to 0.75),
+  below the rear control box so it does not cover that box's face. OM p.12 draws it on rear
+  guarding, which this build does not have.
+  - The photosensor restart button sits in a small box under the rear control box (OM p.16 item 14).
+  - The safety photosensor's sender and receiver (`__mesh_01`) are on the masking unit's back face
+    at both ends of this lane's masking, 1.76 m apart (OM p.7 allows up to 7 m).
+  - Switches, buttons and LEDs are not movable in the registry, so they have no pivots. Godot
+    shows presses and LED states itself (an emissive override; each LED has its own material).
+  - Deferred: `safety_controller.rear_door_interlock` and `safety_controller.masking_unit_interlock`.
+    No asset models the rear doors or the masking unit's guard frame, so those switches would float.
+- Track 3: `center_building.gd` copies `pinsetter.glb` to the neighbour lanes. Those copies should
+  free `safety_controller_assembly`, because a lane pair has one controller and the beam spans the
+  pair.
+
+Checked: one shovel swept round the whole chain loop at 4 mm steps does not touch the top bracket,
+the rear guard or any controller part. The linkage at full travel and the guard at 0.02 m and
+0.10 m of travel touch nothing. The fin flip adds no clashes. At rest the only new contacts are
+mounts: the controller arms on the elevator post and the photosensor brackets on the masking unit.
 
 ### Articulated parts
 
@@ -475,8 +535,8 @@ carries only the outer lanes, whose top runs travel rearward (OSM Figure 1-8 arr
 
 ### Clash review (last run)
 
-At rest, lane + pinsetter + environment: 189 intersecting pairs by owning component (144 before the
-articulated parts). Nearly all are intended contacts: cables bundled in the trunk and entering their
+At rest, lane + pinsetter + environment: 198 intersecting pairs by owning component on 2026-12-11
+(144 before the articulated parts; three are the GS-X mounts, see GS-X parts above). Nearly all are intended contacts: cables bundled in the trunk and entering their
 switches, belts on pulleys, gears and hubs on shafts, the racks in their tower guides, parts on
 their mounts.
 

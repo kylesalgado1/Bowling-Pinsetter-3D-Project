@@ -28,6 +28,13 @@ extends RefCounted
 ##   &"machine_cycling" (enter) and &"off" (leave) are a gameplay_assumption. Entering is refused
 ##   while the rear mechanic's stop switch is off (gameplay_assumption by analogy with p.6-14,
 ##   problem 3, cause 4: the pinsetter does not turn on), with last_refusal_reason set.
+## - nexgen_power_changed {on}: GS-X Safety Power Controller (docs/adr/0006). on: false from any
+##   state -> powered_off (the Nexgen has no power, bb_om_47_902005_gbr p.15-16); on: true from
+##   powered_off -> power_failure (PF, OM Table 1 p.46; "a PF code that must be cleared before the
+##   machine will turn on", OSM 1-10). From power_failure, STOP/RUN to RUN is the restart
+##   (clear_power_failure, same guard as restart) only when the switch was at STOP: toggling off
+##   then on clears PF (OM p.35, p.36 step 6); LaneSimulation refuses a RUN that was not preceded
+##   by STOP (last_refusal_reason).
 ## The running sub-phases (waiting_for_ball, ready_to_sweep, table_lowered, table_home) have no
 ## transitions: their order is TODO(UNVERIFIED) and none are invented here.
 
@@ -35,6 +42,8 @@ signal machine_state_changed(from_state: StringName, to_state: StringName)
 
 const MODE_MACHINE_CYCLING: StringName = &"machine_cycling"
 const MODE_OFF: StringName = &"off"
+const STATE_POWERED_OFF: String = "powered_off"
+const STATE_POWER_FAILURE: String = "power_failure"
 
 var state: StringName = &"running"
 ## {"transition_id", "from", "to", "trigger_event", "source"} of the last transition taken.
@@ -124,6 +133,9 @@ func handle(event: StringName, payload: Dictionary, store: ComponentStore, safet
 			return _take_first(event, func(_t: Dictionary) -> bool: return true)
 		&"switch_changed":
 			return _return_home(store)
+		&"nexgen_power_changed":
+			var powered: bool = bool(payload.get("on", true))
+			return _take_first(event, func(t: Dictionary) -> bool: return (str(t["to"]) == STATE_POWERED_OFF) != powered)
 		&"diagnostic_mode_changed":
 			var entering: bool = StringName(str(payload.get("mode", ""))) == MODE_MACHINE_CYCLING
 			var matches: Callable = func(t: Dictionary) -> bool: return (str(t["to"]) == "machine_cycling_diagnostics") == entering
@@ -144,6 +156,9 @@ func _restart_attempt(store: ComponentStore, safety: SafetyState) -> bool:
 		elif state_kind(StringName(str(t["to"]))) == "invalid":
 			refusals.append(t)
 	if restart.is_empty():
+		if String(state) == STATE_POWERED_OFF:
+			last_refusal_reason = "the Nexgen box has no power: restart the Safety Power Controller first (bb_om_47_902005_gbr p.17)"
+			return false
 		last_refusal_reason = "no restart from state '%s'" % state
 		return false
 	var guard: Variant = restart.get("guard")

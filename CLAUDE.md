@@ -93,4 +93,4 @@ Track 3 (Godot game). The runner copies Track 2's GLBs, installs GUT, and starts
 godot/tests/run_tests.sh
 ```
 
-Supported error codes (the full generate → diagnose → repair → verify → recover chain is tested): **J1** only. The list is `supported_codes()` in `godot/scripts/core/fault_effects.gd`. Design decisions are in `docs/adr/0001`–`0003`.
+Supported error codes (the full generate → diagnose → repair → verify → recover chain is tested): **J1, J2, EL, EJ, BA**, with the GS-X Safety Power Controller's power, lockout and restart in the loop. The list is `supported_codes()` in `godot/scripts/core/fault_effects.gd`. Design decisions are in `docs/adr/0001`–`0006`.

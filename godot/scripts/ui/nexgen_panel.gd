@@ -11,6 +11,14 @@ extends PanelContainer
 ##   world use): the STOP/RUN switch (position read back from the core), RESET (a controller reset:
 ##   the core decides what it does; it never repairs a mechanical fault) and the rear mechanic's
 ##   stop switch on the pinsetter. A refusal from OperatorControls is shown as it is.
+## - Without Nexgen power (the GS-X Safety Power Controller's contactors off) the display is dark;
+##   "PF" (power failure) is explained by the power_failure state's name (data/machine_states.json,
+##   bb_om_47_902005_gbr p.46), never as an error code.
+## - The GS-X lane pair (Figure 6-1 shows LEFT LANE and RIGHT LANE controls on one controller): the
+##   partner lane's (lane 2) display, trouble light, machine state and STOP/RUN position are shown
+##   read-only. Its STOP/RUN switch is operated on lane 2's Nexgen box in the world
+##   (OperatorControls.PARTNER_STOP_RUN), so the BA clear (both lanes off, wait 5 s, both on; Kyle,
+##   field_experience) is done by walking to both switches.
 ## - Every name is the registry's display name and the caption cites the figure the registry
 ##   gives for the STOP/RUN switch (doc_refs). Nothing here fixes a fault or clears a code.
 
@@ -32,7 +40,11 @@ var reset_button: Button = null
 var mechanic_stop_button: Button = null
 var refusal_label: Label = null
 var caption_label: Label = null
+## The partner lane (read-only, see the header).
+var partner_label: Label = null
 
+var effect_label: Label
+var _pointed: StringName = OperatorControls.STOP_RUN
 var _dirty: bool = true
 
 
@@ -44,13 +56,15 @@ func _ready() -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
 	_build()
-	for bus_signal: Signal in [EventBus.display_changed, EventBus.trouble_light_changed, EventBus.machine_state_changed, EventBus.stop_run_changed, EventBus.mechanic_stop_switch_changed, EventBus.controller_reset, EventBus.lane_reset, EventBus.verification_changed]:
+	for bus_signal: Signal in [EventBus.display_changed, EventBus.trouble_light_changed, EventBus.machine_state_changed, EventBus.stop_run_changed, EventBus.mechanic_stop_switch_changed, EventBus.controller_reset, EventBus.lane_reset, EventBus.verification_changed, EventBus.nexgen_power_changed, EventBus.partner_machine_state_changed, EventBus.partner_display_changed, EventBus.partner_trouble_light_changed, EventBus.lane_input]:
 		_connect_dirty(bus_signal)
 
 
 ## Shows the panel (modal) and focuses the STOP/RUN switch.
 func open() -> void:
 	refusal_label.text = ""
+	refusal_label.hide()
+	_pointed = OperatorControls.STOP_RUN
 	show()
 	var ui: UiRoot = UiRoot.find(get_tree())
 	if ui != null:
@@ -82,8 +96,10 @@ func refresh() -> void:
 	if lane == null:
 		return
 	var code: String = lane.displayed_code()
-	lcd_label.text = code
-	code_title_label.text = MechanicUiText.code_title(code)
+	var powered: bool = lane.nexgen_powered()
+	lcd_label.text = code if powered else ""
+	code_title_label.text = MechanicUiText.display_title(code) if powered else "No power to the Nexgen box (%s)" % ComponentRegistry.display_name(&"safety_controller.assembly")
+	code_title_label.visible = not code_title_label.text.is_empty()
 	var light: bool = lane.trouble_light()
 	trouble_light_rect.color = UiTheme.FAULT_COLOR if light else LIGHT_OFF
 	trouble_light_label.text = "%s: %s" % [ComponentRegistry.display_name(TROUBLE_LIGHT), "ON" if light else "off"]
@@ -93,7 +109,9 @@ func refresh() -> void:
 	var rear_on: bool = controls != null and controls.mechanic_stop_switch_on()
 	stop_run_button.text = "%s: %s" % [ComponentRegistry.display_name(OperatorControls.STOP_RUN), "RUN" if at_run else "STOP"]
 	reset_button.text = ComponentRegistry.display_name(OperatorControls.RESET)
-	mechanic_stop_button.text = "%s (on the %s): %s" % [ComponentRegistry.display_name(OperatorControls.MECHANIC_STOP), _rear_switch_location(), "ON" if rear_on else "OFF"]
+	mechanic_stop_button.text = "%s    ·    %s" % [ComponentRegistry.display_name(OperatorControls.MECHANIC_STOP), "ON" if rear_on else "OFF"]
+	_describe(_pointed)
+	partner_label.text = MechanicHud.partner_text(lane) + "\nLane 2's STOP/RUN switch is on lane 2's Nexgen box."
 
 
 func _process(_delta: float) -> void:
@@ -105,6 +123,7 @@ func _operate(component_id: StringName) -> void:
 	var controls: OperatorControls = OperatorControls.find(get_tree())
 	var refusal: String = "no operator controls in this scene" if controls == null else controls.operate(component_id)
 	refusal_label.text = refusal
+	refusal_label.visible = not refusal.is_empty()
 	refresh()
 
 
@@ -180,6 +199,15 @@ func _build() -> void:
 	box.add_child(reset_button)
 	mechanic_stop_button = _button("MechanicStop", OperatorControls.MECHANIC_STOP)
 	box.add_child(mechanic_stop_button)
+	effect_label = UiTheme.label("", UiTheme.ACCENT, UiTheme.SMALL_FONT_SIZE)
+	effect_label.name = "Effect"
+	effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	effect_label.custom_minimum_size.y = 44.0
+	box.add_child(effect_label)
+	partner_label = UiTheme.label("", UiTheme.DIM_TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
+	partner_label.name = "PartnerLane"
+	partner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(partner_label)
 	refusal_label = UiTheme.label("", UiTheme.FAULT_COLOR)
 	refusal_label.name = "Refusal"
 	refusal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -196,14 +224,20 @@ func _button(button_name: String, component_id: StringName) -> Button:
 	button.name = button_name
 	button.text = ComponentRegistry.display_name(component_id)
 	button.focus_mode = Control.FOCUS_ALL
+	button.mouse_entered.connect(_describe.bind(component_id))
+	button.focus_entered.connect(_describe.bind(component_id))
 	button.pressed.connect(_operate.bind(component_id))
 	return button
 
 
-## Where the rear mechanic's stop switch sits: the display name of its registry parent.
-func _rear_switch_location() -> String:
-	var parent: Variant = ComponentRegistry.entry(OperatorControls.MECHANIC_STOP).get("parent_id")
-	return ComponentRegistry.display_name(StringName(str(parent))) if parent != null else "pinsetter"
+## The same next action and effect as the label at the machine, for mouse and pad.
+func _describe(component_id: StringName) -> void:
+	_pointed = component_id
+	var lane: LaneController = LaneController.find(get_tree())
+	if lane == null or effect_label == null:
+		return
+	var hint: Dictionary = MechanicUiText.control_hint(_pointed, lane)
+	effect_label.text = "%s    ·    %s" % [hint["action"], hint["effect"]]
 
 
 ## The controls' names and the figure the registry cites for the STOP/RUN switch.

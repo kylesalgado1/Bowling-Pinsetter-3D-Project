@@ -112,7 +112,7 @@ class IndexWithoutPdfTest(unittest.TestCase):
                 self.assertRegex(
                     chunk.text,
                     rf"^{re.escape(reg.display_name(cid))} \({re.escape(cid)}\) is named in the manual on page\(s\) "
-                    r"[0-9]+-[0-9]+(, [0-9]+-[0-9]+)*\.$",
+                    r"[0-9A-Z-]+(, [0-9A-Z-]+)*\.$",
                 )
 
     def test_problem_chunks_cite_their_pages(self) -> None:

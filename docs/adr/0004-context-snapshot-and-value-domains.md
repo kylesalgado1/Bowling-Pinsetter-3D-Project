@@ -52,10 +52,11 @@ Tools:
   "displayed_code": "J1" | "",
   "trouble_light": bool,
   "sensor_readings": {"<switch component id>": "open" | "closed", ...},
-  "safety": {"mechanic_stop_switch_off": bool, "stop_run_at_stop": bool, "isolated": bool},
+  "safety": {"mechanic_stop_switch_off": bool, "stop_run_at_stop": bool, "main_power_off": bool,
+             "main_power_locked_out": bool, "nexgen_power_off": bool, "isolated": bool},  # GS-X keys: ADR 0006
   "inspected_components": [{"component_id": "...", "observed": {"<field>": "<value>", ...}}],
   "suspected_causes": [{"code": "J1", "cause_id": "...", "component_ids": ["..."]}],
-  "confirmed_root_cause": {"code": "J1", "cause_id": "..."} | null,
+  "confirmed_root_cause": {"code": "J1", "cause_id": "...", "variant_id": null} | null,
   "completed_steps": [{"procedure_id": "...", "step_id": "..."}],
   "repair_progress": [{"procedure_id": "...", "completed": int, "total": int}],
   "verification_status": "none" | "pending" | "passed" | "failed",
@@ -64,7 +65,7 @@ Tools:
   "selected_tool": "<snake_id>" | null,
   "available_docs": ["GS-TS-47-902739-000"],
   "permissions": {"highlight_suspects": bool, "auto_camera": bool, "step_guidance": bool, "reveal_root_cause": bool},
-  "revealed_fault": {"code": "...", "cause_id": "..."} | null
+  "revealed_fault": {"code": "...", "cause_id": "...", "variant_id": "..."} | null
 }
 ```
 
@@ -82,7 +83,7 @@ Levels change only the assistance, never the simulation.
 | intermediate | true | false | true once a root cause is confirmed | false | all open suspects |
 | expert | false | false | false | false | `[]` |
 
-`revealed_fault` is non-null only at the beginner level with the reveal toggle on. No other field carries the actual fault, the chosen cause or variant, or the RNG draw.
+`revealed_fault` is non-null only at the beginner level with the reveal toggle on. No other field carries the actual fault, the chosen cause or variant, or the RNG draw. `variant_id` (added 2026-12-11, Kyle approved, ADR 0006) is the actual variant's id in `revealed_fault` only; in `confirmed_root_cause` it is always null, because observations confirm a cause, not a variant.
 
 ## Keeping both sides honest
 `test_context_fixture.gd` writes the real snapshots, taken at every J1 repair stage for every level, to `backend/tests/fixtures/godot_context_snapshots.json`. It fails if Godot's output drifts from that file. `test_godot_snapshots.py` validates each of those snapshots with the backend's `AssistantQuery` and runs the offline assistant on it. To regenerate the fixture, see the header of `test_context_fixture.gd`.

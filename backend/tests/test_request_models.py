@@ -79,6 +79,9 @@ class RequestModelTest(unittest.TestCase):
         self.assert_rejected(query("q", sensor_readings={"TS1": "closed"}))
         self.assert_rejected(query("q", sensor_readings={"table.switch_ts1": "half"}))
         self.assert_rejected(query("q", displayed_code="ZZ"))
+        # PF (Power Failure) is a display value of the power_failure state, never a fault reference.
+        AssistantQuery.model_validate(query("q", displayed_code="PF"))
+        self.assert_rejected(query("q", "beginner", reveal=True, revealed_fault={"code": "PF", "cause_id": "power"}))
         self.assert_rejected(query("q", player_location="Mechanic Area"))
         AssistantQuery.model_validate(query("q", player_location=""))
         AssistantQuery.model_validate(query("q", displayed_code=""))
@@ -87,12 +90,24 @@ class RequestModelTest(unittest.TestCase):
         self.assert_rejected({"question": "q", "context": bad})
 
     def test_isolated_is_derived(self) -> None:
+        power_on = {"main_power_off": False, "main_power_locked_out": False, "nexgen_power_off": False}
         self.assert_rejected(query("q", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False,
-                                                "isolated": True}))
+                                                **power_on, "isolated": True}))
         AssistantQuery.model_validate(query("q", safety={"mechanic_stop_switch_off": False,
-                                                         "stop_run_at_stop": True, "isolated": True}))
+                                                         "stop_run_at_stop": True, **power_on, "isolated": True}))
+        # GS-X: a Nexgen without power isolates (OM p.36 step 1); a lockout needs the switch off,
+        # and the switch off means no Nexgen power.
+        locked = {"main_power_off": True, "main_power_locked_out": True, "nexgen_power_off": True}
+        AssistantQuery.model_validate(query("q", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False,
+                                                         **locked, "isolated": True}))
+        self.assert_rejected(query("q", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": False,
+                                                **locked, "isolated": False}))
+        self.assert_rejected(query("q", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": True,
+                                                **{**locked, "main_power_off": False}, "isolated": True}))
+        self.assert_rejected(query("q", safety={"mechanic_stop_switch_off": False, "stop_run_at_stop": True,
+                                                **{**power_on, "main_power_off": True}, "isolated": True}))
         # A machine cycling in Machine Cycling diagnostics is not isolated, whatever the flags (p.6-9).
-        cycling_safety = {"mechanic_stop_switch_off": False, "stop_run_at_stop": True}
+        cycling_safety = {"mechanic_stop_switch_off": False, "stop_run_at_stop": True, **power_on}
         self.assert_rejected(query("q", machine_state="machine_cycling_diagnostics",
                                    safety={**cycling_safety, "isolated": True}))
         AssistantQuery.model_validate(query("q", machine_state="machine_cycling_diagnostics",
@@ -101,6 +116,12 @@ class RequestModelTest(unittest.TestCase):
     def test_revealed_fault_rules(self) -> None:
         fault = {"code": "J1", "cause_id": "ts1_short"}
         AssistantQuery.model_validate(query("q", "beginner", reveal=True, revealed_fault=fault))
+        # variant_id (2026-12-11): optional, a snake id or null; never set on a confirmed cause.
+        self.assert_rejected(query("q", "intermediate", confirmed_root_cause={**fault, "variant_id": "ts1_wiring_shorted"}))
+        AssistantQuery.model_validate(query("q", "intermediate", confirmed_root_cause={**fault, "variant_id": None}))
+        AssistantQuery.model_validate(query("q", "beginner", reveal=True, revealed_fault={**fault, "variant_id": "ts1_wiring_shorted"}))
+        AssistantQuery.model_validate(query("q", "beginner", reveal=True, revealed_fault={**fault, "variant_id": None}))
+        self.assert_rejected(query("q", "beginner", reveal=True, revealed_fault={**fault, "variant_id": "Wiring"}))
         # Reveal on without a fault is fine (null).
         AssistantQuery.model_validate(query("q", "beginner", reveal=True))
         self.assert_rejected(query("q", "beginner", reveal=False, revealed_fault=fault))

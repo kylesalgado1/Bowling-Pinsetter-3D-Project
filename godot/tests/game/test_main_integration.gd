@@ -42,7 +42,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	_remove_saves()
-	for action: StringName in [&"throw", &"interact", &"move_forward"]:
+	for action: StringName in [&"throw", &"interact", &"move_forward", &"crouch"]:
 		Input.action_release(action)
 	EventBus.delivery_recorded.disconnect(_on_delivery)
 	EventBus.ready_to_bowl.disconnect(_on_ready)
@@ -272,20 +272,57 @@ func _input_run(backend_on: bool) -> void:
 	assert_false(player.in_front_area())
 	var rear: Array[Vector2] = _walkway_spots()
 	assert_true(await _select_from(rear, OperatorControls.MECHANIC_STOP), "%s: the rear stop switch is picked from the walkway" % label)
-	assert_true(interaction.perform(&"operate_control").allowed)
+	assert_true(interaction.perform_by_player(&"operate_control").allowed)
 	assert_true(lane.is_isolated())
-	assert_true(await _select_from(rear, &"table.swing_shaft"), "%s: the swing shaft is picked from the walkway" % label)
-	assert_true(interaction.perform(&"inspect").allowed)
+	# Diagnosis before the repair: crouched on the ramp level with the swing shaft, E selects it and
+	# the action menu's Inspect (perform_by_player, reach from the crouched eye) reports what is there.
+	var side: Vector3 = aisle.table_side_spot()
+	var shaft_spot: Vector2 = Vector2(side.x, side.z - 0.15)
+	assert_true(await _go(shaft_spot), "%s: walked down the ramp beside the table" % label)
+	assert_true(await _walk_to(shaft_spot.x, shaft_spot.y, 6.0, 0.05), "%s: a step to level with the swing shaft" % label)
+	Input.action_press(&"crouch")
+	await wait_physics_frames(60)
+	await wait_physics_frames(60)
+	var shaft_points: Array[Vector3] = MechanicAim.aim_points(interaction, player.eye.global_position, &"table.swing_shaft", InteractionSystem.HAND_REACH_M)
+	assert_false(shaft_points.is_empty(), "%s: the swing shaft is in view and in reach crouched beside the table" % label)
+	for point: Vector3 in shaft_points:
+		var to_shaft: Vector3 = point - player.eye.global_position
+		player.set_look(atan2(-to_shaft.x, -to_shaft.z), atan2(to_shaft.y, Vector2(to_shaft.x, to_shaft.z).length()))
+		await wait_physics_frames(3)
+		if interaction.pick_from_camera().get("component_id", &"") == &"table.swing_shaft":
+			break
+	await _press(&"interact")
+	assert_eq(interaction.selected_id, &"table.swing_shaft", "%s: E selected the swing shaft" % label)
+	await _press(&"action_menu")
+	var hud: MechanicHud = UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	assert_true(hud.action_menu.visible, "%s: the action menu is open" % label)
+	hud.action_menu.button_for(&"inspect").pressed.emit()
+	var inspected: InteractionResult = interaction.last_result
+	assert_eq(inspected.interaction, &"inspect", label)
+	assert_eq(inspected.component_id, &"table.swing_shaft", label)
+	assert_true(inspected.allowed, "%s: inspected before the repair: %s" % [label, inspected.reason])
+	assert_ne(str(lane.physical_field(&"table.swing_shaft", &"obstruction")), "none", "%s: inspected while the object is still there" % label)
+	Input.action_release(&"crouch")
+	await wait_physics_frames(30)
+	# The swing shaft is beyond arm's reach from the walkway and hidden behind the table's rack from
+	# the side; the stuck pin at its left end is in reach crouched on the ramp beside the table.
+	# Interact on it is the grab: clear_obstruction on the swing shaft, decided by the core.
 	_check_answer(await _ask("How do I fix it?"), backend_on, label)
-	var fixed: InteractionResult = interaction.perform(&"clear_obstruction")
+	assert_true(await _select_from(_table_side_spots(), &"table.swing_shaft", true, true), "%s: the stuck pin is grabbed beside the table" % label)
+	var fixed: InteractionResult = interaction.last_result
+	assert_eq(fixed.interaction, &"clear_obstruction")
 	assert_true(fixed.allowed and fixed.validated, fixed.reason)
+	var hand: HandGrab = center.services["hand"] as HandGrab
+	assert_true(hand.is_holding(), "%s: the stuck pin is in the hand" % label)
+	await _press(&"interact")
+	assert_false(hand.is_holding(), "%s: put down" % label)
 	assert_true(await _select_from(rear, OperatorControls.MECHANIC_STOP), label)
-	assert_true(interaction.perform(&"operate_control").allowed)
+	assert_true(interaction.perform_by_player(&"operate_control").allowed)
 	# STOP/RUN is on the Nexgen controller: picked from the service aisle beside it.
 	assert_true(await _select_from(_aisle_spots(), OperatorControls.STOP_RUN), "%s: STOP/RUN is picked from the aisle" % label)
 	if center.controls.stop_run_at_run():
-		assert_true(interaction.perform(&"operate_control").allowed)
-	assert_true(interaction.perform(&"operate_control").allowed)
+		assert_true(interaction.perform_by_player(&"operate_control").allowed)
+	assert_true(interaction.perform_by_player(&"operate_control").allowed)
 	assert_eq(lane.machine_state(), &"running", label)
 	assert_eq(lane.verification_status(), &"passed", label)
 	_check_answer(await _ask("Is it fixed?"), backend_on, label)
@@ -325,12 +362,12 @@ func _press(action: StringName) -> void:
 
 
 ## Walks toward (x, z) by turning to it and holding move_forward. True when it arrived.
-func _walk_to(x: float, z: float, max_seconds: float) -> bool:
+func _walk_to(x: float, z: float, max_seconds: float, tolerance: float = 0.2) -> bool:
 	var player: PlayerController = center.services["player"] as PlayerController
 	Input.action_press(&"move_forward")
 	for i: int in int(max_seconds * 120.0):
 		var offset: Vector2 = Vector2(x - player.global_position.x, z - player.global_position.z)
-		if offset.length() < 0.2:
+		if offset.length() < tolerance:
 			Input.action_release(&"move_forward")
 			await wait_physics_frames(30)
 			return true
@@ -368,34 +405,58 @@ func _aisle_spots() -> Array[Vector2]:
 	return spots
 
 
+## Spots (x, z) on the ramp beside the table, around ServiceAisle.table_side_spot.
+func _table_side_spots() -> Array[Vector2]:
+	var aisle: ServiceAisle = get_tree().get_first_node_in_group(ServiceAisle.GROUP) as ServiceAisle
+	var spot: Vector3 = aisle.table_side_spot()
+	var spots: Array[Vector2] = []
+	for dz: float in [0.0, -0.1, 0.1]:
+		spots.append(Vector2(spot.x, spot.z + dz))
+	return spots
+
+
 ## Walks to the spots nearest the part first (move keys, physics on, routed through the aisle's
-## foot when going between the aisle and the walkway). At each spot only the view turns, toward
-## points of the part's bounds; when the centre ray hits the part, interact is pressed. True when
-## the part got selected that way.
-func _select_from(spots: Array[Vector2], id: StringName) -> bool:
+## foot when going between the aisle and the walkway), crouching there with the crouch action when
+## `crouch`. At each spot only the view turns, toward points of the part's bounds; when the centre
+## ray hits the part within the player's reach (InteractionSystem.reach_for), interact is pressed.
+## True when the part got selected that way.
+## With `grab_stuck`, the target is the object stuck at the part (its grab handle) and interact
+## grabs it; true when the hand holds it.
+func _select_from(spots: Array[Vector2], id: StringName, crouch: bool = false, grab_stuck: bool = false) -> bool:
 	var interaction: InteractionSystem = center.services["interaction"] as InteractionSystem
 	var player: PlayerController = center.services["player"] as PlayerController
 	var target: Vector3 = ComponentRegistry.world_aabb(id).get_center()
 	var ordered: Array[Vector2] = spots.duplicate()
 	ordered.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(Vector2(target.x, target.z)) < b.distance_to(Vector2(target.x, target.z)))
 	for spot: Vector2 in ordered:
+		Input.action_release(&"crouch")
 		if not await _go(spot):
 			continue
 		assert_true(player.is_on_floor(), "standing on a floor at %s" % player.global_position)
 		assert_false(player.in_front_area(), "behind the foul line's area at %s" % player.global_position)
-		var look: Vector2 = await _aim_at(id)
+		if crouch:
+			Input.action_press(&"crouch")
+			await wait_physics_frames(60)
+		var look: Vector2 = await _aim_at(id, grab_stuck)
 		if is_nan(look.x):
 			continue
 		player.set_look(look.x, look.y)
 		await wait_process_frames(2)
 		var hit: Dictionary = interaction.pick_from_camera()
-		if hit.get("component_id", &"") != id:
+		if hit.get("component_id", &"") != id or (HandGrab.kind_of(hit) == HandGrab.KIND_STUCK) != grab_stuck:
 			continue
-		var reach: float = player.eye.global_position.distance_to(hit["position"] as Vector3)
-		assert_lte(reach, InteractionSystem.REACH_M, "within reach")
+		var reach: float = interaction.hit_distance(hit)
+		if reach > InteractionSystem.reach_for(hit):
+			gut.p("%s in view from %s but %.2f m away: next spot" % [id, player.global_position, reach])
+			continue
 		gut.p("%s picked from %s, %.2f m from the eye" % [id, player.global_position, reach])
 		await _press(&"interact")
+		Input.action_release(&"crouch")
+		await wait_physics_frames(30)
+		if grab_stuck:
+			return (center.services["hand"] as HandGrab).is_holding()
 		return interaction.selected_id == id
+	Input.action_release(&"crouch")
 	return false
 
 
@@ -415,26 +476,39 @@ func _go(spot: Vector2) -> bool:
 
 ## The view (yaw, pitch) whose centre ray from where the player stands hits `id` nearest, aiming at
 ## a grid of points in its bounds; (NAN, NAN) when none does. Only the view turns.
-func _aim_at(id: StringName) -> Vector2:
+func _aim_at(id: StringName, stuck_object: bool = false) -> Vector2:
 	var interaction: InteractionSystem = center.services["interaction"] as InteractionSystem
 	var player: PlayerController = center.services["player"] as PlayerController
 	var box: AABB = ComponentRegistry.world_aabb(id)
 	var eye: Vector3 = player.eye.global_position
 	var best: Vector2 = Vector2(NAN, NAN)
 	var best_distance: float = INF
-	for i: int in 5:
+	var points: Array[Vector3] = []
+	for i: int in 9:
 		for j: int in 3:
 			for k: int in 3:
-				var point: Vector3 = box.position + box.size * Vector3((float(i) + 0.5) / 5.0, (float(j) + 0.5) / 3.0, (float(k) + 0.5) / 3.0)
-				var to: Vector3 = point - eye
-				var look: Vector2 = Vector2(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
-				var hit: Dictionary = interaction.pick(eye, to)
-				if hit.get("component_id", &"") != id:
-					continue
-				var distance: float = eye.distance_to(hit["position"] as Vector3)
-				if distance < best_distance:
-					best_distance = distance
-					best = look
+				points.append(box.position + box.size * Vector3((float(i) + 0.5) / 9.0, (float(j) + 0.5) / 3.0, (float(k) + 0.5) / 3.0))
+	var stuck: Node3D = center.lane.view.stuck_object(id)
+	if stuck_object:
+		points.clear()
+		if stuck != null:
+			points.append(stuck.global_transform * StuckObject.center_of(stuck))
+	else:
+		# The part itself: the nearest point of it the view ray lands on (MechanicAim's finer grid).
+		var aim: Vector3 = MechanicAim.aim_point(interaction, eye, id)
+		if aim != Vector3.INF:
+			points.push_front(aim)
+	for point: Vector3 in points:
+		var to: Vector3 = point - eye
+		var look: Vector2 = Vector2(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		var hit: Dictionary = interaction.pick(eye, to)
+		# The part itself, or (stuck_object) the object stuck at it, whose grab handle carries the id.
+		if hit.get("component_id", &"") != id or (HandGrab.kind_of(hit) == HandGrab.KIND_STUCK) != stuck_object:
+			continue
+		var distance: float = eye.distance_to(hit["position"] as Vector3)
+		if distance < best_distance:
+			best_distance = distance
+			best = look
 	await wait_physics_frames(1)
 	return best
 

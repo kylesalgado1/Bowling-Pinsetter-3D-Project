@@ -7,7 +7,11 @@ extends PanelContainer
 ## - Lists every interaction type of the core (InteractionSystem.interactions(), all 13 in schema
 ##   order). None is hidden: the core refuses the ones no documented step allows, and hiding them
 ##   would give the answer away. For an operator control (registry kind "control") operate_control
-##   comes first. Then the two views: close-up and exploded view.
+##   comes first. On the GS-X Safety Power Controller's main power switch a lockout entry follows
+##   it: putting an approved lockout device on the switch, or taking it off (bb_om_47_902005_gbr
+##   p.35, p.38 step 1). It is an operator event (main_power_lockout_changed), not an interaction
+##   type, and it is hands-on: the switch must be within the walking player's arm's reach
+##   (InteractionSystem.reach_refusal). Then the two views: close-up and exploded view.
 ## - Choosing an interaction closes the menu and calls InteractionSystem.perform_by_player: the
 ##   selected part must be within the walking player's reach (else it is refused there, with the
 ##   reason), then the core decides (SafetyState, RepairValidator); the HUD shows the result or the
@@ -21,6 +25,7 @@ signal chosen(kind: StringName, message: String)
 const CLOSE_UP: StringName = &"close_up"
 const EXPLODED_VIEW: StringName = &"exploded_view"
 const VIEW_TITLES: Dictionary = {CLOSE_UP: "Close-up", EXPLODED_VIEW: "Exploded view"}
+const LOCKOUT: StringName = OperatorControls.LOCKOUT_ACTION
 const WIDTH: float = 320.0
 
 ## The component the menu was opened for.
@@ -94,12 +99,15 @@ func button_for(kind: StringName) -> Button:
 	return _buttons.get(kind, null) as Button
 
 
-## The entry order for a component: every interaction type, operate_control first for a control.
-static func entry_order(interactions: PackedStringArray, kind: String) -> Array[StringName]:
+## The entry order for a component: every interaction type, operate_control first for a control
+## (and the lockout after it on the main power switch).
+static func entry_order(interactions: PackedStringArray, kind: String, component: StringName = &"") -> Array[StringName]:
 	var result: Array[StringName] = []
 	var operate: StringName = InteractionSystem.OPERATE_CONTROL
 	if kind == "control" and interactions.has(String(operate)):
 		result.append(operate)
+	if component == OperatorControls.MAIN_POWER:
+		result.append(LOCKOUT)
 	for id: String in interactions:
 		var entry: StringName = StringName(id)
 		if not result.has(entry):
@@ -116,11 +124,13 @@ func _build(interaction: InteractionSystem) -> void:
 	_buttons.clear()
 	_title.text = ComponentRegistry.display_name(component_id)
 	var kind: String = str(ComponentRegistry.entry(component_id).get("kind", ""))
-	_order = entry_order(interaction.interactions(), kind)
+	_order = entry_order(interaction.interactions(), kind, component_id)
 	for entry: StringName in _order:
 		var button: Button = Button.new()
 		button.name = String(entry)
 		button.text = str(VIEW_TITLES.get(entry, String(entry).replace("_", " ")))
+		if entry == LOCKOUT:
+			button.text = _lockout_title()
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.focus_mode = Control.FOCUS_ALL
 		button.pressed.connect(_choose.bind(entry))
@@ -139,9 +149,34 @@ func _choose(kind: StringName) -> void:
 			message = "the close-up cannot frame %s" % ComponentRegistry.display_name(interaction.selected_id)
 	elif kind == EXPLODED_VIEW:
 		message = interaction.toggle_exploded_view()
+	elif kind == LOCKOUT:
+		message = apply_lockout(interaction)
 	else:
 		interaction.perform_by_player(kind)
 	chosen.emit(kind, message)
+
+
+## The lockout entry: hands-on (arm's reach of the switch), then the operator event; the core's
+## Safety Power Controller refuses a lockout while the switch is on. Returns "" or why not.
+static func apply_lockout(interaction: InteractionSystem) -> String:
+	var tree: SceneTree = interaction.get_tree()
+	var controls: OperatorControls = OperatorControls.find(tree)
+	if controls == null:
+		return "no operator controls in this scene"
+	var refusal: String = interaction.reach_refusal(OperatorControls.MAIN_POWER, InteractionSystem.HAND_REACH_M)
+	if not refusal.is_empty():
+		interaction.interaction_blocked.emit(OperatorControls.MAIN_POWER, LOCKOUT, refusal)
+		return refusal
+	var reason: String = controls.toggle_lockout()
+	if not reason.is_empty():
+		interaction.interaction_blocked.emit(OperatorControls.MAIN_POWER, LOCKOUT, reason)
+	return reason
+
+
+func _lockout_title() -> String:
+	var controls: OperatorControls = OperatorControls.find(get_tree()) if is_inside_tree() else null
+	var locked: bool = controls != null and bool(controls.safety_controller().get("locked_out", false))
+	return "remove lockout device" if locked else "apply lockout device"
 
 
 func _unhandled_input(event: InputEvent) -> void:

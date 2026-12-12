@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "code": "J2",
+  "procedures": [
+    {
+      "procedure_id": "j2_wedged_object",
+      "cause_id": "wedged_object",
+      "title": "Remove the pin, broken part or tool wedged between the table and the distributor",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "remove_wedged_object",
+          "order": 1,
+          "description": "Remove the pin, broken part or tool that is wedged between the table and the distributor and prevents the table from rising to its home position.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "table.assembly",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "table.assembly",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "tower.switch_ts2",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "table.assembly",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "j2_table_height",
+      "cause_id": "table_height",
+      "title": "Correct the table height adjustment (raised-position height, Angle \"1\" and \"2\")",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "adjust_table_height",
+          "order": 1,
+          "description": "If the table height in the raised position is wrong, letting the table be pulled up against the distributor, correct it. First the table must be level with the pin deck and the switch cluster cam timing set. With the table raised (home), measure from the top of the swing shaft support near the 3 or 6 pin to the bottom of the distributor frame: target 140 mm +/- 2 mm. To adjust, lower the table onto the stroke limiter plate to release the chain and crank arm, then change the chain position on the pivot bearing and/or the crank arm length per the Table Height Adjustment Chart (OSM 5-29 to 5-31, Figures 5-32 and 5-34 to 5-36). After changing either, check the pivot bearing clears the main sweep arm before operating.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "table.height_adjustment",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "table.height_adjustment",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "5-27",
+            "section": "Section 5: Adjustments, Table Height Adjustment, Raised Position Measurement, Figure 5-31",
+            "pdf_page": 187
+          }
+        },
+        {
+          "step_id": "adjust_angle_1",
+          "order": 1,
+          "description": "If the Angle \"1\" adjustment is wrong, correct it. Angles \"1\" and \"2\" (OSM Figure 5-30) are the offsets of the drive chain from the crank arm center line when the table motor stops at the A switch after running clockwise and counter-clockwise; they should be equal. To adjust the switch cluster cam timing: position the table so the drive chain meets the crank arm center line, loosen the cam, set the middle of the magnet at the peak of the switch actuator arm, retighten (Figures 5-28, 5-29), then compare the two angles again.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "table.angle_adjustment.01",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "table.angle_adjustment.01",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "5-26",
+            "section": "Section 5: Adjustments, Switch Cluster Cam Timing, Figures 5-29 and 5-30",
+            "pdf_page": 186
+          }
+        },
+        {
+          "step_id": "adjust_angle_2",
+          "order": 1,
+          "description": "If the Angle \"2\" adjustment is wrong, correct it. Angles \"1\" and \"2\" (OSM Figure 5-30) are the offsets of the drive chain from the crank arm center line when the table motor stops at the A switch after running clockwise and counter-clockwise; they should be equal. To adjust the switch cluster cam timing: position the table so the drive chain meets the crank arm center line, loosen the cam, set the middle of the magnet at the peak of the switch actuator arm, retighten (Figures 5-28, 5-29), then compare the two angles again.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "table.angle_adjustment.02",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "table.angle_adjustment.02",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "bb_osm_47_902735_000",
+            "page": "5-26",
+            "section": "Section 5: Adjustments, Switch Cluster Cam Timing, Figures 5-29 and 5-30",
+            "pdf_page": 186
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "tower.switch_ts2",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "table.height_adjustment",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        },
+        {
+          "component_id": "table.angle_adjustment.01",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        },
+        {
+          "component_id": "table.angle_adjustment.02",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "j2_ts2_spring",
+      "cause_id": "ts2_spring",
+      "title": "Adjust the TS2 spring tension",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "adjust_ts2_spring",
+          "order": 1,
+          "description": "Check the TS2 adjustment and set the spring tension properly. No adjustment method or target value for the TS2 spring tension was found: TODO(UNVERIFIED). Searched 2026-12-11: OSM Section 5 contents (5-1) and Switch Adjustment (5-51), OSM 2-14 (TS-2 switch description: tension spring and actuator lever), OSM 7-8 (check the TS-2 jam lever and spring), GS-X OM p.52.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "tower.ts2_spring",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "tower.ts2_spring",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "tower.switch_ts2",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "tower.ts2_spring",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "j2_wiring",
+      "cause_id": "wiring",
+      "title": "Repair or replace the shorted TS2 wiring to the Nexgen Controller",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "repair_ts2_wiring",
+          "order": 1,
+          "description": "Repair or replace the shorted TS2 wiring to the Nexgen Controller: inspect the connections on each end for bent or broken pins and loose crimped connections; ribbon cables generally cannot be repaired and must be replaced.",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "wiring.switch_ts2",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "wiring.switch_ts2",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-7",
+            "section": "Section 6: Cable Repair",
+            "pdf_page": 7
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "tower.switch_ts2",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "component_id": "wiring.switch_ts2",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    }
+  ]
+}

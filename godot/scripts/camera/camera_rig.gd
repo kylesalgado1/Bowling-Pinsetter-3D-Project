@@ -66,7 +66,8 @@ func _ready() -> void:
 	camera.name = "Camera"
 	camera.near = 0.03
 	camera.far = 200.0
-	camera.fov = 70.0
+	# The eye's field of view (Config.fov_deg); _process keeps copying the eye's.
+	camera.fov = Config.fov_deg
 	add_child(camera)
 	camera.current = true
 	EventBus.lane_reset.connect(_on_lane_reset)

@@ -10,6 +10,12 @@ extends RefCounted
 
 const PAGE_LABEL_PATTERN: String = "^([0-9]+)-([0-9]+)$"
 const ERROR_CODES_FILE: String = "error_codes/error_codes.json"
+## Source-tagged fact sheets of EL, EJ and BA (docs/adr/0005 decision 6; no contract schema).
+const FAULT_FACTS_FILE: String = "documentation/fault_facts.json"
+## The source tags of fault_facts.json and the component aliases, in the order an answer gives
+## them (backend/providers/offline.py _facts), then the manual's gaps.
+const SOURCE_TAGS: PackedStringArray = ["manual", "field_experience", "inferred", "generic", "gameplay_assumption"]
+const UNSPECIFIED: String = "unspecified in manual"
 
 # Ported verbatim from backend/diagnostics/registry.py (PCRE2 accepts the same syntax).
 const LETTER_CODES: String = "(?<![A-Za-z0-9])(P0|J1|J2|EL|EJ|BA)(?![A-Za-z0-9])"
@@ -37,6 +43,8 @@ var switch_by_component: Dictionary = {}
 var state_by_id: Dictionary = {}
 ## procedure id -> procedure Dictionary (with an added "code" key).
 var procedure_by_id: Dictionary = {}
+## code -> its fault_facts.json entry ({} when the file has none for it).
+var fault_facts: Dictionary = {}
 ## Problems found while indexing (empty when everything loaded).
 var errors: PackedStringArray = PackedStringArray()
 
@@ -75,6 +83,7 @@ func _init(core: CoreData) -> void:
 	_index_procedures()
 	_index_component_names()
 	_index_documents()
+	_index_fault_facts()
 
 
 # --- Queries ------------------------------------------------------------------------------------
@@ -169,8 +178,46 @@ func switch_id_for(component_id: String) -> String:
 	return str(entry.get("switch_id", ""))
 
 
+## The fault_facts.json entry of a code ({} when none).
+func facts_for(code: String) -> Dictionary:
+	return fault_facts.get(code, {})
+
+
+## The source tag of a data "source" value: "manual" for a citation, the object's own source_tag
+## ({"source_tag": "field_experience", "note": ...}, no doc_id), "unspecified" for null, else the
+## provenance string itself ("gameplay_assumption", "TODO(UNVERIFIED)").
+static func source_tag_of(raw: Variant) -> String:
+	if raw == null:
+		return "unspecified"
+	if raw is Dictionary:
+		var src: Dictionary = raw
+		if src.has("source_tag"):
+			return str(src["source_tag"])
+		return "manual" if not citation(src).is_empty() else ""
+	return str(raw)
+
+
+## A source tag in words for the player ("field experience (not in the manual)").
+static func source_tag_text(tag: String) -> String:
+	match tag:
+		"manual":
+			return "manual"
+		"field_experience":
+			return "field experience (not in the manual)"
+		"inferred":
+			return "inferred (not stated in the manual)"
+		"generic":
+			return "generic clear flow (no code-specific procedure in the manual)"
+		"gameplay_assumption":
+			return "simulator assumption (not a Brunswick fact)"
+		"unspecified":
+			return UNSPECIFIED
+	return tag
+
+
 ## A citation {doc_id, page, section[, pdf_page]} from a data "source" / doc_ref value, {} when the
-## value is not a citation (gameplay_assumption, TODO(UNVERIFIED) or malformed).
+## value is not a citation (gameplay_assumption, TODO(UNVERIFIED), a source-tagged object without
+## a doc_id, or malformed).
 static func citation(raw: Variant) -> Dictionary:
 	if not (raw is Dictionary):
 		return {}
@@ -281,6 +328,17 @@ func _index_component_names() -> void:
 				continue
 			seen.append(name)
 			_component_names.append([name, component_id])
+
+
+func _index_fault_facts() -> void:
+	var path: String = data.root.path_join(FAULT_FACTS_FILE)
+	if not FileAccess.file_exists(path):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary) or not ((parsed as Dictionary).get("codes") is Dictionary):
+		errors.append("%s is not a fault facts object" % FAULT_FACTS_FILE)
+		return
+	fault_facts = (parsed as Dictionary)["codes"]
 
 
 func _index_documents() -> void:

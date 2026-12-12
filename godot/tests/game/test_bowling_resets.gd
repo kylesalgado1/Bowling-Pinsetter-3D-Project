@@ -107,6 +107,20 @@ func test_loading_a_completed_game_sets_a_full_rack() -> void:
 	assert_eq(lane.deck.standing_mask(), lane.controller.scoring.expected_standing_mask())
 
 
+func test_head_first_pin_enters_the_pit_before_its_base_reaches_the_band() -> void:
+	await _start(Config.MODE_FREE_BOWLING)
+	var deck: PinDeck = lane.deck
+	var pin: Pin = deck.pins[0]
+	var edge: Vector3 = Vector3(0.0, deck.deck_y, deck.pit_edge_z)
+	var inverted: Basis = Basis(Vector3.RIGHT, PI)
+	pin.release_at(Transform3D(inverted, edge + Vector3(0.0, 0.20, -0.50)))
+	deck._collect_pit_pins()
+	assert_eq(pin.state, Pin.State.PIT, "entirely past the edge but still dropping")
+	pin.global_position = edge + Vector3(0.0, -0.04, -0.5)
+	deck._collect_pit_pins()
+	assert_eq(pin.state, Pin.State.PATH, "the mass centre reached the band")
+
+
 func test_no_premature_throw_after_the_tenth_frame() -> void:
 	await _start(Config.MODE_CENTER_OPERATIONS)
 	assert_true(lane.bowler.allow_premature)
@@ -192,7 +206,7 @@ func test_a_ball_at_rest_outside_the_pit_comes_back() -> void:
 	EventBus.ball_returned.connect(on_return)
 	lane.ball_return.take()
 	lane.ball.freeze = false
-	lane.ball.global_position = Vector3(CenterBuilding.LANE_PITCH_M - 0.64, 0.2, -8.5)
+	lane.ball.global_position = Vector3(CenterBuilding.center_for_index(1) - 0.64, 0.2, -8.5)
 	lane.ball.linear_velocity = Vector3.ZERO
 	assert_true(await wait_until(func() -> bool: return lane.ball_return.on_rack, BallReturn.OUT_OF_PLAY_S + 3.0, "the ball is back"), "the ball is back on the rack")
 	assert_eq(returns[0], 1, "ball_returned is reported once")

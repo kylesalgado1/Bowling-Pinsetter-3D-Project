@@ -107,7 +107,8 @@ class OfflineFallbackProvider(Provider):
 
     def _primary_code(self, policy: AssistancePolicy) -> str | None:
         ctx = policy.context
-        if ctx.displayed_code:
+        # PF (GS-X power failure) is a display value, not an error code: fall through to the case.
+        if ctx.displayed_code and ctx.displayed_code in self.registry.error_codes:
             return ctx.displayed_code
         for ref in (ctx.confirmed_root_cause, ctx.revealed_fault):
             if ref is not None:
@@ -151,13 +152,41 @@ class OfflineFallbackProvider(Provider):
         if chunk is None or info is None:
             return
         answer.say(f"Code {code} ({info.extended_code}): {info.title}.", [chunk.chunk_id])
-        if info.sensor_conditions:
+        facts = [c for c in chunks.values() if c.kind == "fault_fact" and code in c.codes]
+        if facts:
+            # Source-tagged facts (data/documentation/fault_facts.json): manual, then field
+            # experience, inferred, generic, then what the manual leaves unspecified.
+            self._facts(answer, facts, code)
+        elif info.sensor_conditions:
             conds = "; ".join(
                 f"{self.registry.display_name(p.component_id)} ({p.component_id}) is {p.value}"
                 for p in info.sensor_conditions
             )
             answer.say(f"The controller shows {code} when {conds}.", [chunk.chunk_id])
         self._doc_reference(answer, chunk, policy)
+
+    @staticmethod
+    def _facts(answer: _Answer, facts: list[Chunk], code: str) -> None:
+        order = {"manual": 0, "field_experience": 1, "inferred": 2, "generic": 3, "unspecified": 4}
+        ranked = sorted(
+            (c for c in facts if c.source_tag in order),
+            key=lambda c: (order[c.source_tag], 0 if c.is_document_chunk else 1),
+        )
+        for chunk in ranked:
+            tag = chunk.source_tag
+            if tag == "manual" and chunk.is_document_chunk:
+                text = f"The manual ({chunk.doc_id} p.{chunk.page}) says: {chunk.text}"
+            elif tag == "manual":
+                text = f"A manual (page not yet located) says: {chunk.text}"
+            elif tag == "field_experience":
+                text = f"From field experience (not in the manual): {chunk.text}"
+            elif tag == "inferred":
+                text = f"Inferred, not stated in the manual: {chunk.text}"
+            elif tag == "generic":
+                text = f"Generic clear flow (the manual gives no {code}-specific procedure): {chunk.text}"
+            else:
+                text = chunk.text
+            answer.say(text, [chunk.chunk_id])
 
     def _stopped(self, answer: _Answer, chunks: dict[str, Chunk], policy: AssistancePolicy) -> None:
         state_chunk = chunks.get(f"state:{policy.context.machine_state}")

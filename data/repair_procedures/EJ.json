@@ -1,0 +1,555 @@
+{
+  "schema_version": 1,
+  "code": "EJ",
+  "procedures": [
+    {
+      "procedure_id": "ej_shovel_wedged",
+      "cause_id": "shovel_wedged",
+      "title": "Free the flipped pin shovel wedged in the elevator",
+      "safety_prerequisites": [
+        {
+          "all": [
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            },
+            {
+              "safety_flag": "main_power_locked_out",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "remove_rear_elevator_guard",
+          "order": 1,
+          "description": "Remove the guard from the back of the elevator assembly (GS-X OM p.38 step 2), after STOP/RUN to stop and the main power switch of the Power Safety Controller off and locked out (step 1).",
+          "precondition": {
+            "all": [
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              },
+              {
+                "safety_flag": "main_power_locked_out",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "elevator.rear_guard",
+          "interaction_type": "remove",
+          "validation": {
+            "component_id": "elevator.rear_guard",
+            "field": "connection_status",
+            "op": "eq",
+            "value": "disconnected"
+          },
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "38",
+            "section": "Clearing an Elevator Jam",
+            "pdf_page": 38
+          }
+        },
+        {
+          "step_id": "free_flipped_shovel",
+          "order": 2,
+          "description": "Free the flipped elevator pin shovel wedged in the elevator (p.6-12 EJ item 1). GS-X OM p.38 step 4: manually rotate the elevator in the reverse direction to bring the flipped shovel where it can be rotated to its proper position (Kyle supplied this too).",
+          "precondition": {
+            "all": [
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              },
+              {
+                "safety_flag": "main_power_locked_out",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "elevator.shovel",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "elevator.shovel",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        },
+        {
+          "step_id": "reinstall_rear_elevator_guard",
+          "order": 3,
+          "description": "Re-install all guards (GS-X OM p.38 step 5); then restart the safety controller and toggle STOP/RUN to clear the PF code (steps 5-6).",
+          "precondition": {
+            "all": [
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              },
+              {
+                "safety_flag": "main_power_locked_out",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "elevator.rear_guard",
+          "interaction_type": "reinstall",
+          "validation": {
+            "component_id": "elevator.rear_guard",
+            "field": "connection_status",
+            "op": "eq",
+            "value": "connected"
+          },
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "38",
+            "section": "Clearing an Elevator Jam",
+            "pdf_page": 38
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "elevator.shovel",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        },
+        {
+          "component_id": "elevator.rear_guard",
+          "field": "connection_status",
+          "op": "eq",
+          "value": "connected"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "ej_pin_caught",
+      "cause_id": "pin_caught",
+      "title": "Clear the pin caught in the elevator",
+      "safety_prerequisites": [
+        {
+          "all": [
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            },
+            {
+              "safety_flag": "main_power_locked_out",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "remove_rear_elevator_guard",
+          "order": 1,
+          "description": "Remove the guard from the back of the elevator assembly (GS-X OM p.38 step 2), after STOP/RUN to stop and the main power switch of the Power Safety Controller off and locked out (step 1).",
+          "precondition": {
+            "all": [
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              },
+              {
+                "safety_flag": "main_power_locked_out",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "elevator.rear_guard",
+          "interaction_type": "remove",
+          "validation": {
+            "component_id": "elevator.rear_guard",
+            "field": "connection_status",
+            "op": "eq",
+            "value": "disconnected"
+          },
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "38",
+            "section": "Clearing an Elevator Jam",
+            "pdf_page": 38
+          }
+        },
+        {
+          "step_id": "clear_pin_at_top_bracket",
+          "order": 2,
+          "description": "Clear the pin caught at the top of the elevator (p.6-12 EJ item 2; GS-X OM p.38 steps 3a and 4: pins jammed in the elevator, remove the cause). Kyle (field experience): it sticks against the gray metal bracket with the green circle sticker (elevator.top_bracket).",
+          "precondition": {
+            "all": [
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              },
+              {
+                "safety_flag": "main_power_locked_out",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "elevator.top_bracket",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "all": [
+              {
+                "component_id": "elevator.assembly",
+                "field": "obstruction",
+                "op": "eq",
+                "value": "none"
+              },
+              {
+                "component_id": "elevator.top_bracket",
+                "field": "obstruction",
+                "op": "eq",
+                "value": "none"
+              }
+            ]
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        },
+        {
+          "step_id": "clear_pin_at_bottom",
+          "order": 2,
+          "description": "Or clear the pin caught at the bottom of the elevator (p.6-12 EJ item 2; GS-X OM p.38 steps 3a and 4). Kyle (field experience): a pin jams at the bottom of the elevator.",
+          "precondition": {
+            "all": [
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              },
+              {
+                "safety_flag": "main_power_locked_out",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "elevator.assembly",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "all": [
+              {
+                "component_id": "elevator.assembly",
+                "field": "obstruction",
+                "op": "eq",
+                "value": "none"
+              },
+              {
+                "component_id": "elevator.top_bracket",
+                "field": "obstruction",
+                "op": "eq",
+                "value": "none"
+              }
+            ]
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        },
+        {
+          "step_id": "reinstall_rear_elevator_guard",
+          "order": 3,
+          "description": "Re-install all guards (GS-X OM p.38 step 5); then restart the safety controller and toggle STOP/RUN to clear the PF code (steps 5-6).",
+          "precondition": {
+            "all": [
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              },
+              {
+                "safety_flag": "main_power_locked_out",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "elevator.rear_guard",
+          "interaction_type": "reinstall",
+          "validation": {
+            "component_id": "elevator.rear_guard",
+            "field": "connection_status",
+            "op": "eq",
+            "value": "connected"
+          },
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "38",
+            "section": "Clearing an Elevator Jam",
+            "pdf_page": 38
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "elevator.assembly",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        },
+        {
+          "component_id": "elevator.top_bracket",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        },
+        {
+          "component_id": "elevator.rear_guard",
+          "field": "connection_status",
+          "op": "eq",
+          "value": "connected"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "ej_transport_bind",
+      "cause_id": "transport_bind",
+      "title": "Free the bind in the transport drive",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "free_transport_drive",
+          "order": 1,
+          "description": "Free the bind in the transport drive so the rear distributor shaft turns the elevator fast enough to keep pulsing EC (p.6-12 EJ item 3; repair or make the adjustment, p.6-6 step 4).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "distributor.transport_drive",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "distributor.transport_drive",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "distributor.transport_drive",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "ej_distributor_motor",
+      "cause_id": "distributor_motor",
+      "title": "Replace the defective distributor motor",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_distributor_motor",
+          "order": 1,
+          "description": "Replace the defective distributor motor (p.6-12 EJ item 4; replace the failed part, p.6-6 step 4).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "distributor.motor",
+          "interaction_type": "replace",
+          "validation": {
+            "all": [
+              {
+                "component_id": "distributor.motor",
+                "field": "electrical_condition",
+                "op": "eq",
+                "value": "ok"
+              },
+              {
+                "component_id": "distributor.motor",
+                "field": "mechanical_condition",
+                "op": "eq",
+                "value": "ok"
+              }
+            ]
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "distributor.motor",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        },
+        {
+          "component_id": "distributor.motor",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "ej_belt_loose",
+      "cause_id": "belt_loose",
+      "title": "Tighten the belt drive from the motor to the distributor shafts",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "tighten_motor_belt",
+          "order": 1,
+          "description": "Adjust the belt drive from the motor to the distributor shafts, which is too loose (p.6-12 EJ item 5; make the adjustment, p.6-6 step 4).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "distributor.motor_belt",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "distributor.motor_belt",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-6",
+            "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
+            "pdf_page": 6
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "distributor.motor_belt",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    }
+  ]
+}

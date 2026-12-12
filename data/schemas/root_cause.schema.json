@@ -22,6 +22,25 @@
       "minItems": 1,
       "items": { "type": "integer", "minimum": 1 }
     },
+    "source_tag": {
+      "description": "Where the cause comes from (added 2026-12-11 with Kyle's approval). Absent means manual (the cited code page).",
+      "$ref": "common.schema.json#/$defs/source_tag"
+    },
+    "variants": {
+      "description": "How the simulator can realise this cause: one entry per variant the logic core applies (godot/scripts/core/fault_effects.gd, same ids and order). Added 2026-12-11 with Kyle's approval.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "variant_id": { "$ref": "common.schema.json#/$defs/snake_id" },
+          "description": { "type": "string", "minLength": 1 },
+          "source_tag": { "$ref": "common.schema.json#/$defs/source_tag" },
+          "location": { "$ref": "common.schema.json#/$defs/snake_id" }
+        },
+        "required": ["variant_id", "description", "source_tag"],
+        "additionalProperties": false
+      }
+    },
     "repair_procedure_id": {
       "description": "Filled by Track 1 once a procedure exists in data/repair_procedures/.",
       "$ref": "common.schema.json#/$defs/snake_id"

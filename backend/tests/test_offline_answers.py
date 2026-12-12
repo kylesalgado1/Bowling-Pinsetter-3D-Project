@@ -11,7 +11,7 @@ from backend.providers.offline import OfflineFallbackProvider
 from backend.schemas.models import AssistantQuery, AssistantResponse
 from backend.tests.support import make_context, registry, store
 
-NOT_ISOLATED = {"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "isolated": False}
+NOT_ISOLATED = {"mechanic_stop_switch_off": False, "stop_run_at_stop": False, "main_power_off": False, "main_power_locked_out": False, "nexgen_power_off": False, "isolated": False}
 J1_PROGRESS = [
     {"procedure_id": "j1_foreign_object", "completed": 0, "total": 1},
     {"procedure_id": "j1_ts1_adjust", "completed": 0, "total": 1},

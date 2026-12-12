@@ -116,6 +116,14 @@ func test_neighbouring_lanes_are_scenery() -> void:
 	var hits: int = 0
 	for root: Node3D in building.neighbours:
 		for node: Node in root.find_children("*", "", true, false):
+			# The one exception: lane 2, the playable lane's GS-X pair partner, carries its
+			# Nexgen STOP/RUN switch, reset button, display and trouble light as instance ids
+			# ("nexgen.stop_run_switch@2"), so the BA clear is done on both machines.
+			var tag: Variant = node.get_meta(ComponentRegistry.META_COMPONENT) if node.has_meta(ComponentRegistry.META_COMPONENT) else null
+			if tag != null and ComponentRegistry.is_instance(StringName(str(tag))):
+				assert_eq(ComponentRegistry.instance_lane(StringName(str(tag))), CenterBuilding.PARTNER_LANE, "only the partner lane's parts: %s" % node.get_path())
+				assert_true(CenterBuilding.PARTNER_PARTS.has(ComponentRegistry.base_id(StringName(str(tag)))), "only the partner's operator parts: %s" % node.get_path())
+				continue
 			assert_false(node.has_meta(ComponentRegistry.META_COMPONENT) or node.has_meta(ComponentRegistry.META_PROP),
 				"scenery carries no component or prop tag: %s" % node.get_path())
 			assert_false(node is AnimationPlayer, "scenery does not move: %s" % node.get_path())
@@ -127,7 +135,8 @@ func test_neighbouring_lanes_are_scenery() -> void:
 			if hit.is_empty():
 				continue
 			hits += 1
-			assert_eq(hit.get("component_id", &""), &"", "a neighbour's part is not a component (lane at x=%.1f)" % dx)
+			var hit_id: StringName = hit.get("component_id", &"")
+			assert_true(hit_id == &"" or ComponentRegistry.is_instance(hit_id), "a neighbour's part is not a playable-lane component (lane at x=%.1f): %s" % [dx, hit_id])
 			assert_eq(hit.get("prop_id", &""), &"", "nor a prop (lane at x=%.1f)" % dx)
 	assert_gt(hits, CenterBuilding.NEIGHBOUR_LANES, "the ray reached the neighbours' lanes and machines")
 	# The playable lane's parts are still found once each.
@@ -145,3 +154,25 @@ func test_a_fall_puts_the_player_back_on_the_approach() -> void:
 
 func _player() -> PlayerController:
 	return center.services["player"] as PlayerController
+
+
+func test_lane_finishes_preserve_markings_and_neighbours_stand_upright() -> void:
+	var building: CenterBuilding = CenterBuilding.find(get_tree())
+	var surfaces: Array[MeshInstance3D] = ComponentRegistry.meshes_of(&"lane.playing_surface")
+	var wood: bool = false
+	var marks: bool = false
+	for mesh: MeshInstance3D in surfaces:
+		var active: Material = mesh.get_active_material(0)
+		if active is ShaderMaterial:
+			wood = (active as ShaderMaterial).shader == preload("res://shaders/lane_finish.gdshader")
+		elif active.resource_name == "lane_marking":
+			marks = true
+	assert_true(wood)
+	assert_true(marks)
+	for root: Node3D in building.neighbours:
+		var pins: int = 0
+		for node: Node in root.get_children():
+			if node is Node3D and String(node.name).begins_with("Pin") and node.name != &"Pinsetter":
+				assert_eq((node as Node3D).basis.y, Vector3.UP)
+				pins += 1
+		assert_eq(pins, 10)

@@ -106,6 +106,9 @@ class Layout:
     photocell_z: float       # 25 mm above the capping (OSM p.3-32, printed)
     photocell_y: float       # on the kickbacks ahead of the head pin (assumption)
     junction_box: Vec        # ceiling box 30 in left of the ball-return centre line (PREINST p.26)
+    safety_controller_center: Vec  # GS-X Safety Power Controller box, beside the elevator's ball-return rear post, face to the rear (OM p.12 figure item 1, figure reading; gameplay_assumption)
+    safety_controller_size: Vec    # 0.28 x 0.14 x 0.50 (x, y, z): proportions of OM p.15 Figure 'Safety Power Controller' (no size printed: gameplay_assumption)
+    photosensor_restart_center: Vec  # photosensor restart button under the rear control box (OM p.16 item 14: 'back of the odd lane pinsetter, under the Nexgen display'; inference that the display is the rear control box)
     # -- motors on the left drive frame (OSM p.1-33 Figure 1-29; p.2-25/2-26) --------------------------
     distributor_motor: Vec   # front left corner
     sweep_motor: Vec         # centre left
@@ -222,6 +225,13 @@ class Layout:
             photocell_z=v("lane.capping_top_height") + v("pinsetter.photocell_above_capping"),
             photocell_y=f.deck_start_y + 0.08,
             junction_box=(kb + v("lane.capping_width") / 2 - v("pinsetter.junction_box_left_of_ball_return"), H - 1.40, 3.0),
+            # rear face 10 mm behind the elevator's rear plane, clear of the rear elevator guard (x <= 0.344) and below the
+            # rear control box and the photosensor restart button (z >= 0.995), so it does not stand in front of their faces;
+            # face centre about 0.93 m above the mechanic's floor. Stand-off arms reach the elevator's ball-return rear post
+            # (OM p.12 draws the controller on rear guarding beside the mechanic's remote display; this build has none)
+            safety_controller_center=(0.60, H + 2.10 + 0.01 - 0.07, 0.50),
+            safety_controller_size=(0.28, 0.14, 0.50),
+            photosensor_restart_center=(0.42, H + 1.95, 1.025),
             distributor_motor=(-0.65, H - 0.80, 1.15),
             sweep_motor=(-0.66, H + 0.14, 1.60),
             table_motor=(-0.62, H + 0.50, 1.62),

@@ -46,6 +46,8 @@ GS_TS = "GS-TS-47-902739-000"
 OSM = "bb_osm_47_902735_000"
 PARTS = "bb_parts_47_902712_000"
 PREINST = "bb_preinst_10_095400_041"
+# GS-X Pinsetter with Advanced (CE) Guarding Operation Manual 47-902005-GBR (August 2019): printed page N is PDF page N.
+OM = "bb_om_47_902005_gbr"
 ASSUMED = "gameplay_assumption"
 # The machine series the pinsetter is built as (a build config value). Kyle's decision (2026-12-11): GS-X/CPO,
 # to be confirmed on the machine's model plate. It selects which parts catalog assembly a part is cited to where the

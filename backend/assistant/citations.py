@@ -16,7 +16,16 @@ for every question and could otherwise "support" any sentence:
   allowed only when the simulator's verification_status is "passed";
 - root-cause wording ("the root cause is", "the cause is") is allowed only for
   the confirmed or revealed cause, and the statement must cite that cause's
-  chunk.
+  chunk;
+- a statement citing a fault fact that is not a located manual page must say
+  what it is ("field experience", "inferred", "generic", "simulat...",
+  "unspecified in manual", or for a manual fact without a located page "page not yet
+  located"), and a field-experience or inferred fact must not be presented as
+  the manual's ("the manual says") unless a manual chunk for the same code is
+  cited too.
+
+Fault-fact chunks (data/documentation/fault_facts.json) support statements on
+their own, but only located manual pages become response citations.
 
 Statements beyond MAX_STATEMENTS, or longer than MAX_STATEMENT_CHARS, are not
 shown. The deterministic offline templates are exempt from these guards: their
@@ -58,6 +67,23 @@ _SUCCESS_RE = re.compile(
 # A conditional ("if the cause is X, ...") names no cause, so it is not matched.
 _ROOT_CAUSE_RE = re.compile(
     r"\b(?:root|actual|real|true|underlying)\s+cause\b|(?<!if )(?<!whether )\bthe\s+cause\s+(?:here\s+|of\s+\S+\s+)?(?:is|was)\b",
+    re.IGNORECASE,
+)
+
+
+# The wording a statement must contain when it cites a fault fact of this tag.
+_TAG_WORDING: dict[str, re.Pattern[str]] = {
+    "field_experience": re.compile(r"\bfield\s+experience\b|\bin\s+the\s+field\b", re.IGNORECASE),
+    "inferred": re.compile(r"\binferr", re.IGNORECASE),
+    "generic": re.compile(r"\bgeneric\b", re.IGNORECASE),
+    "gameplay_assumption": re.compile(r"\bsimulat|\bgameplay\b", re.IGNORECASE),
+    "unspecified": re.compile(r"\bunspecified\s+in\s+(?:the\s+)?manual\b|\bnot\s+specified\s+in\s+the\s+manual\b", re.IGNORECASE),
+}
+# A manual fact whose page is not located must say so.
+_UNLOCATED_WORDING = re.compile(r"\bnot\s+(?:yet\s+)?located\b|\bunverified\b", re.IGNORECASE)
+_MANUAL_KINDS: frozenset[str] = frozenset({"error_code", "cause", "problem", "switch", "procedure_step"})
+_MANUAL_CLAIM_RE = re.compile(
+    r"\b(?:the\s+)?manual\s+(?:says|states|shows|specifies|describes|confirms)\b|\baccording\s+to\s+the\s+manual\b",
     re.IGNORECASE,
 )
 
@@ -110,7 +136,26 @@ def _content_problem(
     text: str, chunks: list[Chunk], context: AssistantContext, registry: DataRegistry
 ) -> str | None:
     """Why a model statement is not supported by what it cites, or ``None`` when it is."""
-    documents = [c for c in chunks if c.is_document_chunk]
+    documents = [c for c in chunks if c.supports_statements]
+    facts = [c for c in chunks if c.kind == "fault_fact"]
+    for fact in facts:
+        wording = _TAG_WORDING.get(fact.source_tag)
+        if fact.source_tag == "manual" and not fact.is_document_chunk:
+            wording = _UNLOCATED_WORDING
+        if wording is not None and not wording.search(text):
+            return f"cites a {fact.source_tag} fact ({fact.chunk_id}) without saying so"
+    for fact in facts:
+        if fact.source_tag not in ("field_experience", "inferred") or not _MANUAL_CLAIM_RE.search(text):
+            continue
+        # Only a manual chunk about the same code backs "the manual says" (the always-retrieved
+        # SOP chunks do not).
+        manual_cited = any(
+            set(c.codes) & set(fact.codes)
+            and (c.kind in _MANUAL_KINDS or (c.kind == "fault_fact" and c.source_tag == "manual"))
+            for c in chunks
+        )
+        if not manual_cited:
+            return "presents a field-experience or inferred fact as the manual's"
     named_codes = registry.codes_in_statement(text)
     if named_codes:
         supported_codes = {code for c in documents for code in c.codes}
@@ -166,7 +211,7 @@ def enforce_citations(
     for statement in statements:
         ids = [cid.strip() for cid in statement.chunk_ids]
         valid = bool(ids) and all(cid in retrieved for cid in ids)
-        if valid and model_output and all(not retrieved[cid].is_document_chunk for cid in ids):
+        if valid and model_output and all(not retrieved[cid].supports_statements for cid in ids):
             valid = False
         text = " ".join(statement.text.split())
         problem: str | None = None

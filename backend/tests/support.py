@@ -23,8 +23,26 @@ VERIFICATION_LOG: Path = DEFAULT_DOCS_DIR / "VERIFICATION_LOG.md"
 GS_DOC_ID = "GS-TS-47-902739-000"
 OSM_DOC_ID = "bb_osm_47_902735_000"
 PARTS_DOC_ID = "bb_parts_47_902712_000"
-ALL_DOC_IDS = sorted([GS_DOC_ID, OSM_DOC_ID, PARTS_DOC_ID])
-CITED_ONLY = {OSM_DOC_ID: "cited_only", PARTS_DOC_ID: "cited_only"}
+OM_DOC_ID = "bb_om_47_902005_gbr"  # GS-X Operation Manual 47-902005-GBR (registered 2026-12-11)
+ALL_DOC_IDS = sorted([GS_DOC_ID, OSM_DOC_ID, PARTS_DOC_ID, OM_DOC_ID])
+CITED_ONLY = {OSM_DOC_ID: "cited_only", PARTS_DOC_ID: "cited_only", OM_DOC_ID: "cited_only"}
+# Printed page label <-> PDF page (data/documentation/SOURCES.md).
+OSM_PDF_OFFSET = {1: 24, 2: 60, 3: 86, 4: 136, 5: 160, 6: 212, 7: 234, 8: 272}
+PARTS_PDF_OFFSET = {"F": 76, "J": 160, "N": 276}
+
+
+def expected_pdf_page(doc_id: str, page: str) -> int:
+    """The PDF page of a printed label in one of the registered documents."""
+    if doc_id == GS_DOC_ID:
+        return int(page.split("-")[1])
+    if doc_id == OSM_DOC_ID:
+        section, number = (int(part) for part in page.split("-"))
+        return number + OSM_PDF_OFFSET[section]
+    if doc_id == PARTS_DOC_ID:
+        return int(page[:-1]) + PARTS_PDF_OFFSET[page[-1]]
+    if doc_id == OM_DOC_ID:
+        return int(page)
+    raise ValueError(doc_id)
 GS_PDF: Path = DATA_DIR / "documentation" / f"{GS_DOC_ID}.pdf"
 
 # Dropped commands and fallbacks log warnings by design; keep the test output readable.
@@ -79,7 +97,7 @@ BASE_CONTEXT: dict[str, Any] = {
     "displayed_code": "J1",
     "trouble_light": True,
     "sensor_readings": {"table.switch_ts1": "closed", "table.switch_a": "closed"},
-    "safety": {"mechanic_stop_switch_off": True, "stop_run_at_stop": False, "isolated": True},
+    "safety": {"mechanic_stop_switch_off": True, "stop_run_at_stop": False, "main_power_off": False, "main_power_locked_out": False, "nexgen_power_off": False, "isolated": True},
     "inspected_components": [],
     "suspected_causes": [],
     "confirmed_root_cause": None,

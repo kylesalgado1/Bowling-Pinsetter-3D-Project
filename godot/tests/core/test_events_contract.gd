@@ -44,7 +44,7 @@ func test_every_input_event_is_accepted_with_its_payload_keys() -> void:
 	var documented: Dictionary = {}
 	for prefix: String in INPUT_SECTIONS:
 		documented.merge(_events_in(parsed, prefix))
-	assert_eq(documented.size(), 18, "6 physics + 7 sensor/timer + 5 operator events")
+	assert_eq(documented.size(), 23, "6 physics + 7 sensor/timer + 5 operator + 5 GS-X safety controller events")
 	var accepted: PackedStringArray = LaneSimulation.input_event_names()
 	for event: String in documented:
 		assert_true(accepted.has(event), "LaneSimulation accepts %s" % event)
@@ -59,7 +59,7 @@ func test_every_input_event_is_accepted_with_its_payload_keys() -> void:
 
 func test_every_output_event_is_a_signal_with_its_arguments() -> void:
 	var outputs: Dictionary = _events_in(_parse(), OUTPUT_SECTION)
-	assert_eq(outputs.size(), 10)
+	assert_eq(outputs.size(), 12)
 	var signals: Dictionary = {}
 	for sig: Dictionary in LaneSimulation.new(CoreTestSupport.data(), 1).get_signal_list():
 		var args: PackedStringArray = PackedStringArray()
@@ -90,9 +90,12 @@ func test_every_accepted_event_runs() -> void:
 		&"mechanic_stop_switch_changed": {"on": true},
 		&"diagnostic_mode_changed": {"mode": &"off", "enable_50_err": false},
 		&"component_interacted": {"component_id": &"nexgen.diagnostic_display", "interaction": &"inspect", "tool": &""},
+		&"main_power_switch_changed": {"on": true},
+		&"main_power_lockout_changed": {"locked": false},
+		&"emergency_stop_changed": {"pressed": false},
 	}
 	for event: String in LaneSimulation.input_event_names():
 		sim.handle_event(StringName(event), payloads.get(StringName(event), {}))
 		assert_eq(sim.last_event_error, "", event)
-	assert_eq(sim.event_log.size(), 18)
+	assert_eq(sim.event_log.size(), 23)
 	assert_eq(sim.faults.active_faults.size(), 0, "free_bowling: multiplier 0, no faults")

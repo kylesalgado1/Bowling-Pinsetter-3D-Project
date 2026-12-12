@@ -19,7 +19,7 @@ The test in `tests/contract/` reads the tables below, so keep one event per row 
 ## Sensors and timers → core (pinsetter)
 | Event | Payload | Emitted by | Meaning |
 |---|---|---|---|
-| `switch_changed` | `component_id: StringName, closed: bool` | switch nodes | A switch opened or closed (A, B, C, D, SM, G, ST, OOR, TS1, TS2, pin holder switches). |
+| `switch_changed` | `component_id: StringName, closed: bool` | switch nodes | A switch opened or closed (A, B, C, D, SM, G, ST, OOR, TS1, TS2, pin holder switches). On the GS-X it also reports the Safety Power Controller inputs (added 2026-12-11 with Kyle's approval): `safety_controller.rear_door_interlock` and `safety_controller.masking_unit_interlock` (closed = door closed / masking unit down) and `safety_controller.safety_photosensor` (closed = beam interrupted). Each lane reports what its own scene sees; one open interlock in either lane trips the pair. |
 | `pin_count_pulsed` | — | pin count switch | A pin passed the shark assembly's pin count switch. |
 | `elevator_pulsed` | — | elevator switch EC | A pin shovel pulsed switch EC. |
 | `pin_loaded` | `position: int` (1–10) | pin holder switch | A pin reached the pin holder for that position. |
@@ -36,6 +36,17 @@ The test in `tests/contract/` reads the tables below, so keep one event per row 
 | `diagnostic_mode_changed` | `mode: StringName, enable_50_err: bool` | Nexgen panel | Machine Cycling diagnostics entered or left (codes 50–59 need `enable_50_err`, p.6-9). |
 | `component_interacted` | `component_id: StringName, interaction: StringName, tool: StringName` | interaction system | The player tried a physical action. The core answers with `interaction_result`. |
 
+## Operator → core: GS-X Safety Power Controller
+Added 2026-12-11 with Kyle's approval (GS-X Operation Manual 47-902005-GBR, doc_id `bb_om_47_902005_gbr`, p.15–17, p.35, p.38; docs/adr/0006). One controller serves both pinsetters of a lane pair: in `LanePair` the event goes to one lane and both lanes follow. A press the LEDs do not allow does nothing (the reason is in the controller's `last_refusal`).
+
+| Event | Payload | Emitted by | Meaning |
+|---|---|---|---|
+| `main_power_switch_changed` | `on: bool` | `safety_controller.main_power_switch` | Main power switch turned on or off. Off disconnects the Nexgen box and disables both pinsetters and the ball accelerator (p.16 item 8). On starts the power-up: green Restart Photosensors LED (p.17). |
+| `main_power_lockout_changed` | `locked: bool` | lockout device | An approved lockout device put on (only with the switch off) or removed (p.35, p.38 step 1). While locked the switch cannot be turned on. |
+| `safety_restart_pressed` | — | `safety_controller.restart_button` | Blue restart button: powers the Nexgen when the yellow Ready For Restart LED is on (p.15 item 2, p.17). |
+| `photosensor_restart_pressed` | — | `safety_controller.photosensor_restart_button` | Resets the photosensor circuit (green LED off, yellow on) when the beam is clear (p.17). |
+| `emergency_stop_changed` | `pressed: bool` | `safety_controller.emergency_stop_button` | E-stop pressed in (removes power from the Nexgen and both pinsetters, p.15 item 3) or twisted out (p.17). |
+
 ## Core → scenes, UI and assistant
 | Event | Payload | Consumed by | Meaning |
 |---|---|---|---|
@@ -48,7 +59,16 @@ The test in `tests/contract/` reads the tables below, so keep one event per row 
 | `interaction_result` | `component_id: StringName, interaction: StringName, allowed: bool, reason: String` | HUD | Whether `SafetyState` and `RepairValidator` allowed the action, and the reason when they blocked it. |
 | `repair_step_validated` | `procedure_id: StringName, step_id: StringName` | HUD, assistant | Godot validated a repair step. The assistant never advances a step before this. |
 | `verification_changed` | `code: String, status: StringName` (`&"pending"`, `&"passed"`, `&"failed"`) | HUD, assistant | Result of the verification conditions after a test cycle. |
+| `nexgen_power_changed` | `on: bool` | pinsetter scene, HUD, motors | GS-X (added 2026-12-11, Kyle approved). The Safety Power Controller's contactors closed or opened: the Nexgen box (and the pinsetter) has power or not. `on: false` takes the machine to `powered_off` (display blank); `on: true` to `power_failure` (display `"PF"`). Also a state-machine trigger (`data/machine_states.json`). |
+| `safety_controller_changed` | `power_on: bool, ready_for_restart: bool, restart_photosensors: bool` | safety controller box | GS-X (added 2026-12-11, Kyle approved). The red Power On, yellow Ready For Restart and green Restart Photosensors LEDs (p.15 items 4–6). |
 | `frame_scored` | `frame: int, frame_score: int, total: int` | bowling HUD | Scoring updated after a frame resolved. |
+
+## Clock
+Added 2026-12-11 with Kyle's approval (the time entry of the approved contract edits; docs/adr/0005, 0006).
+
+| Event | Payload | Emitted by | Meaning |
+|---|---|---|---|
+| `advance_time` | `seconds: float` (logged as `ms: int`) | game loop | Not an event but a facade call (`LaneSimulation.advance_time`, `LanePair.advance_time`; docs/adr/0005). It moves the injected clock of the watchdog timers (EL 5 s, EJ 6 s) and of the BA both-lanes-off wait. The core never reads a frame clock. Logged as `{"event": "advance_time", "clock": true, "payload": {"ms": int}}`. |
 
 ## Hidden data
 `actual_fault`, the chosen cause and the RNG draw stay inside the core (`FaultEngine` and `DiagnosticEngine`). No event carries them. `AssistanceFilter` decides what the assistant may see (SPEC §18).

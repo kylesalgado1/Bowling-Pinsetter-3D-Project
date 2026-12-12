@@ -457,6 +457,8 @@ A code is supported only when its generate -> diagnose -> repair -> verify -> re
 | Code | Proved by |
 |---|---|
 | J1 | `godot/tests/core/test_j1_end_to_end.gd` (every cause and variant, by seeded draw and by force) |
+| J2 | `godot/tests/core/test_j2_end_to_end.gd` (every cause and variant, by seeded draw and by force), plus the J2 cases in `test_wrong_repair.gd`, `test_reset_does_not_fix.gd`, `test_multiple_causes.gd`, `test_sensor_model.gd` and `test_data_integrity.gd` (Track 1, 2026-12-11) |
+| EL, EJ, BA | `godot/tests/core/test_el_ej_ba_end_to_end.gd` (every cause and variant, by seeded draw, by force and by incident), `test_watchdog_timers.gd` (EL 5.0 s, EJ 6.0 s), `test_ba_lane_pair.gd` (both lanes stop, the 5 s both-lanes-off sequence), `test_reset_does_not_fix.gd`, `test_data_integrity.gd`; backend `backend/tests/test_fault_facts.py` (Track 1, 2026-12-11) |
 
 ### Condition fields and their provenance (`data/error_codes/error_codes.json`)
 | Field | Codes | Provenance |
@@ -464,10 +466,15 @@ A code is supported only when its generate -> diagnose -> repair -> verify -> re
 | `sensor_conditions` | J1, J2 | p.6-12 (TS1 / TS2 made) |
 | `sensor_conditions` | 90-95 | Table 6-2, p.6-6 |
 | `generation_conditions` (TS1 open) | J1 | `gameplay_assumption`, inferred from p.6-12 (TS1 is made when the swing shaft cannot return to horizontal) |
+| `generation_conditions` (TS2 open) | J2 | `gameplay_assumption`, inferred from p.6-12 (TS2 is made when the table is prevented from rising home). Added 2026-12-11 for parity with J1: a J2 raised on an already made TS2 would change nothing the CPU sees |
 | `verification_conditions` (TS1 open / TS2 open) | J1 / J2 | `gameplay_assumption`, inferred from p.6-12 |
 | `verification_conditions` (A and SM both closed) | 90-95 | `gameplay_assumption`: the home state after the test cycle. Not a page-stated restart condition (see below) |
+| `sensor_conditions` (pin count switch closed; watched for 5.0 s) | EL | p.6-12, Table 6-1 p.6-5 |
+| `sensor_conditions` (distributor motor energized; watched for 6.0 s without an EC pulse) | EJ | p.6-12; Kyle (manual, page not located) |
+| `sensor_conditions` (`ball_accelerator.motor` `failed`: the overload flag) | BA | Kyle (manual, page not located); `gameplay_assumption` representation (ADR 0005) |
+| `generation_conditions` / `verification_conditions` | EL, EJ, BA | `gameplay_assumption` (switch open; elevator running; accelerator motor running) |
 
-**TODO(UNVERIFIED):** codes 01-10, EL and EJ (timer codes) and 60-76 ("found" / "not found") have no `sensor_conditions`, `generation_conditions` or `verification_conditions`. Section 6 does not document the operating cycle or its timer sequence, which those fields need. They stay absent until the rest of the GS service manual is available (see "Documents still needed").
+**TODO(UNVERIFIED):** codes 01-10 (pin-load timer codes) and 60-76 ("found" / "not found") have no `sensor_conditions`, `generation_conditions` or `verification_conditions`. Section 6 does not document the operating cycle or its timer sequence, which those fields need. They stay absent until the rest of the GS service manual is available (see "Documents still needed").
 
 ### J1 fault model (`godot/scripts/core/fault_effects.gd`, `sensor_model.gd`)
 A fault changes only the root condition below. Switch TS1 is made by the sensor model, and the diagnostic engine derives J1 from that (ADR 0003).
@@ -484,6 +491,27 @@ A fault changes only the root condition below. Switch TS1 is made by the sensor 
 - In-machine work needs a stop flag set and no diagnostic cycling. Section 6 gives only the two stop switches (p.6-3); the lockout steps in the Safety Guidelines are not in this PDF.
 - The display latches until the next restart attempt after a controller reset.
 
+### J2 fault model (`godot/scripts/core/fault_effects.gd`, `sensor_model.gd`; Track 1, 2026-12-11)
+Same three layers as J1: a fault changes only the root condition below, the sensor model makes TS2 (`tower.switch_ts2`), and the diagnostic engine derives J2 from TS2's `sensor_conditions`. J1 comes before J2 in data order, so with both switches made J1 is shown first.
+
+Source of every row: `GS-TS-47-902739-000` p.6-12 (PDF 12), J2 "JAM SWITCH TS2 (TOWER) - This switch is made when the table is prevented from raising to its home position", re-read on 2026-12-11 from the rendered page (PDFKit, rotated upright).
+
+| Cause (p.6-12 item) | Variants: root condition set by the fault engine | Why TS2 reads closed (`MECHANISM_RULES`) | Repair procedure (`data/repair_procedures/J2.json`) |
+|---|---|---|---|
+| `wedged_object` (1): "A pin, broken part or tool is wedged between the table and distributor." | `table.assembly.obstruction` = `pin` / `broken_part` / `tool` | `ts2_table_obstructed`, cites p.6-12: the object stops the table rising home | `j2_wedged_object`: `clear_obstruction` on `table.assembly` |
+| `table_height` (2): "The table height adjustment is wrong allowing the table to be pulled up against the distributor. Check the Angle "1" & "2" adjustment of the table and the table height in the raised position adjustments." | `mechanical_condition` = `out_of_adjustment` on **one** of `table.height_adjustment`, `table.angle_adjustment.01`, `table.angle_adjustment.02` | `ts2_table_height_out_of_adjustment` cites p.6-12. `ts2_table_angle_out_of_adjustment` is `gameplay_assumption` (see below) | `j2_table_height`: three alternative `adjust` steps sharing order 1 (ADR 0001); verification needs all three `ok` |
+| `ts2_spring` (3): "Check the TS2 adjustment to make sure the spring tension is adjusted properly." | `tower.ts2_spring.mechanical_condition` = `out_of_adjustment` | `ts2_spring_out_of_adjustment`, cites p.6-12 (a J2 cause, so TS2 made; the page does not say how) | `j2_ts2_spring`: `adjust` on `tower.ts2_spring` |
+| `wiring` (4): "The wiring to the Nexgen Controller is possibly shorted." | `wiring.switch_ts2.electrical_condition` = `shorted` (one variant: unlike J1 item 3, the switch itself is not named) | The forced-closed rule: `wiring.switch_ts2` is a `wiring` child of `tower.switch_ts2` in `components.json`, so no contract change was needed | `j2_wiring`: `replace` on `wiring.switch_ts2`, Cable Repair p.6-7 |
+
+Corrective actions. p.6-12 lists causes and what to check, not repair steps. Each step's action is the cause's own wording plus the clearing procedure's p.6-6 step 4 ("Clear the jam, repair or replace the failed part, or make the adjustment"). The wiring step uses Cable Repair (p.6-7). The Problem/Cause/Corrective Action table names TS2 only as a safety switch. In p.6-14 problem 3 and p.6-15 problem 6a, cause 1 is TS1 or TS2 actuated, and the corrective action is to find the cause, repair it and restart the machine.
+
+`gameplay_assumption`s and TODOs in this model:
+- **Obstruction carrier.** The wedged object sits on `table.assembly`, not `distributor.assembly`, because TS2 watches the table rising home. Both are listed for the cause, and the page names no single part.
+- **Item 2 variants.** Item 2 states the height adjustment as the cause and names Angle 1 and Angle 2 as checks. Modelling each of the three as a sufficient cause, and the angle rule that makes TS2, is inferred.
+- **Switch A not modelled.** A table held off home would open switch A (Table 6-2), but the core does not model that: the restart guard needs A made (ADR 0003), and the table's position through the cycle is TODO(UNVERIFIED). J2 drives TS2 only.
+- **Stop response not modelled.** Section 6 does not give the machine's response to TS2 (J1's 1.5 s table reversal is from OSM p.2-13, for TS1 only).
+- **TODO(UNVERIFIED): adjustment methods and target values** for the raised-position table height, Angle 1 and 2, and the TS2 spring tension. Section 6 gives none. They are expected in the Operations & Service Manual 47-902735-000, Section 5 (Adjustments), but that PDF is not on this machine and was not downloaded, so no page is cited. Track 2's `tools/blender/pinsetter/tower.py` paraphrases OSM p.2-14 Figure 2-12 (the TS-2 lever, held by a tension spring until a jam overpowers it). Track 1 has not re-read that page, so no J2 data cites it.
+
 ### Text layer used for retrieval (`backend/retrieval/build_index.py`)
 Raw PDF text is indexed for pages 6-1, 6-3, 6-4 and 6-7, and for 6-6 with its reversed lines dropped. Page 6-2 is blank. Page 6-5 is skipped because its table text is not paired. Pages 6-8 to 6-21 are skipped because their text layer is reversed and has lost its spaces. Facts from those pages reach the assistant only through the verified registry and this log.
 
@@ -495,8 +523,137 @@ The Track 0 guards on `restart` and `restart_from_operator_stop` (`data/machine_
 
 So the manual implies that SM made alone is normally enough, and the table rises once the machine runs. Under the current guard, clearing with ST closed, A open, G open and SM closed, then RUN, leaves the machine in `clearing` with a refusal. Track 1 treats the AND as `gameplay_assumption` / TODO(UNVERIFIED) and attributes it to the contract guard, not to p.6-6. Kyle's decision (2026-12-10): keep the AND guard as a gameplay assumption. See ADR 0003.
 
+### EL, EJ and BA fault models (Track 1, 2026-12-11, with facts Kyle supplied)
+> Partly superseded by "GS-X manuals, 2026-12-11" below: the manuals are now on this machine and every Kyle fact cites its page; `pin_at_top_bracket` is now `elevator.top_bracket.obstruction` = `pin`; EL `shark_jam` gained the variant `pins_hold_solenoid_linkage` (`shark.solenoid_linkage`); SS is the Pincount Switch (OM p.44), so "SS = the shark switch" is withdrawn; the proposed contract changes were made except where noted there. The rest of this section stands.
+
+On 2026-12-11 Kyle supplied facts for EL, EJ and BA, each tagged `manual` or `field_experience`; anything he did not list is unspecified. Every fact, its source tag and its source are in `data/documentation/fault_facts.json`. Design: ADR 0005. The earlier assessment ("not modelled": no timer, no BA sensor) is replaced by the watchdog timers, the driven-part states and the accelerator link described there.
+
+**Sources.** Kyle's `manual` facts come from GS-X manuals that are not on this machine (Operation Manual 47-902005-GBR, and Service Manual 47-902735-000 = `bb_osm_47_902735_000`). Where the local manual (`GS-TS-47-902739-000`) states the same thing, the local page is cited. Otherwise the fact keeps `source_tag` `manual` with page `TODO(UNVERIFIED)` and the note "supplied by Kyle 2026-12-11; page not yet located". In `error_codes.json` those facts are `expected_mechanical_behavior` entries with source `"TODO(UNVERIFIED)"` (the schema allows nothing else). `47-902005-GBR` is listed in `data/documentation/SOURCES.md` as referenced but absent.
+
+| Code | Cause (p.6-12 item) | Variant ids: root condition set by the fault engine | Evidence the CPU sees | Repair procedure |
+|---|---|---|---|---|
+| EL | `shark_jam` (1) | `pin_jam_at_shark_guides`: `shark.pin_guide.obstruction` = `pin` | pin count switch closed (`MECHANISM_RULES` `pin_count_shark_jam_holds_linkage`, p.6-12; field experience: the jam holds the shark solenoid linkage up), for 5.0 s | `el_shark_jam` (generic) |
+| EL | `switch_stuck` (2) | `pin_count_switch_stuck_closed`: `shark.pin_count_switch.mechanical_condition` = `binding` | switch closed (`pin_count_switch_stuck_closed`), 5.0 s | `el_switch_stuck`: adjust or replace (p.6-6 step 4) |
+| EL | `wiring` (3) | `pin_count_wiring_shorted`: `wiring.pin_count_switch.electrical_condition` = `shorted` | switch forced closed by the wiring short, 5.0 s | `el_wiring`: replace the wiring (p.6-6 step 4; Cable Repair p.6-7) |
+| EL | `cpu` (4) | `cpu_pcb_defective`: `nexgen.cpu_pcb.electrical_condition` = `shorted` | switch read closed (`pin_count_cpu_pcb_defective`, `gameplay_assumption`), 5.0 s | `el_cpu`: replace the CPU PCB (p.6-6 step 4) |
+| EJ | `shovel_wedged` (1) | `flipped_shovel`: `elevator.shovel.mechanical_condition` = `binding` | elevator `failed`, no EC pulse for 6.0 s while the distributor motor is energized | `ej_shovel_wedged`: free the shovel (Kyle: rotate the elevator in reverse) |
+| EJ | `pin_caught` (2) | `pin_at_top_bracket`: `elevator.shovel.obstruction` = `pin`, location `elevator_top_bracket` (field experience); `pin_at_bottom`: `elevator.assembly.obstruction` = `pin` (field experience) | same | `ej_pin_caught`: two alternative clear steps; validation needs the elevator and shovels pin-free |
+| EJ | `transport_bind` (3) | `transport_bind`: `distributor.transport_drive.mechanical_condition` = `binding` | same | `ej_transport_bind`: free the drive |
+| EJ | `distributor_motor` (4) | `distributor_motor_open_circuit`: electrical `open_circuit`; `distributor_motor_broken`: mechanical `broken` (`gameplay_assumption` split) | distributor motor `failed`, elevator `failed` | `ej_distributor_motor`: replace |
+| EJ | `belt_loose` (5) | `belt_loose`: `distributor.motor_belt.mechanical_condition` = `loose` | elevator `failed` | `ej_belt_loose`: adjust |
+| BA | `stuck_object` (1) | `ball_in_accelerator` / `pin_in_accelerator`: `ball_accelerator.assembly.obstruction` = `ball` / `pin` | overload latch set: `ball_accelerator.motor` `failed`, both lanes stop | `ba_stuck_object`: clear (p.6-12; p.6-13 "Pins in accelerator") |
+| BA | `as_cable` (2) | `as_cable_disconnected`: `ball_accelerator.as_cable.connection_status` = `disconnected`; `as_cable_broken`: electrical `open_circuit` | same | `ba_as_cable`: connect, or repair the cable (p.6-7); validation needs connected and ok |
+
+EL corrective actions. p.6-12 gives EL causes only, and no page gives an EL corrective action. Every EL step therefore cites the clearing procedure's p.6-6 step 4 ("Clear the jam, repair or replace the failed part, or make the adjustment"), plus Cable Repair (p.6-7) for the wiring. Problem 10 (p.6-16) is the opposite failure (the shark switch does not flip because the pin count switch does not close); it is mentioned only as "different symptom, same part" (fact `el_shark_switch_problem`), never as the EL source. p.6-17 problems 13 and 14 (faulty CPU PCB) are not EL either. The EL procedures are tagged `generic` in `fault_facts.json`.
+
+BA clear (Kyle, field_experience): fix the cause, both lanes off (STOP/RUN at STOP), wait 5 s, both on. The core enforces the wait: `AcceleratorLink.OFF_CLEAR_MS` = 5000, counted only while every lane of the pair is off. 4.9 s then on gives BA again, and so does 5 s with the cause unrepaired. One lane off never clears it. A controller reset never clears it.
+
+**Conditions** (`error_codes.json`, `gameplay_assumption` unless stated):
+- EL `sensor_conditions`: pin count switch `closed` (p.6-12, Table 6-1). Generation and verification: switch `open`.
+- EJ `sensor_conditions`: `distributor.motor` `operational_status` `running` or `failed` (energized; Kyle). Generation and verification: `elevator.assembly` `operational_status` `running`.
+- BA `sensor_conditions`: `ball_accelerator.motor` `operational_status` `failed` (the overload flag; Kyle). Generation and verification: `running`.
+
+**Unspecified in manual** (null in `fault_facts.json`; the assistant must say so):
+- EJ: which motors stop beyond the distributor motor (`machine_response.other_motors_stopped`).
+- EL: the machine's response (`machine_response`), and an EL-specific clear procedure (`clear_flow.specific`). The EL procedures are the generic clear flow, tagged `generic`.
+- BA: timing (`trigger.limit_s`) and the physical overload sensor (`overload_sensor`).
+- The official part name of the shark solenoid linkage ("white stick"; alias "shark switch actuator link").
+
+**Inferred** (tagged `inferred`): SS = the shark switch, and the shark solenoid linkage actuates it. The registry id `shark.pin_count_switch` is kept; `shark_switch`, `pin_count_switch` and `SS` are aliases (`fault_facts.json` `aliases`).
+
+**Conflicts with cited facts (both kept, neither dropped):**
+1. EJ pulse source. p.6-12 says the EC switch is "pulsed by a pin shovel". Kyle (GS-X manual): EC is "pulsed by rollers on the shovel shaft". The core models only that an EC pulse arrives while the elevator turns.
+2. EJ clear steps. Kyle's clear (stop, lock out power, remove the rear elevator guard, clear, reinstall the guards, restart the safety controller, toggle stop/run to clear the PF code) names the PF code, a safety controller and a rear elevator guard. None is in Table 6-1 (p.6-5) or in `data/components/components.json`. They are recorded as unmodelled clear-flow steps in `fault_facts.json`, with the contract change each needs.
+3. EL machine response. The registry's code-wide stop (p.6-3: the CPU stops the pinsetter and lights the trouble light) applies to EL like every code. Kyle says EL's machine response is unspecified. The core stops the pinsetter as for every code; the facts say the EL-specific response is unspecified.
+4. BA display. Kyle: the display shows "BA" or "AcelOff". The local manual (Table 6-1 p.6-5) has BA only; "AcelOff" is Kyle's GS-X fact, page not located.
+5. BA detection. p.6-6 notes that the CPU may not detect some ball accelerator problems. Kyle says the controller monitors the overload through the AS cable. Both kept: the simulator models the monitored overload only.
+
+**Proposed contract changes (Track 0; at the time not made; most were made on 2026-12-11, see "GS-X manuals, 2026-12-11" below):**
+| File | Field / entry | Value | Why |
+|---|---|---|---|
+| `data/components/components.json` | new component `shark.solenoid_linkage` (parent `shark.assembly`, kind `mechanism`) | `status` unconfirmed part name | Kyle's "white stick"; Track 3 needs an id for the movable linkage |
+| `data/components/components.json` | new component `elevator.top_bracket` | kind `structure` | The EJ jam location (gray bracket with the green sticker); today a variant note |
+| `data/components/components.json` | new component `elevator.rear_guard` | kind `guard` | Kyle's EJ clear: remove / reinstall the rear guard |
+| `data/components/components.json` + `data/machine_states.json` | a safety controller component and a `restart_safety_controller` transition | | Kyle's EJ clear step |
+| `data/components/components.json` | new sensor `ball_accelerator.overload_signal` (kind `sensor`) | `sensor_state` closed on overload | Lets BA's `sensor_conditions` read a sensor instead of the motor's `operational_status` |
+| `data/schemas/common.schema.json` | `provenance` | allow an object `{source_tag, note}` or values `"field_experience"`, `"inferred"`, `"generic"` | Source tags in the registry itself instead of `fault_facts.json` |
+| `data/schemas/error_codes.schema.json` | root cause | optional `source_tag`, `variants` | Per-cause tags and variant ids in data |
+| `data/schemas/common.schema.json` | predicate | a time operator (e.g. `held_for_ms`) | EL/EJ timers expressed in data |
+| `docs/EVENTS.md` | input event | `advance_time {ms: int}` (or a `clock` entry) | Today a facade method with a logged clock entry |
+| `data/error_codes/error_codes.json` (`other_documents`) + `tests/contract` | `47-902005-GBR` | GS-X Operation Manual | Kyle's source; needs URL and sha256 first |
+| `CLAUDE.md` | supported list | J1, J2, EL, EJ, BA | Supported codes changed |
+| `data/schemas/assistant_context.schema.json` (`FaultRef`) | optional `variant_id` | e.g. `pin_at_top_bracket` | The backend cannot tell the EJ top-bracket and bottom variants apart, so it cannot pick the variant's field-experience location |
+
+### GS-X manuals, 2026-12-11 (citations located, contract edits, Safety Power Controller)
+Kyle approved, on 2026-12-11: (a) using the GS-X manuals; (b) the Track 0 contract edits listed below; (c) simulating the machine as a GS-X with its Safety Power Controller; (d) a 1.1 m reach. Each edited file records the approval in its notes. Design: ADR 0006.
+
+**Documents.** `bb_osm_47_902735_000` (OSM, already registered) and the GS-X Operation Manual 47-902005-GBR, registered as `bb_om_47_902005_gbr` (August 2019, 62 pages, sha256 `9639d97c…b2e`, URL and curl line in `data/documentation/SOURCES.md`). OM printed page N = PDF page N. pypdf extracts no text from OM pages 12 and 28; they were read as rendered images. Parts catalog page rules added for sections J (+160) and N (+276).
+
+**Citations filled (fact → document, printed page).**
+| Fact (`fault_facts.json` id / registry entry) | Citation |
+|---|---|
+| EJ trigger: EC pulsed by rollers on the shovel shaft; no pulse for 6 s → EJ (`ej_trigger_kyle`; EJ `expected_mechanical_behavior`) | OSM 2-5 (PDF 65), Elevator Control Switch (EC), Figure 2-3 |
+| EJ: EC about every 2.5 s; base-guard e-stop gives a PF code that must be cleared before the machine turns on (`ej_trigger_osm_operations`) | OSM 1-10 (PDF 34), Pin Elevator |
+| EJ shuts off the pinsetters (`ej_shuts_off_kyle`) | OSM 2-5 |
+| EJ causes (`ej_causes_kyle`) | OM p.52 |
+| EJ display row (`ej_table_om`) | OM p.46, Table 1 |
+| EJ clear: STOP, main power off and locked out, rear elevator guard off, clear, guard on, restart the controller, toggle STOP/RUN to clear PF (`ej_clear_kyle`, `ej_clear_om`) | OM p.38, Clearing an Elevator Jam, steps 1-6 |
+| EL trigger: pin count switch closed for at least 5 s (`el_trigger_kyle`; EL `expected_mechanical_behavior`) | OSM 2-15 (PDF 75), Pin Count Switch, Figure 2-13 |
+| Pin count switch function (`el_switch_function_kyle`) | OSM 2-15 |
+| SS = Pincount Switch (`el_ss_is_pincount`; aliases `SS`, `Pincount Switch (SS)`) | OM p.44 (Switch Diagnostics) and p.26 (SW Diag) |
+| Shark solenoid (`el_shark_solenoid_osm`) | OSM 2-24 (PDF 84), Figure 2-21 |
+| Shark solenoid linkage, "Solenoid Link" (`el_linkage_pm`; component `shark.solenoid_linkage`) | OSM 7-5 (PDF 239); parts 28J (PDF 188) |
+| EL display row (`el_table_om`) | OM p.46 |
+| BA: accelerator motor runs whenever either pinsetter operates; overload monitored through the AS cable; both pinsetters shut off (`ba_overload_kyle`, `ba_overload_osm`; BA `expected_mechanical_behavior`) | OSM 2-26 (PDF 86), Ball Accelerator Motor |
+| BA display "BA" / "AcelOff" (`ba_table_om`) | OM p.46 |
+| Main power switch off disables both pinsetters and the ball accelerator (`ba_main_switch_om`) | OM p.16 item 8 |
+| BA clear (manual flow) (`ba_clear_om`) | OM p.40, Correcting Ball Return Stops |
+| The CPU may not detect some problems (`ba_cpu_may_not_detect_om`) | OM p.36 |
+| General clear flow (`om_clear_general`; `el_clear_generic` is based on it) | OM p.36 steps 1-6 |
+| Rear elevator guard (`elevator.rear_guard`) | OM p.12 (guards), p.38 step 2; parts 4N (PDF 280), 36N (PDF 312) |
+| Safety Power Controller, its buttons and LEDs (`safety_controller.*`) | OM p.15-16; power-up and restart sequences p.17; interlocks p.8, p.12, p.28; parts 56N (PDF 332) |
+| PF "PwrFail Power Failure has Occured" (state `power_failure`) | OM p.46; cleared by toggling STOP/RUN, OM p.35, p.36 step 6, p.38 step 6; OSM 1-10 |
+| J2 `adjust_table_height`: table raised, 140 mm ±2 mm from the swing shaft support to the distributor frame | OSM 5-27 (PDF 187), Figure 5-31 |
+| J2 `adjust_angle_1` / `adjust_angle_2`: switch cluster cam timing, Angles 1 and 2 equal | OSM 5-26 (PDF 186), Figures 5-29, 5-30 |
+| J2 causes on the GS-X | OM p.52; OSM 5-25 to 5-32 |
+
+**Still TODO(UNVERIFIED), and where it was searched.**
+- TS2 spring tension (J2 `adjust_ts2_spring`): no method or value. Searched OSM 5-1 (Section 5 contents), 5-51 (Switch Adjustment), 2-14 (TS-2 switch: tension spring and actuator lever), 7-8 (check the TS-2 jam lever and spring), OM p.52.
+- `elevator.top_bracket`: identity is field experience (Kyle: gray bracket with a green sticker). Candidates, not confirmed: OSM 5-19 Figure 5-20 item 7 "Elevator Support Bracket"; parts 26J item 7. Status `field_experience`, no doc_refs.
+- BA "wait 5 s" and "clears per pair" stay `field_experience` (OM p.40 has no wait).
+- "Enable PF Err" = N (OM p.23) and the IL code "Interlock Switch Open" (OM p.46) are not modelled.
+
+**Conflicts (both sides kept).**
+1. BA standard code: OM Table 1 (p.46) lists "BA"; GS-TS Table 6-1 gives none. `standard_code` stays null.
+2. OM p.46 prints "PO" for the code GS-TS writes "P0".
+3. EC pulse source: "pulsed by a pin shovel" (GS-TS p.6-12, OM p.52) vs "rollers on the shovel shaft" (OSM 2-5, matching Kyle).
+4. "Shark switch": in the manuals it names the shark fin assembly (parts 26J "Shark Switch Assembly"); SS is the Pincount Switch (OM p.44). Kyle's `shark_switch` alias is tagged `inferred`.
+5. The white stick may instead be the pin count switch actuator (OSM 5-18, Figure 5-19). Modelled as `shark.solenoid_linkage` (OSM 7-5 "Solenoid Link"); question for Kyle.
+6. Kyle "both pinsetters" vs OSM 2-26 "the pinsetters"; Kyle "controller" vs OSM "Nexgen electronics".
+7. EL machine response: no manual page states one beyond the code-wide CPU stop (p.6-3).
+8. BA clear: field experience (both lanes off, wait 5 s) vs OM p.40 (power off at the controller, restart, clear PF; no wait). Both are modelled: the 5 s latch and `AcceleratorLink.power_lost()` (`inferred`).
+9. OM p.35 says the machine returns home once power is restored; OSM 1-10 says PF must be cleared before the machine turns on. Modelled as PF first, then the restart guard.
+
+**Contract edits made (Kyle approved 2026-12-11).** Superseding the "Proposed contract changes" table above.
+| File | Edit |
+|---|---|
+| `data/schemas/common.schema.json` | `page_label` accepts plain numbers (OM) and number+letter (parts); new `source_tag` enum (manual, field_experience, inferred, generic, gameplay_assumption) and `tagged_source` object; `provenance` and `provenance_or_unverified` accept `tagged_source` |
+| `data/schemas/component.schema.json` | `status` adds `field_experience`; optional `aliases` [{alias, source_tag, source, note?}] |
+| `data/schemas/root_cause.schema.json` | optional `source_tag`; optional `variants` [{variant_id, description, source_tag, location?}] |
+| `data/schemas/machine_state.schema.json` | state `display_code` ("" or "PF"); optional top-level `safety_controller` block |
+| `data/components/components.json` | new ids below; aliases on `shark.pin_count_switch` and `shark.assembly` |
+| `data/machine_states.json` | OM in `source_documents`; switches for the interlocks and photo sensor; interlock `nexgen_power_needs_safety_controller`; states `powered_off`, `power_failure`; transitions `power_lost_<state>` (12), `power_restored`, `clear_power_failure`; `safety_controller` block |
+| `data/error_codes/error_codes.json` | OM in `other_documents`; EL/EJ/BA citations, doc_refs, cause component ids and variants |
+| `docs/EVENTS.md` | 5 operator events, 2 output events, a Clock section |
+| `docs/MACHINE_STATES.md` | the new states, transitions and controller section |
+| `tests/contract/test_contracts.py` | OM pinned (sha256, 62 pages); OM and parts page checks; `fault_facts.json` citations checked |
+| `backend/schemas/models.py` (assistant context) | `FaultRef.variant_id`; safety `main_power_off`, `main_power_locked_out`, `nexgen_power_off`; `isolated` rule; PF displayable |
+
+Not made: a `ball_accelerator.overload_signal` sensor (no manual names a physical overload sensor; OSM 2-26 says the Nexgen monitors the overload through the AS cable, so BA stays a latch); a predicate time operator (the timers stay in `ControllerMonitors`, the clock is documented in EVENTS.md); `CLAUDE.md` (not edited, as instructed).
+
 ## Documents still needed (not in this PDF; contents not invented)
 - **Safety Guidelines and the Servicing section:** lockout and isolation steps (SPEC §11), plus belt welding and other servicing procedures referenced on p.6-13.
+- **TS2 spring tension:** no method or value in the OSM or the GS-X OM (searched 2026-12-11; see "GS-X manuals, 2026-12-11"). Table height and Angles 1/2 are now cited from OSM 5-26/5-27.
 - **The rest of the GS service manual:** the normal operating cycle and its timing, which `data/machine_states.json` needs for anything beyond the documented states. It should also have the adjustment procedures: Angle 1/2, table height, stroke limiter, tong clutch tension and timing, sweep release, ball cushion, transport band, OOR cam and the switch-cluster cam.
 - **"Nexgen" section:** cable drawings (p.6-7), setup options (Enable 50 Err, table delay, modes), SW DIAG and Machine Cycling diagnostics, P-1/P-23 pinouts.
 - **Parts catalog and assembly drawings:** component geometry, mounting locations (switch A, switch cluster, table motor, photocell, overflow chute) and part names for Blender.

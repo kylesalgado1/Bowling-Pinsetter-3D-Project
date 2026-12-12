@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "code": "BA",
+  "procedures": [
+    {
+      "procedure_id": "ba_stuck_object",
+      "cause_id": "stuck_object",
+      "title": "Clear the ball or pin stuck in the accelerator, then reset both lanes",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "clear_accelerator",
+          "order": 1,
+          "description": "Clear the ball or pin stuck in the accelerator (p.6-12 BA item 1: clear obstruction; pins in the accelerator: remove the pins, p.6-13 problem 1). Then reset the pair: both lanes off, wait 5 seconds, both on (Kyle, field experience; enforced by the simulator, not a step).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "ball_accelerator.assembly",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "ball_accelerator.assembly",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "ball_accelerator.assembly",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    },
+    {
+      "procedure_id": "ba_as_cable",
+      "cause_id": "as_cable",
+      "title": "Reconnect or repair the accelerator (AS) cable, then reset both lanes",
+      "safety_prerequisites": [
+        {
+          "any": [
+            {
+              "safety_flag": "mechanic_stop_switch_off",
+              "value": true
+            },
+            {
+              "safety_flag": "stop_run_at_stop",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "reconnect_as_cable",
+          "order": 1,
+          "description": "Plug the accelerator (AS) cable back in (p.6-12 BA item 2: AS cable disconnected, check accelerator cable). Then reset the pair: both lanes off, wait 5 seconds, both on (Kyle, field experience).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "ball_accelerator.as_cable",
+          "interaction_type": "connect",
+          "validation": {
+            "all": [
+              {
+                "component_id": "ball_accelerator.as_cable",
+                "field": "connection_status",
+                "op": "eq",
+                "value": "connected"
+              },
+              {
+                "component_id": "ball_accelerator.as_cable",
+                "field": "electrical_condition",
+                "op": "eq",
+                "value": "ok"
+              }
+            ]
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        },
+        {
+          "step_id": "repair_as_cable",
+          "order": 1,
+          "description": "Or repair or replace the broken accelerator (AS) cable (p.6-12 BA item 2: AS cable broken; cable repair, p.6-7).",
+          "precondition": {
+            "any": [
+              {
+                "safety_flag": "mechanic_stop_switch_off",
+                "value": true
+              },
+              {
+                "safety_flag": "stop_run_at_stop",
+                "value": true
+              }
+            ]
+          },
+          "tool": null,
+          "target_component_id": "ball_accelerator.as_cable",
+          "interaction_type": "replace",
+          "validation": {
+            "all": [
+              {
+                "component_id": "ball_accelerator.as_cable",
+                "field": "connection_status",
+                "op": "eq",
+                "value": "connected"
+              },
+              {
+                "component_id": "ball_accelerator.as_cable",
+                "field": "electrical_condition",
+                "op": "eq",
+                "value": "ok"
+              }
+            ]
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-7",
+            "section": "Section 6: Cable Repair",
+            "pdf_page": 7
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "ball_accelerator.as_cable",
+          "field": "connection_status",
+          "op": "eq",
+          "value": "connected"
+        },
+        {
+          "component_id": "ball_accelerator.as_cable",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    }
+  ]
+}

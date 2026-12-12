@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from backend.diagnostics.fault_facts import FaultFacts
+
 logger = logging.getLogger("bowlingsim.backend.registry")
 
 PAGE_LABEL_RE = re.compile(r"^([0-9]+)-([0-9]+)$")
@@ -196,6 +198,8 @@ class DataRegistry:
         self.primary_doc_id: str = ""
         self.machine_states: dict[str, Any] = {}
         self._load()
+        # Source-tagged facts (Track 1, data/documentation/fault_facts.json); empty if absent.
+        self.fault_facts: FaultFacts = FaultFacts.load(data_dir)
 
     # ------------------------------------------------------------------ load
 
@@ -321,6 +325,13 @@ class DataRegistry:
             PAGE_LABEL_RE.match(label) is not None and int(label.split("-")[1]) == pdf
             for label, pdf in pdf_pages.items()
         )
+        # A manual numbered 1..N straight through (the GS-X Operation Manual): every cited
+        # label is a plain number equal to its PDF page, so every page gets its number.
+        plain = bool(pdf_pages) and all(label.isdigit() and int(label) == pdf for label, pdf in pdf_pages.items())
+        if plain and all(label.isdigit() for label in labels) and page_count > 0:
+            for n in range(1, page_count + 1):
+                labels.add(str(n))
+                pdf_pages.setdefault(str(n), n)
         if len(prefixes) == 1 and consistent and page_count > 0:
             prefix = next(iter(prefixes))
             for n in range(1, page_count + 1):

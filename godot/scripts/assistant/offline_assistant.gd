@@ -255,9 +255,70 @@ func _meaning(policy: AssistantPolicy, question: String) -> void:
 		if pred is Dictionary and (pred as Dictionary).has("component_id"):
 			var p: Dictionary = pred
 			conditions.append("%s (%s) is %s" % [index.display_name(str(p["component_id"])), p["component_id"], p.get("value", "")])
-	if not conditions.is_empty():
+	var facts: Dictionary = index.facts_for(code)
+	if not facts.is_empty():
+		# Source-tagged facts (data/documentation/fault_facts.json) replace the bare sensor
+		# condition, like backend/providers/offline.py _meaning.
+		_facts(policy, code, facts)
+	elif not conditions.is_empty():
 		_say("The controller shows %s when %s." % [code, "; ".join(conditions)], [info["source"]])
 	_doc_reference(policy, info["source"])
+
+
+## The facts of a code in the order of backend/providers/offline.py _facts: manual, field
+## experience, inferred, generic, simulator assumption, then what the manual leaves unspecified.
+## Each sentence says its source tag. A fact about specific causes is given only when every cause
+## is in play (AssistantPolicy.allowed_causes), a clear flow only with step guidance
+## (backend/retrieval/fact_chunks.py fact_chunks). Only a manual fact whose page the validator
+## accepts is cited; the others are never passed off as a page of a manual.
+func _facts(policy: AssistantPolicy, code: String, entry: Dictionary) -> void:
+	var by_tag: Dictionary = {}
+	for raw: Variant in entry.get("facts", []):
+		if not (raw is Dictionary):
+			continue
+		var fact: Dictionary = raw
+		if str(fact.get("kind", "fact")) == "clear" and not policy.perm("step_guidance"):
+			continue
+		var causes: Variant = fact.get("cause_ids")
+		var hidden: bool = false
+		if causes is Array:
+			for cause_id: Variant in causes:
+				if not policy.allowed_causes.has("%s|%s" % [code, cause_id]):
+					hidden = true
+		if hidden:
+			continue
+		var tag: String = str(fact.get("source_tag", AssistantDataIndex.source_tag_of(fact.get("source"))))
+		if not by_tag.has(tag):
+			by_tag[tag] = []
+		(by_tag[tag] as Array).append(fact)
+	for tag: String in AssistantDataIndex.SOURCE_TAGS:
+		for fact: Dictionary in by_tag.get(tag, []):
+			var text: String = str(fact.get("text", ""))
+			var citation: Dictionary = AssistantDataIndex.citation(fact.get("source"))
+			var citable: bool = tag == "manual" and not citation.is_empty() and index.is_known_doc(str(citation["doc_id"])) and index.is_valid_doc_page(str(citation["doc_id"]), str(citation["page"]))
+			match tag:
+				"manual":
+					if citable:
+						_say("The manual (%s p.%s) says: %s" % [citation["doc_id"], citation["page"], text], [citation])
+					elif not citation.is_empty():
+						_say("A manual (%s p.%s) says: %s" % [citation["doc_id"], citation["page"], text], [])
+					else:
+						_say("A manual (page not yet located) says: %s" % text, [])
+				"generic":
+					_say("Generic clear flow (the manual gives no %s-specific procedure): %s" % [code, text], [])
+				"field_experience":
+					_say("From field experience (not in the manual): %s" % text, [])
+				"inferred":
+					_say("Inferred, not stated in the manual: %s" % text, [])
+				_:
+					_say("Simulator assumption (not a Brunswick fact): %s" % text, [])
+	for raw: Variant in entry.get("unspecified", []):
+		if raw is Dictionary:
+			var item: Dictionary = raw
+			var said: String = str(item.get("text", ""))
+			if not said.to_lower().contains(AssistantDataIndex.UNSPECIFIED):
+				said = "%s: %s." % [str(item.get("field", "")).replace("_", " "), AssistantDataIndex.UNSPECIFIED]
+			_say(said, [])
 
 
 func _stopped(policy: AssistantPolicy) -> void:

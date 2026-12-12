@@ -466,3 +466,33 @@ func test_challenge_hud_leaves_the_score_sheet_clear() -> void:
 	await wait_process_frames(4)
 	assert_true(hud.visible)
 	assert_almost_eq(panel.get_global_rect().position.y, float(UiTheme.MARGIN), 1.0, "at the top in the mechanic role")
+
+
+func test_start_as_mechanic_and_change_view_without_resetting_the_lane() -> void:
+	var menu: MainMenu = _menu()
+	var player: PlayerController = PlayerController.find(get_tree())
+	var camera: Camera3D = CameraRig.find(get_tree()).camera
+	assert_true(menu.mechanic_button.is_visible_in_tree())
+	assert_ne(get_viewport().get_camera_3d(), camera, "title view of the lanes")
+	var resets: int = lane_resets
+	menu.view_slider.value = 46
+	await wait_process_frames(2)
+	assert_eq(player.eye.fov, 46.0)
+	assert_eq(camera.fov, 46.0)
+	assert_eq(lane_resets, resets)
+	menu.mechanic_button.pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(player.role, PlayerController.ROLE_MECHANIC)
+	assert_eq(get_viewport().get_camera_3d(), camera, "player view on entry")
+	var aisle: ServiceAisle = CenterBuilding.find(get_tree()).aisle
+	assert_lt(player.global_position.x, aisle.inner_x)
+	assert_gt(player.global_position.x, aisle.outer_x)
+	assert_gt(player.global_position.z, aisle.front_z)
+	assert_false(_ui().has_modal())
+	assert_false(center.lane.bowler.input_enabled)
+	assert_eq(_ui().panel("mechanic_hud").modulate.a, 1.0)
+	await _press(&"pause_menu")
+	assert_true(menu.visible)
+	assert_eq(get_viewport().get_camera_3d(), camera, "keep the player's view on pause")
+	assert_eq(menu.view_slider.value, 46.0)
+	Config.set_fov_deg(Config.FOV_DEFAULT_DEG)

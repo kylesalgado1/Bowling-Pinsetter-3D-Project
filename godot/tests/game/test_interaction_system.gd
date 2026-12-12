@@ -3,7 +3,7 @@ extends GutTest
 ## decides; a refused interaction shows its reason; selection by ray and the "selected" outline;
 ## tools from the environment's tool props (tool_multimeter gives the ohmmeter that measure needs).
 
-const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"orbit", &"look_left", &"look_right", &"look_up", &"look_down"]
+const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"orbit", &"look_left", &"look_right", &"look_up", &"look_down", &"crouch", &"jump"]
 
 var lane: BowlingLane = null
 var holder: Node3D = null
@@ -192,20 +192,25 @@ func test_a_focused_camera_does_not_extend_the_players_reach() -> void:
 	if picked.is_empty():
 		return
 	var far: float = player.eye.global_position.distance_to(hit["position"] as Vector3)
-	assert_gt(far, InteractionSystem.REACH_M, "that part is out of the player's reach")
+	assert_gt(far, InteractionSystem.HAND_REACH_M, "that part is out of the player's reach")
 	watch_signals(system)
 	await _press_interact()
 	assert_eq(system.selected_id, &"", "nothing selected from the approach")
 	assert_string_contains(system.last_blocked_reason, "reach")
 	assert_signal_emitted(system, "interaction_blocked")
 	assert_eq(bus_results.size(), 0, "the core is not asked")
-	# Standing on the approach and looking down at it, the same key selects what is in reach.
+	# Crouched on the approach and looking down at it, the same key selects what is in arm's reach
+	# (standing, the floor is beyond it).
 	rig.release_focus()
 	player.global_position = Vector3(0.0, 0.05, 2.0)
 	player.set_look(0.0, deg_to_rad(-85.0))
+	Input.action_press(&"crouch")
 	await wait_seconds(1.5)
+	assert_true(player.is_crouched())
 	assert_eq(system.pick_from_camera().get("component_id", &""), &"lane.approach")
+	assert_lte(system.hit_distance(system.pick_from_camera()), InteractionSystem.HAND_REACH_M)
 	await _press_interact()
+	Input.action_release(&"crouch")
 	assert_eq(system.selected_id, &"lane.approach", "within reach the key selects")
 	assert_eq(system.last_blocked_reason, "", "the reach refusal is cleared")
 

@@ -3,7 +3,9 @@ extends GutTest
 ## the EventBus with a valid payload, lands in the lane simulation's event_log (LaneController is
 ## the only forwarder), and the bowling events reach Scoring.
 ##
-## A bare LaneController (no scene) keeps the scene's own listeners out of the event log.
+## A bare LaneController (no scene) keeps the scene's own listeners out of the event log. Its game
+## clock is stopped here (clock_running false), so its EC chain model sends no elevator_pulsed of
+## its own between two emitted events: each test counts exactly the events it emits.
 
 ## One valid payload per input event, in emission order (a sequence the core accepts).
 const PAYLOADS: Array = [
@@ -25,6 +27,11 @@ const PAYLOADS: Array = [
 	["mechanic_stop_switch_changed", [false]],
 	["controller_reset", []],
 	["component_interacted", [&"table.swing_shaft", &"inspect", &""]],
+	["main_power_switch_changed", [false]],
+	["main_power_lockout_changed", [true]],
+	["photosensor_restart_pressed", []],
+	["safety_restart_pressed", []],
+	["emergency_stop_changed", [true]],
 ]
 ## Headings of the input tables of docs/EVENTS.md (a heading may carry a suffix).
 const INPUT_SECTIONS: PackedStringArray = ["## Physics → core", "## Sensors and timers → core", "## Operator → core"]
@@ -40,6 +47,7 @@ func before_each() -> void:
 	delivered = []
 	scored = []
 	lane = LaneController.new()
+	lane.clock_running = false
 	add_child_autofree(lane)
 	EventBus.delivery_recorded.connect(_on_delivery_recorded)
 	EventBus.frame_scored.connect(_on_frame_scored)
@@ -88,7 +96,7 @@ func _contract_inputs() -> PackedStringArray:
 
 func test_every_contract_input_has_a_payload_here() -> void:
 	var contract: PackedStringArray = _contract_inputs()
-	assert_eq(contract.size(), 18, "docs/EVENTS.md lists 18 inputs")
+	assert_eq(contract.size(), 23, "docs/EVENTS.md lists 23 inputs (18 + the 5 GS-X Safety Power Controller events)")
 	var covered: PackedStringArray = PackedStringArray()
 	for item: Array in PAYLOADS:
 		covered.append(str(item[0]))

@@ -42,8 +42,23 @@
           "enum": ["assembly", "part", "switch", "sensor", "solenoid", "motor", "brake", "clutch", "belt", "shaft", "gear", "linkage", "pcb", "fuse", "cable", "connector", "wiring", "control", "display", "light"]
         },
         "status": {
-          "description": "documented = named on a cited page; TODO(UNVERIFIED) = expected to exist but no available page names it yet.",
-          "enum": ["documented", "TODO(UNVERIFIED)"]
+          "description": "documented = named on a cited page; field_experience = known from Kyle's field experience only, no page names it (doc_refs empty, notes say so; added 2026-12-11 with Kyle's approval); TODO(UNVERIFIED) = expected to exist but no available page names it yet.",
+          "enum": ["documented", "field_experience", "TODO(UNVERIFIED)"]
+        },
+        "aliases": {
+          "description": "Other names for the component, each with where the name comes from (added 2026-12-11 with Kyle's approval). The id stays the key everywhere; aliases are for people, the assistant and search.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "alias": { "type": "string", "minLength": 1 },
+              "source_tag": { "$ref": "common.schema.json#/$defs/source_tag" },
+              "source": { "$ref": "common.schema.json#/$defs/provenance" },
+              "note": { "type": "string" }
+            },
+            "required": ["alias", "source_tag", "source"],
+            "additionalProperties": false
+          }
         },
         "doc_refs": {
           "type": "array",

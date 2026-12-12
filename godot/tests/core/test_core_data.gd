@@ -41,12 +41,20 @@ func test_procedures_for_j1() -> void:
 	assert_eq(ids, PackedStringArray(["j1_foreign_object", "j1_ts1_adjust", "j1_ts1_short"]))
 
 
+func test_procedures_for_j2() -> void:
+	assert_true(data.procedures.has("J2"))
+	var ids: PackedStringArray = PackedStringArray()
+	for procedure: Dictionary in data.procedures["J2"]:
+		ids.append(str(procedure["procedure_id"]))
+	assert_eq(ids, PackedStringArray(["j2_wedged_object", "j2_table_height", "j2_ts2_spring", "j2_wiring"]))
+
+
 func test_machine_probabilities_and_schema_enums() -> void:
 	assert_true((data.machine.get("transitions") as Array).size() > 0)
 	assert_true(data.probabilities.has("base_probabilities"))
 	assert_true(data.interaction_types.has("clear_obstruction"))
 	assert_true(data.interaction_types.has("measure"))
-	assert_eq(data.doc_ids, PackedStringArray(["GS-TS-47-902739-000", "bb_osm_47_902735_000", "bb_parts_47_902712_000"]))
+	assert_eq(data.doc_ids, PackedStringArray(["GS-TS-47-902739-000", "bb_osm_47_902735_000", "bb_parts_47_902712_000", "bb_om_47_902005_gbr"]))
 
 
 func test_missing_root_reports_errors() -> void:

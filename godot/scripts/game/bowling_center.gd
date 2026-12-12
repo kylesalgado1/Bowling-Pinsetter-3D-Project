@@ -65,31 +65,25 @@ func _add_interface() -> void:
 	add_child(ui)
 
 
-## A plain, even light over the lane and the machine (no baked lighting; gameplay look only).
+## Indirect light for the enclosed hall. The fixtures in CenterBuilding provide direct light.
 func _add_lighting() -> void:
-	var environment: WorldEnvironment = WorldEnvironment.new()
-	environment.name = "WorldEnvironment"
+	var world: WorldEnvironment = WorldEnvironment.new()
+	world.name = "WorldEnvironment"
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.05, 0.05, 0.07)
+	env.background_color = Color("1b2a39")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.55, 0.55, 0.6)
-	env.ambient_light_energy = 0.6
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.environment = env
-	add_child(environment)
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.name = "KeyLight"
-	sun.rotation_degrees = Vector3(-55.0, 20.0, 0.0)
-	# A fill light: the building's ceiling would shadow the whole hall (CenterBuilding has the lamps).
-	sun.light_energy = 0.35
-	sun.shadow_enabled = false
-	add_child(sun)
-	# Lane lights along the lane and one over the machine for the mechanic.
-	for z: float in [2.0, -4.0, -10.0, -14.5, -20.0]:
-		var lamp: OmniLight3D = OmniLight3D.new()
-		lamp.name = "LaneLight_%d" % int(absf(z))
-		lamp.position = Vector3(0.0, 3.0, z)
-		lamp.omni_range = 9.0
-		lamp.light_energy = 1.2
-		add_child(lamp)
+	env.ambient_light_color = Color("adbed8")
+	env.ambient_light_energy = 0.42
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.ssao_enabled = true
+	env.ssao_radius = 0.42
+	env.ssao_intensity = 2.8
+	env.ssao_light_affect = 0.75
+	env.ssr_enabled = true
+	env.ssr_max_steps = 48
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_hdr_threshold = 1.3
+	world.environment = env
+	add_child(world)

@@ -116,5 +116,70 @@ func test_rules_are_data_shaped_and_include_wiring() -> void:
 	assert_true(ids.has("table.swing_shaft"))
 	assert_true(ids.has("table.ts1_mechanism"))
 	for rule: Dictionary in SensorModel.MECHANISM_RULES:
-		var source: Dictionary = rule["source"]
-		assert_eq(source["page"], "6-12")
+		var source: Variant = rule["source"]
+		# A rule cites p.6-12, says it is a gameplay_assumption (inferred mapping), or is Kyle's
+		# field_experience (the shark solenoid linkage rule, 2026-12-11).
+		if source is Dictionary:
+			assert_eq((source as Dictionary)["page"], "6-12", str(rule["rule_id"]))
+		else:
+			assert_true(["gameplay_assumption", "field_experience"].has(str(source)), str(rule["rule_id"]))
+
+
+func _ts2() -> String:
+	return str(store.get_field(&"tower.switch_ts2", &"sensor_state"))
+
+
+func test_j2_item_1_wedged_object_makes_ts2() -> void:
+	assert_eq(_ts2(), "open")
+	for obstruction: String in ["pin", "broken_part", "tool"]:
+		store.set_field(&"table.assembly", &"obstruction", obstruction)
+		sensors.recompute()
+		assert_eq(_ts2(), "closed", obstruction)
+		assert_eq(_rule_ids("tower.switch_ts2"), PackedStringArray(["ts2_table_obstructed"]))
+		assert_eq(_ts1(), "open", "J2's object does not make TS1")
+	store.set_field(&"table.assembly", &"obstruction", "none")
+	sensors.recompute()
+	assert_eq(_ts2(), "open", "removing the object opens TS2 again")
+
+
+func test_j2_item_2_table_height_and_angles_make_ts2() -> void:
+	var expected: Dictionary = {
+		"table.height_adjustment": "ts2_table_height_out_of_adjustment",
+		"table.angle_adjustment.01": "ts2_table_angle_out_of_adjustment",
+		"table.angle_adjustment.02": "ts2_table_angle_out_of_adjustment",
+	}
+	for id: String in expected:
+		store.set_field(id, &"mechanical_condition", "out_of_adjustment")
+		sensors.recompute()
+		assert_eq(_ts2(), "closed", id)
+		assert_eq(_rule_ids("tower.switch_ts2"), PackedStringArray([expected[id]]), id)
+		store.set_field(id, &"mechanical_condition", "worn")
+		sensors.recompute()
+		assert_eq(_ts2(), "open", "%s: only out_of_adjustment is modelled to make TS2" % id)
+		store.set_field(id, &"mechanical_condition", "ok")
+
+
+func test_j2_item_3_spring_tension_makes_ts2() -> void:
+	store.set_field(&"tower.ts2_spring", &"mechanical_condition", "out_of_adjustment")
+	sensors.recompute()
+	assert_eq(_ts2(), "closed")
+	assert_eq(_rule_ids("tower.switch_ts2"), PackedStringArray(["ts2_spring_out_of_adjustment"]))
+	store.set_field(&"tower.ts2_spring", &"mechanical_condition", "ok")
+	sensors.recompute()
+	assert_eq(_ts2(), "open")
+
+
+func test_j2_item_4_wiring_short_makes_ts2() -> void:
+	store.set_field(&"wiring.switch_ts2", &"electrical_condition", "shorted")
+	sensors.recompute()
+	assert_eq(_ts2(), "closed")
+	assert_eq(_rule_ids("tower.switch_ts2"), PackedStringArray(["tower.switch_ts2_forced_closed"]))
+
+
+func test_ts2_rules_are_data_shaped() -> void:
+	var ids: PackedStringArray = PackedStringArray()
+	for rule: Dictionary in sensors.rules_for(&"tower.switch_ts2"):
+		ids.append_array(Predicate.component_ids(rule["when"]))
+	for id: String in ["wiring.switch_ts2", "table.assembly", "table.height_adjustment", "table.angle_adjustment.01", "table.angle_adjustment.02", "tower.ts2_spring"]:
+		assert_true(ids.has(id), id)
+	assert_eq(sensors.rules_for(&"tower.switch_ts2").size(), 6, "forced closed, forced open, four J2 mechanism rules")

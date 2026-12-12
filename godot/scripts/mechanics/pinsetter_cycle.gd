@@ -19,7 +19,9 @@ extends Node
 ## draws a fault on ball_detected, pins_settled and on each reported motion (3 on a new rack, 4 on
 ## a respot, plus lower_guard: 4 or 5 motion_completed per ball).
 ## A machine stop pauses every motion where it is (PinsetterView), so the cycle simply resumes
-## after a restart.
+## after a restart. A table stroke waits while the view's table is blocked (J2: a wedged object
+## holds it short of home, or it is still rising home after the repair): the table is never asked
+## to move from two places at once.
 
 signal cycle_finished()
 
@@ -42,6 +44,8 @@ var _generation: int = 0
 ## A delivery recorded while a cycle ran (a premature delivery, center_operations): its cycle
 ## runs next. -1 when none waits.
 var _pending_mask: int = -1
+## Holders the new rack waits for (0 when the cycle is not waiting for pins).
+var _waiting_holders: int = 0
 
 
 func setup(pinsetter_view: PinsetterView, pin_deck: PinDeck) -> void:
@@ -55,9 +59,19 @@ func setup(pinsetter_view: PinsetterView, pin_deck: PinDeck) -> void:
 	EventBus.lane_reset.connect(abort)
 
 
+## True while the new rack waits for the distributor to load empty holders.
+func waiting_for_pins() -> bool:
+	return running and _waiting_holders > 0
+
+
+## Holders the waiting rack still needs (0 when not waiting).
+func waiting_holders() -> int:
+	return _waiting_holders if running else 0
+
+
 ## True when a ball may be bowled: no cycle runs, the machine runs, the deck is not being watched.
 func is_ready() -> bool:
-	if running or deck == null or deck.is_watching():
+	if running or deck == null or deck.is_watching() or view.table_blocked():
 		return false
 	var lane: LaneController = LaneController.find(get_tree())
 	return lane != null and lane.machine_state() == &"running"
@@ -67,6 +81,7 @@ func is_ready() -> bool:
 func abort() -> void:
 	_generation += 1
 	_pending_mask = -1
+	_waiting_holders = 0
 	if running:
 		running = false
 		EventBus.pinsetter_cycle_changed.emit(false)
@@ -103,12 +118,16 @@ func run_cycle(next_mask: int) -> void:
 			return
 	var respot: bool = next_mask != FULL_RACK and next_mask != 0
 	if respot:
+		if not await _table_free(generation):
+			return
 		if not await _detect(next_mask, generation):
 			return
 	if not await _motion(SWEEP, &"sweep_once", generation):
 		return
 	if respot and (next_mask & ~_gripped_mask()) == 0:
 		last_kind = "respot"
+		if not await _table_free(generation):
+			return
 		deck.prepare_set(next_mask)
 		if not await _motion(TABLE, &"respot", generation, PackedStringArray(), _tong_timing(next_mask, true)):
 			return
@@ -117,11 +136,16 @@ func run_cycle(next_mask: int) -> void:
 		var wanted: int = FULL_RACK if not respot else next_mask
 		var missing: PackedInt32Array = deck.prepare_set(wanted)
 		while not missing.is_empty():
-			# Wait for the distributor to load the empty holders (pins travel from the pit).
+			# Wait for the distributor to load the empty holders (pins travel from the pit). If pins
+			# are out of the machine, they may never come: waiting_for_pins / PinDeck.pins_short.
+			_waiting_holders = missing.size()
 			await deck.holder_loaded
+			_waiting_holders = 0
 			if generation != _generation:
 				return
 			missing = deck.prepare_set(wanted)
+		if not await _table_free(generation):
+			return
 		if not await _motion(TABLE, &"lower_to_set", generation):
 			return
 	if not await _motion(SWEEP, &"raise_waiting", generation):
@@ -176,6 +200,14 @@ func _detect(mask: int, generation: int) -> bool:
 	if not back.is_empty():
 		view.driver.play(TABLE, &"detector_return", back, view.driver.duration_of(back), 0.0)
 	return true
+
+
+## Waits until the view's table may move (PinsetterView.table_blocked, J2). False when the cycle
+## was aborted meanwhile.
+func _table_free(generation: int) -> bool:
+	while generation == _generation and view.table_blocked():
+		await view.table_released
+	return generation == _generation
 
 
 func _gripped_mask() -> int:

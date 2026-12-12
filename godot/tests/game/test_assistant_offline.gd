@@ -185,3 +185,48 @@ func test_safety_question_states_the_flags_and_the_cited_first_step() -> void:
 	for level: StringName in Config.LEVELS:
 		Config.set_assistance_level(level)
 		assert_ne(_ask(question)["message"], OfflineAssistant.NOT_SUPPORTED, str(level))
+
+
+## EL, EJ and BA answer from data/documentation/fault_facts.json: each sentence says its source
+## tag (manual with a page, field experience, inferred, simulator assumption), a fact whose source
+## is {source_tag, note} with no doc_id is never cited as a page, and what the manual leaves open
+## is said as "unspecified in manual".
+func test_ba_meaning_shows_each_source_tag_and_the_manual_gaps() -> void:
+	lane.start_lane(11, Config.MODE_SANDBOX)
+	lane.clock_running = false
+	assert_true(lane.inject_variant("BA", "as_cable_disconnected"), lane.sim.last_event_error)
+	assert_eq(lane.displayed_code(), "BA")
+	var answer: Dictionary = _ask("What does BA mean?")
+	var message: String = answer["message"]
+	assert_string_contains(message, "Code BA")
+	assert_string_contains(message, "The manual (GS-TS-47-902739-000 p.6-12) says:")
+	assert_string_contains(message, "Inferred, not stated in the manual:")
+	assert_string_contains(message, "Simulator assumption (not a Brunswick fact):")
+	assert_string_contains(message, "unspecified in manual")
+	assert_true(_has_citation(answer, GS_DOC, "6-12"))
+	for citation: Dictionary in answer["citations"]:
+		assert_true(citation.has("doc_id") and citation.has("page"), "only page citations: %s" % citation)
+
+
+func test_cause_specific_facts_follow_the_assistance_level() -> void:
+	lane.start_lane(11, Config.MODE_SANDBOX)
+	lane.clock_running = false
+	assert_true(lane.inject_variant("BA", "ball_in_accelerator"), lane.sim.last_event_error)
+	Config.set_assistance_level(&"expert")
+	var expert: String = _ask("What does BA mean?")["message"]
+	assert_false(expert.contains("From field experience"), "the field cause (stuck object) is a cause the expert level hides")
+	Config.set_assistance_level(&"beginner")
+	Config.set_reveal_root_cause(true)
+	var revealed: String = _ask("What does BA mean?")["message"]
+	Config.set_reveal_root_cause(false)
+	assert_string_contains(revealed, "From field experience (not in the manual):")
+
+
+func test_panel_source_lines_tell_the_tags_apart() -> void:
+	assert_eq(AssistantPanel.source_text({"doc_id": GS_DOC, "page": "6-12", "section": "S6", "pdf_page": 12}), "Source [manual]: %s, p. 6-12, S6 (PDF p. 12)" % GS_DOC)
+	assert_eq(AssistantPanel.source_text({"source_tag": "field_experience", "note": "Kyle"}), "Source [field experience (not in the manual)]: Kyle")
+	assert_eq(AssistantPanel.source_text({"source_tag": "inferred", "note": "from OM p.40"}), "Source [inferred (not stated in the manual)]: from OM p.40")
+	assert_eq(AssistantPanel.source_text({"source_tag": "generic"}), "Source [generic clear flow (no code-specific procedure in the manual)]")
+	assert_eq(AssistantPanel.source_text(null), "Source: unspecified in manual")
+	assert_eq(AssistantPanel.source_text("gameplay_assumption"), "Provenance: gameplay_assumption")
+	assert_eq(AssistantDataIndex.citation({"source_tag": "inferred", "note": "x"}), {}, "never a citation")

@@ -13,6 +13,23 @@ extends Node
 ## Every node that belongs to a component (the component node, its __col bodies, __mesh_NN
 ## parts, __pivot carriage and __mirror arm) is stamped with the metadata key
 ## META_COMPONENT so a physics hit can be traced back to its component (component_of).
+##
+## Pick colliders (add_pick_colliders): a component drawn by meshes but with no collision body of
+## its own (the wiring harnesses: Track 2 exports them mesh-only) cannot be hit by the view ray, so
+## the player could never select it. After a scene is registered, each such component gets a
+## runtime StaticBody3D (ROLE_PICK) under its own node with a trimesh of its own meshes (the exact
+## triangles, never a box or a hull: the ray lands only where the part is drawn). The body is on
+## PhysicsLayers.PICKABLE, which only the interaction ray reads: nothing collides with it, so it
+## never blocks the player, a pin or the ball.
+##
+## Scene instances (register_instance): the GS-X lane pair puts a second machine in the scene (the
+## partner lane, CenterBuilding's lane 2), drawn from the same GLB, so its parts carry the same
+## component ids. A part of another lane's machine that the player works with (its Nexgen STOP/RUN
+## switch, display, trouble light) is registered under an instance id "<component_id>@<lane number>"
+## (instance_id). An instance id is not a component id: it is never sent to the core and never
+## written to data; LaneController.route turns it back into (lane, component_id). entry(),
+## display_name(), resolve(), world_aabb() and the highlights accept it; ids() lists component ids
+## only, instance_ids() the instances.
 
 signal scene_registered(asset: String, count: int)
 
@@ -25,6 +42,9 @@ const ROLE_MESH_PART: StringName = &"mesh_part"
 const ROLE_PIVOT: StringName = &"pivot"
 const ROLE_MIRROR: StringName = &"mirror"
 const ROLE_PROP: StringName = &"prop"
+const ROLE_PICK: StringName = &"pick"
+const PICK_BODY_NAME: String = "PickCollider"
+const INSTANCE_SEPARATOR: String = "@"
 const MODELS_DIR: String = "res://assets/models"
 const RECORDS_DIR: String = "res://assets/build_records"
 
@@ -129,6 +149,64 @@ func unregister_scene(root: Node) -> void:
 			_props.erase(prop)
 
 
+## Registers the part of another lane's machine at `node` (and its __col / __mesh_NN / pick
+## children) under instance_id(component_id, lane_number). The node's subtree is stamped so a ray
+## hit resolves to the instance id. Returns the instance id ("" when the id is unknown).
+func register_instance(node: Node3D, component_id: StringName, lane_number: int) -> StringName:
+	if not Config.core_data().components.has(String(component_id)) or node == null:
+		push_error("ComponentRegistry: cannot register an instance of '%s'" % component_id)
+		return &""
+	var id: StringName = instance_id(component_id, lane_number)
+	_nodes[String(id)] = node
+	_asset_of[String(id)] = "pinsetter"
+	var meshes: Array = []
+	for child: Node in _descendants(node):
+		if child != node and _extras_component(child) != "" and _extras_component(child) != String(component_id):
+			continue
+		child.set_meta(META_COMPONENT, String(id))
+		child.set_meta(META_ROLE, ROLE_COMPONENT if child == node else ROLE_MESH_PART)
+		if child is MeshInstance3D:
+			meshes.append(child)
+	_meshes[String(id)] = meshes
+	return id
+
+
+## "<component_id>@<lane number>" (see the header).
+static func instance_id(component_id: StringName, lane_number: int) -> StringName:
+	return StringName("%s%s%d" % [component_id, INSTANCE_SEPARATOR, lane_number])
+
+
+## The component id of an id or instance id.
+static func base_id(id: StringName) -> StringName:
+	var text: String = String(id)
+	var at: int = text.find(INSTANCE_SEPARATOR)
+	return StringName(text.substr(0, at)) if at >= 0 else id
+
+
+## The lane number of an instance id, 0 for a plain component id (the playable lane's machine).
+static func instance_lane(id: StringName) -> int:
+	var text: String = String(id)
+	var at: int = text.find(INSTANCE_SEPARATOR)
+	if at < 0:
+		return 0
+	var number: String = text.substr(at + 1)
+	return number.to_int() if number.is_valid_int() else 0
+
+
+static func is_instance(id: StringName) -> bool:
+	return String(id).contains(INSTANCE_SEPARATOR)
+
+
+## Registered instance ids, sorted.
+func instance_ids() -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for id: Variant in _nodes:
+		if is_instance(StringName(str(id))) and is_instance_valid(_nodes[id]):
+			result.append(str(id))
+	result.sort()
+	return result
+
+
 func clear() -> void:
 	_nodes.clear()
 	_meshes.clear()
@@ -147,7 +225,7 @@ func has_component(id: StringName) -> bool:
 func ids() -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
 	for id: Variant in _nodes:
-		if is_instance_valid(_nodes[id]):
+		if is_instance_valid(_nodes[id]) and not is_instance(StringName(str(id))):
 			result.append(str(id))
 	result.sort()
 	return result
@@ -253,15 +331,62 @@ func world_aabb(id: StringName) -> AABB:
 	return box
 
 
-## The registry entry from data/components/components.json ({} for an unknown id).
+## Adds a pick-only collider to every component registered under `root` that has meshes and no
+## collision body resolving to it (see the header). Returns the ids that got one.
+func add_pick_colliders(root: Node) -> PackedStringArray:
+	var has_body: Dictionary = {}
+	for body: Node in root.find_children("*", "CollisionObject3D", true, false):
+		var owner_id: StringName = component_of(body)
+		if not owner_id.is_empty():
+			has_body[owner_id] = true
+	var added: PackedStringArray = PackedStringArray()
+	var keys: Array = _nodes.keys()
+	keys.sort()
+	for key: Variant in keys:
+		var id: StringName = StringName(str(key))
+		var node: Node3D = _node(String(id))
+		if node == null or has_body.has(id) or not root.is_ancestor_of(node):
+			continue
+		var faces: PackedVector3Array = PackedVector3Array()
+		var to_node: Transform3D = node.global_transform.affine_inverse()
+		for mesh: MeshInstance3D in meshes_of(id):
+			if mesh.mesh == null:
+				continue
+			var local: Transform3D = to_node * mesh.global_transform
+			for vertex: Vector3 in mesh.mesh.get_faces():
+				faces.append(local * vertex)
+		if faces.is_empty():
+			continue
+		var shape: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
+		shape.backface_collision = true
+		shape.set_faces(faces)
+		var body: StaticBody3D = StaticBody3D.new()
+		body.name = PICK_BODY_NAME
+		body.collision_layer = PhysicsLayers.PICKABLE
+		body.collision_mask = 0
+		body.set_meta(META_COMPONENT, String(id))
+		body.set_meta(META_ROLE, ROLE_PICK)
+		var collision: CollisionShape3D = CollisionShape3D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		node.add_child(body)
+		added.append(String(id))
+	return added
+
+
+## The registry entry from data/components/components.json ({} for an unknown id). An instance id
+## gives its component's entry.
 func entry(id: StringName) -> Dictionary:
 	var components: Dictionary = Config.core_data().components
-	var value: Variant = components.get(String(id), {})
+	var value: Variant = components.get(String(base_id(id)), {})
 	return value if value is Dictionary else {}
 
 
+## The registry display name; an instance id adds its lane ("STOP/RUN switch (lane 2)").
 func display_name(id: StringName) -> String:
 	var value: Variant = entry(id).get("display_name", String(id))
+	if is_instance(id):
+		return "%s (lane %d)" % [str(value), instance_lane(id)]
 	return str(value)
 
 
@@ -334,6 +459,14 @@ func _read_json(path: String) -> Dictionary:
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed if parsed is Dictionary else {}
+
+
+## The component_id a node's glTF extras name ("" when none).
+static func _extras_component(node: Node) -> String:
+	if not node.has_meta(&"extras"):
+		return ""
+	var extras: Variant = node.get_meta(&"extras")
+	return str((extras as Dictionary).get("component_id", "")) if extras is Dictionary else ""
 
 
 static func _descendants(root: Node) -> Array[Node]:

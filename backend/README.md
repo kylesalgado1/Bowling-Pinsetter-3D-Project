@@ -25,7 +25,9 @@ backend.
 | `assistant/validation.py` | Command validation, one command at a time. |
 | `assistant/service.py` | The pipeline and the fallback logic. |
 | `providers/` | `Provider` interface, `GeminiProvider` (`google-genai`) and the deterministic `OfflineFallbackProvider`. |
-| `api/app.py` | `create_app()`, `GET /health`, `POST /assistant/query`. |
+| `diagnostics/fault_facts.py` | Source-tagged facts for EL, EJ and BA (`data/documentation/fault_facts.json`). |
+| `retrieval/fact_chunks.py` | Query-time chunks for those facts; only located manual pages become citations. |
+| `api/app.py` | `create_app()`, `GET /health`, `POST /assistant/query`, `GET /fault_facts/{code}`. |
 
 ## Run
 
@@ -65,6 +67,11 @@ Copy `backend/.env.example` to the repo root as `.env`. It is gitignored, and yo
   `AssistanceFilter` snapshot described in docs/adr/0004. It returns
   `{message, citations: [{doc_id, page, section, pdf_page?}], commands: [...], provider}`. A bad or leaky request
   gets HTTP 422.
+- `GET /fault_facts/{code}` returns the code's facts grouped by source tag
+  (`{code, title, manual, field_experience, inferred, generic, gameplay_assumption, unspecified_in_manual}`).
+  Each fact has `{fact_id, text, source_tag, label, source, cause_ids, variant_ids, conflict?}`. A manual fact
+  whose page is not located has `source.page` `"TODO(UNVERIFIED)"` and a note. General knowledge only: no game
+  state, no hidden fault. 404 for an unknown code; empty lists for a code with no facts (J1, J2).
 
 ## The AI boundary (docs/adr/0002-ai-boundary.md)
 
@@ -94,6 +101,14 @@ Copy `backend/.env.example` to the repo root as `.env`. It is gitignored, and yo
    names must be covered by a cited chunk; "the repair is complete" or "the fault is fixed" is allowed only when
    `verification_status` is `passed`; and "the root cause is" only for the confirmed or revealed cause, citing
    its cause chunk. At most 6 statements of at most 600 characters are read. *(gameplay_assumption)*
+
+   **Source-tagged facts (EL, EJ, BA; docs/adr/0005).** For the codes in play and the codes the question
+   names, the facts in `data/documentation/fault_facts.json` are added as `fact:<code>:<id>` and
+   `unspecified:<code>:<field>` chunks, each tagged manual, field experience, inferred, generic or simulator
+   assumption. Facts about specific causes follow the same cause scoping as cause chunks. Only a located page
+   of the local GS manual becomes a response citation. A statement citing any other fact must say what it is
+   ("field experience", "inferred", "generic", "simulat...", "unspecified in manual"), and "the manual says" is
+   rejected on a field-experience or inferred fact.
 4. **Commands come from a closed set and are validated one by one.** Unknown types, malformed commands and
    unknown component IDs, step IDs or document pages are dropped and logged. Permissions gate the rest:
    - `suspected` highlights need `highlight_suspects`, and their IDs must belong to the suspected, confirmed or

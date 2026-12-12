@@ -15,10 +15,13 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 # Patterns copied from data/schemas/common.schema.json.
 COMPONENT_ID_PATTERN = r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*(\.[0-9]{2})?$"
-PAGE_LABEL_PATTERN = r"^[0-9]+-[0-9]+$"
+# A printed page label: "6-12" (GS, OSM), "38" (GS-X OM), "36N" (parts catalog); widened 2026-12-11 (Kyle approved).
+PAGE_LABEL_PATTERN = r"^([0-9]+-[0-9]+|[0-9]{1,3}|[0-9]{1,3}[A-Z])$"
 SNAKE_ID_PATTERN = r"^[a-z][a-z0-9_]*$"
 ERROR_CODE_PATTERN = r"^([0-9]{2}|P0|J1|J2|EL|EJ|BA)$"
-DISPLAYED_CODE_PATTERN = r"^(|[0-9]{2}|P0|J1|J2|EL|EJ|BA)$"
+# "PF" (Power Failure, GS-X OM Table 1 p.46) is a display value of the power_failure machine state, not an
+# error_codes.json code: it is never a FaultRef, a suspected cause or a registry lookup (2026-12-11).
+DISPLAYED_CODE_PATTERN = r"^(|[0-9]{2}|P0|J1|J2|EL|EJ|BA|PF)$"
 OPTIONAL_SNAKE_ID_PATTERN = r"^(|[a-z][a-z0-9_]*)$"
 
 ComponentId = Annotated[str, Field(pattern=COMPONENT_ID_PATTERN)]
@@ -132,14 +135,20 @@ class AssistantResponse(StrictModel):
 class SafetySnapshot(StrictModel):
     mechanic_stop_switch_off: bool
     stop_run_at_stop: bool
+    # GS-X Safety Power Controller (bb_om_47_902005_gbr p.15-17; added 2026-12-11, Kyle approved):
+    # the main power switch off, locked out with a lockout device, and the Nexgen box without power.
+    main_power_off: bool
+    main_power_locked_out: bool
+    nexgen_power_off: bool
     isolated: bool
 
     @model_validator(mode="after")
     def _isolated_is_derived(self) -> Self:
-        # GS-TS-47-902739-000 p.6-3 step 1: either switch isolates the pinsetter. Isolation also
-        # needs the machine not to be cycling in diagnostics; that part is checked on the context.
-        if self.isolated and not (self.mechanic_stop_switch_off or self.stop_run_at_stop):
-            raise ValueError("isolated needs mechanic_stop_switch_off or stop_run_at_stop")
+        # GS-TS-47-902739-000 p.6-3 step 1: either switch isolates the pinsetter; on the GS-X a
+        # Nexgen without power does too (OM p.36 step 1). Isolation also needs the machine not to be
+        # cycling in diagnostics; that part is checked on the context.
+        if self.isolated and not (self.mechanic_stop_switch_off or self.stop_run_at_stop or self.nexgen_power_off):
+            raise ValueError("isolated needs mechanic_stop_switch_off, stop_run_at_stop or nexgen_power_off")
         return self
 
 
@@ -172,6 +181,9 @@ class SuspectedCause(StrictModel):
 class FaultRef(StrictModel):
     code: ErrorCode
     cause_id: SnakeId
+    # The variant of the cause (godot/scripts/core/fault_effects.gd variant_ids; root_cause.schema.json
+    # variants). Same hidden-information policy as cause_id. Added 2026-12-11 (Kyle approved).
+    variant_id: SnakeId | None = None
 
 
 class CompletedStep(StrictModel):
@@ -241,11 +253,22 @@ class AssistantContext(StrictModel):
         else:
             if not (perms.highlight_suspects and perms.auto_camera and perms.step_guidance):
                 raise ValueError("beginner level: highlight_suspects, auto_camera and step_guidance must be true")
-        flags = self.safety.mechanic_stop_switch_off or self.safety.stop_run_at_stop
+        if self.confirmed_root_cause is not None and self.confirmed_root_cause.variant_id is not None:
+            # Observations confirm a cause, never a variant: the variant is hidden data (docs/adr/0004).
+            raise ValueError("confirmed_root_cause.variant_id must be null")
+        safety = self.safety
+        flags = safety.mechanic_stop_switch_off or safety.stop_run_at_stop or safety.nexgen_power_off
         cycling = self.machine_state == "machine_cycling_diagnostics"
-        if self.safety.isolated != (flags and not cycling):
-            # p.6-3 step 1, and a machine cycling in diagnostics (p.6-9) is not stopped.
-            raise ValueError("safety.isolated must equal (either stop flag) and not machine_cycling_diagnostics")
+        if safety.isolated != (flags and not cycling):
+            # p.6-3 step 1, the GS-X front access cutting the Nexgen power (OM p.36 step 1), and a
+            # machine cycling in diagnostics (p.6-9) is not stopped.
+            raise ValueError(
+                "safety.isolated must equal (either stop flag or nexgen_power_off) and not machine_cycling_diagnostics"
+            )
+        if safety.main_power_locked_out and not safety.main_power_off:
+            raise ValueError("safety.main_power_locked_out needs safety.main_power_off (the lockout holds the switch off)")
+        if safety.main_power_off and not safety.nexgen_power_off:
+            raise ValueError("safety.main_power_off means the Nexgen box has no power (nexgen_power_off)")
         if self.revealed_fault is not None and not (level == "beginner" and perms.reveal_root_cause):
             raise ValueError("revealed_fault is allowed only at beginner level with reveal_root_cause on")
         return self
@@ -269,3 +292,44 @@ class HealthResponse(StrictModel):
     model: str | None = None
     index: IndexHealth
     documents: list[DocId]
+
+
+# --------------------------------------------------------------------------
+# Fault facts (data/documentation/fault_facts.json, Track 1). Backend-only: not part of the
+# ai_response / assistant_context contract.
+# --------------------------------------------------------------------------
+
+SourceTag = Literal["manual", "field_experience", "inferred", "generic", "gameplay_assumption"]
+
+
+class FaultFactSource(StrictModel):
+    doc_id: str | None = None
+    page: str | None = None
+    section: str | None = None
+    pdf_page: int | None = None
+    note: str | None = None
+
+
+class FaultFactOut(StrictModel):
+    fact_id: str
+    kind: Literal["fact", "clear"]
+    text: str
+    source_tag: SourceTag
+    label: str
+    source: FaultFactSource
+    cause_ids: list[str]
+    variant_ids: list[str]
+    conflict: str | None = None
+
+
+class FaultFactsResponse(StrictModel):
+    """Every fact about a code, grouped by source tag, plus what the manual leaves unspecified."""
+
+    code: str
+    title: str
+    manual: list[FaultFactOut]
+    field_experience: list[FaultFactOut]
+    inferred: list[FaultFactOut]
+    generic: list[FaultFactOut]
+    gameplay_assumption: list[FaultFactOut]
+    unspecified_in_manual: list[str]

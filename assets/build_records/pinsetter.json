@@ -1959,7 +1959,7 @@
         "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
         "pdf_page": 3
       },
-      "note": "Static elevator frame (OSM p.1-10; p.1-11 Figure 1-6; p.1-12 Figure 1-7): posts, top housing, drive shaft with the upper chain sprockets (Figure 1-6 item 1; PARTS p.8A items 8, 10), the lower Deflection Chain Gears on Bearing Bolts with no shaft between them (PARTS p.8A items 30, 34; figure reading, p.9A, which draws one gear on its bolt). The sprockets are static mesh, so their tooth tips end at the chain strips' inner faces (radius 51 mm), 1 mm below the moving shovel pins: no tooth reaches the pitch line (gameplay_assumption). A bearing (side tension) plate on each side of the top (OSM p.5-49 text and Figure 5-60; PARTS p.8A item 2; Figure 1-6 item 16; size a figure estimate, screws not modelled). The shovel cam on the right (OSM p.5-16 Figure 5-17 item 7; called shovel guide in OSM p.1-10 and Figure 1-6 item 4): 155 mm tall with its centre line 68 mm above its foot, figure estimates from Figure 5-17 scaled by its printed 22 mm; its rear face is the guide roller's path under the attitude rule offset by the roller's radius plus a 0.2 mm running clearance (assumption), so the roller runs 0.2 to 0.5 mm off it (most at the mitred kink on the centre line) and never through it; the face curves rearward above the centre line as drawn (the tray levels); its lean below the centre line follows from the assumed tipping ramp. The ejector on the right frame (OSM p.1-10; Figure 1-6 item 7; PARTS p.8A item 52; height a figure estimate; its nub stands 1 mm ahead of the guide rollers' path: that it acts on the guide roller is a figure reading of PARTS p.9A, which draws it on the same upright as the shovel guide), centering wedges and pin deflectors, pin feed deflectors, the lower pan guide (Figure 1-6 item 11; PARTS p.8A item 25, a curved pan on p.9A) reduced to a plain sill on the pit floor behind the transport band's rear roller (the Layout runs the band into the elevator: gameplay_assumption), the shark support bracket (OSM p.5-19 Figure 5-20 item 7; Z bracket, PARTS p.8A item 75), lateral ties to the drive frame (gameplay_assumption) and the pin count switch's angle bracket (OSM p.1-14 Figure 1-9 draws an angle bracket from the elevator's top forward and down to the switch; here a foot on the top cover, an arm forward over the drive frame's rear cross tube and a leg down in front of that tube onto the switch's mount arm, nothing of it in the front opening: sizes and route are a gameplay_assumption). Origin on the foot centre. Envelope from the Layout (figure estimates); every position and size inside it is a figure estimate or a gameplay_assumption (sprocket pitch radius 56 mm = 22 teeth assumed; lifting run 115 mm behind the front: gameplay_assumption). The front is open above the transport band. OSM p.5-19 (text and Figure 5-20) prints 135 mm +- 3 from the pin turn wedges' upper rear corner to 'the rear plate of the elevator' and draws that plate close behind the shark: which part it is could not be identified (TODO(UNVERIFIED)) and none is modelled there; here that corner stands 125 mm ahead of the lifting run's shaft line and 300 mm ahead of the rear sheet. Not modelled: the wooden chain guides, the Shovel Guide Wheel on the drive shaft (PARTS p.8A item 9), the slide band, the damper plate; what holds a shovel level below the cam is TODO(UNVERIFIED)."
+      "note": "Static elevator frame (OSM p.1-10; p.1-11 Figure 1-6; p.1-12 Figure 1-7): posts, top housing, drive shaft with the upper chain sprockets (Figure 1-6 item 1; PARTS p.8A items 8, 10), the lower Deflection Chain Gears on Bearing Bolts with no shaft between them (PARTS p.8A items 30, 34; figure reading, p.9A, which draws one gear on its bolt). The sprockets are static mesh, so their tooth tips end at the chain strips' inner faces (radius 51 mm), 1 mm below the moving shovel pins: no tooth reaches the pitch line (gameplay_assumption). A bearing (side tension) plate on each side of the top (OSM p.5-49 text and Figure 5-60; PARTS p.8A item 2; Figure 1-6 item 16; size a figure estimate, screws not modelled). The shovel cam on the right (OSM p.5-16 Figure 5-17 item 7; called shovel guide in OSM p.1-10 and Figure 1-6 item 4): 155 mm tall with its centre line 68 mm above its foot, figure estimates from Figure 5-17 scaled by its printed 22 mm; its rear face is the guide roller's path under the attitude rule offset by the roller's radius plus a 0.2 mm running clearance (assumption), so the roller runs 0.2 to 0.5 mm off it (most at the mitred kink on the centre line) and never through it; the face curves rearward above the centre line as drawn (the tray levels); its lean below the centre line follows from the assumed tipping ramp. The ejector on the right frame (OSM p.1-10; Figure 1-6 item 7; PARTS p.8A item 52; height a figure estimate; its nub stands 1 mm ahead of the guide rollers' path: that it acts on the guide roller is a figure reading of PARTS p.9A, which draws it on the same upright as the shovel guide), centering wedges and pin deflectors, pin feed deflectors, the lower pan guide (Figure 1-6 item 11; PARTS p.8A item 25, a curved pan on p.9A) reduced to a plain sill on the pit floor behind the transport band's rear roller (the Layout runs the band into the elevator: gameplay_assumption), the shark support bracket (OSM p.5-19 Figure 5-20 item 7; Z bracket, PARTS p.8A item 75), lateral ties to the drive frame (gameplay_assumption) and the pin count switch's angle bracket (OSM p.1-14 Figure 1-9 draws an angle bracket from the elevator's top forward and down to the switch; here a foot on the top cover, an arm forward over the drive frame's rear cross tube and a leg down in front of that tube onto the switch's mount arm, nothing of it in the front opening: sizes and route are a gameplay_assumption). Origin on the foot centre. Envelope from the Layout (figure estimates); every position and size inside it is a figure estimate or a gameplay_assumption (sprocket pitch radius 56 mm = 22 teeth assumed; lifting run 115 mm behind the front: gameplay_assumption). The front is open above the transport band. OSM p.5-19 (text and Figure 5-20) prints 135 mm +- 3 from the pin turn wedges' upper rear corner to 'the rear plate of the elevator' and draws that plate close behind the shark: which part it is could not be identified (TODO(UNVERIFIED)) and none is modelled there; here that corner stands 125 mm ahead of the lifting run's shaft line and 300 mm ahead of the rear plane. Not modelled: the wooden chain guides, the Shovel Guide Wheel on the drive shaft (PARTS p.8A item 9), the slide band, the damper plate; what holds a shovel level below the cam is TODO(UNVERIFIED)."
     },
     "elevator.chain": {
       "origin": [
@@ -1988,6 +1988,35 @@
         "section": "Section 1 Operations, Pin Elevator"
       },
       "note": "The two parallel chains that carry the shovels (OSM p.1-10; p.1-11 Figure 1-6 item 5; p.2-5 Figure 2-3), 5/8 inch pitch with long shovel pins (PARTS p.8A item 33; OSM p.8-17). Modelled as two strips centred on the pitch line at x = +-0.272, outboard of the shovels' track wheels (figure reading, Figure 2-3: the roller is drawn in front of the chain; the value is an assumption), 3556 mm = 224 links round (the short-pit chain: gameplay_assumption). Origin on the drive shaft axis. Links are not modelled: the scroll material shows the travel. The long shovel pins are meshed with each shovel node, because they follow its path point. Trimesh collision: a hull would fill the elevator."
+    },
+    "elevator.rear_guard": {
+      "origin": [
+        0.0,
+        20.39803,
+        0.61085
+      ],
+      "parent": "elevator.assembly",
+      "bounds": {
+        "min": [
+          -0.3435,
+          20.38952,
+          -0.2818
+        ],
+        "max": [
+          0.3435,
+          20.44203,
+          1.5035
+        ]
+      },
+      "material": "guard_steel",
+      "collision": "box",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "38",
+        "section": "Clearing an Elevator Jam",
+        "pdf_page": 38
+      },
+      "note": "The guard on the back of the elevator assembly, removed at step 2 and re-installed at step 5 of 'Clearing an Elevator Jam' (GS-X OM p.38); OM p.12 item 3 'Elevator Guard' (Advanced (CE) guards); parts 36N item 7 'Elevator Guard', 4N item 7 'Elevator Rear Guard Assembly'. Not interlocked: no page says so (OM p.12 and p.28 name the rear doors, the masking unit and the photo sensors). One sheet over the whole rear, from 0.14 m above the elevator foot to the top cover, with side and top return flanges round the rear posts, six quick-lock fasteners on the posts (parts 36N items 8, 9 and 11: Quick Lock Assembly, Retainer, Pan Head) and two handles. It replaces the static rear top sheet the frame had, so with it removed the return run, the drive shaft and elevator.top_bracket are open to view and reach from behind. Sizes, fasteners and handles are gameplay_assumption. A separate body (its own convex collider) so Godot can lift it off and put it back."
     },
     "elevator.shovel": {
       "origin": [
@@ -2456,6 +2485,30 @@
         "section": "Section 2 Elevator Control Switch (EC), Figure 2-3"
       },
       "note": "On the left rear frame of the elevator, pulsed by rollers on the pin shovel shaft (OSM p.2-5 text; taken to be the left Large Nylon Track Wheels: figure reading). As Figure 2-3 draws it: body on a slotted Switch Plate (PARTS p.8A items 56, 57) behind the return run, a leaf hanging down to a curled tip on the rim of the passing roller. The switch has no moving part in the registry, so the leaf is static and modelled where a passing wheel pushes it to: the curl is tangent to the wheels' path and no wheel passes through it (the build record's path gives the contact position and an assumed pulse window). Leaf and curl sizes are figure estimates or assumptions; the plate reaching the left rear post is an assumption. Must be pulsed at least once every six seconds while the distributor motor runs, or EJ (GS-TS p.6-12). Height is a figure estimate (OSM p.1-11 Figure 1-6 item 15 and p.1-12 Figure 1-7 item 2 disagree: 0.34 and 0.21 of the height below the top), moved to the nearest point midway between two resting shovels. Collision: body and plate only, 4 mm behind the wheels' path."
+    },
+    "elevator.top_bracket": {
+      "origin": [
+        0.0,
+        20.11953,
+        1.442
+      ],
+      "parent": "elevator.assembly",
+      "bounds": {
+        "min": [
+          -0.3,
+          20.11653,
+          1.39
+        ],
+        "max": [
+          0.3,
+          20.15252,
+          1.494
+        ]
+      },
+      "material": "bracket_grey",
+      "collision": "trimesh",
+      "source": "gameplay_assumption",
+      "note": "Kyle's 'gray metal bracket with the green circle sticker' at the top of the elevator, against which a pin sticks so the elevator cannot move (field experience, 2026-12-11; registry status field_experience, EJ variant pin_at_top_bracket). No manual page names it. Candidates, unconfirmed: OSM p.5-19 Figure 5-20 item 7 'Elevator Support Bracket' and parts 26J item 7, which is the shark support bracket already in elevator.assembly's mesh. Built as an angle bracket across the top of the front opening, under the top cover, bolted to the front posts' inner faces: a pin that is not tipped at the shovel cam rides up into its flange (9 mm behind the front plane; a carried pin's front is 7 mm behind it), while empty trays and tipped pins stay clear. The green circle sticker (mesh_01) is on the flange's rear face, seen from the back of the machine with the rear guard removed. Place, shape and sizes are gameplay_assumption."
     },
     "elevator.trouble_light": {
       "origin": [
@@ -3027,6 +3080,258 @@
       },
       "note": "GS-TS p.6-14 ('faulty power supply connections') does not say which connections it means. Modelled, as an inference, as the incoming power connections: the LEMA L15-20R / L15-20P joint 40 in above the lane (PREINST 10-095400-041 p.26 Detail A, printed) and, as mesh_01, the P14 AC power-in receptacle with the adapter plug on the Nexgen box (OSM p.3-5 Figure 3-3 item 14; p.3-6 item 14; the 'P14' lettered above it is part of the Nexgen box's lettering). The joint hangs 0.06 m in front of the box, directly under the junction box (x = Layout.junction_box), so it sits ~0.15 m ahead of and ~0.07 m left of the scout point at the box. Plug sizes are gameplay assumptions."
     },
+    "safety_controller.assembly": {
+      "origin": [
+        0.6,
+        20.33752,
+        0.5
+      ],
+      "parent": null,
+      "bounds": {
+        "min": [
+          0.34,
+          20.26752,
+          0.232
+        ],
+        "max": [
+          0.74,
+          20.41953,
+          0.832
+        ]
+      },
+      "material": "controller_case",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller, Figure 'Safety Power Controller'"
+      },
+      "note": "GS-X Safety Power Controller, one per lane pair (OM p.15 item 3: the emergency stop shuts down power to both pinsetters of the lane pair). Box, door, top cable glands (items 9, 10), bottom connectors (items 14-18), fuse (7), hold-to-run access cover (1) and a name plate, from the OM p.15 figure (proportions; no size printed). The lettering MAIN POWER and RESTART (mesh_01, mesh_02) is gameplay_assumption, not the figure's text. Contactors, power supply and control module (items 11-13) are inside the closed door and not modelled. OM p.12 draws it at the back of the machines beside the mechanic's remote display, on rear guarding this build does not have, so it stands on two stand-off arms from the elevator's ball-return rear post, its face to the rear (Layout.safety_controller_center: figure reading and gameplay_assumption). It is a registry root homed in pinsetter.glb: a copy of that GLB used as an even lane carries a controller its pair does not have."
+    },
+    "safety_controller.emergency_stop_button": {
+      "origin": [
+        0.665,
+        20.40752,
+        0.44
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          0.639,
+          20.40952,
+          0.414
+        ],
+        "max": [
+          0.691,
+          20.43752,
+          0.466
+        ]
+      },
+      "material": "button_red",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller, item 3 Emergency Stop Switch"
+      },
+      "note": "Item 3 (OM p.15): push to remove power from the Nexgen box and both pinsetters of the pair; twist to deactivate (p.17). A red mushroom head on a yellow 'EMERGENCY-STOP' disc (mesh_01; the figure letters EMERGENCY-STOP round it; parts 56N item 4 Emergency Stop Decal). Shown released. Registry movable: false, no pivot: Godot pushes the node along its local -Y (Blender), into the face, to show it pressed."
+    },
+    "safety_controller.main_power_switch": {
+      "origin": [
+        0.665,
+        20.40752,
+        0.6
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          0.631,
+          20.40753,
+          0.564
+        ],
+        "max": [
+          0.699,
+          20.44152,
+          0.636
+        ]
+      },
+      "material": "button_red",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller, item 8 Main Power Switch"
+      },
+      "note": "Item 8 (OM p.15 figure, p.16): a rotary switch with a handle, upper left of the face as seen from behind. Off disconnects power to the Nexgen box and disables both pinsetters and the ball accelerator (p.16); locked off with a lockout device for service (p.35, p.38 step 1). Registry movable: false, so no pivot: the handle is shown vertical (gameplay_assumption for 'on'); Godot turns the node about its local Y (Blender +Y, the face normal; glTF -Z) through the node origin, the switch centre, to show off."
+    },
+    "safety_controller.photosensor_restart_button": {
+      "origin": [
+        0.4425,
+        20.24752,
+        1.025
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          0.34,
+          20.22252,
+          0.995
+        ],
+        "max": [
+          0.4425,
+          20.27252,
+          1.055
+        ]
+      },
+      "material": "controller_case",
+      "collision": "box",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller, item 14 Front Photosensor Restart"
+      },
+      "note": "The photosensor restart button (OM p.16 item 14: 'typically located on the back of the odd lane pinsetter, under the Nexgen display'; pressing it re-activates the photo sensors, p.17). This is the odd lane; that the display meant is the mechanic's rear control box (OSM p.2-7) is an inference, so the button sits in a small box under it, facing the same way (+X), on a stand-off from the elevator side. Wired to the controller's item 14 connector, so its registry parent is the controller although it is not on the box. Box, button (mesh_01) and the lettering PHOTO RESTART (mesh_02) are gameplay_assumption."
+    },
+    "safety_controller.power_on_led": {
+      "origin": [
+        0.635,
+        20.40752,
+        0.495
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          0.628,
+          20.40653,
+          0.488
+        ],
+        "max": [
+          0.642,
+          20.41652,
+          0.502
+        ]
+      },
+      "material": "led_red",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller, item 4"
+      },
+      "note": "Item 4, the red LED (OM p.15 figure; colour p.15, p.17), in a row of three with green, yellow and red from left to right as seen from behind (figure order). Its material is used by this node only and is shown unlit: Godot lights it with an emissive material override (safety_controller_changed). Size: gameplay_assumption. Collision: a 24 mm box (the three LED pick boxes do not overlap) so a pointing ray finds the small lens."
+    },
+    "safety_controller.ready_for_restart_led": {
+      "origin": [
+        0.665,
+        20.40752,
+        0.495
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          0.658,
+          20.40653,
+          0.488
+        ],
+        "max": [
+          0.672,
+          20.41652,
+          0.502
+        ]
+      },
+      "material": "led_yellow",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller, item 5"
+      },
+      "note": "Item 5, the yellow LED (OM p.15 figure; colour p.15, p.17), in a row of three with green, yellow and red from left to right as seen from behind (figure order). Its material is used by this node only and is shown unlit: Godot lights it with an emissive material override (safety_controller_changed). Size: gameplay_assumption. Collision: a 24 mm box (the three LED pick boxes do not overlap) so a pointing ray finds the small lens."
+    },
+    "safety_controller.restart_button": {
+      "origin": [
+        0.665,
+        20.40752,
+        0.35
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          0.646,
+          20.40752,
+          0.331
+        ],
+        "max": [
+          0.684,
+          20.42152,
+          0.369
+        ]
+      },
+      "material": "button_blue",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "17",
+        "section": "Pinsetter Power-up Procedure - Safety Controller, step 3 (the blue 'Restart' button)"
+      },
+      "note": "Item 2 (OM p.15 figure, below the emergency stop): restarts the controller when the yellow LED is on (p.15, p.17). Blue (p.17). Registry movable: false: Godot shows the press."
+    },
+    "safety_controller.restart_photosensors_led": {
+      "origin": [
+        0.695,
+        20.40752,
+        0.495
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          0.688,
+          20.40653,
+          0.488
+        ],
+        "max": [
+          0.702,
+          20.41652,
+          0.502
+        ]
+      },
+      "material": "led_green",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "15",
+        "section": "Safety Power Controller, item 6"
+      },
+      "note": "Item 6, the green LED (OM p.15 figure; colour p.15, p.17), in a row of three with green, yellow and red from left to right as seen from behind (figure order). Its material is used by this node only and is shown unlit: Godot lights it with an emissive material override (safety_controller_changed). Size: gameplay_assumption. Collision: a 24 mm box (the three LED pick boxes do not overlap) so a pointing ray finds the small lens."
+    },
+    "safety_controller.safety_photosensor": {
+      "origin": [
+        -0.74109,
+        16.36653,
+        0.6288
+      ],
+      "parent": "safety_controller.assembly",
+      "bounds": {
+        "min": [
+          -0.77609,
+          16.34752,
+          0.5788
+        ],
+        "max": [
+          -0.73809,
+          16.38153,
+          0.6788
+        ]
+      },
+      "material": "sensor",
+      "collision": "trimesh",
+      "source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "16",
+        "section": "Safety Power Controller, items 17 Send Photo Sensor and 18 Receive Photo Sensor"
+      },
+      "note": "The safety photo sensor: sender (this mesh, origin on its lens) and receiver (mesh_01), at the front of the pinsetters (OM p.16 items 17, 18), on the masking unit (p.15 item 6, p.17), at most 7 m apart (p.7; here 1.76 m). Mounted on the masking unit's back face (lane.masking_unit, lane.glb) near its bottom edge, one at each end of this lane's masking, lenses facing each other across the lane; on a real lane pair the beam spans both lanes, and only this lane exists in the assets (gameplay_assumption). The beam is the line between the two lenses. They do not follow the masking unit if Godot lifts it. One trimesh collider holds both housings. Housing sizes and heights: gameplay_assumption."
+    },
     "shark.assembly": {
       "origin": [
         0.0,
@@ -3139,7 +3444,35 @@
         "section": "Section 6: Problem/Cause/Corrective Action",
         "pdf_page": 16
       },
-      "note": "Shark solenoid below the green belts under the fin guide (OSM p.2-24, Figure 2-21 item 3). Its plunger and link pull the fin guide left. Placement is a figure estimate."
+      "note": "Shark solenoid below the green belts under the fin guide (OSM p.2-24, Figure 2-21 item 3). Its plunger and link (shark.solenoid_linkage) pull the fin guide left. Placement is a figure estimate; the solenoid lies along X, in line with the GS-X Smart Shark exploded view (parts 31J items 6, 13, 7: figure reading)."
+    },
+    "shark.solenoid_linkage": {
+      "origin": [
+        0.033,
+        19.56753,
+        0.745
+      ],
+      "parent": "shark.assembly",
+      "bounds": {
+        "min": [
+          -0.015,
+          19.56153,
+          0.74
+        ],
+        "max": [
+          0.039,
+          19.57353,
+          0.75
+        ]
+      },
+      "material": "plastic_white",
+      "collision": "convex",
+      "source": {
+        "doc_id": "bb_osm_47_902735_000",
+        "page": "7-5",
+        "section": "Section 7 Preventative Maintenance, Sub-Assembly Preventive Maintenance Inspection, Elevator Assembly ('the smart shark solenoid and solenoid linkage')"
+      },
+      "note": "The shark solenoid linkage (OSM p.7-5; parts 28J item 4 'Solenoid Link', GS-96 Smart Shark, drawn on 29J from the solenoid plunger to the see-saw on the fin guide's shaft). The GS-X Smart Shark page (parts 30J, drawn on 31J) lists no link; 31J draws the plunger (item 13) in line with a Slide (item 7) (figure reading), so the link here lies along X from the plunger end of shark.solenoid toward the fin hinge, where the old link bar (shark.solenoid__mesh_01, now removed) was. White plastic and 'pins jam and hold it up' are Kyle's field experience (2026-12-11; EL variant pins_hold_solenoid_linkage); whether his white stick is this link or the pin count switch's actuator rod (OSM p.5-18 Figure 5-19 item 3, static inside shark.pin_count_switch) is open (docs/VERIFICATION_LOG.md conflict 5). The see-saw / slide it drives has no registry ID and is not modelled. Size, section and place are gameplay_assumption. Collision: a box padded to 24 mm deep so a pointing ray finds the 8 mm stick."
     },
     "sweep.arms": {
       "origin": [
@@ -9377,6 +9710,53 @@
       "path": "elevator.chain",
       "scroll_material": "scroll_elevator_chains"
     },
+    "elevator.rear_guard": {
+      "motion": "linear",
+      "origin": [
+        0.0,
+        20.39803,
+        0.61085
+      ],
+      "via_pivot_empty": false,
+      "axis": "Y",
+      "axis_vector": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "travel": {
+        "min": 0.0,
+        "max": 0.1,
+        "unit": "m"
+      },
+      "rest": "installed on the rear posts (registry: connection_status 'connected'); OM p.38 step 5 'Re-install all guards'",
+      "motion_source": {
+        "doc_id": "bb_om_47_902005_gbr",
+        "page": "38",
+        "section": "Clearing an Elevator Jam",
+        "pdf_page": 38
+      },
+      "geometry_source": "gameplay_assumption",
+      "note": "Removal: straight back (+Y, toward the mechanic) off the quick-lock fasteners; past travel max the guard is free and Godot detaches it (connection_status 'disconnected', EJ.json), carries or sets it down, and re-installs it by the reverse move. The removal is OM p.38 step 2 / step 5; direction and travel are gameplay_assumption. No action: Godot drives it.",
+      "removable": true,
+      "detach_after_m": 0.1,
+      "state_field": "connection_status",
+      "installed_value": "connected",
+      "removed_value": "disconnected",
+      "handles": [
+        [
+          -0.2,
+          20.43603,
+          0.95
+        ],
+        [
+          0.2,
+          20.43603,
+          0.95
+        ]
+      ],
+      "interlocked": false
+    },
     "elevator.shovel": {
       "motion": "linear",
       "origin": [
@@ -9910,6 +10290,49 @@
       },
       "geometry_source": "gameplay_assumption",
       "note": "Energising flips the pin guide left (OSM p.2-24); plunger stroke is a gameplay_assumption."
+    },
+    "shark.solenoid_linkage": {
+      "motion": "linear",
+      "origin": [
+        0.033,
+        19.56753,
+        0.745
+      ],
+      "via_pivot_empty": false,
+      "axis": "-X",
+      "axis_vector": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "travel": {
+        "min": 0.0,
+        "max": 0.012,
+        "unit": "m"
+      },
+      "rest": "de-energised: the return spring holds the guide in its original position, deflecting pins to the left distributor lanes (OSM p.2-24)",
+      "motion_source": {
+        "doc_id": "bb_osm_47_902735_000",
+        "page": "2-24",
+        "section": "Section 2 Shark Solenoid ('Energizing the solenoid will cause the pin guide to flip left'; a return spring pulls it back)"
+      },
+      "geometry_source": "gameplay_assumption",
+      "note": "Moves with the shark solenoid's plunger: -X by up to the plunger stroke while the solenoid is energised (the fin guide flipped left), back to 0 when the return spring pulls the guide back. Travel and direction are gameplay_assumption (the solenoid's own record). No action: play it from shark.assembly__flip_left (keyed_from).",
+      "driven_by": "shark.solenoid",
+      "keyed_from": {
+        "action": "shark.assembly__flip_left",
+        "rule": "travel_m = stroke_m * fin_angle_deg / flip_deg",
+        "stroke_m": 0.012,
+        "flip_deg": 24.0
+      },
+      "held_by_pins": {
+        "variant_id": "pins_hold_solenoid_linkage",
+        "code": "EL",
+        "hold_travel_m": 0.0,
+        "source_tag": "field_experience",
+        "note": "Kyle (2026-12-11): pins jam and hold the white stick up, which keeps the switch closed. Here 'held' only means the travel is clamped at 0 while the solenoid is energised. At this place (under the hinge support bar and the belts' lower runs) no pin can reach the link, and 'up' has no meaning on a part that travels along X, so pin contact cannot be shown on it: open with docs/VERIFICATION_LOG.md conflict 5 (gameplay_assumption)."
+      },
+      "open_question": "docs/VERIFICATION_LOG.md conflict 5: the white stick may be the pin count switch actuator (OSM p.5-18 Figure 5-19 item 3) instead"
     },
     "sweep.arms": {
       "motion": "rotary",
@@ -23613,7 +24036,10 @@
       "amplitude_source": "gameplay_assumption"
     }
   },
-  "deferred": {},
+  "deferred": {
+    "safety_controller.masking_unit_interlock": "The masking unit interlock switch is on the masking unit's guard frame (OM p.12 item 12, p.16 item 16) and is actuated with the masking unit down (p.8 b); no asset models that frame or the masking unit's lift, so a switch would float. The core reads it through switch_changed; it needs no geometry.",
+    "safety_controller.rear_door_interlock": "The door interlock switch is on the interlocked rear access doors of the Advanced (CE) guarding (OM p.12 item 6, p.16 item 15; p.17 names the 'ball return door interlocks switches'); no asset models the rear doors or guarding, so a switch would float. The core reads it through switch_changed; it needs no geometry."
+  },
   "dimensions_used": [
     "lane.foul_line_to_headpin",
     "lane.pin_spot_spacing",
@@ -23635,7 +24061,10 @@
     "lane.tail_plank_thickness",
     "ball.diameter",
     "lane.capping_width",
-    "pinsetter.power_connection_height"
+    "pinsetter.power_connection_height",
+    "lane.masking_bottom_height",
+    "lane.masking_back_to_headpin",
+    "safety_controller.photosensor_max_spacing"
   ],
   "driven_materials": {
     "nexgen_lcd": {

@@ -588,6 +588,13 @@ func _on_info_requested(component_id: StringName) -> void:
 		var text: String = citation_text(AssistantDataIndex.citation(ref))
 		if not text.is_empty():
 			lines.append("Documented in: %s" % text.trim_prefix("Source: "))
+	# Other names the data gives the part, each with its own source tag (an alias Kyle supplied
+	# is "field experience" or "inferred", never shown as a manual name).
+	for raw_alias: Variant in entry.get("aliases", []):
+		if raw_alias is Dictionary and str((raw_alias as Dictionary).get("alias", "")) != "":
+			var alias: Dictionary = raw_alias
+			var tag: String = str(alias.get("source_tag", AssistantDataIndex.source_tag_of(alias.get("source"))))
+			lines.append("Also called \"%s\" [%s]" % [alias["alias"], AssistantDataIndex.source_tag_text(tag)])
 	_show_card("info", "%s (%s)" % [index.display_name(id), id], lines)
 
 
@@ -614,11 +621,9 @@ func _on_repair_step_requested(step_id: StringName) -> void:
 				lines.append("Target: %s (%s)" % [index.display_name(target), target])
 			var tool: Variant = step.get("tool")
 			lines.append("Tool: %s" % str(tool) if tool is String and not str(tool).is_empty() else "Tool: none named in the data")
-			var raw_source: Variant = step.get("source", proc.get("source"))
-			var source: String = citation_text(AssistantDataIndex.citation(raw_source))
-			# A step without a citation shows the data's own marker (gameplay_assumption,
-			# TODO(UNVERIFIED)), never as an unmarked fact.
-			lines.append(source if not source.is_empty() else "Provenance: %s" % str(raw_source))
+			# A step without a citation shows its source tag or the data's own marker
+			# (gameplay_assumption, TODO(UNVERIFIED)), never as an unmarked fact.
+			lines.append(source_text(step.get("source", proc.get("source"))))
 			var done: bool = false
 			for entry: Variant in snapshot.get("completed_steps", []):
 				if entry is Dictionary and str((entry as Dictionary).get("procedure_id", "")) == str(proc.get("procedure_id", "")) and str((entry as Dictionary).get("step_id", "")) == id:
@@ -703,6 +708,26 @@ func _snapshot() -> Dictionary:
 		return {}
 	var client: AssistantClient = client_node()
 	return lane.context_snapshot(client.scene_info() if client != null else {})
+
+
+## A data "source" value as one line, its source tag shown distinctly:
+## - a citation: "Source [manual]: doc_id, p. page, section (PDF p. N)";
+## - a source-tagged object without doc_id ({"source_tag", "note"}): "Source [field experience
+##   (not in the manual)]: note";
+## - null: "Source: unspecified in manual";
+## - a provenance string: "Provenance: gameplay_assumption" (or "TODO(UNVERIFIED)").
+static func source_text(raw: Variant) -> String:
+	var cited: String = citation_text(raw)
+	if not cited.is_empty():
+		return "Source [manual]: " + cited.trim_prefix("Source: ")
+	if raw == null:
+		return "Source: " + AssistantDataIndex.UNSPECIFIED
+	if raw is Dictionary:
+		var src: Dictionary = raw
+		var tag: String = AssistantDataIndex.source_tag_of(src)
+		var note: String = str(src.get("note", ""))
+		return "Source [%s]%s" % [AssistantDataIndex.source_tag_text(tag) if not tag.is_empty() else "unknown", ": " + note if not note.is_empty() else ""]
+	return "Provenance: %s" % str(raw)
 
 
 ## "Source: doc_id, p. page, section" from an answer's citation ("" for a malformed one).

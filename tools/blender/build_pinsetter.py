@@ -43,6 +43,7 @@ MODULES: list[tuple[str, tuple[str, ...]]] = [
     ("ball_detector", ("ball_detector.",)),
     ("controls_power", ("controls.", "power.")),
     ("nexgen", ("nexgen.",)),
+    ("safety_controller", ("safety_controller.",)),
     ("wiring", ("wiring.",)),
 ]
 

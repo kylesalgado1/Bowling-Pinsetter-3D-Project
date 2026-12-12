@@ -27,7 +27,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	for action: StringName in [&"throw", &"interact", &"move_forward"]:
+	for action: StringName in [&"throw", &"interact", &"move_forward", &"crouch"]:
 		Input.action_release(action)
 	EventBus.delivery_recorded.disconnect(_on_delivery)
 	EventBus.ready_to_bowl.disconnect(_on_ready)
@@ -195,6 +195,67 @@ func test_full_repair_through_the_interface() -> void:
 	assert_string_contains(hud.state_label.text, MechanicUiText.state_name(&"running"))
 
 
+## The aiming dot and its prompt follow what is under the view and the hand's reach; the stop-first
+## warning (the documented step and its citation, read from data) shows only inside the machine's
+## envelope while it is not isolated; the controls line is built from the input map.
+func test_dot_prompt_and_stop_first_warning() -> void:
+	_ui().close_all()
+	var lane: LaneController = center.lane.controller
+	var hud: MechanicHud = _hud()
+	var player: PlayerController = _player()
+	assert_eq(player.set_role(PlayerController.ROLE_MECHANIC), "")
+	await wait_process_frames(2)
+	assert_not_null(hud.crosshair)
+	# The data step: GS-TS-47-902739-000 p.6-3, "Pinsetter Clearing Procedure After Stop" step 1.
+	var step: Dictionary = MechanicUiText.stop_first_step()
+	assert_false(step.is_empty(), "the documented stop-first step is in the data")
+	var source: Dictionary = step.get("source", {}) as Dictionary
+	assert_eq(str(source.get("doc_id", "")), "GS-TS-47-902739-000")
+	assert_eq(str(source.get("page", "")), "6-3")
+	assert_string_contains(MechanicUiText.stop_first_warning(), str(step["description"]))
+	assert_string_contains(MechanicUiText.stop_first_warning(), MechanicUiText.citation(source))
+	# On the approach: outside the envelope, no warning.
+	assert_false(player.in_pinsetter_envelope())
+	assert_false(hud.safety_warning.visible)
+	# Looking at the lane from the approach, standing: the floor is beyond arm's reach.
+	player.set_look(0.0, deg_to_rad(-80.0))
+	await wait_physics_frames(4)
+	await wait_process_frames(2)
+	assert_eq(hud.crosshair.state, CrosshairDot.STATE_OUT_OF_REACH)
+	assert_string_contains(hud.prompt_label.text, "crouch")
+	# Crouched: in reach, the dot shows a part to select and the prompt names it.
+	Input.action_press(&"crouch")
+	await wait_physics_frames(60)
+	await wait_process_frames(2)
+	var hovered: StringName = _interaction().hovered_id
+	assert_false(hovered.is_empty())
+	assert_eq(hud.crosshair.state, CrosshairDot.STATE_INTERACT)
+	assert_string_contains(hud.prompt_label.text, "Select %s" % ComponentRegistry.display_name(hovered))
+	assert_string_contains(hud.prompt_label.text, MechanicUiText.key_name(&"interact"))
+	Input.action_release(&"crouch")
+	# Beside the table while the machine is not isolated: the warning shows; isolated, it goes.
+	await _go_to_the_rear()
+	await wait_process_frames(2)
+	assert_true(player.in_pinsetter_envelope(), "beside the table is inside the machine's envelope")
+	assert_false(lane.is_isolated())
+	assert_true(hud.safety_warning.visible, "stop the pinsetter first")
+	assert_string_contains(hud.safety_warning.text, "6-3")
+	center.controls.operate(OperatorControls.MECHANIC_STOP)
+	await wait_process_frames(2)
+	assert_true(lane.is_isolated())
+	assert_false(hud.safety_warning.visible, "isolated: no warning")
+	# The controls line names the input map's keys.
+	var help: String = hud.controls_label.text
+	for action: StringName in [&"jump", &"crouch", &"crawl", &"interact", &"toss", &"action_menu"]:
+		assert_string_contains(help, MechanicUiText.key_name(action))
+	assert_string_contains(help, "jump")
+	assert_string_contains(help, "crouch")
+	assert_string_contains(help, "%s crawl (from a crouch)" % MechanicUiText.key_name(&"crawl"))
+	assert_eq(MechanicUiText.key_name(&"crawl"), "Z")
+	assert_eq(MechanicUiText.key_name(&"jump"), "Space")
+	assert_eq(MechanicUiText.key_name(&"toss"), "Click")
+
+
 func test_expert_level_hides_guidance_and_suspects() -> void:
 	_ui().close_all()
 	var lane: LaneController = center.lane.controller
@@ -356,8 +417,14 @@ func test_menu_and_panel_rules() -> void:
 	var figure: Dictionary = MechanicUiText.figure_reference(OperatorControls.STOP_RUN)
 	assert_false(figure.is_empty())
 	assert_string_contains(nexgen.caption_label.text, MechanicUiText.citation(figure))
+	# Mouse and keyboard inspection read the same next action as the physical buttons.
+	nexgen.reset_button.grab_focus()
+	assert_string_contains(nexgen.effect_label.text, "Mechanical faults remain")
+	nexgen.stop_run_button.mouse_entered.emit()
+	assert_string_contains(nexgen.effect_label.text, "Switch to RUN")
 	# STOP/RUN back to RUN from the panel.
 	await _click(nexgen.stop_run_button)
+	assert_string_contains(nexgen.effect_label.text, "Switch to STOP")
 	assert_true(controls.stop_run_at_run())
 	assert_eq(lane.machine_state(), &"running")
 	await _press(&"cancel")
@@ -397,15 +464,18 @@ func _stop_with_j1() -> void:
 	assert_eq(lane.machine_state(), &"stopped_fault")
 
 
-## Puts the mechanic on the walkway behind the machine, within reach of the swing shaft (a
-## stand-in for the walk test_main_integration and test_player_walk script).
+## Puts the mechanic on the ramp beside the table (ServiceAisle.table_side_spot), crouched with the
+## crouch action: the swing shaft is within arm's reach there (a stand-in for the walk
+## test_main_integration and test_player_walk script).
 func _go_to_the_rear() -> void:
 	var player: PlayerController = _player()
-	var walkway: Vector3 = ComponentRegistry.world_aabb(&"lane.mechanic_walkway").get_center()
-	player.global_position = Vector3(walkway.x, walkway.y + 0.1, walkway.z)
+	var aisle: ServiceAisle = get_tree().get_first_node_in_group(ServiceAisle.GROUP) as ServiceAisle
+	player.global_position = aisle.table_side_spot() + Vector3.UP * 0.02
 	player.velocity = Vector3.ZERO
-	await wait_physics_frames(4)
-	assert_eq(_interaction().reach_refusal(SHAFT), "", "the swing shaft is within reach from the walkway")
+	Input.action_press(&"crouch")
+	await wait_physics_frames(60)
+	assert_true(player.is_crouched())
+	assert_eq(_interaction().reach_refusal(SHAFT), "", "the swing shaft is within reach beside the table")
 
 
 ## Opens the action menu with its input action and presses one of its buttons.

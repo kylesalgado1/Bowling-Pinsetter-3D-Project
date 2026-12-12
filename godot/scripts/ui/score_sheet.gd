@@ -14,6 +14,7 @@ const BOX_WIDTH: int = 22
 const CURRENT_COLOR: Color = UiTheme.INFO_COLOR
 
 var _headers: Array[Label] = []
+var _cells: Array[StyleBoxFlat] = []
 ## Mark boxes, flat: frame f (1..9) uses indexes 2(f-1) and 2(f-1)+1, the tenth uses 18, 19, 20.
 var _boxes: Array[Label] = []
 var _totals: Array[Label] = []
@@ -44,6 +45,9 @@ func refresh(scoring: Scoring) -> void:
 		_totals[frame - 1].text = str(running) if running >= 0 else ""
 		var is_current: bool = frame == current and not complete
 		_headers[frame - 1].add_theme_color_override(&"font_color", CURRENT_COLOR if is_current else UiTheme.DIM_TEXT_COLOR)
+		var cell: StyleBoxFlat = _cells[frame - 1]
+		cell.border_color = CURRENT_COLOR if is_current else UiTheme.PANEL_BORDER
+		cell.bg_color = UiTheme.PANEL_COLOR.lerp(CURRENT_COLOR, 0.15) if is_current else UiTheme.PANEL_COLOR
 
 
 ## The marks shown for a frame, joined ("X", "7/", "9-", "XX5"); "" for an unplayed frame.
@@ -78,6 +82,7 @@ func _build_cell(frame: int) -> PanelContainer:
 	style.set_content_margin_all(4)
 	style.set_corner_radius_all(3)
 	cell.add_theme_stylebox_override(&"panel", style)
+	_cells.append(style)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override(&"separation", 2)
@@ -98,6 +103,10 @@ func _build_cell(frame: int) -> PanelContainer:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.custom_minimum_size = Vector2(BOX_WIDTH, 0.0)
 		box.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var mark: StyleBoxFlat = StyleBoxFlat.new()
+		mark.bg_color = Color(UiTheme.TEXT_COLOR, 0.08)
+		mark.set_corner_radius_all(2)
+		box.add_theme_stylebox_override(&"normal", mark)
 		row.add_child(box)
 		_boxes.append(box)
 	var total: Label = UiTheme.label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)

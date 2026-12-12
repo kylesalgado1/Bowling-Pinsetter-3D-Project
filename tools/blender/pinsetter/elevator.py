@@ -1,5 +1,5 @@
-"""The pin elevator (19 registry components: the frame, the chains, the shovel group and its 14 shovels,
-the EC switch and the trouble light).
+"""The pin elevator (21 registry components: the frame, the chains, the shovel group and its 14 shovels,
+the EC switch, the trouble light, the top bracket and the rear guard).
 
 What the documents say, and where:
 
@@ -92,7 +92,7 @@ Departures, all in the records:
   elevator end of that dimension close behind the shark; which elevator part that plate is could not be
   identified from the figure (TODO(UNVERIFIED)) and no plate is modelled there. Here the corner
   (shark.py) stands 10 mm ahead of the elevator's front plane, 125 mm ahead of the lifting run's shaft
-  line and 300 mm ahead of the rear sheet.
+  line and 300 mm ahead of the rear plane (where the rear guard is mounted).
 * Not modelled: the wooden chain guides (PARTS p.8A items 21, 23), the Shovel Guide Wheel on the drive
   shaft (item 9), the slide band (item 28), the damper plate (Figure 1-6 item 10), the tensioning
   screws, the slots in the shovel trays (Figure 1-6), the chain links (shown by the scroll material).
@@ -431,7 +431,7 @@ def build(ctx: Ctx) -> None:
         _box(g, (sx * (hx - 0.11), y1 - 0.07, zb), (sx * hx, y1, zb + 0.008))      # foot plate
         _box(g, (sx * (hx - 0.11), y1 - 0.012, zb), (sx * (hx - 0.1), y1, zb + 0.12))  # foot gusset
     g.box_between((-hx, y0, zt - 0.006), (hx, y1, zt))                                    # top cover
-    g.box_between((-hx, y1 - 0.006, zt - 0.32), (hx, y1, zt))                             # rear top sheet
+    # No static rear sheet: the whole rear is the removable elevator.rear_guard (GS-X OM p.38 step 2; see _rear_guard).
     for z in (zb + 0.10, 0.20, 0.78):                                                      # rear ties, behind the shovels, clear of EC
         g.box_between((-px, y1 - 0.02, z), (px, y1, z + 0.03))
     # lower pan guide (Figure 1-6 item 11, at the foot of the pin opening; PARTS p.9A item 25 draws a curved pan under
@@ -564,7 +564,7 @@ def build(ctx: Ctx) -> None:
                       "5-20) prints 135 mm +- 3 from the pin turn wedges' upper rear corner to 'the rear plate of the "
                       "elevator' and draws that plate close behind the shark: which part it is could not be identified "
                       f"(TODO(UNVERIFIED)) and none is modelled there; here that corner stands {wedge_to_run * 1000:.0f} mm "
-                      f"ahead of the lifting run's shaft line and {wedge_to_rear * 1000:.0f} mm ahead of the rear sheet. Not "
+                      f"ahead of the lifting run's shaft line and {wedge_to_rear * 1000:.0f} mm ahead of the rear plane. Not "
                       "modelled: the wooden chain guides, the Shovel Guide Wheel on the drive shaft (PARTS p.8A item 9), the "
                       "slide band, the damper plate; what holds a shovel level below the cam is TODO(UNVERIFIED).")
     b.pivot_empty(asm, shaft)
@@ -853,8 +853,118 @@ def build(ctx: Ctx) -> None:
            note="Flashing red trouble light on top of the elevator assembly, on at a stop (GS-TS p.6-3). OSM calls it the "
                 "status light (p.1-11 Figure 1-6 item 17; p.1-12 Figure 1-7 item 1); PARTS p.8A item 90 Trouble Light "
                 "Assembly. Position is a figure estimate.")
+    _top_bracket(ctx, asm)
+    _rear_guard(ctx, asm)
     ctx.notes.append(f"elevator: x +-{hx:.2f}, y {y0:.3f}..{y1:.3f}, z {zb:.3f}..{zt:.3f}; chain gears z {z_bs:.3f} "
                      f"and {z_ts:.3f}, runs y {y_f:.3f} / {y_r:.3f}, pitch {pitch:.3f}; cam centre line s {s_cam:.3f} (shaft z "
                      f"{z_cam_shaft:.4f}, shovel end {end_gap * 1000:.0f} mm behind the wedge corner, roller gap to the cam "
                      f"{CAM_CLEAR * 1000:.1f}..{cam_gap_max * 1000:.2f} mm), EC switch s {s_ec:.3f} (z {z_ec:.3f}), ejector s "
                      f"{s_ej:.3f}, lowest tray {band_gap * 1000:.1f} mm above the band")
+
+
+# -- GS-X additions (2026-12-11, Kyle approved registry entries) -----------------------------------------------------
+# elevator.top_bracket: Kyle (field experience): "a pin sticks at the top of the elevator against the gray metal bracket
+# with the green circle sticker, so the elevator cannot move" (EJ variant pin_at_top_bracket). No manual names it; the
+# candidates (OSM p.5-19 Figure 5-20 item 7 'Elevator Support Bracket', parts 26J item 7) are the shark support bracket,
+# which stays in elevator.assembly's mesh. Built as an angle bracket across the top of the front opening, under the top
+# cover, between the front posts: a level tray carries its pin with the pin's front 7 mm behind the front plane
+# (RUN_SETBACK), so a pin that is not tipped at the cam rides up into this flange (the jam Kyle describes), while the
+# empty trays and a tipped pin stay clear of it. Every size and the place are gameplay_assumption.
+TOP_BRACKET_FLANGE_Y = (0.009, 0.012)  # vertical flange, from Layout.elevator_y0 (the trays' front stays >= 0.026 behind y0)
+TOP_BRACKET_DEPTH = 0.045              # top flange under the cover, from y0
+TOP_BRACKET_DROP = 0.11                # flange bottom below the elevator top (above the cam, where pins tip out)
+TOP_BRACKET_TAB_X = 0.015              # end tabs on the front posts' inner faces
+STICKER_R = 0.025                      # the green circle sticker (Kyle); size and place on the bracket: gameplay_assumption
+STICKER_T = 0.0006
+
+# elevator.rear_guard: "Remove the guard from the back of the elevator assembly" (GS-X OM p.38 step 2; re-installed at
+# step 5); OM p.12 item 3 'Elevator Guard'; parts 36N item 7 'Elevator Guard', 4N item 7 'Elevator Rear Guard Assembly'.
+# Not interlocked (no page says so: registry note). One sheet over the whole rear of the elevator (OM p.12 draws one tall
+# panel), held by quick-lock fasteners (parts 36N items 8, 9 and 11) on the rear posts, with two handles. Size, fasteners and
+# handles: gameplay_assumption.
+GUARD_GAP = 0.0005                     # off the rear posts and ties
+GUARD_T = 0.003
+GUARD_FLANGE = 0.008                   # side and top return flanges reach this far forward round the posts
+GUARD_BOTTOM_DZ = 0.14                 # bottom edge above the elevator foot (clear of the foot gussets, 0.12)
+GUARD_LIFT_OFF = 0.10                  # travel straight back before the guard is free of its fasteners (Godot detaches it)
+GUARD_HANDLE_X = 0.20
+GUARD_HANDLE_Z = (0.90, 1.00)
+
+
+def _top_bracket(ctx: Ctx, asm: object) -> None:
+    b, L = ctx.b, ctx.L
+    y0, zt = L.elevator_y0, L.elevator_top_z
+    x_in = L.elevator_half_x - POST            # inner faces of the front posts
+    fy0, fy1 = y0 + TOP_BRACKET_FLANGE_Y[0], y0 + TOP_BRACKET_FLANGE_Y[1]
+    z_lo, z_hi = zt - TOP_BRACKET_DROP, zt - 0.006  # up to the top cover's underside
+    g = Geo()
+    g.box_between((-x_in, fy0, z_lo), (x_in, fy1, z_hi))                         # vertical flange
+    g.box_between((-x_in, fy0, z_hi - 0.003), (x_in, y0 + TOP_BRACKET_DEPTH, z_hi))  # top flange under the cover
+    for sx in (-1.0, 1.0):                                                        # end tabs bolted to the posts
+        xa, xb = sorted((sx * x_in, sx * (x_in - TOP_BRACKET_TAB_X)))
+        g.box_between((xa, fy1, z_lo + 0.02), (xb, y0 + POST - 0.004, z_hi - 0.003))
+        for z in (z_lo + 0.035, z_hi - 0.025):
+            g.cylinder(0.005, 0.004, "X", (sx * (x_in - TOP_BRACKET_TAB_X - 0.002), y0 + 0.026, z), segments=12)
+    zc = (z_lo + z_hi) / 2
+    origin = (0.0, fy1, zc)
+    br = b.part("elevator.top_bracket", g, origin, asm, "bracket_grey", collision="trimesh", source=ASSUMED,
+                note="Kyle's 'gray metal bracket with the green circle sticker' at the top of the elevator, against which a "
+                     "pin sticks so the elevator cannot move (field experience, 2026-12-11; registry status field_experience, "
+                     "EJ variant pin_at_top_bracket). No manual page names it. Candidates, unconfirmed: OSM p.5-19 Figure 5-20 "
+                     "item 7 'Elevator Support Bracket' and parts 26J item 7, which is the shark support bracket already in "
+                     "elevator.assembly's mesh. Built as an angle bracket across the top of the front opening, under the top "
+                     "cover, bolted to the front posts' inner faces: a pin that is not tipped at the shovel cam rides up into "
+                     f"its flange ({TOP_BRACKET_FLANGE_Y[0] * 1000:.0f} mm behind the front plane; a carried pin's front is 7 mm "
+                     "behind it), while empty trays and tipped pins stay clear. The green circle sticker (mesh_01) is on the "
+                     "flange's rear face, seen from the back of the machine with the rear guard removed. Place, shape and "
+                     "sizes are gameplay_assumption.")
+    sticker = Geo().cylinder(STICKER_R, STICKER_T, "Y", (0.0, fy1 + STICKER_T / 2, zc), segments=32)
+    b.extra_mesh(br, 1, sticker, "sticker_green")
+
+
+def _rear_guard(ctx: Ctx, asm: object) -> None:
+    b, L = ctx.b, ctx.L
+    hx, y1 = L.elevator_half_x, L.elevator_y1
+    zb, zt = L.elevator_bottom_z, L.elevator_top_z
+    px = hx - POST / 2
+    ya, yb = y1 + GUARD_GAP, y1 + GUARD_GAP + GUARD_T             # the sheet
+    xo = hx + GUARD_GAP + GUARD_T                                 # outer face of the side flanges
+    z0, z1 = zb + GUARD_BOTTOM_DZ, zt + GUARD_GAP + GUARD_T
+    g = Geo()
+    g.box_between((-xo, ya, z0), (xo, yb, z1))                                       # rear sheet
+    for sx in (-1.0, 1.0):                                                           # side return flanges
+        xa, xb = sorted((sx * (hx + GUARD_GAP), sx * xo))
+        g.box_between((xa, y1 - GUARD_FLANGE, z0), (xb, yb, z1))
+    g.box_between((-xo, y1 - GUARD_FLANGE, zt + GUARD_GAP), (xo, yb, z1))           # top return flange
+    fasteners = [(sx * px, z) for sx in (-1.0, 1.0) for z in (z0 + 0.06, (z0 + z1) / 2, z1 - 0.06)]
+    for x, z in fasteners:                                                           # quick-lock fastener heads
+        g.cylinder(0.009, 0.005, "Y", (x, yb + 0.0025, z), segments=16)
+        g.box_between((x - 0.0015, yb + 0.005, z - 0.006), (x + 0.0015, yb + 0.0065, z + 0.006))
+    handles = []
+    for sx in (-1.0, 1.0):                                                           # two handles
+        x = sx * GUARD_HANDLE_X
+        zl, zh = GUARD_HANDLE_Z
+        g.polyline_tube([(x, yb, zl), (x, yb + 0.035, zl), (x, yb + 0.035, zh), (x, yb, zh)], 0.006, 10)
+        handles.append([round(x, 4), round(yb + 0.035, 5), round((zl + zh) / 2, 4)])
+    origin = (0.0, ya, (z0 + z1) / 2)
+    gd = b.part("elevator.rear_guard", g, origin, asm, "guard_steel", collision="box",
+                source=ref(ctx, "elevator.rear_guard", "38"),
+                note="The guard on the back of the elevator assembly, removed at step 2 and re-installed at step 5 of 'Clearing "
+                     "an Elevator Jam' (GS-X OM p.38); OM p.12 item 3 'Elevator Guard' (Advanced (CE) guards); parts 36N item 7 "
+                     "'Elevator Guard', 4N item 7 'Elevator Rear Guard Assembly'. Not interlocked: no page says so (OM p.12 and "
+                     "p.28 name the rear doors, the masking unit and the photo sensors). One sheet over the whole rear, from "
+                     f"{GUARD_BOTTOM_DZ:.2f} m above the elevator foot to the top cover, with side and top return flanges round "
+                     "the rear posts, six quick-lock fasteners on the posts (parts 36N items 8, 9 and 11: Quick Lock Assembly, Retainer, Pan Head) and two handles. It "
+                     "replaces the static rear top sheet the frame had, so with it removed the return run, the drive shaft and "
+                     "elevator.top_bracket are open to view and reach from behind. Sizes, fasteners and handles are "
+                     "gameplay_assumption. A separate body (its own convex collider) so Godot can lift it off and put it back.")
+    b.pivot(gd, pivot("linear", "Y", 0.0, GUARD_LIFT_OFF, "m",
+                      "installed on the rear posts (registry: connection_status 'connected'); OM p.38 step 5 'Re-install all guards'",
+                      ref(ctx, "elevator.rear_guard", "38"),
+                      note="Removal: straight back (+Y, toward the mechanic) off the quick-lock fasteners; past travel max "
+                           "the guard is free and Godot detaches it (connection_status 'disconnected', EJ.json), carries or "
+                           "sets it down, and re-installs it by the reverse move. The removal is OM p.38 step 2 / step 5; "
+                           "direction and travel are gameplay_assumption. No action: Godot drives it.",
+                      removable=True, detach_after_m=GUARD_LIFT_OFF,
+                      state_field="connection_status", installed_value="connected", removed_value="disconnected",
+                      handles=handles, interlocked=False))

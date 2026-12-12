@@ -34,6 +34,14 @@ signal controller_reset()
 signal diagnostic_mode_changed(mode: StringName, enable_50_err: bool)
 signal component_interacted(component_id: StringName, interaction: StringName, tool: StringName)
 
+# Operator -> core: GS-X Safety Power Controller (docs/EVENTS.md, docs/adr/0006). One controller
+# serves the lane pair: LaneController sends these to the playable lane and the pair follows.
+signal main_power_switch_changed(on: bool)
+signal main_power_lockout_changed(locked: bool)
+signal safety_restart_pressed()
+signal photosensor_restart_pressed()
+signal emergency_stop_changed(pressed: bool)
+
 # Core -> scenes, UI and assistant (re-emitted by LaneController)
 signal machine_state_changed(from_state: StringName, to_state: StringName)
 signal component_state_changed(id: StringName, field: StringName, value: Variant)
@@ -44,7 +52,25 @@ signal trouble_light_changed(on: bool)
 signal interaction_result(component_id: StringName, interaction: StringName, allowed: bool, reason: String)
 signal repair_step_validated(procedure_id: StringName, step_id: StringName)
 signal verification_changed(code: String, status: StringName)
+## GS-X (docs/EVENTS.md): the Safety Power Controller's contactors closed (on) or opened.
+signal nexgen_power_changed(on: bool)
+## GS-X: the red Power On, yellow Ready For Restart and green Restart Photosensors LEDs.
+signal safety_controller_changed(power_on: bool, ready_for_restart: bool, restart_photosensors: bool)
 signal frame_scored(frame: int, frame_score: int, total: int)
+
+# The partner lane of the GS-X lane pair (Track 3; not part of docs/EVENTS.md). The contract
+# signals above are the playable lane's (LanePair lane 0). The partner (lane 1, the even lane to
+# its right) is simulated by the same LanePair; its inputs and outputs travel here with its lane
+# index so nothing mistakes them for the playable lane's.
+## An input event for a lane of the pair other than the playable one: event and payload as
+## docs/EVENTS.md defines them (LaneController forwards it to LanePair.handle_event).
+signal lane_input(lane_index: int, event: StringName, payload: Dictionary)
+## The partner lane's machine state, display and trouble light (its core's output signals).
+signal partner_machine_state_changed(from_state: StringName, to_state: StringName)
+signal partner_display_changed(code: String)
+signal partner_trouble_light_changed(on: bool)
+## The core's clock moved (LaneController drives it from the physics steps; docs/adr/0005).
+signal clock_advanced(clock_ms: int)
 
 # Game level (Track 3; not part of docs/EVENTS.md)
 ## A delivery was scored. next_mask: the pins the pinsetter must leave standing for the next

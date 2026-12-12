@@ -5,7 +5,8 @@
     "Names follow GS-Series Service Manual Section 6 (GS-TS-47-902739-000). Every 'documented' entry cites the pages that name it.",
     "TODO(UNVERIFIED) entries are expected parts that no available page names yet (lane items from SPEC section 4). They need a source before their geometry or behavior is treated as fact.",
     "Mounting locations that Section 6 does not state are flagged in notes. The ID subsystem then follows the function the manual describes, not a guessed location.",
-    "Pins are not registry components: they move through the machine (22 pins per machine, p.6-19)."
+    "Pins are not registry components: they move through the machine (22 pins per machine, p.6-19).",
+    "2026-12-11 (Kyle approved): the simulated machine is a GS-X Pinsetter with Advanced (CE) Guarding and a Safety Power Controller (Operation Manual 47-902005-GBR, doc_id bb_om_47_902005_gbr). New: the safety_controller subsystem, shark.solenoid_linkage, elevator.rear_guard, elevator.top_bracket (status field_experience: known only from Kyle's field experience) and per-component aliases with their source tags."
   ],
   "components": [
     {
@@ -5234,6 +5235,28 @@
       "movable": true,
       "kind": "assembly",
       "status": "documented",
+      "aliases": [
+        {
+          "alias": "Shark Switch Assembly",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_parts_47_902712_000",
+            "page": "26J",
+            "section": "Section J: Shark Switch Assembly, Short Pit Machines Series 43 and Above",
+            "pdf_page": 186
+          }
+        },
+        {
+          "alias": "Smart Shark",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_parts_47_902712_000",
+            "page": "30J",
+            "section": "Section J: GS-X Smart Shark",
+            "pdf_page": 190
+          }
+        }
+      ],
       "doc_refs": [
         {
           "doc_id": "GS-TS-47-902739-000",
@@ -5281,6 +5304,49 @@
       "movable": false,
       "kind": "switch",
       "status": "documented",
+      "aliases": [
+        {
+          "alias": "SS",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "44",
+            "section": "Troubleshooting, Using the Diagnostics, Contact Closure Diagnostics (Switch Diagnostics)",
+            "pdf_page": 44
+          },
+          "note": "SW Diag lists the machine switches E(EC), G, SM, OOR, ST and SS (Pincount Switch)."
+        },
+        {
+          "alias": "Pincount Switch (SS)",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "26",
+            "section": "LCD Display/User Interface, SW Diag",
+            "pdf_page": 26
+          }
+        },
+        {
+          "alias": "shark_switch",
+          "source_tag": "inferred",
+          "source": {
+            "source_tag": "inferred",
+            "note": "Kyle: SS = shark switch. The manuals use 'shark switch' for the shark fin assembly (OM p.56 problem 10; parts 26J Shark Switch Assembly), not for the pin count switch: conflict logged in docs/VERIFICATION_LOG.md.",
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "alias": "shark switch",
+          "source_tag": "inferred",
+          "source": {
+            "source_tag": "inferred",
+            "note": "Kyle's name for SS; see the shark_switch alias.",
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        }
+      ],
       "doc_refs": [
         {
           "doc_id": "GS-TS-47-902739-000",
@@ -5305,9 +5371,27 @@
           "page": "6-16",
           "section": "Section 6: Problem/Cause/Corrective Action",
           "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-15",
+          "section": "Section 2: Electronics, Switches, Solenoids and Motors, Pin Count Switch, Figure 2-13",
+          "pdf_page": 75
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "5-18",
+          "section": "Section 5: Adjustments, Pin Count Switch Adjustment, Figure 5-19",
+          "pdf_page": 178
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "44",
+          "section": "Troubleshooting, Using the Diagnostics, Contact Closure Diagnostics (Switch Diagnostics)",
+          "pdf_page": 44
         }
       ],
-      "notes": "Placed on the shark from p.6-3 ('shark switch assembly'), p.6-12 (EL) and p.6-16 (shark switch flip)."
+      "notes": "Placed on the shark from p.6-3 ('shark switch assembly'), p.6-12 (EL) and p.6-16 (shark switch flip). Mounted on the top of the elevator; counts each pin leaving the elevator into the shark assembly; the electronics use it to decide when to energize the shark solenoid (OSM 2-15). Aliases added 2026-12-11 (Kyle approved): SS is the manual's name (OM p.44); 'shark switch' is Kyle's inferred name."
     },
     {
       "id": "shark.solenoid",
@@ -5325,6 +5409,63 @@
           "pdf_page": 16
         }
       ]
+    },
+    {
+      "id": "shark.solenoid_linkage",
+      "display_name": "Shark solenoid linkage",
+      "subsystem": "shark",
+      "parent_id": "shark.assembly",
+      "movable": true,
+      "kind": "linkage",
+      "status": "documented",
+      "aliases": [
+        {
+          "alias": "white stick",
+          "source_tag": "field_experience",
+          "source": {
+            "source_tag": "field_experience",
+            "note": "Kyle's name for the part pins jam and hold up (EL).",
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "alias": "shark switch actuator link",
+          "source_tag": "field_experience",
+          "source": {
+            "source_tag": "field_experience",
+            "note": "Kyle's alias.",
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "alias": "Solenoid Link",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_parts_47_902712_000",
+            "page": "28J",
+            "section": "Section J: Smart Shark (GS-96), index 4 Solenoid Link 47-094264-004",
+            "pdf_page": 188
+          },
+          "note": "GS-96 Smart Shark parts page."
+        }
+      ],
+      "doc_refs": [
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "7-5",
+          "section": "Section 7: Preventative Maintenance, Sub-Assembly Preventive Maintenance Inspection, Elevator Assembly",
+          "pdf_page": 239
+        },
+        {
+          "doc_id": "bb_parts_47_902712_000",
+          "page": "28J",
+          "section": "Section J: Smart Shark (GS-96), index 4 Solenoid Link 47-094264-004",
+          "pdf_page": 188
+        }
+      ],
+      "notes": "OSM 7-5: 'Check the smart shark solenoid and solenoid linkage.' Parts 28J (Smart Shark, GS-96) lists it as 'Solenoid Link'; the GS-X Smart Shark page (30J) lists no solenoid link (slide, fin switch, solenoid plunger), so the GS-X part name is unconfirmed. Kyle (field_experience): pins jam and hold this white stick up, which keeps the shark switch closed (EL). Whether the white stick is this linkage or the pin count switch's own switch actuator (OSM 5-18, Figure 5-19) is a question for Kyle. Kyle approved this contract edit on 2026-12-11."
     },
     {
       "id": "elevator.assembly",
@@ -5677,6 +5818,88 @@
         }
       ],
       "notes": "Flashing red light on top of the elevator assembly, turned on at a stop."
+    },
+    {
+      "id": "elevator.top_bracket",
+      "display_name": "Elevator top bracket (gray metal bracket with a green circle sticker)",
+      "subsystem": "elevator",
+      "parent_id": "elevator.assembly",
+      "movable": false,
+      "kind": "part",
+      "status": "field_experience",
+      "aliases": [
+        {
+          "alias": "gray metal bracket with the green circle sticker",
+          "source_tag": "field_experience",
+          "source": {
+            "source_tag": "field_experience",
+            "note": "Kyle's description of the bracket.",
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        }
+      ],
+      "doc_refs": [],
+      "notes": "Kyle (field_experience, 2026-12-11): a pin sticks at the top of the elevator against the gray metal bracket with the green circle sticker, so the elevator cannot move (EJ). No page of the three manuals names a bracket with a green sticker. Candidates, unconfirmed: 'Elevator Support Bracket' (OSM 5-19, Figure 5-20, item 7) and 'Elevator Bracket' (parts 26J, item 7). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "elevator.rear_guard",
+      "display_name": "Elevator guard (at the back of the elevator assembly)",
+      "subsystem": "elevator",
+      "parent_id": "elevator.assembly",
+      "movable": true,
+      "kind": "part",
+      "status": "documented",
+      "aliases": [
+        {
+          "alias": "rear elevator guard",
+          "source_tag": "field_experience",
+          "source": {
+            "source_tag": "field_experience",
+            "note": "Kyle's name for it in the EJ clear flow.",
+            "supplied_by": "Kyle",
+            "date": "2026-12-11"
+          }
+        },
+        {
+          "alias": "Elevator Rear Guard Assembly",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_parts_47_902712_000",
+            "page": "4N",
+            "section": "Section N: Guards, index 7 Elevator Rear Guard Assembly (GS-92 or GS-96)",
+            "pdf_page": 280
+          },
+          "note": "GS-92 or GS-96 base guarding."
+        }
+      ],
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "12",
+          "section": "Machine Guards, Advanced (CE) Guard Packages",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "38",
+          "section": "Clearing an Elevator Jam",
+          "pdf_page": 38
+        },
+        {
+          "doc_id": "bb_parts_47_902712_000",
+          "page": "4N",
+          "section": "Section N: Guards, index 7 Elevator Rear Guard Assembly (GS-92 or GS-96)",
+          "pdf_page": 280
+        },
+        {
+          "doc_id": "bb_parts_47_902712_000",
+          "page": "36N",
+          "section": "Section N: UK Advanced/Advanced Division Machine Guards, index 7 Elevator Guard",
+          "pdf_page": 312
+        }
+      ],
+      "notes": "OM p.38 step 2 (Clearing an Elevator Jam): 'Remove the guard from the back of the elevator assembly'; step 5: re-install all guards. OM p.12 names it 'Elevator Guard' (item 3) among the Advanced (CE) guards. No page says this guard is interlocked: the interlocked access points are the rear doors (door interlock switch), the masking unit and the safety photo sensors (OM p.12, p.28), so removing it does not cut power. State: connection_status 'connected' = installed, 'disconnected' = removed. Kyle approved this contract edit on 2026-12-11."
     },
     {
       "id": "ball_return.assembly",
@@ -7038,6 +7261,398 @@
           "pdf_page": 21
         }
       ]
+    },
+    {
+      "id": "safety_controller.assembly",
+      "display_name": "Safety Power Controller",
+      "subsystem": "safety_controller",
+      "parent_id": null,
+      "movable": false,
+      "kind": "assembly",
+      "status": "documented",
+      "aliases": [
+        {
+          "alias": "GS-X Safety Controller",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "17",
+            "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+            "pdf_page": 17
+          }
+        },
+        {
+          "alias": "Power Safety Controller",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "35",
+            "section": "Stopping Machine in Mid-Cycle",
+            "pdf_page": 35
+          }
+        }
+      ],
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "12",
+          "section": "Machine Guards, Advanced (CE) Guard Packages",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "19",
+          "section": "Nexgen Electronics, Pinsetter Block Diagram - Advanced (CE) Guard Packages",
+          "pdf_page": 19
+        },
+        {
+          "doc_id": "bb_parts_47_902712_000",
+          "page": "56N",
+          "section": "Section N: UK Advanced/Advanced Safety Controller",
+          "pdf_page": 332
+        }
+      ],
+      "notes": "Interfaces the masking unit and rear door interlock switches and the safety photo sensor and controls the 3-phase power to the Nexgen box (OM p.15). Also called the GS-X Safety Controller (OM p.17) and the Power Safety Controller (OM p.35). Top level: it serves both pinsetters of the lane pair. GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.main_power_switch",
+      "display_name": "Main power switch",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "35",
+          "section": "Stopping Machine in Mid-Cycle",
+          "pdf_page": 35
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "38",
+          "section": "Clearing an Elevator Jam",
+          "pdf_page": 38
+        }
+      ],
+      "notes": "Item 8: in the off position it disconnects power to the Nexgen box and disables both pinsetters and the ball accelerator (OM p.16). Locked in the off position with an approved lockout device before internal service work (OM p.35, p.38 step 1). GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.restart_button",
+      "display_name": "Restart button (blue)",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "36",
+          "section": "Clearing Error Codes and Correcting Pinsetter Stops",
+          "pdf_page": 36
+        }
+      ],
+      "notes": "Item 2: restarts the Safety Controller, as the yellow Ready for Restart LED indicates, after a power failure or an interruption of power caused by an interlock (OM p.15). GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.emergency_stop_button",
+      "display_name": "Emergency stop button",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "7",
+          "section": "Functional Checks of the Protective Devices",
+          "pdf_page": 7
+        }
+      ],
+      "notes": "Item 3: immediately removes power from the Nexgen box and shuts down power to both pinsetters of the lane pair (OM p.15). Twist to deactivate (OM p.17). GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.photosensor_restart_button",
+      "display_name": "Photosensor restart button",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "control",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "19",
+          "section": "Nexgen Electronics, Pinsetter Block Diagram - Advanced (CE) Guard Packages",
+          "pdf_page": 19
+        }
+      ],
+      "notes": "Item 14: typically on the back of the odd lane pinsetter under the Nexgen display, or at the front on the masking unit frame (OM p.16); wired to the controller, so parent_id is the controller. Pressing it re-activates the photo sensors (OM p.17). GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.power_on_led",
+      "display_name": "Power On LED (red)",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "light",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        }
+      ],
+      "notes": "Item 4: on when the power contactors are energized to power the Nexgen (OM p.15). GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.ready_for_restart_led",
+      "display_name": "Ready For Restart LED (yellow)",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "light",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        }
+      ],
+      "notes": "Item 5: on when all interlock switches and sensors are in the ready-to-operate position and the controller is ready for a restart (OM p.15). GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.restart_photosensors_led",
+      "display_name": "Restart Photosensors LED (green)",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "light",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Item 6: on when the photosensor beam at the masking unit has been interrupted, and after the power-up diagnostics (OM p.15, p.17). GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.rear_door_interlock",
+      "display_name": "Rear door interlock switch",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "aliases": [
+        {
+          "alias": "Ball Return Interlock",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "17",
+            "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+            "pdf_page": 17
+          }
+        },
+        {
+          "alias": "door interlock switch",
+          "source_tag": "manual",
+          "source": {
+            "doc_id": "bb_om_47_902005_gbr",
+            "page": "12",
+            "section": "Machine Guards, Advanced (CE) Guard Packages",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "12",
+          "section": "Machine Guards, Advanced (CE) Guard Packages",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "7",
+          "section": "Functional Checks of the Protective Devices",
+          "pdf_page": 7
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "8",
+          "section": "Functional Checks of the Protective Devices",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "Door interlock switch on the interlocked rear access doors, including the ball return access door (OM p.12 item 6, p.16 item 15, p.17). Closed (continuity) with the door closed (OM p.8 a). Opening a door disconnects power to both pinsetters of the pair (OM p.28, p.36 step 1). One circuit per controller; parent_id is the controller it is wired to. GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11. Treating the ball return access door interlock (OM p.17) as part of this input is a gameplay_assumption: OM p.16 item 15 names only the rear door interlock switches."
+    },
+    {
+      "id": "safety_controller.masking_unit_interlock",
+      "display_name": "Masking unit interlock switch",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "switch",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "12",
+          "section": "Machine Guards, Advanced (CE) Guard Packages",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "7",
+          "section": "Functional Checks of the Protective Devices",
+          "pdf_page": 7
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "8",
+          "section": "Functional Checks of the Protective Devices",
+          "pdf_page": 8
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "17",
+          "section": "Pinsetter Power-up Procedure - Safety Controller; Pinsetter Restart Procedure - Safety Controller",
+          "pdf_page": 17
+        }
+      ],
+      "notes": "OM p.12 item 12, p.16 item 16. Actuated (continuity) with the masking unit down (OM p.8 b); lifting the masking unit disconnects power to the Nexgen box (OM p.36 step 1). Parent_id is the controller it is wired to. GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
+    },
+    {
+      "id": "safety_controller.safety_photosensor",
+      "display_name": "Safety photo sensors (sender and receiver)",
+      "subsystem": "safety_controller",
+      "parent_id": "safety_controller.assembly",
+      "movable": false,
+      "kind": "sensor",
+      "status": "documented",
+      "doc_refs": [
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "12",
+          "section": "Machine Guards, Advanced (CE) Guard Packages",
+          "pdf_page": 12
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "15",
+          "section": "Safety Power Controller",
+          "pdf_page": 15
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "16",
+          "section": "Safety Power Controller",
+          "pdf_page": 16
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "7",
+          "section": "Functional Checks of the Protective Devices",
+          "pdf_page": 7
+        }
+      ],
+      "notes": "OM p.12 item 11; sender and receiver at the front of the pinsetters (OM p.16 items 17-18); at most 7 m apart (OM p.7). Blocking the beam disconnects power to the Nexgen box (OM p.36 step 1) and lights the green Restart Photosensors LED (OM p.15). Reading: 'closed' = beam interrupted (gameplay_assumption on the polarity). Parent_id is the controller it is wired to. GS-X Pinsetter with Advanced (CE) Guarding: one Safety Power Controller per lane pair (OM p.12: it disconnects power to the pinsetters on a lane pair whenever an interlock is activated). Kyle approved this contract edit on 2026-12-11."
     }
   ]
 }

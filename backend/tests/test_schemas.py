@@ -103,7 +103,12 @@ class ResponseSchemaTest(unittest.TestCase):
 
     def test_citation_rules(self) -> None:
         with self.assertRaises(ValidationError):
-            Citation(doc_id=GS_DOC_ID, page="12", section="s")
+            Citation(doc_id=GS_DOC_ID, page="p.12", section="s")
+        with self.assertRaises(ValidationError):
+            Citation(doc_id=GS_DOC_ID, page="6-12a", section="s")
+        # GS-X OM ("38") and parts catalog ("36N") labels are valid (2026-12-11).
+        Citation(doc_id="bb_om_47_902005_gbr", page="38", section="s", pdf_page=38)
+        Citation(doc_id="bb_parts_47_902712_000", page="36N", section="s", pdf_page=312)
         with self.assertRaises(ValidationError):
             Citation(doc_id=GS_DOC_ID, page="6-12", section="s", pdf_page=0)
         with self.assertRaises(ValidationError):

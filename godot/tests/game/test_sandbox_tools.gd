@@ -99,12 +99,12 @@ func test_faults_and_incidents_go_through_the_core() -> void:
 	assert_eq(tools.supported_codes(), FaultEffects.supported_codes())
 	assert_eq(tools.cause_ids("J1"), PackedStringArray(["foreign_object", "ts1_adjust", "ts1_short"]))
 	assert_eq(tools.variant_count("J1", "foreign_object"), 3)
-	assert_string_contains(tools.force_fault("J2"), "not supported")
+	assert_string_contains(tools.force_fault("P0"), "not supported")
 	assert_string_contains(tools.force_fault("01"), "not supported")
 	assert_string_contains(tools.force_fault("J1", "gremlins"), "no modelled cause")
 	assert_string_contains(tools.force_fault("J1", "foreign_object", 3), "no variant 3")
 	assert_string_contains(tools.force_fault("J1", "", 1), "pick a cause")
-	assert_string_contains(tools.inject_incident("J2"), "not supported")
+	assert_string_contains(tools.inject_incident("P0"), "not supported")
 	assert_eq(lane.sim.event_log.size(), 0, "nothing reached the core")
 
 	# Inject an incident now: the core applies it, derives J1 and stops.
@@ -145,3 +145,32 @@ func test_start_state_applies_to_the_new_lane() -> void:
 	assert_eq(lane.machine_state(), &"running")
 	assert_eq(tools.apply(3), "")
 	assert_eq(lane.machine_state(), &"waiting_for_ball")
+
+
+## The sandbox lists every supported code with its causes and named variants (FaultEffects
+## variant ids with their source tags), and forces or injects one by its id through the core.
+func test_named_variants_of_every_supported_code() -> void:
+	assert_eq(session.start(Config.MODE_SANDBOX, &"intermediate", 9), "")
+	var tools: SandboxTools = session.sandbox
+	lane.clock_running = false
+	for code: String in ["J1", "J2", "EL", "EJ", "BA"]:
+		assert_true(tools.supported_codes().has(code), "%s in the force-fault list" % code)
+		for cause_id: String in tools.cause_ids(code):
+			var ids: PackedStringArray = tools.variant_ids(code, cause_id)
+			assert_eq(ids.size(), tools.variant_count(code, cause_id), "%s/%s: one id per variant" % [code, cause_id])
+			for index: int in ids.size():
+				var label: String = tools.variant_label(code, cause_id, index)
+				assert_string_contains(label, ids[index])
+				assert_true(label.contains("(") and label.ends_with(")"), "the source tag is shown: %s" % label)
+	assert_string_contains(tools.force_variant("EJ", "gremlins"), "no variant 'gremlins'")
+	assert_eq(lane.pair.input_log.size(), 0, "nothing reached the core")
+	assert_eq(tools.inject_variant("EJ", "pin_at_top_bracket"), "")
+	lane.advance_clock(6.5)
+	assert_eq(lane.displayed_code(), "EJ")
+	assert_eq(lane.sim.diagnostics.actual_fault.cause_id, "pin_caught")
+	assert_eq(lane.sim.diagnostics.actual_fault.variant_index, 0)
+	assert_eq(tools.apply(9), "")
+	assert_eq(tools.force_variant("BA", "pin_in_accelerator"), "")
+	EventBus.ball_detected.emit()
+	assert_eq(lane.displayed_code(), "BA")
+	assert_eq(lane.partner_displayed_code(), "BA", "both pinsetters of the pair stop")

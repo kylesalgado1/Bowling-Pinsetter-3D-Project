@@ -4,12 +4,14 @@
     "Track 2 asset manifest. It fills three gaps in docs/ASSET_CONTRACT.md without changing the contract: which GLB each registry component lives in, which non-registry props an asset may contain, and which components get a collision shape. All three are Track 2 decisions (gameplay_assumption), listed for Kyle in assets/README.md.",
     "component_roots: every registry component lives in exactly one GLB, the one its root ancestor (parent_id null) maps to.",
     "props: pins, balls and environment items are not registry components (the registry notes say pins move through the machine). Their objects use these names, which contain no dot and so can never be mistaken for a component ID. A prop node carries extras prop_id instead of component_id.",
-    "non_collidable: components that get no __col child. Every other component with a mesh must have exactly one."
+    "non_collidable: components that get no __col child. Every other component with a mesh must have exactly one.",
+    "safety_controller.assembly (the GS-X Safety Power Controller, one per lane pair: Operation Manual 47-902005-GBR p.12, p.15) is homed in pinsetter.glb, mounted at the rear of this (odd) lane's machine, so a copy of pinsetter.glb used as an even lane's scenery carries a second controller that its lane pair does not have (gameplay_assumption, 2026-12-11)."
   ],
   "component_roots": {
     "lane.assembly": "lane",
     "pinsetter.assembly": "pinsetter",
     "nexgen.assembly": "pinsetter",
+    "safety_controller.assembly": "pinsetter",
     "controls.bowler_reset_button": "environment",
     "controls.manager_remote": "environment",
     "power.house_breaker": "environment"

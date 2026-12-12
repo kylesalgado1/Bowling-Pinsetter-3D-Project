@@ -38,16 +38,21 @@ static func build(level: StringName, reveal_toggle: bool, machine_state: StringN
 		effective_level = LEVEL_EXPERT
 	var confirmed: Variant = null
 	if not diagnostics.confirmed_root_cause.is_empty():
+		# Observations confirm a cause, not a variant: variant_id is null here (2026-12-11).
 		confirmed = {
 			"code": str(diagnostics.confirmed_root_cause["code"]),
 			"cause_id": str(diagnostics.confirmed_root_cause["cause_id"]),
+			"variant_id": null,
 		}
 	var beginner: bool = effective_level == LEVEL_BEGINNER
 	var intermediate: bool = effective_level == LEVEL_INTERMEDIATE
 	var reveal: bool = beginner and reveal_toggle
 	var revealed: Variant = null
 	if reveal and diagnostics.actual_fault != null:
-		revealed = {"code": diagnostics.actual_fault.code, "cause_id": diagnostics.actual_fault.cause_id}
+		var fault: ActiveFault = diagnostics.actual_fault
+		var ids: PackedStringArray = FaultEffects.variant_ids(fault.code, fault.cause_id)
+		var variant_id: Variant = ids[fault.variant_index] if fault.variant_index >= 0 and fault.variant_index < ids.size() else null
+		revealed = {"code": fault.code, "cause_id": fault.cause_id, "variant_id": variant_id}
 	return {
 		"lane_id": _snake(scene_info.get("lane_id"), DEFAULT_LANE_ID),
 		"assistance_level": String(effective_level),
@@ -58,8 +63,13 @@ static func build(level: StringName, reveal_toggle: bool, machine_state: StringN
 		"safety": {
 			"mechanic_stop_switch_off": safety.mechanic_stop_switch_off,
 			"stop_run_at_stop": safety.stop_run_at_stop,
-			# Either stop flag set and not cycling in diagnostics (SafetyState.is_isolated; the
-			# backend checks the same rule against machine_state).
+			# GS-X Safety Power Controller (2026-12-11): main power switch off, locked out, and the
+			# Nexgen box without power (contactors off).
+			"main_power_off": safety.main_power_off,
+			"main_power_locked_out": safety.main_power_locked_out,
+			"nexgen_power_off": safety.nexgen_power_off,
+			# (Either stop flag set or the Nexgen without power) and not cycling in diagnostics
+			# (SafetyState.is_isolated; the backend checks the same rule against machine_state).
 			"isolated": safety.is_isolated(),
 		},
 		"inspected_components": _inspected(diagnostics),

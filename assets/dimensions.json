@@ -47,6 +47,13 @@
       "publisher": "Brunswick Bowling",
       "edition": "47-902739-000 (repo copy, sha256 3731e987…)",
       "url": "https://brunswickbowling.nyc3.cdn.digitaloceanspaces.com/production/document-library/Service-Manuals/Pinsetters/GS/BB_Service_Service-Manuals_GS-Service-Manual-Troubleshooting_47-902739-000.pdf"
+    },
+    "bb_om_47_902005_gbr": {
+      "short": "Brunswick 47-902005-GBR",
+      "title": "Operation Manual: GS-X Pinsetter with Advanced (CE) Guarding",
+      "publisher": "Brunswick Bowling",
+      "edition": "47-902005-GBR, August 2019",
+      "url": "https://brunswickbowling.com/uploads/document-library/Operation-Manuals-User-Guides/Pinsetters/GS/47-902005-GBR-GS-Operators-Guide-Complete-8-13-19.pdf"
     }
   },
   "dimensions": {
@@ -931,6 +938,20 @@
         "page": "26",
         "section": "GS Pinsetter Power Outlet Information, With Curtain Wall / Masking Unit, Detail A (Front View of Odd Lane Pinsetter)"
       }
+    },
+    "safety_controller.photosensor_max_spacing": {
+      "value": 7.0,
+      "unit": "m",
+      "display": "The distance between the sender and receiver must not exceed the maximum distance of 7 meters",
+      "applies_to": [
+        "safety_controller.safety_photosensor"
+      ],
+      "source": {
+        "source_id": "bb_om_47_902005_gbr",
+        "page": "7",
+        "section": "Tests Performed Before the First Commissioning"
+      },
+      "note": "An upper limit, not a position: the build checks that its sender and receiver are closer than this."
     }
   },
   "profiles": {

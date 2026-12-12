@@ -36,14 +36,38 @@ Rules:
    {{"type":"show_doc_reference","doc_id":DOC_ID,"page":"6-12"}}
    {{"type":"clear_highlights"}}
    Use only component ids, step ids and document pages that appear in CONTEXT or SOURCES.
-8. Answer with JSON only, exactly this shape:
+8. FAULT FACTS: a SOURCES entry whose id starts with "fact:" or "unspecified:" is tagged with where it comes from.
+   Say so in the statement, and never present one kind as another:
+   - [MANUAL ...]: you may say "the manual says".
+   - [FIELD EXPERIENCE]: say "from field experience"; it is not in any manual.
+   - [INFERRED]: say it is inferred; no manual states it.
+   - [GENERIC]: say it is the generic clear flow, not a code-specific procedure.
+   - [SIMULATOR ASSUMPTION]: say it is how the simulator models it.
+   - [UNSPECIFIED IN MANUAL]: say "unspecified in manual" and do not guess.
+9. Answer with JSON only, exactly this shape:
    {{"statements":[{{"text":"...","chunk_ids":["..."]}}],"commands":[...]}}
    Keep statements short and in plain English. At most 6 statements."""
+
+
+FACT_TAG_LABELS: dict[str, str] = {
+    "field_experience": "FIELD EXPERIENCE",
+    "inferred": "INFERRED",
+    "generic": "GENERIC",
+    "gameplay_assumption": "SIMULATOR ASSUMPTION",
+    "unspecified": "UNSPECIFIED IN MANUAL",
+}
 
 
 def _chunk_line(chunk: Chunk) -> str:
     if chunk.chunk_id == CONTEXT_CHUNK_ID:
         return f"[{chunk.chunk_id}] {chunk.text}"
+    if chunk.kind == "fault_fact":
+        if chunk.source_tag == "manual":
+            where = f"{chunk.doc_id} p.{chunk.page}" if chunk.is_document_chunk else "manual, page not yet located"
+            label = f"MANUAL, {where}"
+        else:
+            label = FACT_TAG_LABELS.get(chunk.source_tag, chunk.source_tag.upper())
+        return f"[{chunk.chunk_id}] [{label}] {chunk.codes[0] if chunk.codes else ''}: {chunk.text}"
     return f"[{chunk.chunk_id}] ({chunk.doc_id} p.{chunk.page}, {chunk.section}) {chunk.title}\n{chunk.text}"
 
 

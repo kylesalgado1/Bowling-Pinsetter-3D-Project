@@ -23,5 +23,17 @@ const TABLE: int = 1 << 6
 ## table's motion like the table itself, so free pins do not collide with it (same reason as
 ## TABLE). gameplay_assumption.
 const CARRIED_PIN: int = 1 << 7
+## A grab handle: the collider of an object a fault left wedged in the machine (StuckObject). Only
+## the interaction ray sees it (nothing has it in its mask): it is there to be pointed at and
+## grabbed, never to push or hold anything. gameplay_assumption.
+const PICKABLE: int = 1 << 8
+## A loose item the mechanic took out of the machine (StuckObject debris): it falls and rests on
+## WORLD floors; pins, balls and the player do not collide with it (it never joins the pins'
+## physics or PinDeck's counts). gameplay_assumption.
+const LOOSE: int = 1 << 9
+## The seamless contact plane used only by the rolling ball (BowlingLane).
+const ROLLING_SURFACE: int = 1 << 10
+## Exact walking collision for machine parts with a separate pin-contact hull.
+const WALK_DETAIL: int = 1 << 11
 ## What the interaction ray may hit (components are on WORLD and TABLE; props and pins too).
-const INTERACTION_MASK: int = WORLD | TABLE | PINS | CARRIED_PIN | BALL
+const INTERACTION_MASK: int = WORLD | TABLE | PINS | CARRIED_PIN | BALL | PICKABLE | LOOSE

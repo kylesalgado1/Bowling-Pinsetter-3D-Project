@@ -21,6 +21,10 @@ var sensors: LaneSensors = null
 var ball_return: BallReturn = null
 var cycle: PinsetterCycle = null
 var bowler: Bowler = null
+## The pair's displays, trouble lights and Safety Power Controller in the world (LanePairView).
+var pair_view: LanePairView = null
+## The GS-X safety photo sensor's beam and the interlocks (SafetyBeamSensor).
+var beam: SafetyBeamSensor = null
 
 
 func _ready() -> void:
@@ -33,12 +37,13 @@ func _ready() -> void:
 	environment_root = _instance_glb("environment")
 	# The walkable route from the approach to the mechanic area (the GLBs leave none; ServiceAisle
 	# is modelled geometry, gameplay_assumption).
-	ServiceAisle.ensure(self)
+	var aisle: ServiceAisle = ServiceAisle.ensure(self)
 	# Walls, ceiling, every reachable floor and the neighbouring lanes (gameplay_assumption).
 	CenterBuilding.ensure(self)
 	view = PinsetterView.new()
 	view.name = "Pinsetter"
 	add_child(view)
+	aisle.catwalk.build_passages()
 	ball = BowlingBall.create(14)
 	add_child(ball)
 	_configure_ball()
@@ -46,6 +51,7 @@ func _ready() -> void:
 	deck.name = "PinDeck"
 	add_child(deck)
 	deck.setup(view.driver, ball)
+	view.deck = deck
 	sensors = LaneSensors.new()
 	sensors.name = "LaneSensors"
 	add_child(sensors)
@@ -69,7 +75,19 @@ func _ready() -> void:
 	bowler.allow_premature = Config.game_mode == Config.MODE_CENTER_OPERATIONS
 	# What stood on the deck when the ball was released (LaneController._on_pins_settled).
 	controller.deck_mask_provider = deck.standing_mask
+	# The GS-X lane pair in the world: both lanes' displays and trouble lights, the controller's
+	# LEDs and controls, and its photo sensor beam (docs/adr/0006).
+	pair_view = LanePairView.new()
+	pair_view.name = "LanePairView"
+	add_child(pair_view)
+	beam = SafetyBeamSensor.new()
+	beam.name = "SafetyBeamSensor"
+	add_child(beam)
 	EventBus.lane_reset.connect(reset_physical)
+	var accelerator: AcceleratorJam = AcceleratorJam.new()
+	accelerator.name = "AcceleratorJam"
+	add_child(accelerator)
+	accelerator.setup(self)
 	lane_ready.emit()
 
 
@@ -97,6 +115,7 @@ func _instance_glb(asset: String) -> Node3D:
 	root.name = asset.capitalize().replace(" ", "")
 	add_child(root)
 	ComponentRegistry.register_scene(root, asset)
+	ComponentRegistry.add_pick_colliders(root)
 	return root
 
 
@@ -112,3 +131,28 @@ func _configure_ball() -> void:
 	if surface.size != Vector3.ZERO:
 		ball.lane_surface_y = surface.end.y
 		ball.lane_half_width = surface.size.x / 2.0
+		_add_rolling_surface(surface)
+
+
+## Jolt can deflect the fast ball upward off the leading edge of each GLB slab, even though
+## their tops are flush. Cover the approach centre, lane and deck with one continuous box for
+## the ball. Keep the wider approach and all original component colliders for other bodies.
+func _add_rolling_surface(surface: AABB) -> void:
+	var bounds: AABB = surface.merge(ComponentRegistry.world_aabb(&"lane.pin_deck"))
+	bounds.size.z = ComponentRegistry.world_aabb(&"lane.approach").end.z - bounds.position.z
+	var floor_body: StaticBody3D = StaticBody3D.new()
+	floor_body.name = "RollingSurface"
+	floor_body.collision_layer = PhysicsLayers.ROLLING_SURFACE
+	floor_body.collision_mask = PhysicsLayers.BALL
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = bounds.size
+	collision.shape = box
+	floor_body.add_child(collision)
+	add_child(floor_body)
+	floor_body.global_position = bounds.get_center()
+	ball.collision_mask |= PhysicsLayers.ROLLING_SURFACE
+	for id: StringName in [&"lane.playing_surface", &"lane.pin_deck"]:
+		var component: Node3D = ComponentRegistry.node_of(id)
+		for slab: Node in component.find_children("*", "StaticBody3D", true, false):
+			ball.add_collision_exception_with(slab as StaticBody3D)

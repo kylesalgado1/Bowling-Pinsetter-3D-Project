@@ -3,8 +3,9 @@ extends Node3D
 ## Throwing controls (SPEC section 5): starting position, ball choice, direction, power, spin and
 ## hook, for mouse, keyboard and controller (actions registered by Config).
 ##
-## - move_left / move_right: stance across the approach (boards). move_forward / move_back: how far
-##   behind the foul line the approach starts.
+## - toggle_curve switches move_left / move_right between stance (red guide) and spin (blue).
+##   Both adjustments stay on the shot. center_shot resets them and the aim together.
+## - move_forward / move_back: how far behind the foul line the approach starts.
 ## - aim_left / aim_right (or mouse wheel): direction. spin_left / spin_right: side rotation, the
 ##   hook's direction and strength. ball_next / ball_prev: the ball weight (on the rack only).
 ## - Hold throw: the power meter swings 0 -> 1 -> 0; release to bowl at that power.
@@ -16,6 +17,7 @@ signal parameters_changed()
 signal released(ball: BowlingBall)
 
 const STANCE_LIMIT_M: float = 0.45
+const START_DEFAULT_M: float = 4.4
 const START_MIN_M: float = 0.8
 const START_MAX_M: float = 4.8
 const AIM_LIMIT_DEG: float = 4.0
@@ -27,7 +29,10 @@ const SIDE_SPIN_MAX: float = 22.0
 const APPROACH_TIME_S: float = 0.9
 const SLIDE_BASE_M: float = 3.3
 const SLIDE_POWER_M: float = 0.9
+const RELEASE_AHEAD_M: float = 0.3
 const METER_PERIOD_S: float = 1.6
+## Before charging, the guide uses a typical release. During charging it follows the meter.
+const PREVIEW_POWER: float = 0.75
 
 var ball: BowlingBall = null
 var ball_return: BallReturn = null
@@ -44,7 +49,8 @@ var ready_check: Callable = Callable()
 var game_check: Callable = Callable()
 
 var stance_x: float = 0.0
-var start_distance: float = 4.4
+var start_distance: float = START_DEFAULT_M
+var curve_mode: bool = false
 var aim_deg: float = 0.0
 var spin: float = 0.0
 var power: float = 0.0
@@ -89,6 +95,23 @@ func stance_position() -> Vector3:
 ## The release direction (the lane runs toward -z).
 func direction() -> Vector3:
 	return Vector3(0.0, 0.0, -1.0).rotated(Vector3.UP, deg_to_rad(-aim_deg))
+
+
+## Project the same release that a throw at this power will use. Only physics decides pinfall.
+func preview_path(head_pin_z: float) -> PackedVector3Array:
+	var strength: float = power if charging else PREVIEW_POWER
+	var dir: Vector3 = direction()
+	var speed: float = lerpf(SPEED_MIN, SPEED_MAX, strength)
+	return ball.preview_path(_release_point(_slide_end(strength)), dir * speed,
+		dir * (spin * SIDE_SPIN_MAX), head_pin_z)
+
+
+func _slide_end(strength: float) -> Vector3:
+	return stance_position() + Vector3.FORWARD * (SLIDE_BASE_M + SLIDE_POWER_M * strength)
+
+
+func _release_point(foot: Vector3) -> Vector3:
+	return Vector3(foot.x, ball.lane_surface_y + BowlingBall.RADIUS_M + 0.002, foot.z - RELEASE_AHEAD_M)
 
 
 func can_throw() -> bool:
@@ -152,8 +175,7 @@ func throw_ball(throw_power: float) -> bool:
 	_release_power = clampf(throw_power, 0.0, 1.0)
 	ball_return.take()
 	_slide_from = stance_position()
-	var slide: float = SLIDE_BASE_M + SLIDE_POWER_M * _release_power
-	_slide_to = _slide_from + Vector3(0.0, 0.0, -slide)
+	_slide_to = _slide_end(_release_power)
 	_slide_time = 0.0
 	return true
 
@@ -168,7 +190,7 @@ func _physics_process(delta: float) -> void:
 		var t: float = minf(_slide_time / APPROACH_TIME_S, 1.0)
 		_foot.global_position = _slide_from.lerp(_slide_to, t)
 		# The ball swings with the bowler until the release at the end of the slide.
-		ball.global_position = _foot.global_position + Vector3(0.0, 0.25, -0.3)
+		ball.global_position = _foot.global_position + Vector3(0.0, 0.25, -RELEASE_AHEAD_M)
 		if t >= 1.0:
 			_slide_time = -1.0
 			_release()
@@ -177,10 +199,9 @@ func _physics_process(delta: float) -> void:
 func _release() -> void:
 	var speed: float = lerpf(SPEED_MIN, SPEED_MAX, _release_power)
 	var dir: Vector3 = direction()
-	var at: Vector3 = Vector3(_foot.global_position.x, ball.lane_surface_y + BowlingBall.RADIUS_M + 0.002, _foot.global_position.z - 0.3)
 	# Side rotation about the direction of travel: friction on the dry back end turns it into hook
 	# toward +x for spin > 0 (BowlingBall._integrate_forces).
-	ball.launch(at, dir * speed, dir * (spin * SIDE_SPIN_MAX))
+	ball.launch(_release_point(_foot.global_position), dir * speed, dir * (spin * SIDE_SPIN_MAX))
 	delivering = false
 	EventBus.ball_released.emit(ball.ball_id(), float(ball.weight_lb))
 	released.emit(ball)
@@ -189,17 +210,27 @@ func _release() -> void:
 
 
 func _process(delta: float) -> void:
-	if not input_enabled or ui_captured:
+	if not input_enabled or ui_captured or delivering:
 		charging = false
 		return
+	if Input.is_action_just_pressed(&"toggle_curve"):
+		curve_mode = not curve_mode
+		parameters_changed.emit()
+	if Input.is_action_just_pressed(&"center_shot"):
+		set_aim(0.0)
+		set_spin(0.0)
+		set_stance(0.0, START_DEFAULT_M)
 	var move: float = Input.get_axis(&"move_left", &"move_right")
 	var depth: float = Input.get_axis(&"move_forward", &"move_back")
+	var spin_axis: float = Input.get_axis(&"spin_left", &"spin_right")
+	if curve_mode:
+		spin_axis = clampf(spin_axis + move, -1.0, 1.0)
+		move = 0.0
 	if not is_zero_approx(move) or not is_zero_approx(depth):
 		set_stance(stance_x + move * 0.6 * delta, start_distance + depth * 1.2 * delta)
 	var aim: float = Input.get_axis(&"aim_left", &"aim_right")
 	if not is_zero_approx(aim):
 		set_aim(aim_deg + aim * 3.0 * delta)
-	var spin_axis: float = Input.get_axis(&"spin_left", &"spin_right")
 	if not is_zero_approx(spin_axis):
 		set_spin(spin + spin_axis * 1.2 * delta)
 	if Input.is_action_just_pressed(&"ball_next"):
@@ -219,7 +250,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not input_enabled:
+	if not input_enabled or ui_captured or delivering:
 		return
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	if mouse != null and mouse.pressed:
