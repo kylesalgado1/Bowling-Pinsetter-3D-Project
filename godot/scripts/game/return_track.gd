@@ -232,9 +232,10 @@ func _bed(source: Vector3, cap: MeshInstance3D, shoulder: float) -> void:
 	var fixed := run - HATCH_LENGTH
 	glass.box(Vector3(0, -0.016, fixed * 0.5), Vector3(0.22, 0.032, fixed))
 	glass.install(self, "ApproachWindow", _glass)
+	# The lining stands half a millimetre proud of the wood behind it. In one plane the two flicker.
 	var rim := Parts.new()
 	for side: float in [-1.0, 1.0]:
-		rim.box(Vector3(side * 0.115, -0.051, run * 0.5), Vector3(0.010, 0.103, run))
+		rim.box(Vector3(side * 0.11475, -0.051, run * 0.5 - 0.00025), Vector3(0.0105, 0.103, run + 0.0005))
 	rim.install(self, "WindowRim", _frame, false)
 	_mount_hatch(run - HATCH_LENGTH * 0.5)
 

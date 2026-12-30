@@ -92,7 +92,8 @@ func apply(wanted: Preset) -> void:
 	preset = wanted
 	var q: int = int(wanted)
 	var view: Viewport = get_viewport()
-	view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	# Low draws fewer pixels, so without this the thin edges of lanes and boards break up and shimmer.
+	view.msaa_3d = [Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
 	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q == 0 else Viewport.SCALING_3D_MODE_BILINEAR
 	view.scaling_3d_scale = 0.77 if q == 0 else 1.0

@@ -17,6 +17,22 @@ func after_each() -> void:
 	ComponentRegistry.clear()
 
 
+## Two finishes in one plane flicker. The steel lining of the slot must stand in front of the wood.
+func test_the_lining_of_the_approach_slot_stands_in_front_of_the_wood() -> void:
+	var building: CenterBuilding = CenterBuilding.find(get_tree())
+	for number: int in [1, 3]:
+		var rim := building.find_child("ReturnTrack%02d" % number, true, false).get_node("WindowRim") as MeshInstance3D
+		var left := building.find_child("ApronLeft%dMesh" % number, true, false) as MeshInstance3D
+		var right := building.find_child("ApronRight%dMesh" % number, true, false) as MeshInstance3D
+		var middle: float = (rim.global_transform * rim.get_aabb()).get_center().x
+		var lining: PackedFloat32Array = PackedFloat32Array()
+		for corner: Vector3 in rim.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			lining.append(absf((rim.global_transform * corner).x - middle))
+		lining.sort()
+		assert_gt(middle - (left.global_transform * left.get_aabb()).end.x, lining[0] + 0.0003, "left of lane %d" % number)
+		assert_gt((right.global_transform * right.get_aabb()).position.x - middle, lining[0] + 0.0003, "right of lane %d" % number)
+
+
 func test_each_transition_runs_on_twin_rods_into_one_fixed_lift() -> void:
 	var space := hall.get_world_3d().direct_space_state
 	for channel: PairReturn in hall.ball_return.channels:

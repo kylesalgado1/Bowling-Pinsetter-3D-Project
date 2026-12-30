@@ -50,6 +50,7 @@ func test_each_preset_switches_its_own_lamps_and_effects() -> void:
 	for name: String in GraphicsSettings.NAMES:
 		assert_true(graphics.apply_preset(name), name)
 		var low: bool = name == "Low"
+		assert_ne(hall.get_viewport().msaa_3d, Viewport.MSAA_DISABLED, name + " smooths thin edges")
 		assert_eq(lighting.rows[0].visible, not low, name + " area lights")
 		assert_eq(lighting.plain[0].visible, low, name + " plain lamps")
 		assert_eq(hall._environment.ssr_enabled, name in ["High", "Ultra"], name + " reflections")
