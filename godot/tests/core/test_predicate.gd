@@ -44,6 +44,37 @@ func test_sensor_state_predicate() -> void:
 	assert_true(Predicate.evaluate(_cmp("sensor_state", "eq", "open", "table.switch_ts1"), store, safety))
 
 
+func test_practice_waives_only_safety_flags_inside_a_repair_condition() -> void:
+	var condition := {"all": [
+		{"any": [{"safety_flag": "mechanic_stop_switch_off", "value": true},
+			{"safety_flag": "stop_run_at_stop", "value": true}]},
+		_cmp("obstruction", "eq", "pin"),
+	]}
+	assert_false(Predicate.evaluate(condition, store, safety, true), "the obstruction must exist")
+	store.set_field(&"table.swing_shaft", &"obstruction", "pin")
+	assert_true(Predicate.evaluate(condition, store, safety, true))
+	assert_false(Predicate.evaluate(condition, store, safety), "a practice check never changes the switches")
+
+
+func test_service_shortcut_is_local_to_the_prerequisite_check() -> void:
+	var assembly := _cmp("obstruction", "eq", "pin")
+	var condition := {"all": [
+		{"safety_flag": "stop_run_at_stop", "value": true},
+		{"safety_flag": "main_power_off", "value": true},
+		{"safety_flag": "main_power_locked_out", "value": true},
+		{"any": [assembly, _cmp("obstruction", "eq", "ball")]},
+	]}
+	safety.set_flag(SafetyState.FLAG_MECHANIC_STOP_SWITCH_OFF, true)
+	assert_false(Predicate.evaluate(condition, store, safety, false, true), "the physical precondition still applies")
+	store.set_field(&"table.swing_shaft", &"obstruction", "pin")
+	var original := safety.snapshot()
+	assert_true(Predicate.evaluate(condition, store, safety, false, true))
+	assert_false(Predicate.evaluate(condition, store, safety), "regular predicates still read the actual switches")
+	assert_eq(safety.snapshot(), original)
+	safety.set_diagnostics(true, false)
+	assert_false(Predicate.evaluate(condition, store, safety, false, true))
+
+
 func test_safety_flags() -> void:
 	var stop: Dictionary = {"safety_flag": "stop_run_at_stop", "value": true}
 	assert_false(Predicate.evaluate(stop, store, safety))

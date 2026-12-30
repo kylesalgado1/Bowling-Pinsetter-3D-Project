@@ -44,7 +44,7 @@ func test_every_input_event_is_accepted_with_its_payload_keys() -> void:
 	var documented: Dictionary = {}
 	for prefix: String in INPUT_SECTIONS:
 		documented.merge(_events_in(parsed, prefix))
-	assert_eq(documented.size(), 23, "6 physics + 7 sensor/timer + 5 operator + 5 GS-X safety controller events")
+	assert_eq(documented.size(), 24, "6 physics + 8 sensor/timer + 5 operator + 5 GS-X safety controller events")
 	var accepted: PackedStringArray = LaneSimulation.input_event_names()
 	for event: String in documented:
 		assert_true(accepted.has(event), "LaneSimulation accepts %s" % event)
@@ -83,6 +83,7 @@ func test_every_accepted_event_runs() -> void:
 		&"ball_returned": {"ball_id": &"b"},
 		&"switch_changed": {"component_id": &"sweep.switch_g", "closed": true},
 		&"pin_loaded": {"position": 7},
+		&"motion_sampled": {"component_id": &"sweep.assembly", "action": &"sweep_once", "phase": 0, "travel": 0, "stalled": false},
 		&"motion_completed": {"component_id": &"sweep.assembly", "action": &"sweep"},
 		&"motion_blocked": {"component_id": &"table.assembly", "blocker_id": &""},
 		&"timer_expired": {"timer_id": &"pin_load_90s"},
@@ -97,5 +98,5 @@ func test_every_accepted_event_runs() -> void:
 	for event: String in LaneSimulation.input_event_names():
 		sim.handle_event(StringName(event), payloads.get(StringName(event), {}))
 		assert_eq(sim.last_event_error, "", event)
-	assert_eq(sim.event_log.size(), 23)
+	assert_eq(sim.event_log.size(), 24)
 	assert_eq(sim.faults.active_faults.size(), 0, "free_bowling: multiplier 0, no faults")

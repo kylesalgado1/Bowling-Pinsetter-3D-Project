@@ -2,7 +2,7 @@ extends GutTest
 ## Track 3 "Done when", on the real main scene with every service: bowl -> forced fault ->
 ## the player walks... (role switch) to the machine, isolates it with the rear stop switch, selects
 ## and inspects the part, the engine's confirmed cause shows red, the repair is made through the
-## interaction system, the machine restarts with STOP/RUN, the repair verifies and the next ball is
+## interaction system, the machine restarts with SET, the repair verifies and the next ball is
 ## bowled. The assistant is asked at each stage: once with the backend ON (the real FastAPI backend
 ## that godot/tests/run_tests.sh starts, offline provider, no key) and once with it OFF (a dead
 ## port: Godot's own offline assistant answers). Either way the game result is the same.
@@ -132,6 +132,9 @@ func _full_run(backend_on: bool) -> void:
 	assert_eq(lane.reported_switch(&"table.switch_ts1"), "closed", "%s: TS1 still closed after RESET" % label)
 	assert_true(center.lane.view.jammed, "%s: the jam is still shown" % label)
 
+	# J1 can stop the machine while pins are still rolling. A save restores
+	# completed deliveries, so wait for the scorer before taking its checkpoint.
+	assert_true(await wait_until(func() -> bool: return recorded == 2, MAX_S, "second delivery scored"), label)
 	# A save and load while jammed rebuilds the same jam.
 	center.saves.save_dir = SAVE_DIR
 	assert_eq(center.saves.save_slot(SAVE_SLOT), "", label)
@@ -143,11 +146,14 @@ func _full_run(backend_on: bool) -> void:
 	_remove_saves()
 
 	# Isolate at the rear, then inspect the part.
+	var previous_level := center.session.level
+	assert_eq(center.session.set_level(&"expert"), "")
 	var blocked: InteractionResult = _perform(interaction, &"table.swing_shaft", &"clear_obstruction")
 	assert_false(blocked.allowed, "%s: repair refused before isolation" % label)
 	assert_ne(interaction.last_blocked_reason, "", "the blocked reason is shown")
 	assert_true(_perform(interaction, OperatorControls.MECHANIC_STOP, &"operate_control").allowed)
 	assert_true(lane.is_isolated(), label)
+	assert_eq(center.session.set_level(previous_level), "")
 	assert_true(interaction.select(&"table.swing_shaft"))
 	assert_eq(highlight.role_of(&"table.swing_shaft"), HighlightService.ROLE_SELECTED, "selected, not yet red")
 	var seen: InteractionResult = _perform(interaction, &"table.swing_shaft", &"inspect")
@@ -176,9 +182,10 @@ func _full_run(backend_on: bool) -> void:
 	var third: Dictionary = await _ask("Is it fixed?")
 	_check_answer(third, backend_on, label)
 
-	# Resume: the paused cycle finishes, the bowler bowls again.
+	# A loaded save has no live cycle. Wait for the parked guard to
+	# rise as well, even when the assistant answers immediately.
 	assert_eq(player.set_role(PlayerController.ROLE_BOWLER), "", "back to the approach")
-	assert_true(await wait_until(func() -> bool: return not center.lane.cycle.running and center.lane.ball_return.on_rack, MAX_S, "resume"), "resume")
+	assert_true(await wait_until(func() -> bool: return center.lane.cycle.is_ready() and center.lane.ball_return.on_rack, MAX_S, "resume"), "resume")
 	assert_true(center.lane.cycle.is_ready(), label)
 	assert_true(center.lane.bowler.throw_ball(0.8), label)
 	assert_true(await wait_until(func() -> bool: return recorded == 3, MAX_S, "third delivery"), "third delivery")
@@ -193,6 +200,7 @@ func _restart_attempt(interaction: InteractionSystem) -> void:
 	assert_false(center.controls.stop_run_at_run())
 	assert_true(_perform(interaction, OperatorControls.STOP_RUN, &"operate_control").allowed)
 	assert_true(center.controls.stop_run_at_run())
+	_perform(interaction, OperatorControls.SET_PINS, &"operate_control")
 
 
 func _remove_saves() -> void:
@@ -323,6 +331,8 @@ func _input_run(backend_on: bool) -> void:
 	if center.controls.stop_run_at_run():
 		assert_true(interaction.perform_by_player(&"operate_control").allowed)
 	assert_true(interaction.perform_by_player(&"operate_control").allowed)
+	assert_ne(lane.machine_state(), &"running", label)
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "", label)
 	assert_eq(lane.machine_state(), &"running", label)
 	assert_eq(lane.verification_status(), &"passed", label)
 	_check_answer(await _ask("Is it fixed?"), backend_on, label)

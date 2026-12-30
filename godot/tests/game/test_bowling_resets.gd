@@ -112,13 +112,57 @@ func test_head_first_pin_enters_the_pit_before_its_base_reaches_the_band() -> vo
 	var deck: PinDeck = lane.deck
 	var pin: Pin = deck.pins[0]
 	var edge: Vector3 = Vector3(0.0, deck.deck_y, deck.pit_edge_z)
-	var inverted: Basis = Basis(Vector3.RIGHT, PI)
-	pin.release_at(Transform3D(inverted, edge + Vector3(0.0, 0.20, -0.50)))
+	var inverted := Basis(Vector3.RIGHT, PI)
+	var start := Transform3D(inverted, edge + Vector3(0.0, 0.20, -0.50))
+	pin.release_at(start)
 	deck._collect_pit_pins()
 	assert_eq(pin.state, Pin.State.PIT, "entirely past the edge but still dropping")
-	pin.global_position = edge + Vector3(0.0, -0.04, -0.5)
+	assert_eq(pin.global_transform, start, "the pit sensor cannot reposition a falling pin")
+	assert_false(deck._on_path.has(pin))
+	var landed := false
+	var turned := false
+	var previous := pin.global_position
+	var largest_step := 0.0
+	for tick: int in 3 * Engine.physics_ticks_per_second:
+		await get_tree().physics_frame
+		largest_step = maxf(largest_step, previous.distance_to(pin.global_position))
+		previous = pin.global_position
+		if not landed and pin.get_colliding_bodies().has(deck.belts._sheet):
+			landed = true
+			assert_gt(pin.global_position.y, deck.deck_y, "the head reaches the rubber ahead of the base")
+			assert_lt(pin.global_basis.y.y, -0.9)
+			assert_false(pin.freeze)
+		if landed and absf(pin.global_basis.y.y) < 0.25:
+			turned = true
+			break
+	assert_true(landed, "the original pin contacts the moving rubber")
+	assert_true(turned, "the head catches and the body rolls onto its side")
+	assert_lt(largest_step, 0.06, "no jump to a prescribed belt pose")
+	assert_false(pin.freeze)
+	assert_lt(pin.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5).z, start.origin.z)
+
+
+func test_deadwood_over_the_rear_edge_stays_free_until_band_contact() -> void:
+	await _start(Config.MODE_FREE_BOWLING)
+	var deck := lane.deck
+	var pin := deck.pins[0]
+	var lip := Vector3(0, deck.deck_y + 0.064, deck.pit_edge_z - 0.008)
+	# A base past the edge is not enough if the mass is still on deck.
+	pin.release_at(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), lip))
 	deck._collect_pit_pins()
-	assert_eq(pin.state, Pin.State.PATH, "the mass centre reached the band")
+	assert_eq(pin.state, Pin.State.DECK)
+	var past := Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), lip)
+	pin.release_at(past)
+	deck._collect_pit_pins()
+	assert_eq(pin.state, Pin.State.PIT)
+	assert_false(pin.freeze)
+	assert_eq(pin.global_transform, past)
+	assert_false(deck._on_path.has(pin))
+	# A rebound is deadwood again and cannot score as a standing pin.
+	pin.global_position.z = deck.pit_edge_z + 0.30
+	deck._collect_pit_pins()
+	assert_eq(pin.state, Pin.State.DECK)
+	assert_eq(pin.spot, 0)
 
 
 func test_no_premature_throw_after_the_tenth_frame() -> void:
@@ -196,9 +240,8 @@ func test_reset_during_the_approach_cancels_the_throw() -> void:
 	assert_true(lane.bowler.can_throw())
 
 
-## A ball that comes to rest outside the pit (here on lane 2's gutter, where a ball bounced off
-## the lowered sweep once ended up) is out of play: it comes back to the rack, so the bowler is
-## never left without a ball.
+## Ordinary out-of-play recovery still applies to a ball resting outside
+## the pit without a sweep impact. See test_sweep_ball for dead balls.
 func test_a_ball_at_rest_outside_the_pit_comes_back() -> void:
 	await _start(Config.MODE_FREE_BOWLING)
 	var returns: Array[int] = [0]
@@ -212,3 +255,34 @@ func test_a_ball_at_rest_outside_the_pit_comes_back() -> void:
 	assert_eq(returns[0], 1, "ball_returned is reported once")
 	assert_true(lane.ball.freeze, "it rests on the rack")
 	EventBus.ball_returned.disconnect(on_return)
+
+
+func test_a_rebound_rolling_on_the_concourse_is_out_of_play() -> void:
+	await _start(Config.MODE_FREE_BOWLING)
+	lane.ball_return.take()
+	lane.ball.freeze = false
+	lane.ball.global_position = Vector3(2.57, BowlingBall.RADIUS_M, 7.5)
+	lane.ball.linear_velocity = Vector3.FORWARD * 0.16
+	await wait_physics_frames(60)
+	assert_false(lane.ball_return.on_rack, "the out-of-play grace period still applies")
+	assert_true(await wait_until(func() -> bool: return lane.ball_return.on_rack, BallReturn.OUT_OF_PLAY_S + 0.5, "concourse recovery"))
+	assert_true(lane.bowler.can_throw())
+
+
+func test_detector_fingers_return_with_the_table_and_stay_at_rest_during_the_sweep() -> void:
+	await _start(Config.MODE_FREE_BOWLING)
+	var driver := lane.view.driver
+	var plate := ComponentRegistry.node_of(&"table.pin_detector_plate.07")
+	var home := plate.transform
+	lane.deck.reset_all(SEVEN_TEN)
+	await wait_physics_frames(2)
+	lane.cycle.run_cycle(SEVEN_TEN)
+	assert_true(await wait_until(func() -> bool: return driver.is_active(TABLE, &"lower_to_detect"), 6.0))
+	assert_true(await wait_until(func() -> bool: return not plate.transform.is_equal_approx(home), 4.0))
+	assert_true(await wait_until(func() -> bool: return not driver.is_active(TABLE, &"lower_to_detect"), 4.0))
+	assert_false(driver.is_active(TABLE, &"detector_return"), "the plate already unloaded during the rise")
+	var moved := false
+	for tick: int in Engine.physics_ticks_per_second * 2:
+		await get_tree().physics_frame
+		moved = moved or not plate.transform.is_equal_approx(home)
+	assert_false(moved, "there is no second stroke after the plate leaves the pin")

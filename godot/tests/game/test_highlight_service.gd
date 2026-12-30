@@ -4,12 +4,15 @@ extends GutTest
 ## foreign_object and cleared when the repair is verified, overlays restored exactly on clear.
 
 var lane: BowlingLane = null
+var controls: OperatorControls
 var holder: Node3D = null
 var services: Dictionary = {}
 var changes: Array = []
 
 
 func before_each() -> void:
+	controls = OperatorControls.new()
+	add_child_autofree(controls)
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
 	ComponentRegistry.clear()
 	changes = []
@@ -154,6 +157,9 @@ func test_red_only_for_the_engine_confirmed_cause() -> void:
 	assert_true(await wait_until(func() -> bool: return controller.reported_switch(&"table.switch_ts1") == "open", 3.0, "TS1 reported open"), "TS1 reported open")
 	EventBus.mechanic_stop_switch_changed.emit(true)
 	EventBus.stop_run_changed.emit(true)
+	assert_ne(controller.machine_state(), &"running")
+	assert_true(lane.view.driver.paused)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(controller.verification_status(), &"passed")
 	assert_eq(controller.machine_state(), &"running")
 	assert_eq(service.role_of(&"table.swing_shaft"), HighlightService.ROLE_SELECTED, "the selection outranks green")
@@ -186,6 +192,9 @@ func test_assistant_highlights_go_when_the_case_closes() -> void:
 	assert_true(await wait_until(func() -> bool: return controller.reported_switch(&"table.switch_ts1") == "open", 3.0, "TS1 reported open"), "TS1 reported open")
 	EventBus.mechanic_stop_switch_changed.emit(true)
 	EventBus.stop_run_changed.emit(true)
+	assert_ne(controller.machine_state(), &"running")
+	assert_true(lane.view.driver.paused)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(controller.verification_status(), &"passed")
 	assert_eq(controller.machine_state(), &"running")
 	assert_eq(service.role_of(&"table.swing_shaft"), HighlightService.ROLE_SELECTED, "the selection stays")

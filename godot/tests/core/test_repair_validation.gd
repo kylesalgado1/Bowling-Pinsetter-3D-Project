@@ -57,6 +57,55 @@ func test_no_procedure_without_a_code() -> void:
 	assert_eq(result.reason_id, &"no_procedure")
 
 
+func test_legacy_spare_leaves_the_plug_and_an_unrelated_obstruction_alone() -> void:
+	var sim := _stopped_j1("ts1_short", 0)
+	CoreTestSupport.isolate_front(sim)
+	var id := "table.switch_ts1"
+	sim.handle_event(&"field_service", {"id": id, "action": "unplug"})
+	assert_eq(sim.last_event_error, "")
+	assert_true(sim.store.set_field(id, &"obstruction", "pin"))
+	var replacement := CoreTestSupport.interact(sim, id, "replace")
+	assert_true(replacement.validated, replacement.reason)
+	assert_eq(sim.store.get_field(id, &"electrical_condition"), "ok")
+	assert_eq(sim.store.get_field(id, &"obstruction"), "pin")
+	assert_true(sim.service.unplugged(id))
+	assert_false(sim.service.conducts(id))
+
+
+func test_legacy_spare_cannot_swap_a_removed_switch() -> void:
+	var sim := _stopped_j1("ts1_short", 0)
+	CoreTestSupport.isolate_front(sim)
+	var id := "table.switch_ts1"
+	for action: String in ["unplug", "remove"]:
+		sim.handle_event(&"field_service", {"id": id, "action": action})
+		assert_eq(sim.last_event_error, "")
+	var replacement := CoreTestSupport.interact(sim, id, "replace")
+	assert_false(replacement.allowed)
+	assert_eq(sim.store.get_field(id, &"electrical_condition"), "shorted")
+	assert_true(sim.service.actions(id).has("replace"))
+	assert_true(sim.diagnostics.repair_progress.all(func(row: Dictionary) -> bool: return row.completed == 0))
+
+
+func test_broken_withdrawn_as_lead_needs_both_a_new_lead_and_a_seated_plug() -> void:
+	var sim := CoreTestSupport.new_sim()
+	assert_true(sim.inject_variant("BA", "as_cable_broken"))
+	CoreTestSupport.isolate_front(sim)
+	var id := "ball_accelerator.as_cable"
+	sim.handle_event(&"field_service", {"id": id, "action": "unplug"})
+	assert_eq(sim.last_event_error, "")
+	var shortcut := CoreTestSupport.interact(sim, id, "replace")
+	assert_false(shortcut.allowed)
+	assert_eq(sim.store.get_field(id, &"electrical_condition"), "open_circuit")
+	sim.handle_event(&"field_service", {"id": id, "action": "new_wire"})
+	assert_eq(sim.last_event_error, "")
+	assert_eq(sim.store.get_field(id, &"electrical_condition"), "ok")
+	assert_true(sim.service.unplugged(id))
+	assert_true(sim.accelerator.has_drive_fault())
+	assert_true(CoreTestSupport.interact(sim, id, "connect").validated)
+	assert_false(sim.accelerator.has_drive_fault())
+	assert_true(sim.accelerator.latched)
+
+
 func test_measure_needs_the_ohmmeter() -> void:
 	var sim: LaneSimulation = _stopped_j1("ts1_short", 0)
 	CoreTestSupport.isolate_rear(sim)
@@ -152,6 +201,30 @@ func test_procedure_safety_prerequisites() -> void:
 	var result: InteractionResult = _attempt(setup, "table.swing_shaft", "clear_obstruction")
 	assert_eq(result.reason_id, &"safety_prerequisite")
 	assert_string_contains(result.reason, "p.6-3")
+
+
+func test_stopped_guard_service_keeps_the_guard_sequence_and_honest_practice_notes() -> void:
+	for practice: bool in [false, true]:
+		var sim := CoreTestSupport.new_sim(740)
+		assert_true(sim.force_variant("EJ", "pin_at_bottom"))
+		sim.handle_event(&"elevator_pulsed")
+		sim.handle_event(&"ball_detected")
+		sim.advance_time_ms(6000)
+		assert_eq(sim.displayed_code(), "EJ")
+		if practice:
+			CoreTestSupport.isolate_front(sim)
+		else:
+			CoreTestSupport.isolate_rear(sim)
+		var early := CoreTestSupport.interact(sim, "elevator.assembly", "clear_obstruction")
+		assert_eq(early.reason_id, &"step_order")
+		for parts: Array in [["elevator.rear_guard", "remove"], ["elevator.assembly", "clear_obstruction"], ["elevator.rear_guard", "reinstall"]]:
+			sim.handle_event(&"component_interacted", {"component_id": parts[0], "interaction": parts[1], "tool": &"", "practice_safety": practice})
+			assert_true(sim.last_interaction.validated, sim.last_interaction.reason)
+			assert_eq(sim.last_interaction.safety_note, "")
+		assert_true(sim.power.main_power_on)
+		assert_false(sim.safety.main_power_locked_out)
+		assert_eq(sim.safety.stop_run_at_stop, practice)
+		assert_eq(sim.safety.mechanic_stop_switch_off, not practice)
 
 
 func test_step_tool() -> void:
@@ -299,3 +372,20 @@ func test_one_alternative_unlocks_the_next_order() -> void:
 	assert_true(_attempt(setup, "table.swing_shaft", "clear_obstruction").validated)
 	assert_true(_attempt(setup, "sweep.drive_belt", "adjust").validated, "one alternative completes order 1")
 	assert_eq(validator.repair_progress("J1")[0], {"procedure_id": "j1_foreign_object", "completed": 2, "total": 2})
+
+
+func test_practice_repair_enters_clearing_without_changing_switches_and_replays() -> void:
+	var sim := _stopped_j1()
+	var flags := sim.safety.snapshot()
+	sim.handle_event(&"component_interacted", {"component_id": &"table.swing_shaft",
+		"interaction": &"clear_obstruction", "tool": &"", "practice_safety": true})
+	assert_eq(sim.last_event_error, "")
+	assert_eq(sim.store.get_field(&"table.swing_shaft", &"obstruction"), "none")
+	assert_eq(sim.safety.snapshot(), flags)
+	assert_eq(sim.state(), &"clearing")
+	assert_eq(sim.diagnostics.verification_status, &"pending")
+	sim.handle_event(&"stop_run_changed", {"run": true})
+	assert_eq(sim.state(), &"running")
+	assert_eq(sim.diagnostics.verification_status, &"passed")
+	var replay := LaneSimulation.replay(sim.data, sim.rng_seed, sim.mode, sim.initial_state, sim.event_log)
+	assert_eq(replay.snapshot(), sim.snapshot())

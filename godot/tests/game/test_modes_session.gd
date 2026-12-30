@@ -68,8 +68,8 @@ func test_bad_starts_are_refused_and_change_nothing() -> void:
 	assert_string_contains(session.start(Config.MODE_FREE_BOWLING, &"wizard", 2), "unknown assistance level")
 	assert_string_contains(session.start(Config.MODE_FREE_BOWLING, &"beginner", 2, "J1"), "has no scenario")
 	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2), "pick a code")
-	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2, "P0"), "not supported")
-	assert_string_contains(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 2, "01"), "not supported")
+	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 2, "77"), "not supported")
+	assert_string_contains(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 2, "00"), "not supported")
 	assert_same(lane.sim, sim_before, "the lane was not restarted")
 	assert_eq(Config.game_mode, Config.MODE_FREE_BOWLING)
 	assert_eq(session.mode, Config.MODE_FREE_BOWLING)
@@ -78,7 +78,7 @@ func test_bad_starts_are_refused_and_change_nothing() -> void:
 
 func test_mechanic_training_raises_the_picked_supported_code() -> void:
 	assert_eq(GameSession.training_codes(), FaultEffects.supported_codes())
-	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "P0"), "not supported")
+	assert_string_contains(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "77"), "not supported")
 	assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 5, "J1"), "")
 	assert_eq(started, [[Config.MODE_MECHANIC_TRAINING, &"intermediate", "J1"]])
 	assert_eq(session.visible_state()["scenario"], "J1", "training shows its scenario")
@@ -90,7 +90,30 @@ func test_mechanic_training_raises_the_picked_supported_code() -> void:
 	assert_eq(lane.case_code(), "J1")
 
 
-func test_levels_change_assistance_only() -> void:
+func test_training_j1_jams_a_pin_at_the_swing_shaft_on_the_next_ball() -> void:
+	for level: StringName in Config.LEVELS:
+		for seed_value: int in [5, 777]:
+			assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, level, seed_value, "J1"), "")
+			assert_eq(lane.physical_field(&"table.swing_shaft", &"obstruction"), "none")
+			EventBus.ball_detected.emit()
+			assert_eq(lane.displayed_code(), "J1")
+			assert_eq(lane.physical_field(&"table.swing_shaft", &"obstruction"), "pin", "%s seed %d" % [level, seed_value])
+
+
+func test_training_09_starts_without_a_ball_and_stops_at_40_seconds() -> void:
+	lane.clock_running = false
+	assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 420, "09"), "")
+	lane._advance(39999)
+	assert_eq(lane.machine_state(), &"running")
+	assert_eq(lane.displayed_code(), "")
+	lane._advance(1)
+	assert_eq(lane.machine_state(), &"stopped_fault")
+	assert_eq(lane.displayed_code(), "09")
+	assert_string_contains(MechanicUiText.display_title("09"), "40")
+	assert_eq(lane.deliveries.size(), 0)
+
+
+func test_compliant_inspections_have_the_same_effect_at_every_level() -> void:
 	var runs: Array = []
 	for level: StringName in Config.LEVELS:
 		assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, level, 777, "J1"), "")
@@ -109,7 +132,7 @@ func test_levels_change_assistance_only() -> void:
 	assert_eq(runs[0]["display"], "J1")
 	for i: int in range(1, runs.size()):
 		assert_eq(runs[i], runs[0], "level %s: same simulation as %s" % [Config.LEVELS[i], Config.LEVELS[0]])
-	# Changing the level mid-session changes Config only.
+	# Changing the level mid-session leaves the existing physical state intact.
 	var snapshot: String = JSON.stringify(lane.sim.snapshot())
 	var sim_before: LaneSimulation = lane.sim
 	assert_eq(session.set_level(&"beginner"), "")
@@ -126,7 +149,7 @@ func test_expert_challenge_hides_its_scenario_and_scores_the_repair() -> void:
 	# A seed whose hidden J1 draws the foreign-object cause (tests may read the hidden fault).
 	var found: bool = false
 	for seed_value: int in range(1, 60):
-		assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"beginner", seed_value), "")
+		assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"beginner", seed_value, "J1"), "")
 		EventBus.ball_detected.emit()
 		var actual: ActiveFault = lane.sim.diagnostics.actual_fault
 		if actual != null and actual.cause_id == "foreign_object":
@@ -154,6 +177,8 @@ func test_expert_challenge_hides_its_scenario_and_scores_the_repair() -> void:
 	assert_true(lane.interact(&"table.swing_shaft", &"clear_obstruction").validated)
 	EventBus.mechanic_stop_switch_changed.emit(true)
 	EventBus.stop_run_changed.emit(true)
+	assert_eq(lane.verification_status(), &"pending")
+	assert_true(lane.request_restart(1))
 	assert_eq(lane.verification_status(), &"passed")
 	challenge = session.visible_state()["challenge"]
 	assert_false(bool(challenge["running"]))
@@ -176,7 +201,7 @@ func test_expert_challenge_completes_with_every_j1_cause() -> void:
 	for cause_id: String in FaultEffects.cause_ids("J1"):
 		var found: bool = false
 		for seed_value: int in range(1, 200):
-			assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"beginner", seed_value), "")
+			assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"beginner", seed_value, "J1"), "")
 			EventBus.ball_detected.emit()
 			var drawn: ActiveFault = lane.sim.diagnostics.actual_fault
 			if drawn != null and drawn.cause_id == cause_id:
@@ -211,6 +236,7 @@ func test_expert_challenge_completes_with_every_j1_cause() -> void:
 		assert_true(fixed.allowed and fixed.validated, "%s: %s" % [cause_id, fixed.reason])
 		EventBus.mechanic_stop_switch_changed.emit(true)
 		EventBus.stop_run_changed.emit(true)
+		assert_true(lane.request_restart(1), cause_id)
 		assert_eq(lane.verification_status(), &"passed", cause_id)
 		assert_eq(lane.machine_state(), &"running", cause_id)
 		var challenge: Dictionary = session.visible_state()["challenge"]
@@ -218,8 +244,51 @@ func test_expert_challenge_completes_with_every_j1_cause() -> void:
 		assert_eq(challenge["failed_verifications"], 0, cause_id)
 
 
+## Kyle, 2026-12-25: the pair runs with only the pin left in. That is not a
+## finished repair, whatever other code is repaired meanwhile.
+func test_expert_challenge_goes_on_while_the_accelerator_pin_is_left_in() -> void:
+	const ACCELERATOR := &"ball_accelerator.assembly"
+	var press := func(against: bool) -> void:
+		lane.pair.handle_event(0, &"motion_blocked", {"component_id": ACCELERATOR, "blocker_id": &"", "ball_against_pin": against})
+	assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 5, "J1"), "")
+	assert_true(lane.inject_variant("BA", "pin_in_accelerator"))
+	press.call(true)
+	lane.pair.advance_time_ms(4000)
+	assert_eq(lane.displayed_code(), "BA")
+	assert_eq(session.challenge.code, "BA")
+	press.call(false)
+	_switch_both(false)
+	lane.pair.advance_time(6.0)
+	_switch_both(true)
+	assert_eq(lane.machine_state(), &"running")
+	assert_eq(lane.verification_status(), &"pending")
+	assert_true(session.challenge.running)
+	# The next code opens its own case and passes its own check.
+	EventBus.verification_changed.emit("J1", &"passed")
+	await wait_physics_frames(3)
+	assert_true(session.challenge.running, "the pin is still in")
+	_switch_both(false)
+	assert_true(lane.interact(ACCELERATOR, &"clear_obstruction").validated)
+	await wait_physics_frames(3)
+	assert_true(session.challenge.running, "not running yet")
+	_switch_both(true)
+	await wait_physics_frames(3)
+	assert_eq(lane.verification_status(), &"passed")
+	assert_true(session.challenge.completed)
+	# The same, with the BA case replaced by another code that passed.
+	session.challenge.completed = false
+	session.challenge.running = true
+	await wait_physics_frames(3)
+	assert_true(session.challenge.completed, "the clock stops although BA itself sends no second result")
+
+
+func _switch_both(run: bool) -> void:
+	for side: int in 2:
+		lane.pair.handle_event(side, &"stop_run_changed", {"run": run})
+
+
 func test_hidden_scenario_never_reaches_the_visible_state_before_it_shows() -> void:
-	assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 31), "")
+	assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 31, "J1"), "")
 	assert_true(FaultEffects.supported_codes().has(GameSession.pick_hidden_scenario(31)))
 	assert_eq(GameSession.pick_hidden_scenario(31), GameSession.pick_hidden_scenario(31), "deterministic")
 	var visible: String = JSON.stringify(session.visible_state())
@@ -245,8 +314,7 @@ func test_center_operations_injects_a_scheduled_customer_incident() -> void:
 	EventBus.pins_settled.emit(1023)
 	await wait_physics_frames(1)
 	assert_eq(session.incidents.injected_count, 1, "the incident was applied")
-	# J1 and BA show at once; EL (switch closed 5 s) and EJ (no EC pulse for 6 s) need the
-	# core's clock, which the game drives (LaneController.advance_clock).
+	# Cold BA stalls, EL and EJ all need time to trip.
 	if lane.displayed_code().is_empty():
 		lane.advance_clock(7.0)
 	var catalog: Array[Dictionary] = SessionIncidentSchedule.available()
@@ -258,7 +326,7 @@ func test_center_operations_injects_a_scheduled_customer_incident() -> void:
 	var incident_entries: int = 0
 	for entry: Variant in lane.pair.input_log:
 		var record: Dictionary = (entry as Dictionary).get("entry", {})
-		if bool(record.get("incident", false)):
+		if bool(record.get("incident", false)) or record.get("event") == "motion_blocked":
 			incident_entries += 1
 	assert_eq(incident_entries, 1, "logged by the core, so a replay reproduces it")
 	# The pair (both lanes and the clock) is what a save replays.
@@ -273,8 +341,7 @@ func test_center_operations_injects_a_scheduled_customer_incident() -> void:
 
 ## Every supported code can be the Expert Challenge's hidden scenario (seed search over
 ## GameSession.pick_hidden_scenario), stays hidden until the controller shows it, and shows once
-## its condition holds on the game clock: J1, J2 and BA at once; EL after the pin count switch is
-## closed for 5 s and EJ after 6 s without an EC pulse (GS-TS-47-902739-000 p.6-5, p.6-12).
+## its condition holds on the game clock. A diagnostic test supplies its own full test rack.
 func test_every_supported_code_can_be_the_hidden_scenario() -> void:
 	for code: String in FaultEffects.supported_codes():
 		var seed_found: int = -1
@@ -287,11 +354,129 @@ func test_every_supported_code_can_be_the_hidden_scenario() -> void:
 			continue
 		lane.clock_running = false
 		assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", seed_found), "")
-		assert_false(JSON.stringify(session.visible_state()).contains('"%s"' % code), "%s hidden" % code)
-		EventBus.ball_released.emit(&"ball_14lb", 14.0)
-		EventBus.ball_detected.emit()
-		if lane.displayed_code().is_empty():
-			lane.advance_clock(7.0)
+		assert_eq(session.visible_state()["scenario"], "", "%s hidden" % code)
+		assert_false(session.visible_state()["challenge"]["running"], "waiting for a fault")
+		if NexgenCycle.is_load(code) or NexgenCycle.is_detector_test(code):
+			assert_eq(lane.deliveries.size(), 0)
+			lane._advance(39999)
+			assert_eq(lane.displayed_code(), "", code)
+			assert_false(session.challenge.running, code)
+			lane._advance(1)
+		else:
+			EventBus.ball_released.emit(&"ball_14lb", 14.0)
+			EventBus.ball_detected.emit()
+			if lane.displayed_code().is_empty():
+				lane.advance_clock(7.0)
 		assert_eq(lane.displayed_code(), code, "seed %d shows its hidden %s" % [seed_found, code])
 		assert_eq(session.visible_state()["challenge"]["code"], code, "the challenge starts with the code")
 		lane.clock_running = true
+
+func test_both_kinds_of_customer_blockage_start_cold() -> void:
+	for entry: Dictionary in SessionIncidentSchedule.available():
+		if entry["code"] != "BA":
+			continue
+		assert_eq(session.start(Config.MODE_CENTER_OPERATIONS, &"beginner", 190), "")
+		lane.clock_running = false
+		session._inject_incident(entry, session._generation)
+		assert_eq(session.incidents.injected_count, 1)
+		assert_eq(lane.physical_field(&"ball_accelerator.assembly", &"obstruction"), entry["effect"]["value"])
+		if entry["effect"]["value"] == "pin":
+			lane.advance_clock(5.0)
+			assert_false(lane.pair.link.blocked())
+			assert_eq(lane.displayed_code(), "")
+			lane.machine_input(1, &"motion_blocked", {"component_id": &"ball_accelerator.assembly",
+					"blocker_id": &"", "ball_against_pin": true})
+		assert_true(lane.pair.link.blocked())
+		lane.advance_clock(3.999)
+		assert_false(lane.pair.link.thermal_open())
+		assert_eq(lane.displayed_code(), "")
+		lane.advance_clock(0.001)
+		assert_eq(lane.displayed_code(), "BA")
+		assert_eq(lane.partner_displayed_code(), "", "a customer's jam came from lane 01")
+		assert_eq(lane.partner_machine_state(), &"running")
+		assert_false(lane.partner_trouble_light())
+
+
+func test_beginner_can_repair_without_stop_but_still_needs_a_restart() -> void:
+	assert_eq(session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 777, "EL"), "")
+	lane._advance(5000)
+	assert_eq(lane.displayed_code(), "EL")
+	assert_true(lane.can_request_restart(1))
+	assert_false(lane.accepts_rack_request(1))
+	assert_eq(lane.interact(&"shark.pin_guide", &"measure").reason_id, &"tool_required")
+	assert_true(lane.interact(&"shark.pin_guide", &"inspect").allowed)
+	assert_eq(lane.interact(&"shark.pin_guide", &"clear_obstruction", &"", 1).reason_id, &"pin_remaining")
+	assert_true(lane.can_request_restart(1))
+	assert_eq(lane.sensor_reading(&"shark.pin_count_switch"), "closed", "the second pin still holds the switch")
+	assert_true(lane.request_restart(1))
+	lane._advance(4999)
+	assert_eq(lane.displayed_code(), "")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(lane.to_save()))
+	assert_true(lane.load_save(saved))
+	assert_eq(lane.sim.removed_shark_slot, 1)
+	assert_eq(lane.sim.monitors.elapsed_ms("EL"), 4999)
+	lane._advance(1)
+	assert_eq(lane.displayed_code(), "EL")
+	assert_true(lane.interact(&"shark.pin_guide", &"clear_obstruction", &"", 2).validated)
+	assert_false(lane.is_isolated())
+	assert_false(lane.accepts_rack_request(1))
+	assert_eq(lane.verification_status(), &"pending")
+	assert_eq(lane.safety_skips(), 0)
+	assert_true(lane.request_restart(1))
+	assert_eq(lane.verification_status(), &"passed")
+
+
+func test_intermediate_audits_only_successful_skips_and_preserves_them_across_save() -> void:
+	assert_eq(session.start(Config.MODE_SANDBOX, &"intermediate", 722), "")
+	watch_signals(EventBus)
+	assert_true(lane.second_pair.inject_variant(1, "EJ", "pin_at_top_bracket"))
+	lane._advance(6000)
+	assert_eq(lane.displayed_code(4), "EJ")
+	var guard := &"elevator.rear_guard@4"
+	var pin := &"elevator.top_bracket@4"
+	assert_eq(lane.interact(pin, &"clear_obstruction").reason_id, &"step_order")
+	assert_eq(lane.safety_skips(), 0)
+	assert_true(lane.interact(guard, &"remove").validated)
+	assert_eq(lane.safety_skips(), 1)
+	assert_signal_emit_count(EventBus, "safety_skipped", 1)
+	assert_eq(session.set_level(&"expert"), "")
+	assert_eq(lane.interact(pin, &"clear_obstruction").reason_id, &"not_isolated")
+	var save: Dictionary = JSON.parse_string(JSON.stringify(lane.to_save()))
+	assert_eq(session.start(Config.MODE_SANDBOX, &"expert", 723), "")
+	assert_eq(lane.safety_skips(), 0)
+	assert_true(lane.load_save(save))
+	assert_eq(lane.safety_skips(), 1)
+	assert_eq(lane.physical_field(guard, &"connection_status"), "disconnected")
+	assert_eq(lane.interact(pin, &"clear_obstruction").reason_id, &"not_isolated")
+	assert_eq(session.set_level(&"intermediate"), "")
+	lane.machine_input(4, &"stop_run_changed", {"run": false})
+	assert_true(lane.interact(pin, &"inspect").allowed)
+	assert_eq(lane.safety_skips(), 1, "an isolated inspection followed the protocol")
+	var removal := lane.interact(pin, &"clear_obstruction")
+	assert_true(removal.validated)
+	assert_eq(removal.safety_note, "")
+	assert_eq(lane.safety_skips(), 1, "a stopped machine needs no additional power step")
+	assert_signal_emit_count(EventBus, "safety_skipped", 1)
+	assert_true(lane.interact(guard, &"reinstall").validated)
+	lane.machine_input(4, &"stop_run_changed", {"run": true})
+	assert_true(lane.request_restart(4))
+	assert_eq(lane.verification_status(4), &"passed")
+
+
+func test_detector_practice_keeps_a_manual_stop() -> void:
+	assert_eq(session.start(Config.MODE_SANDBOX, &"beginner", 212), "")
+	lane.machine_input(1, &"stop_run_changed", {"run": false})
+	assert_eq(session.sandbox.inject_incident("59"), "")
+	lane._advance(40000)
+	assert_eq(lane.displayed_code(), "59")
+	assert_true(lane.machine(1).safety.stop_run_at_stop)
+	assert_false(lane.can_request_restart(1))
+
+
+func test_expert_challenge_refuses_practice_input() -> void:
+	assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"beginner", 210, "J1"), "")
+	lane.machine_input(1, &"ball_detected")
+	lane.machine_input(1, &"component_interacted", {"component_id": &"table.swing_shaft",
+		"interaction": &"inspect", "tool": &"", "practice_safety": true})
+	assert_eq(lane.machine(1).last_interaction.reason_id, &"not_isolated")
+	assert_eq(session.challenge.blocked_actions, 1)

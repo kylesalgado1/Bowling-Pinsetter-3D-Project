@@ -1,0 +1,1960 @@
+{
+ "counts": {
+  "pass": 998,
+  "fail": 92,
+  "pass_alone": 8
+ },
+ "wall_seconds": 667.8,
+ "scripts": {
+  "test_accelerator_layout": {
+   "seconds": 13.6,
+   "note": "",
+   "tests": {
+    "test_each_pair_has_one_accelerator_and_both_pits": "pass",
+    "test_paired_frame_faces_close_without_displacing_lane_mechanisms": "pass",
+    "test_only_shared_channels_have_accelerator_collisions": "pass",
+    "test_two_handed_pits_feed_one_inboard_return_and_panel_per_pair": "pass",
+    "test_four_timed_machines_and_two_independent_power_domains_replay": "pass",
+    "test_only_the_mini_door_swings_on_its_vertical_hinge": "pass",
+    "test_switching_manual_doors_closes_the_first_before_opening_the_second": "pass",
+    "test_manual_takeover_closes_an_unoccupied_opposite_automatic_door": "pass",
+    "test_manual_takeover_does_not_close_a_leaf_through_an_entering_ball": "pass",
+    "test_repeated_walkaway_requests_do_not_restart_a_closing_stroke": "pass",
+    "test_switching_sides_during_a_swing_keeps_the_shared_arc_clear": "pass",
+    "test_manual_hinge_keeps_automatic_admission_locked_until_closed": "pass"
+   }
+  },
+  "test_assistant_client": {
+   "seconds": 13.0,
+   "note": "",
+   "tests": {
+    "test_backend_on_answers_through_the_backend": "pass",
+    "test_backend_off_godot_offline_answers": "pass",
+    "test_no_backend_url_answers_offline_at_once": "pass",
+    "test_context_sent_has_no_hidden_data": "pass",
+    "test_scene_info_comes_from_the_event_bus": "pass",
+    "test_one_request_at_a_time": "pass",
+    "test_timeout_falls_back": "pass",
+    "test_http_error_falls_back": "pass",
+    "test_invalid_json_falls_back": "pass",
+    "test_response_failing_validation_falls_back": "pass",
+    "test_bad_commands_dropped_from_a_valid_backend_answer": "pass",
+    "test_no_lane_refuses": "pass",
+    "test_level_or_lane_change_drops_the_answer_in_flight": "pass"
+   }
+  },
+  "test_assistant_offline": {
+   "seconds": 2.9,
+   "note": "",
+   "tests": {
+    "test_meaning_cites_the_code_page": "pass",
+    "test_pin_timeout_answers_explain_the_game_interval": "pass",
+    "test_stopped_cites_the_state": "pass",
+    "test_beginner_inspect_highlights_all_suspects_without_naming_the_cause": "pass",
+    "test_expert_gets_no_causes_and_no_highlights": "pass",
+    "test_reveal_toggle_names_the_revealed_cause": "pass",
+    "test_next_offers_alternatives_until_confirmed": "pass",
+    "test_verify_reports_the_simulator_status_only": "pass",
+    "test_where_and_normal_use_the_switch_entry": "pass",
+    "test_unknown_code_and_unrelated_question_are_not_answered": "pass",
+    "test_every_example_question_answers_validly_at_every_level": "pass",
+    "test_safety_question_states_the_flags_and_the_cited_first_step": "pass",
+    "test_ba_meaning_shows_each_source_tag_and_the_manual_gaps": "pass",
+    "test_cause_specific_facts_follow_the_assistance_level": "pass",
+    "test_panel_source_lines_tell_the_tags_apart": "pass"
+   }
+  },
+  "test_assistant_runner": {
+   "seconds": 2.1,
+   "note": "",
+   "tests": {
+    "test_commands_reach_the_services_by_group": "pass",
+    "test_typed_array_service_signature_is_adapted": "pass",
+    "test_missing_services_are_skipped_with_a_reason": "pass",
+    "test_service_without_the_method_is_skipped": "pass",
+    "test_reserved_roles_and_unknown_types_never_run": "pass",
+    "test_runs_the_answers_on_the_event_bus": "pass",
+    "test_running_commands_never_changes_the_machine": "pass",
+    "test_requests_without_a_listener_are_skipped": "pass",
+    "test_a_declined_request_is_skipped_with_the_reason": "pass",
+    "test_service_refusals_are_skipped": "pass",
+    "test_level_change_clears_the_assistant_highlights": "pass"
+   }
+  },
+  "test_assistant_validator": {
+   "seconds": 3.1,
+   "note": "",
+   "tests": {
+    "test_schema_defines_the_closed_command_set": "pass",
+    "test_valid_response_accepted": "pass",
+    "test_unknown_type_rejected": "pass",
+    "test_extra_key_rejected": "pass",
+    "test_missing_key_rejected": "pass",
+    "test_unknown_component_id_rejected": "pass",
+    "test_component_id_regex_rejected": "pass",
+    "test_red_and_reserved_roles_rejected": "pass",
+    "test_unknown_step_rejected": "pass",
+    "test_bad_page_label_and_unknown_doc_rejected": "pass",
+    "test_non_object_command_rejected": "pass",
+    "test_whole_response_refused": "pass",
+    "test_unknown_citation_document_dropped": "pass",
+    "test_expert_level_gates_commands": "pass",
+    "test_intermediate_unconfirmed_has_no_step_guidance": "pass",
+    "test_suspect_highlight_only_for_causes_in_play": "pass",
+    "test_command_count_capped": "pass",
+    "test_non_array_commands_rejected": "pass",
+    "test_citation_of_a_page_the_document_does_not_have_dropped": "pass"
+   }
+  },
+  "test_auxiliary_service": {
+   "seconds": 20.8,
+   "note": "",
+   "tests": {
+    "test_pin_station_jam_by_hand": "pass",
+    "test_every_diagnostic_and_repair_target_has_a_physical_instance": "pass",
+    "test_guard_and_jammed_pin_belong_to_machine_four": "fail",
+    "test_second_nexgen_cover_only_opens_the_shared_box_on_03_04": "pass"
+   }
+  },
+  "test_ba_access": {
+   "seconds": 16.5,
+   "note": "",
+   "tests": {
+    "test_ball_in_the_throat_cannot_be_picked_up_before_it_settles": "pass",
+    "test_pair_shutdown_exposes_a_loose_ball_at_rest_without_a_jam": "pass",
+    "test_grip_follows_the_stopped_pair_and_the_reachable_channel": "pass",
+    "test_canceled_grip_preserves_the_scored_balls_position_across_a_save": "pass",
+    "test_secondary_stopped_ball_inside_the_bend_cannot_skip_the_door": "pass",
+    "test_closed_and_moving_doors_block_direct_grabs": "pass"
+   }
+  },
+  "test_ba_scene": {
+   "seconds": 528.5,
+   "note": "",
+   "tests": {
+    "test_ladder_moved_by_hand_and_returned_by_lane_reset": "pass",
+    "test_ladder_not_lifted_lying_down_or_with_a_load": "pass",
+    "test_ba_ball_in_accelerator_cleared_by_hand": "pass",
+    "test_cold_jam_on_lane_04_uses_its_actual_ball_and_second_ladder": "pass",
+    "test_second_pair_as_connector_uses_its_own_plug_and_waiting_delivery": "pass",
+    "test_pull_back_original_spare_without_repairing_the_disconnected_as_cable": "pass",
+    "test_pull_back_scored_ball_with_broken_as_cable_leaves_the_fault_open": "pass",
+    "test_pull_back_lodged_ball_needs_both_lanes_stopped_even_with_the_door_open": "pass",
+    "test_shutdown_at_an_as_fault_allows_a_scored_ball_through_the_door": "pass",
+    "test_shutdown_opens_either_empty_door_and_still_interlocks_restart": "pass",
+    "test_opening_a_door_to_reach_a_pin_stops_perpendicular": "pass",
+    "test_aimed_ba_doors_switch_sides_and_choose_the_exit": "pass",
+    "test_aimed_ba_door_can_be_picked_from_either_edge_of_the_opening": "pass",
+    "test_aimed_ba_door_does_not_change_a_grip_during_inspection": "pass",
+    "test_aimed_ba_door_keeps_prop_on_its_own_side": "pass",
+    "test_aimed_ba_door_overrides_an_interrupted_other_entrance": "pass",
+    "test_cleared_ba_pin_leaves_the_coasting_delivery_grippable_at_its_door": "pass",
+    "test_shutdown_at_the_ball_door_allows_retrieval_before_the_drum": "pass",
+    "test_shutdown_with_two_feeds_keeps_the_ball_at_its_own_door": "pass",
+    "test_ba_detects_real_bodies_and_retrips_if_still_blocked": "pass",
+    "test_training_ball_cannot_be_knocked_over_the_closed_rear_lip": "pass",
+    "test_expert_ball_knocked_clear_without_a_hand_removes_only_the_obstruction": "pass",
+    "test_expert_ba_ball_returning_after_the_reset_restores_the_load": "pass",
+    "test_guided_delivery_in_the_detector_does_not_replace_the_removed_jam": "pass",
+    "test_ba_save_restores_lodged_delivery_and_parked_house_ball": "pass",
+    "test_ball_rolls_back_in_before_restart": "pass",
+    "test_removed_house_ball_drops_on_the_lane_and_can_be_grabbed_and_tossed_again": "pass",
+    "test_return_stays_blocked_until_the_released_ball_clears_and_can_jam_again": "pass",
+    "test_practice_restarts_with_the_same_physical_ball_and_retrips_only_if_it_is_present": "pass",
+    "test_switching_to_bowler_recovers_a_regrabbed_delivery_without_moving_the_house_ball": "pass",
+    "test_ba_as_cable_plugged_back_by_hand": "pass",
+    "test_ba_as_cable_broken_shown_and_replaced": "pass",
+    "test_ba_pin_in_accelerator_cleared_by_hand_after_the_blocked_delivery": "pass",
+    "test_both_stop_switches_allow_grip_without_main_power_cut_in_practice": "pass",
+    "test_beginner_can_reach_a_stalled_pin_without_operating_the_switches": "pass",
+    "test_live_pair_preserves_the_propped_door_in_a_save": "pass",
+    "test_pull_ball_behind_pin_at_rear_door": "pass",
+    "test_ball_grab_assist_is_limited_to_lodged_balls": "pass",
+    "test_door_prop_keeps_real_pin_and_prevents_restart": "pass",
+    "test_pull_spare_through_lane_four_door_with_removed_pin": "pass",
+    "test_fetching_scored_ball_keeps_propped_door_open_and_saveable": "pass",
+    "test_long_pin_grab_checks_pair_stop_and_keeps_the_stalled_delivery_reachable": "pass",
+    "test_restored_prop_preserves_another_lanes_blocked_transfer": "pass",
+    "test_inspect_deeper_reaches_the_ball_then_backs_out": "pass",
+    "test_ball_can_land_inside_the_band_edge_when_the_removed_pin_is_clear": "pass",
+    "test_inspect_deeper_can_drag_after_pulling_the_jammed_pin": "pass_alone",
+    "test_inspect_deeper_button_pin_and_cancel": "pass",
+    "test_inspect_deeper_ends_on_door_close_and_reset": "pass",
+    "test_rear_pocket_ball_pulls_away_from_the_perpendicular_panel": "pass",
+    "test_cushion_pull_uses_the_open_door_and_releases_the_same_ball": "pass",
+    "test_cushion_pull_stops_at_a_second_ball_and_retry_returns_the_original": "pass",
+    "test_deep_ball_cannot_skip_the_more_recent_ball": "pass",
+    "test_deep_jam_moves_on_the_rails_and_save_keeps_the_remaining_rear_ball": "pass",
+    "test_drag_stops_at_the_open_door_and_never_hands_over_the_ball": "pass",
+    "test_mouse_up_drops_the_ball_over_the_belt_before_full_travel": "pass",
+    "test_mouse_up_inside_door_allows_another_sideways_drag": "pass",
+    "test_ba_grip_tolerates_small_aim_changes_and_releases_when_looking_up": "pass",
+    "test_ba_grip_releases_on_turn_without_advancing_the_stroke": "pass",
+    "test_ba_grip_releases_on_backing_up_before_the_door_closes": "pass",
+    "test_ba_grip_releases_over_belt_once_when_turning_before_mouse_up": "pass",
+    "test_ba_grip_releases_when_leaning_back_in_inspect_deeper": "pass",
+    "test_walking_away_leaves_the_ball_and_door_prop": "pass",
+    "test_released_ball_in_door_reloads_as_one_jam_and_needs_the_door_again": "pass",
+    "test_fixed_ball_in_doorway_stops_the_hand_at_actual_contact": "pass",
+    "test_deep_ball_still_has_to_come_out_before_the_pin": "pass",
+    "test_a_second_pin_cannot_be_grabbed_through_the_ball": "pass",
+    "test_cancelled_pull_leaves_the_real_ball_in_front_of_the_pin": "pass",
+    "test_ball_in_the_bend_cannot_hide_the_contact_ball_from_the_removal_order": "pass",
+    "test_both_balls_in_front_of_a_pin_come_out_first_after_reload": "pass",
+    "test_grip_clears_either_drum_guide_after_an_off_center_impact": "pass",
+    "test_spare_that_meets_a_lodged_ball_inside_the_door_can_be_pulled_first": "pass",
+    "test_power_cut_inside_the_bend_still_offers_the_incoming_ball_first": "pass",
+    "test_one_open_door_serves_every_ball_in_order_of_reach": "pass",
+    "test_two_ball_training_allows_another_pull_after_releasing_over_the_band": "pass"
+   }
+  },
+  "test_ball_return_reload": {
+   "seconds": 5.3,
+   "note": "",
+   "tests": {
+    "test_queued_ball_keeps_its_pose_and_momentum_without_a_new_launch": "pass",
+    "test_loose_delivery_retains_cross_track_motion_and_does_not_repeat_the_drum": "pass",
+    "test_legacy_queue_uses_its_rail_offset_and_invalid_motion_is_rejected": "pass"
+   }
+  },
+  "test_band_clearance": {
+   "seconds": 29.1,
+   "note": "",
+   "tests": {
+    "test_both_queues_fit_between_the_pit_wall_and_elevator": "pass",
+    "test_restored_spares_start_aligned_and_enter_from_the_band": "pass",
+    "test_swept_pin_stays_dynamic_until_it_falls_clear_of_the_lip": "pass",
+    "test_return_clears_the_pit_and_lower_frame": "pass",
+    "test_a_fixed_guard_blocks_pickup_until_the_opening_is_clear": "pass",
+    "test_a_pin_waiting_against_an_obstruction_still_rolls_on_the_moving_belt": "pass"
+   }
+  },
+  "test_band_impact": {
+   "seconds": 18.1,
+   "note": "",
+   "tests": {
+    "test_queue_pressure_stops_at_a_lateral_gap_beside_the_ball_door": "pass",
+    "test_a_belly_impact_accelerates_and_turns_the_leader_before_pickup": "pass",
+    "test_releasing_a_moving_pin_preserves_its_approach_velocity_and_spin": "pass",
+    "test_incoming_turn_survives_landing_on_the_moving_sheet": "pass",
+    "test_live_pair_exchanges_momentum_only_after_contact": "pass",
+    "test_native_pair_impulses_conserve_momentum_and_require_closing_contact": "pass",
+    "test_scoop_can_separate_opposite_facing_pins_under_compression": "pass",
+    "test_a_pair_can_settle_and_leave_on_separate_shovels": "pass",
+    "test_an_unbalanced_load_can_fall_back_into_the_pit": "pass"
+   }
+  },
+  "test_beginner_steps": {
+   "seconds": 16.1,
+   "note": "",
+   "tests": {
+    "test_misalignment_highlights_inspection_then_adjust_and_stops_on_repair": "pass",
+    "test_normal_switch_clears_the_first_marker_and_the_short_sends_you_to_the_right_bin": "pass",
+    "test_visual_motor_check_does_not_rule_out_a_missing_electrical_connection": "pass",
+    "test_other_difficulties_and_clean_lanes_keep_the_original_menu": "pass",
+    "test_a_wrong_angle_advances_to_the_next_and_feedback_resets_with_the_case": "pass",
+    "test_meter_shortcut_equips_then_highlights_measure_without_reading_for_the_player": "pass",
+    "test_the_prompt_at_the_dot_changes_as_the_player_clicks_through_an_electrical_test": "pass",
+    "test_nexgen_lights_the_restart_choices_only_after_a_repair": "pass",
+    "test_multiple_lanes_keep_observations_and_menu_targets_separate": "pass",
+    "test_hidden_switch_a_points_to_its_fitting_before_measurement": "pass"
+   }
+  },
+  "test_belt_profile": {
+   "seconds": 1.8,
+   "note": "",
+   "tests": {
+    "test_band_fits_both_rollers_and_has_an_unbroken_load_face": "pass",
+    "test_round_cord_has_a_constant_section_and_one_continuous_loop": "pass",
+    "test_increasing_shaft_travel_runs_the_whole_load_face_toward_the_elevator": "pass",
+    "test_station_cord_and_rollers_meet_the_contact_plane_on_both_leaves": "pass",
+    "test_tread_displacement_uses_each_shaft_speed_through_coast_and_stop": "pass"
+   }
+  },
+  "test_bowler_input": {
+   "seconds": 15.8,
+   "note": "",
+   "tests": {
+    "test_keyboard_sets_stance_aim_spin_and_ball": "pass",
+    "test_space_bar_throws": "pass",
+    "test_stance_and_guide_move_together_between_physics_ticks": "pass",
+    "test_red_moves_the_view_blue_changes_only_the_hook_and_x_centers": "pass",
+    "test_guide_follows_a_real_hook_across_the_foul_line": "pass",
+    "test_controller_sets_stance_aim_spin_and_ball_and_throws": "pass",
+    "test_mouse_aims_and_throws": "pass"
+   }
+  },
+  "test_bowling_resets": {
+   "seconds": 38.0,
+   "note": "",
+   "tests": {
+    "test_reset_during_a_stopped_detect_stroke_starts_no_sweep": "pass",
+    "test_loading_a_completed_game_sets_a_full_rack": "pass",
+    "test_head_first_pin_enters_the_pit_before_its_base_reaches_the_band": "pass",
+    "test_deadwood_over_the_rear_edge_stays_free_until_band_contact": "pass",
+    "test_no_premature_throw_after_the_tenth_frame": "pass",
+    "test_pins_not_on_the_deck_at_release_are_not_scored": "pass",
+    "test_premature_ball_while_pins_are_gripped_scores_no_pinfall": "pass",
+    "test_reset_during_the_approach_cancels_the_throw": "pass",
+    "test_a_ball_at_rest_outside_the_pit_comes_back": "pass",
+    "test_a_rebound_rolling_on_the_concourse_is_out_of_play": "pass",
+    "test_detector_fingers_return_with_the_table_and_stay_at_rest_during_the_sweep": "pass"
+   }
+  },
+  "test_building_enclosure": {
+   "seconds": 536.5,
+   "note": "",
+   "tests": {
+    "test_walking_never_leaves_the_building": "pass",
+    "test_the_aisle_guard_runs_beside_the_lane": "pass",
+    "test_neighbouring_lanes_resolve_to_their_own_machine_and_shared_hardware": "pass",
+    "test_a_fall_puts_the_player_back_on_the_approach": "pass",
+    "test_gutter_lips_and_pit_slabs_clear_the_overlapping_floor_faces": "pass",
+    "test_lane_finishes_preserve_markings_and_neighbours_stand_upright": "pass"
+   }
+  },
+  "test_camera_rig": {
+   "seconds": 10.6,
+   "note": "",
+   "tests": {
+    "test_follows_the_player_eye_when_not_focusing": "pass",
+    "test_focus_frames_the_component": "pass",
+    "test_player_input_interrupts_the_focus": "pass",
+    "test_blocked_view_pulls_the_camera_in": "pass",
+    "test_the_move_to_and_from_the_focus_never_goes_through_a_surface": "pass"
+   }
+  },
+  "test_carried_pins": {
+   "seconds": 59.8,
+   "note": "",
+   "tests": {
+    "test_e_grabs_the_pin_in_view_from_the_running_distributor": "fail",
+    "test_aiming_at_a_feed_pin_during_el_takes_that_pin_and_leaves_the_jam": "pass",
+    "test_a_moving_pin_leaves_the_elevator_queue_immediately": "pass",
+    "test_taking_a_holder_pin_cancels_its_release_and_a_spare_refills_it": "fail",
+    "test_taking_a_gripped_pin_leaves_its_loaded_holder_and_score_alone": "pass",
+    "test_the_distributor_waits_for_the_pulled_pin_to_clear_the_holder": "fail",
+    "test_a_pin_waiting_on_a_blocked_station_stays_in_hand_after_the_block_clears": "fail",
+    "test_stopped_machine_and_second_pair_keep_their_own_inventory": "fail",
+    "test_loading_a_stopped_lane_with_an_empty_holder_keeps_the_switch_in_sync": "fail",
+    "test_shortage_counts_a_pin_falling_over_the_lip_but_excludes_the_one_in_hand": "pass",
+    "test_an_escaped_pin_stays_loose_and_can_be_picked_up_during_the_next_delivery": "pass",
+    "test_distributor_pins_start_on_top_of_their_supports": "fail"
+   }
+  },
+  "test_carrier_motion": {
+   "seconds": 9.0,
+   "note": "",
+   "tests": {
+    "test_a_pin_lags_the_tongs_then_swings_back_to_rest": "pass",
+    "test_a_real_stop_limits_the_rotation_without_clipping": "pass",
+    "test_reset_static_parking_and_jam_poses_do_not_inherit_velocity": "pass",
+    "test_a_free_pin_knocks_a_captive_pin_without_taking_it_out_of_the_tongs": "pass",
+    "test_reservations_and_release_preserve_body_motion": "pass",
+    "test_active_table_rocks_the_holder_load_and_releases_a_full_rack": "pass",
+    "test_real_shovel_supports_a_rocking_pin_and_holds_it_when_the_drive_stops": "pass"
+   }
+  },
+  "test_continuous_motion": {
+   "seconds": 53.4,
+   "note": "",
+   "tests": {
+    "test_physical_cam_moves_while_the_limiter_holds_the_table_and_edges_are_live": "pass",
+    "test_two_lockups_and_two_motor_cuts_retain_their_own_command_and_require_real_service": "pass",
+    "test_a_loaded_table_can_stop_midway_without_an_exercise_and_recover_after_unloading": "fail",
+    "test_lift_jam_reverses_to_c_while_power_loss_at_same_phase_holds": "pass",
+    "test_ts1_pulse_is_remembered_and_reverse_waits_at_most_1500_ms_without_c": "pass",
+    "test_fast_drive_preserves_narrow_windows_and_stops_before_a_broken_contact_passes": "pass",
+    "test_holder_fingers_and_tongs_are_sampled_on_the_real_detection_pass": "pass",
+    "test_a_reverse_that_cannot_move_keeps_the_tower_loaded_through_timeout": "fail",
+    "test_power_cut_in_the_c_window_stops_the_grip_and_preserves_tong_position": "pass"
+   }
+  },
+  "test_deflector_physics": {
+   "seconds": 75.4,
+   "note": "",
+   "tests": {
+    "test_a_loaded_pin_along_the_pit_lip_pulls_clear_of_the_pile": "pass",
+    "test_pins_reach_the_red_plates_with_their_incoming_skew": "fail",
+    "test_wide_arrivals_roll_against_the_red_faces_before_pickup": "pass",
+    "test_both_guides_and_the_open_center_feed_the_elevator_without_a_kick": "pass",
+    "test_both_front_pins_roll_up_to_the_real_red_plates_and_can_be_kicked": "pass",
+    "test_a_pin_already_waiting_on_the_plate_gets_the_next_empty_shovel": "fail",
+    "test_only_the_local_plate_is_struck_and_the_same_pin_climbs": "pass",
+    "test_loose_pin_on_each_flare_is_knocked_inward_and_collected": "fail",
+    "test_empty_kick_cannot_take_a_held_pin_a_loaded_shovel_or_deadwood_farther_up_the_band": "fail"
+   }
+  },
+  "test_delivery_physics": {
+   "seconds": 29.5,
+   "note": "",
+   "tests": {
+    "test_delivery_lifts_the_same_live_sphere_and_releases_without_a_position_jump": "pass",
+    "test_physical_properties_survive_a_change_of_weight": "pass",
+    "test_pin_collision_follows_the_waist_and_head": "pass",
+    "test_revs_tilt_and_axis_rotation_describe_the_actual_release": "pass",
+    "test_oil_varies_by_board_and_pattern_and_only_wears_under_the_real_ball": "pass",
+    "test_another_ball_uses_the_same_lane_without_rebuilding_its_surface": "pass",
+    "test_house_balls_cross_each_service_lane_and_wear_only_its_boards": "pass",
+    "test_free_balls_can_transfer_motion_without_a_delivery": "pass",
+    "test_skid_hook_and_roll_follow_live_slip_and_match_the_guide": "pass",
+    "test_a_slow_rolling_ball_decelerates_to_rest_on_the_boards": "pass",
+    "test_an_off_centre_hit_transfers_momentum_and_deflects_the_ball": "pass",
+    "test_a_heavier_ball_deflects_less_and_pushes_the_pin_harder": "pass",
+    "test_gutter_ball_stays_in_the_channel_until_the_pit": "pass"
+   }
+  },
+  "test_demonstration_service": {
+   "seconds": 8.8,
+   "note": "",
+   "tests": {
+    "test_demonstration_moves_a_copy_and_leaves_the_real_machine_untouched": "pass",
+    "test_assembly_demonstration_plays_its_documented_motions": "pass",
+    "test_components_without_a_documented_motion_are_refused": "pass",
+    "test_preview_cannot_advance_on_render_frames_without_a_physics_step": "pass",
+    "test_guard_preview_falls_and_lifts_under_torque": "pass",
+    "test_cushion_demo_absorbs_a_single_impulse_without_turning_the_drive": "pass"
+   }
+  },
+  "test_direct_controls": {
+   "seconds": 10.2,
+   "note": "",
+   "tests": {
+    "test_rear_switch_operates_without_changing_selection_and_h_resizes_hud": "pass",
+    "test_main_power_and_lockout_follow_the_real_controller": "pass",
+    "test_out_of_reach_does_not_change_state": "pass",
+    "test_every_operable_button_has_an_action_and_explanation": "pass",
+    "test_world_toggles_and_reset_follow_each_lane_independently": "pass"
+   }
+  },
+  "test_distributor_openings": {
+   "seconds": 14.3,
+   "note": "",
+   "tests": {
+    "test_last_spare_crosses_the_frame_from_bow_one_to_holder_ten": "fail",
+    "test_every_pin_clears_the_visible_and_solid_steel_on_all_lanes": "fail"
+   }
+  },
+  "test_drive_condition": {
+   "seconds": 0.7,
+   "note": "",
+   "tests": {
+    "test_heat_follows_duty_ventilation_and_rest_and_resets_only_after_cooling": "pass",
+    "test_stall_blows_only_the_active_direction_and_rest_cannot_replace_fuse": "pass",
+    "test_hot_switching_wears_feed_and_only_electrical_service_restores_it": "pass",
+    "test_healthy_duty_reaches_equilibrium_and_has_little_wear": "pass",
+    "test_heat_is_independent_of_sampling_and_saved_state_restores_start_history": "pass"
+   }
+  },
+  "test_drive_health_panel": {
+   "seconds": 8.6,
+   "note": "",
+   "tests": {
+    "test_airflow_and_wear_rate_follow_the_selected_motor_without_arming_an_exercise": "pass",
+    "test_center_operations_allows_service_but_only_sandbox_controls_aging": "pass",
+    "test_continuous_distributor_uses_duty_settings_without_a_stroke_trigger": "pass",
+    "test_service_repairs_only_the_selected_damage_and_never_erases_heat": "pass",
+    "test_inspector_displays_all_three_motors_and_partial_return_heat_only_for_the_selected_pair": "pass"
+   }
+  },
+  "test_drive_physics": {
+   "seconds": 19.0,
+   "note": "",
+   "tests": {
+    "test_shaft_converges_at_different_steps_and_stalls_under_excess_torque": "pass",
+    "test_actual_ball_below_guard_stops_at_g_and_resumes_same_drop": "pass",
+    "test_delivery_stopping_the_drop_stays_under_the_guard_until_picked_up": "pass",
+    "test_set_can_detect_a_ball_left_in_the_path_before_a_cycle": "pass",
+    "test_two_lanes_can_be_held_by_individual_loose_pins_without_a_fault_draw": "pass",
+    "test_guard_rechecks_physical_space_after_a_saved_stop": "pass",
+    "test_lane_wear_slows_only_the_loaded_drive_and_survives_an_input_replay": "pass",
+    "test_guard_falls_only_as_far_as_the_next_body_without_a_restart": "pass"
+   }
+  },
+  "test_drive_reach": {
+   "seconds": 30.1,
+   "note": "",
+   "tests": {
+    "test_drive_reach": "pass"
+   }
+  },
+  "test_drive_service_feedback": {
+   "seconds": 7.8,
+   "note": "",
+   "tests": {
+    "test_sweep_failures_converge_on_same_sm_fault_and_each_needs_its_own_repair": "pass",
+    "test_distributor_stops_shovels_and_watchdog_retests_actual_ec_motion": "pass"
+   }
+  },
+  "test_drive_workshop": {
+   "seconds": 0.6,
+   "note": "",
+   "tests": {
+    "test_broken_belt_freewheels_while_stuck_brake_draws_locked_current": "pass",
+    "test_mount_slips_under_load_and_retightening_does_not_reset_tension": "pass",
+    "test_break_at_speed_disconnects_a_stuck_brake_from_the_sweep": "pass",
+    "test_overtension_adds_drag_and_can_snap_a_belt_without_staging_a_failure": "pass",
+    "test_table_fixture_and_partial_repairs_survive_save_and_are_targeted": "pass",
+    "test_breaks_before_first_motor_start_and_old_slots_round_trip": "pass",
+    "test_unplugged_power_feed_and_bearing_damage_are_independent": "pass"
+   }
+  },
+  "test_ej_practice": {
+   "seconds": 4.9,
+   "note": "",
+   "tests": {
+    "test_ej_training_stalls_the_elevator_and_trips_after_six_seconds": "pass"
+   }
+  },
+  "test_ej_scene": {
+   "seconds": 177.8,
+   "note": "",
+   "tests": {
+    "test_ec_pulses_keep_ej_from_firing_in_normal_running": "pass",
+    "test_chain_goes_round_without_jumps": "pass",
+    "test_every_ej_variant_stops_the_elevator_and_ej_follows": "pass",
+    "test_retry_ej_keeps_the_same_stalled_chain_and_rechecks_for_six_seconds": "pass",
+    "test_retry_ej_with_guard_off_keeps_the_remaining_repair_accessible": "pass",
+    "test_ej_pin_at_top_bracket_cleared_in_documented_order": "pass",
+    "test_ej_flipped_shovel_freed_by_hand": "pass",
+    "test_turn_and_release_the_same_pin_after_clearing_the_lower_elevator": "pass",
+    "test_wheel_extraction_on_each_elevator": "pass",
+    "test_rear_guard_put_down_rules_pin_at_bottom_and_reset": "pass",
+    "test_the_action_menu_moves_the_guard_only_through_the_hands": "pass",
+    "test_pins_do_not_ride_a_stopped_elevator": "pass"
+   }
+  },
+  "test_el_practice": {
+   "seconds": 26.8,
+   "note": "",
+   "tests": {
+    "test_el_practice_can_pull_both_pins_while_standing": "fail",
+    "test_practice_guide_hit_can_clear_pin_during_countdown_but_not_from_another_lane": "pass",
+    "test_retry_el_rechecks_the_remaining_pin_for_five_seconds": "pass",
+    "test_a_rapid_turn_and_release_cannot_pull_a_pin_through_a_wide_guard": "pass",
+    "test_practice_menu_reach_applies_to_the_correct_linkage_and_stays_local": "pass",
+    "test_expert_still_needs_to_move_closer_and_stop_the_lane": "pass",
+    "test_leading_pin_slides_out_before_the_following_pin_settles": "pass"
+   }
+  },
+  "test_el_scene": {
+   "seconds": 230.6,
+   "note": "",
+   "tests": {
+    "test_raised_rod_times_el_without_inventing_a_guide_jam_and_clears_at_stop": "fail",
+    "test_raised_rod_has_travel_stops_and_springs_back_after_an_extreme_strike": "fail",
+    "test_raised_rod_waits_for_release_before_the_next_pin_can_flip_the_fin": "fail",
+    "test_raised_rod_on_lane_four_runs_the_real_clock_and_releases_on_scene_rebuild": "fail",
+    "test_raised_rod_shows_a_mechanical_hold_but_not_an_electrical_short": "pass",
+    "test_a_loose_pin_dropped_on_the_fin_without_a_follower_does_not_jam": "fail",
+    "test_a_pin_resting_on_top_of_the_fin_cannot_hold_the_linkage": "pass",
+    "test_active_guide_jam_blocks_the_feed_and_reacts_to_an_impulse": "fail",
+    "test_a_hit_can_free_each_jammed_pin_while_stopped": "fail",
+    "test_an_impact_clearing_the_last_pin_before_timeout_prevents_el": "pass",
+    "test_a_pin_pinned_across_the_shark_inlet_stops_an_actual_arrival": "fail",
+    "test_a_lower_shovel_cannot_lift_a_pin_through_another_pin": "fail",
+    "test_a_blocked_guide_backs_up_the_feed_to_the_shovel_without_overlap": "fail",
+    "test_shark_feed_depresses_the_ejectors_on_its_own_belt": "pass",
+    "test_each_pin_pushes_the_count_rod_once_and_leaves_the_fin_on_alternating_sides": "pass",
+    "test_loose_pin_drives_the_rod_without_a_conveyor_waypoint": "fail",
+    "test_missing_the_rod_does_not_count_a_pin_or_flip_the_fin": "fail",
+    "test_save_restores_the_latched_side_of_each_lane_without_extra_hits": "pass",
+    "test_each_pin_pulses_and_the_linkage_follows_the_fin": "pass",
+    "test_el_pin_jam_at_shark_guides_cleared_by_hand": "fail",
+    "test_set_after_rear_stop_and_both_pins_removed_by_hand": "fail",
+    "test_el_pins_holding_the_solenoid_linkage_cleared_by_hand": "fail",
+    "test_two_released_shark_pins_collide_independently": "pass",
+    "test_other_el_causes_show_nothing_at_the_guides": "pass"
+   }
+  },
+  "test_elevator_contact": {
+   "seconds": 85.8,
+   "note": "",
+   "tests": {
+    "test_an_elevator_exercise_uses_one_responsive_pin_from_inventory": "pass",
+    "test_an_actual_blocked_shovel_stops_ec_and_recovers_after_release": "pass",
+    "test_transient_resistance_releases_before_the_ec_deadline": "pass",
+    "test_a_pin_in_the_band_corner_does_not_stop_empty_shovels": "fail",
+    "test_a_real_loose_pin_pinched_at_the_upper_bracket_can_trip_an_empty_lift": "fail",
+    "test_first_five_seconds_allow_a_practice_pull_without_a_phantom_incident": "pass",
+    "test_lid_off_is_not_a_second_ej": "pass",
+    "test_lid_off_does_not_hide_an_actual_stall": "pass",
+    "test_same_pin_returns_from_the_ej_grip_to_the_band_after_a_stop": "pass",
+    "test_expert_reports_a_missing_lid_separately": "pass",
+    "test_no_phantom_jam_when_every_spare_pin_is_elsewhere": "pass",
+    "test_a_hand_return_has_no_position_jump_at_either_end_of_the_band": "pass",
+    "test_foreign_pin_stalls_only_the_drive_it_touches_and_keeps_its_owner": "pass",
+    "test_a_pin_knocked_up_out_of_the_lower_flight_releases_the_chain": "pass",
+    "test_rack_pin_falling_during_ej_keeps_its_momentum_on_the_stopped_band": "pass"
+   }
+  },
+  "test_elevator_exit": {
+   "seconds": 3.9,
+   "note": "",
+   "tests": {
+    "test_shovel_velocity_and_grip_determine_release_and_both_directions_of_roll": "pass",
+    "test_adjacent_loaded_flights_clear_the_turn_without_a_jump_onto_the_belt": "pass"
+   }
+  },
+  "test_elevator_guides": {
+   "seconds": 9.0,
+   "note": "",
+   "tests": {
+    "test_a_rising_pin_slides_inward_against_the_near_shoe": "pass",
+    "test_guide_facing_brakes_downward_slip_and_allows_upward_travel": "pass"
+   }
+  },
+  "test_elevator_kick_controls": {
+   "seconds": 89.8,
+   "note": "",
+   "tests": {
+    "test_both_red_plates_in_each_lane_share_the_real_ray_with_the_prompt": "pass",
+    "test_standing_close_can_kick_the_left_plate_in_every_lane": "pass",
+    "test_sloped_feet_match_the_visible_steel_and_accept_a_kick": "pass",
+    "test_cannot_kick_from_a_distance_with_a_full_hand_or_with_lockout": "pass",
+    "test_expert_requires_the_aimed_lane_to_stop_and_empty_kicks_give_feedback": "pass",
+    "test_operate_impulses_only_the_selected_side_and_lane": "pass",
+    "test_over_cushion_view_keeps_feet_on_the_grate_and_uses_both_openings": "pass",
+    "test_pit_view_button_at_a_red_plate_requires_reach_and_resets_with_the_lane": "pass",
+    "test_a_pin_balanced_on_the_red_plate_can_be_taken_by_hand": "pass",
+    "test_over_cushion_view_picks_up_and_releases_the_same_rigid_body": "pass",
+    "test_over_cushion_view_can_pull_a_stopped_delivery_or_pin_back_over_the_lip": "pass",
+    "test_pit_board_kick_only_swings_the_aimed_board_and_reseats": "pass",
+    "test_board_requires_reach_empty_hands_and_the_correct_stop_on_expert": "pass",
+    "test_thrown_ball_hits_the_same_stop_and_stays_out_of_the_elevator": "pass",
+    "test_kicked_board_rebounds_ball_into_pin_then_the_two_take_separate_paths": "pass"
+   }
+  },
+  "test_elevator_pinch": {
+   "seconds": 40.4,
+   "note": "",
+   "tests": {
+    "test_a_side_brush_is_clear_until_the_head_catches_under_the_frame": "fail",
+    "test_a_pin_trapped_under_the_entry_deflector_still_stops_the_shovel": "fail"
+   }
+  },
+  "test_events_core": {
+   "seconds": 2.1,
+   "note": "",
+   "tests": {
+    "test_every_contract_input_has_a_payload_here": "pass",
+    "test_every_input_on_the_bus_lands_in_the_event_log": "pass",
+    "test_bowling_events_reach_scoring": "pass",
+    "test_an_invalid_payload_is_rejected_by_the_core": "pass"
+   }
+  },
+  "test_expert_diagnostics": {
+   "seconds": 10.2,
+   "note": "",
+   "tests": {
+    "test_expert_keeps_circuit_legend_without_remote_diagnosis_or_repair": "pass",
+    "test_expert_guide_distinguishes_shared_stops_and_optional_power_controls": "pass",
+    "test_assistant_keeps_manual_text_separate_from_simulator_exception": "pass",
+    "test_quick_service_cannot_restore_multiple_open_links": "pass",
+    "test_live_inspector_keeps_switch_feedback_without_auto_locating_faults": "pass",
+    "test_profile_history_shows_detected_code_without_unresolved_cause_or_odds": "pass",
+    "test_old_assistant_guidance_is_hidden_when_entering_expert": "pass"
+   }
+  },
+  "test_exploded_view": {
+   "seconds": 8.7,
+   "note": "",
+   "tests": {
+    "test_refused_while_the_machine_runs": "pass",
+    "test_explode_shows_offset_copies_and_restores_exactly": "fail",
+    "test_selection_explodes_its_assembly_and_closes_when_the_machine_moves": "pass"
+   }
+  },
+  "test_fault_locator": {
+   "seconds": 30.3,
+   "note": "",
+   "tests": {
+    "test_every_modelled_variant_points_to_an_existing_part_or_body": "pass",
+    "test_a_real_switch_and_its_wiring_need_evidence_to_tell_apart": "pass",
+    "test_independent_jams_follow_their_bodies_and_retire_before_restart": "fail",
+    "test_shared_returns_only_mark_balls_lodged_in_the_same_pair": "pass",
+    "test_live_sweep_contact_on_a_spare_ball_tracks_the_exact_body": "pass",
+    "test_empty_holder_timeout_points_to_the_position_without_inventing_a_jam": "pass"
+   }
+  },
+  "test_fault_retry": {
+   "seconds": 20.7,
+   "note": "",
+   "tests": {
+    "test_repeated_keys_resample_the_same_pin_under_the_sweep_on_lane_four": "pass",
+    "test_set_and_reset_recheck_the_open_as_cable_without_a_repair_refusal": "pass",
+    "test_expert_can_retry_a_still_blocked_return_after_the_overload_reset": "pass",
+    "test_a_live_switch_c_reading_drives_the_retry_and_replays_on_lane_two": "pass",
+    "test_each_retry_times_the_still_missing_ninth_pin_for_another_forty_seconds": "pass",
+    "test_shark_and_elevator_jams_keep_their_pins_and_restart_independent_timers": "pass",
+    "test_retry_respects_both_stop_switches_and_pair_power": "pass"
+   }
+  },
+  "test_fault_settings": {
+   "seconds": 23.9,
+   "note": "",
+   "tests": {
+    "test_pair_settings_distinguish_ball_jams_from_controller_codes": "pass",
+    "test_all_profiles_edit_per_machine_and_pair_saved_disabled_and_reset": "pass",
+    "test_profile_rack_diagnostics_save_history_and_replay_on_both_pairs": "pass",
+    "test_seeded_trials_only_on_stop_to_run_and_zero_blocks_old_incidents": "pass",
+    "test_automatic_strokes_are_staggered_and_do_not_score": "pass",
+    "test_invalid_book_does_not_replace_last_valid_settings": "pass",
+    "test_f6_preserves_menu_and_drafts_until_an_explicit_save": "pass",
+    "test_simultaneous_replay_with_detected_and_pending_rows": "pass"
+   }
+  },
+  "test_feed_roll": {
+   "seconds": 6.4,
+   "note": "",
+   "tests": {
+    "test_pit_contact_shares_traction_between_speed_and_spin_and_respects_the_stop": "pass",
+    "test_both_heads_rock_and_the_print_keeps_turning_in_transit": "pass",
+    "test_contact_slip_drives_either_heading_and_airborne_spin_is_preserved": "pass",
+    "test_crossing_to_a_bow_rolls_the_pin_and_a_wall_rejects_the_whole_step": "pass",
+    "test_spill_keeps_both_the_arriving_spin_and_the_last_angular_impulse": "pass",
+    "test_loaded_shovel_rolls_the_real_pin_over_the_lip_and_into_the_turn": "fail"
+   }
+  },
+  "test_field_station": {
+   "seconds": 32.8,
+   "note": "",
+   "tests": {
+    "test_lost_release_and_lost_g_share_75_but_only_one_blade_falls": "pass",
+    "test_motor_and_wire_readings_follow_real_command_and_persist_when_interrupted": "pass",
+    "test_selected_direction_only_even_with_three_open_paths": "pass",
+    "test_disconnected_switch_can_be_measured_independently_of_an_open_header": "pass",
+    "test_expert_checks_both_stops_and_reach_with_the_pair_still_powered": "pass",
+    "test_no_tong_current_keeps_the_rack_open_until_a_repaired_stroke_resumes": "pass",
+    "test_ec_cable_repair_waits_for_real_shovel_and_rejects_a_false_retry": "pass",
+    "test_short_opens_protection_only_under_demand_and_reblows_on_retry": "pass",
+    "test_voltage_logging_tracks_a_brief_command_after_the_mechanic_closes_the_panel": "pass",
+    "test_a_missed_shark_contact_neither_flips_the_fin_nor_creates_a_replay_pulse": "pass"
+   }
+  },
+  "test_flashlight": {
+   "seconds": 7.7,
+   "note": "",
+   "tests": {
+    "test_attached_to_eye_and_off_at_start": "pass",
+    "test_toggle_only_as_mechanic": "pass",
+    "test_flashlight_tool_turns_it_on_and_bowler_turns_it_off": "pass",
+    "test_lights_the_machine_from_the_walkway": "pass",
+    "test_sprint_and_crouch_walk_speeds": "pass",
+    "test_sprint_moves_faster_with_input": "pass"
+   }
+  },
+  "test_full_game": {
+   "seconds": 315.3,
+   "note": "",
+   "tests": {
+    "test_full_game_with_varied_throws": "fail",
+    "test_fault_drawn_mid_cycle_then_resume": "pass",
+    "test_premature_delivery_runs_its_cycle_next": "fail",
+    "test_second_game_other_throws": "fail"
+   }
+  },
+  "test_hand_grab": {
+   "seconds": 74.1,
+   "note": "",
+   "tests": {
+    "test_the_hand_is_installed": "pass",
+    "test_opening_the_hand_during_a_pickup_preserves_the_pins_momentum": "pass",
+    "test_released_deadwood_reports_contacts_for_the_elevator": "pass",
+    "test_grab_a_loose_pin_and_toss_it": "pass",
+    "test_pin_toss_checks_the_whole_pin_even_between_aim_updates": "pass",
+    "test_a_held_pin_through_a_lane_restart": "pass",
+    "test_grab_and_toss_a_loose_ball": "pass",
+    "test_toss_with_an_empty_hand_does_nothing": "pass",
+    "test_pick_up_and_put_down_a_tool": "pass",
+    "test_j1_stuck_pin_cleared_by_hand": "pass",
+    "test_j1_pin_hangs_below_the_tray_and_can_be_pulled_from_the_deck": "pass",
+    "test_every_j1_cause_is_within_hand_reach_beside_the_table": "pass",
+    "test_the_nexgen_front_cover_comes_off_by_hand": "pass"
+   }
+  },
+  "test_highlight_service": {
+   "seconds": 6.9,
+   "note": "",
+   "tests": {
+    "test_service_is_found_by_group": "pass",
+    "test_roles_colours_and_precedence": "pass",
+    "test_group_id_resolves_to_members": "pass",
+    "test_overlays_restored_exactly_on_clear": "pass",
+    "test_red_only_for_the_engine_confirmed_cause": "pass",
+    "test_assistant_highlights_go_when_the_case_closes": "pass"
+   }
+  },
+  "test_holder_service": {
+   "seconds": 26.2,
+   "note": "",
+   "tests": {
+    "test_local_service_switch_and_coil_have_distinct_meters_and_live_interlocks": "pass",
+    "test_two_load_failures_produce_the_same_watchdog_with_different_physical_evidence": "fail",
+    "test_shorted_coil_needs_a_physical_command_then_trips_its_own_lane_group": "pass",
+    "test_failed_release_returns_the_same_pin_to_the_holder": "fail"
+   }
+  },
+  "test_input_gates": {
+   "seconds": 8.1,
+   "note": "",
+   "tests": {
+    "test_role_toggle_waits_for_the_modal_panel": "pass",
+    "test_bowler_role_forgets_the_mechanic_mouse_capture": "pass",
+    "test_sandbox_key_waits_for_other_panels": "pass",
+    "test_sandbox_key_waits_for_typing": "pass",
+    "test_move_keys_for_a_menu_keep_the_camera_focus": "pass",
+    "test_move_keys_while_typing_keep_the_camera_focus": "pass"
+   }
+  },
+  "test_interaction_state_view": {
+   "seconds": 4.2,
+   "note": "",
+   "tests": {
+    "test_removed_part_goes_to_the_workbench_and_comes_back": "pass",
+    "test_detach_and_disconnect_pull_the_part_away": "pass",
+    "test_refused_interactions_change_nothing": "pass"
+   }
+  },
+  "test_interaction_system": {
+   "seconds": 10.9,
+   "note": "",
+   "tests": {
+    "test_offers_all_thirteen_core_interactions": "pass",
+    "test_blocked_interaction_shows_the_core_reason": "pass",
+    "test_nothing_selected_is_not_sent_to_the_core": "pass",
+    "test_select_by_ray_and_outline": "pass",
+    "test_tools_from_props_and_measure_needs_the_ohmmeter": "pass",
+    "test_hover_follows_the_camera_centre_ray": "pass",
+    "test_a_focused_camera_does_not_extend_the_players_reach": "pass",
+    "test_action_menu_choices_need_the_part_in_reach": "pass"
+   }
+  },
+  "test_j1_causes": {
+   "seconds": 441.4,
+   "note": "",
+   "tests": {
+    "test_ts1_adjust_backend_off": "pass",
+    "test_ts1_adjust_backend_on": "fail",
+    "test_ts1_short_switch_backend_off": "pass",
+    "test_ts1_short_switch_backend_on": "pass",
+    "test_ts1_short_wiring_backend_off": "pass",
+    "test_ts1_short_wiring_backend_on": "fail",
+    "test_every_j1_cause_is_covered": "pass"
+   }
+  },
+  "test_j2_scene": {
+   "seconds": 70.8,
+   "note": "",
+   "tests": {
+    "test_j2_wedged_pin_cleared_by_hand": "pass",
+    "test_every_wedged_object_is_shown_and_within_hand_reach": "fail",
+    "test_other_j2_causes_show_and_repair": "pass"
+   }
+  },
+  "test_lane_pair_game": {
+   "seconds": 97.9,
+   "note": "",
+   "tests": {
+    "test_the_partner_lane_controls_are_world_controls": "pass",
+    "test_ba_stops_both_lanes_and_clears_only_after_both_off_for_5_s": "pass",
+    "test_ba_needs_the_partner_lane_off_for_the_whole_5_s": "pass",
+    "test_practice_ba_reset_checks_the_return_even_after_a_fast_stop_run_toggle": "pass",
+    "test_practice_ba_set_starts_a_fresh_stall_check_on_the_same_ball": "pass",
+    "test_practice_ba_power_cycle_times_the_current_ball_without_replacing_it": "pass",
+    "test_a_controller_reset_never_clears_ba": "pass",
+    "test_power_loss_blanks_both_displays_and_restores_to_pf": "pass",
+    "test_the_lockout_needs_the_switch_off_and_blocks_power_on": "pass",
+    "test_the_emergency_stop_drops_power_and_needs_a_twist_and_a_restart": "pass",
+    "test_the_player_breaking_the_beam_drops_power": "pass",
+    "test_a_save_with_the_beam_broken_loads_and_the_beam_clears": "pass",
+    "test_losing_main_power_is_optional_for_ej_and_still_needs_pf_recovery": "pass",
+    "test_normal_running_sends_ec_pulses_so_no_ej": "pass",
+    "test_the_clock_replays_from_a_save": "pass",
+    "test_a_save_with_chain_pulses_replays_and_runs_on": "pass",
+    "test_a_stopped_clock_stops_the_chain_and_a_freed_chain_hands_ec_back": "pass",
+    "test_an_old_one_lane_save_is_refused_with_a_reason": "pass",
+    "test_el_chain_on_the_game_clock": "pass",
+    "test_a_power_cycle_never_repairs_ej": "pass",
+    "test_a_standing_player_operates_the_pair_and_controller_controls": "pass",
+    "test_the_lockout_action_is_hands_on": "pass",
+    "test_the_interface_shows_power_pf_and_the_partner": "pass_alone",
+    "test_lower_levels_audit_access_without_a_power_trip_and_expert_enforces_live": "pass",
+    "test_practice_exploded_view_does_not_require_stopping_the_machine": "pass"
+   }
+  },
+  "test_live_ball_pull": {
+   "seconds": 20.7,
+   "note": "",
+   "tests": {
+    "test_second_ball_pushes_the_first_along_the_stopped_belt": "pass",
+    "test_immovable_obstruction_stops_the_grip_at_contact": "pass",
+    "test_releasing_a_moving_grip_preserves_momentum": "pass",
+    "test_reversing_a_pull_brakes_the_ball_before_it_rolls_back": "pass"
+   }
+  },
+  "test_loose_intake": {
+   "seconds": 53.7,
+   "note": "",
+   "tests": {
+    "test_loose_stack_leaves_the_red_face_and_rides_separate_shovels": "fail",
+    "test_aligned_arrivals_keep_their_sideways_momentum_on_the_open_sheet": "fail",
+    "test_pin_behind_the_right_flare_leaves_the_open_sheet_feeding": "fail"
+   }
+  },
+  "test_loose_return": {
+   "seconds": 113.3,
+   "note": "",
+   "tests": {
+    "test_primary_ball_rests_on_both_rails_below_the_hood": "pass",
+    "test_offline_pits_roll_loose_balls_toward_their_own_closed_doors": "pass",
+    "test_offline_pits_let_an_incoming_scored_ball_and_spare_coast_to_the_door": "pass",
+    "test_incoming_ball_touching_detector_from_the_pit_can_finish_cushion_dwell": "pass",
+    "test_offline_pits_keep_the_closed_door_and_resume_a_queue_after_reset": "pass",
+    "test_ball_from_stopped_even_pit_rolls_back_on_its_own_pair_after_restart": "pass",
+    "test_paired_pits_queue_real_bodies_without_a_false_thermal_trip": "pass",
+    "test_ball_resting_on_return_rods_runs_with_either_partner": "pass",
+    "test_the_return_carries_the_actual_freed_ba_ball_after_the_pair_restarts": "pass",
+    "test_same_pit_balls_contact_at_the_locked_gate_and_separate_when_it_opens": "pass",
+    "test_spare_cannot_trigger_the_scored_balls_beam_or_gutter": "pass",
+    "test_two_arrivals_wait_out_a_shared_stall_without_adding_phantom_jams": "pass",
+    "test_save_preserves_a_loose_body_inside_the_return_without_duplicating_it": "pass",
+    "test_a_hand_placed_delivery_does_not_bypass_its_unpowered_lane": "pass",
+    "test_save_keeps_the_hand_placed_primary_in_the_stopped_pit_and_on_its_guide": "pass",
+    "test_mid_lift_reload_continues_forward_at_the_saved_roll_speed": "pass"
+   }
+  },
+  "test_loose_sock_return": {
+   "seconds": 10.8,
+   "note": "",
+   "tests": {
+    "test_loose_pin_returns_to_the_band_as_debris_with_the_drive_stopped": "pass",
+    "test_rejects_tools_balls_and_invalid_sides": "pass",
+    "test_blocked_entry_and_downstream_contact_preserve_the_loose_pin": "pass",
+    "test_grabbing_a_pin_in_the_sleeve_and_reset_both_end_the_return": "pass"
+   }
+  },
+  "test_machine_feedback": {
+   "seconds": 136.6,
+   "note": "",
+   "tests": {
+    "test_displaced_real_headpin_blocks_the_first_detection_stroke": "pass",
+    "test_jammed_station_prevents_reload_until_repaired": "fail",
+    "test_failed_guard_needs_the_command_before_it_can_report": "pass",
+    "test_both_sides_share_one_interlocked_belt_and_return_to_their_own_rack": "pass",
+    "test_independent_set_cycles_use_real_decks_and_pause_at_stop": "pass",
+    "test_waiting_pins_roll_on_both_sides_of_every_band": "fail",
+    "test_a_pin_landing_on_the_band_travels_to_the_queue_before_rolling_in_place": "fail",
+    "test_a_swept_rack_queues_without_crossing_other_pins_on_the_band": "pass_alone",
+    "test_elevator_uses_physical_band_order_when_an_overflow_joins_a_gap": "fail",
+    "test_a_pin_already_on_an_open_band_spot_joins_when_both_tails_are_full": "fail",
+    "test_supported_cross_pin_cannot_sleep_across_both_powered_feeds": "pass",
+    "test_each_rising_pin_follows_one_real_shovel_and_stops_with_its_drive": "pass_alone",
+    "test_fallen_pin_bridging_gutter_lip_needs_a_running_band_and_a_clear_deck": "fail"
+   }
+  },
+  "test_main_integration": {
+   "seconds": 480.4,
+   "note": "",
+   "tests": {
+    "test_services_are_in_the_main_scene": "pass",
+    "test_full_run_backend_off": "pass",
+    "test_full_run_backend_on": "pass_alone",
+    "test_fault_to_resume_through_player_input_backend_off": "fail",
+    "test_fault_to_resume_through_player_input_backend_on": "pass"
+   }
+  },
+  "test_maintenance_routes": {
+   "seconds": 142.2,
+   "note": "",
+   "tests": {
+    "test_passages_have_continuous_floor_and_standing_clearance": "pass",
+    "test_paired_machines_block_shoulders_but_clear_a_tucked_body": "pass",
+    "test_both_pair_passages_connect_front_catwalk_to_rear_aisle_by_input": "pass",
+    "test_normal_body_stops_before_each_throat_and_recovers_at_exit": "pass",
+    "test_ladder_to_lane_and_back": "pass",
+    "test_climb_up_during_live_cycle": "pass",
+    "test_climb_requires_clear_lift_and_clear_landing": "pass",
+    "test_prone_look_does_not_swing_shoulders_through_the_machine": "pass",
+    "test_ladder_sweeps_new_obstacles_while_the_player_looks_around": "pass",
+    "test_second_ladder_gives_physical_access_to_its_own_power_and_lockout": "pass",
+    "test_approach_from_front_with_small_offset": "pass",
+    "test_crawl_straight_out_and_climb_without_sideways": "pass",
+    "test_normal_crawl_can_climb_from_the_middle_of_the_opening": "pass",
+    "test_low_brace_checks_again_before_rising": "pass"
+   }
+  },
+  "test_manual_timing": {
+   "seconds": 18.3,
+   "note": "",
+   "tests": {
+    "test_manual_timing_survives_save_and_resumes_after_the_training_deadline": "pass",
+    "test_live_inspector_tracks_the_waiting_holder_until_the_lane_stops": "pass",
+    "test_manual_service_waits_for_a_real_pin_after_removing_the_station_obstruction": "pass",
+    "test_manual_detector_reports_on_the_sample_and_sandbox_edits_keep_timing": "pass",
+    "test_older_save_uses_training_timing_and_bad_profile_is_refused": "pass",
+    "test_malformed_travel_rejected_before_rebuilding_either_pair": "pass"
+   }
+  },
+  "test_mechanic_body": {
+   "seconds": 42.1,
+   "note": "",
+   "tests": {
+    "test_the_view_is_life_size_and_configurable": "pass",
+    "test_jump_is_the_mechanics_and_realistic": "pass",
+    "test_crouch_lowers_the_body_and_needs_headroom_to_stand": "pass",
+    "test_sprint_stands_from_a_tapped_crouch_only_when_clear": "pass",
+    "test_repeating_a_hold_with_limited_headroom_does_not_enter_crawl": "pass",
+    "test_climbs_a_ledge_in_front_and_not_a_wall": "pass",
+    "test_a_wall_too_high_is_not_climbed": "pass",
+    "test_holding_forward_in_the_air_climbs_onto_a_ledge": "pass",
+    "test_rear_ladder_from_the_walkway_onto_the_machine_frame": "pass",
+    "test_the_envelope_is_the_machine_not_the_walkway_route": "pass",
+    "test_the_mechanic_can_hold_aim_after_lying_down": "pass",
+    "test_crawl_from_a_crouch_under_a_low_bar": "pass",
+    "test_a_crawler_stops_at_an_edge": "pass"
+   }
+  },
+  "test_mechanic_markers": {
+   "seconds": 11.5,
+   "note": "",
+   "tests": {
+    "test_a_physical_cause_is_outlined_only_during_the_fault": "pass",
+    "test_multiple_lane_markers_do_not_confirm_causes_or_replace_selection": "pass",
+    "test_interrupted_sweep_restores_the_players_selection_when_markers_hide": "fail",
+    "test_switch_cues_follow_what_the_player_has_measured": "pass"
+   }
+  },
+  "test_mechanic_review_fixes": {
+   "seconds": 120.3,
+   "note": "",
+   "tests": {
+    "test_crouch_is_the_c_key_for_the_mechanic_and_spin_for_the_bowler": "pass",
+    "test_c_taps_cycle_crouch_crawl_stand_without_a_second_key": "pass",
+    "test_the_action_menu_keeps_a_crouched_mechanic_crouched": "pass",
+    "test_a_click_with_a_free_mouse_does_not_toss_the_held_item": "pass",
+    "test_a_freed_hovered_item_never_reaches_the_hud": "pass",
+    "test_the_tool_is_cleared_when_the_hand_lets_go_on_role_switch_and_reset": "pass",
+    "test_a_tool_is_put_down_only_off_the_machine_and_goes_home_on_reset": "pass",
+    "test_e_with_a_tool_in_hand_selects_a_part_and_keeps_the_tool": "pass",
+    "test_loose_debris_is_freed_on_lane_reset_and_on_load": "pass",
+    "test_clear_obstruction_from_the_menu_puts_the_object_in_the_hand_like_a_grab": "pass",
+    "test_a_menu_clear_is_reach_checked_against_the_stuck_object": "pass",
+    "test_a_ball_put_down_behind_the_pit_is_not_carried_through_the_machine": "fail",
+    "test_the_hud_says_the_machine_is_short_of_pins": "fail",
+    "test_j2_landing_with_the_table_at_home_shows_on_its_next_rise": "pass",
+    "test_the_stop_first_warning_is_a_compact_banner_at_the_top": "pass"
+   }
+  },
+  "test_modes_session": {
+   "seconds": 16.6,
+   "note": "",
+   "tests": {
+    "test_free_bowling_draws_no_fault_over_many_machine_events": "pass",
+    "test_bad_starts_are_refused_and_change_nothing": "pass",
+    "test_mechanic_training_raises_the_picked_supported_code": "pass",
+    "test_training_j1_jams_a_pin_at_the_swing_shaft_on_the_next_ball": "pass",
+    "test_training_09_starts_without_a_ball_and_stops_at_40_seconds": "pass",
+    "test_compliant_inspections_have_the_same_effect_at_every_level": "pass",
+    "test_expert_challenge_hides_its_scenario_and_scores_the_repair": "pass",
+    "test_expert_challenge_completes_with_every_j1_cause": "pass",
+    "test_hidden_scenario_never_reaches_the_visible_state_before_it_shows": "pass",
+    "test_center_operations_injects_a_scheduled_customer_incident": "pass",
+    "test_every_supported_code_can_be_the_hidden_scenario": "pass",
+    "test_both_kinds_of_customer_blockage_start_cold": "pass",
+    "test_beginner_can_repair_without_stop_but_still_needs_a_restart": "pass",
+    "test_intermediate_audits_only_successful_skips_and_preserves_them_across_save": "pass",
+    "test_detector_practice_keeps_a_manual_stop": "pass",
+    "test_expert_challenge_refuses_practice_input": "pass"
+   }
+  },
+  "test_motor_dynamics": {
+   "seconds": 0.7,
+   "note": "",
+   "tests": {
+    "test_existing_two_argument_travel_keeps_the_healthy_curve": "pass",
+    "test_table_holds_on_loss_of_power_and_starts_again_from_rest": "pass",
+    "test_sweep_has_finite_braked_runout_and_no_reverse_or_creep": "pass",
+    "test_sweep_lost_power_travel_is_invariant_to_step_splitting": "pass",
+    "test_drive_lock_absorbs_torque_until_released_and_cannot_restore_power": "pass"
+   }
+  },
+  "test_native_bodies": {
+   "seconds": 8.2,
+   "note": "",
+   "tests": {
+    "test_ball_contact_dissipates_energy_without_reversing_slip": "pass",
+    "test_same_mass_and_release_with_different_covers_change_real_traction_and_preview": "pass",
+    "test_live_oil_tracks_are_shared_and_survive_validated_json": "pass",
+    "test_f4_cover_change_only_takes_effect_on_apply": "pass",
+    "test_a_hard_transverse_strike_can_release_a_pin": "pass",
+    "test_free_ball_collision_conserves_pair_momentum_and_dissipates_energy": "pass"
+   }
+  },
+  "test_native_circulation": {
+   "seconds": 29.1,
+   "note": "",
+   "tests": {
+    "test_both_strands_drive_fourteen_axles_and_mesh_on_both_ends_of_each_lift": "pass",
+    "test_chain_remembers_a_partly_engaged_clutch_and_accepts_older_saves": "pass",
+    "test_sprocket_phase_survives_multiple_loops_and_checkpoint_restore": "pass",
+    "test_a_roller_clears_both_tooth_flanks_with_less_than_half_a_mm_of_play": "pass",
+    "test_only_a_seated_pin_adds_weight_to_its_chain_pins": "pass",
+    "test_real_roller_crossings_include_missing_flights_and_multiple_turns": "pass",
+    "test_chain_break_and_open_ec_have_different_motion_and_the_same_indication": "pass",
+    "test_virtual_hand_index_moves_actual_contact_without_an_energized_pulse": "pass",
+    "test_slipping_transmission_delays_ec_on_one_machine_and_runs_out_the_watchdog": "pass",
+    "test_fin_steers_the_base_onto_the_rear_pulley_before_the_crown_follows": "pass",
+    "test_documented_five_pin_repetition_reaches_the_guides_on_all_lanes": "pass",
+    "test_in_range_offset_survives_a_tong_lift_and_respot": "pass"
+   }
+  },
+  "test_native_circulation_lifts": {
+   "seconds": 39.6,
+   "note": "",
+   "tests": {
+    "test_four_driven_lifts_exchange_racks_and_resume_the_same_loads": "pass"
+   }
+  },
+  "test_native_drives": {
+   "seconds": 19.2,
+   "note": "",
+   "tests": {
+    "test_motor_model_distinguishes_a_running_rotor_from_a_seized_output": "pass",
+    "test_replacement_restores_only_the_winding_and_leaves_an_open_feed": "pass",
+    "test_f3_step_advances_the_whole_hall_once_and_releases_time_controls": "pass",
+    "test_probing_a_reverse_start_uses_only_that_direction_and_leaves_the_fuses_untouched": "pass",
+    "test_shark_spring_releases_with_open_lead_and_requires_power_to_move_right": "pass",
+    "test_limiter_keeps_the_table_high_and_holders_latched_through_a_set_command": "pass",
+    "test_photocell_tracks_both_beam_edges_of_a_real_delivery": "pass"
+   }
+  },
+  "test_native_flex_belts": {
+   "seconds": 8.8,
+   "note": "",
+   "tests": {
+    "test_inner_cord_bears_the_turn_and_stays_on_both_rollers": "pass",
+    "test_sheet_spreads_weight_and_recovers_when_the_drive_is_stopped": "pass",
+    "test_individual_cords_and_crossover_stretch_with_load": "pass",
+    "test_a_slack_loaded_pair_slips_before_its_neighbour_and_must_spin_back_up": "pass",
+    "test_all_four_rigs_bear_live_loads_and_one_can_stop_in_isolation": "pass",
+    "test_a_flying_pin_only_loads_the_cord_when_its_lower_contour_touches": "pass",
+    "test_pin_and_ball_with_clear_air_below_them_do_not_load_the_pit": "pass",
+    "test_rendered_cords_and_their_rails_clear_the_falling_pin": "pass",
+    "test_loaded_collision_and_recovery_on_each_mounted_run": "pass",
+    "test_free_pin_and_sphere_follow_the_loaded_sheet": "pass"
+   }
+  },
+  "test_native_jaws": {
+   "seconds": 16.9,
+   "note": "",
+   "tests": {
+    "test_jaw_travel_and_force_converge_for_an_off_centre_load": "pass",
+    "test_the_trough_supports_an_overweight_pin_until_the_holder_swings_up": "pass",
+    "test_one_arm_stops_at_an_actual_obstacle_and_the_same_pin_reloads_on_all_lanes": "pass",
+    "test_a_single_return_spring_cannot_secure_the_load": "pass",
+    "test_moving_the_table_during_a_drop_cannot_retrieve_the_lost_pin": "pass",
+    "test_one_blocked_jaw_cannot_retain_a_slipping_pin_and_clear_jaws_set_their_pin": "pass",
+    "test_a_slippery_load_escapes_under_gravity_on_the_table_swing": "pass"
+   }
+  },
+  "test_native_overflow": {
+   "seconds": 6.4,
+   "note": "",
+   "tests": {
+    "test_belt_slips_under_load_and_cannot_bank_travel_at_a_blockage": "pass",
+    "test_guide_contact_turns_the_ends_against_inertia_and_preserves_the_mark": "pass",
+    "test_gravity_and_the_sleeve_wall_turn_a_released_pin_without_a_carrier": "pass",
+    "test_passive_vertical_drop_conserves_energy_and_restarts_from_rest": "pass",
+    "test_lip_preserves_incoming_speed_and_spends_the_tick_once": "pass",
+    "test_four_real_sleeves_jam_and_release_without_power_or_pin_substitution": "pass"
+   }
+  },
+  "test_native_pickup": {
+   "seconds": 20.6,
+   "note": "",
+   "tests": {
+    "test_queue_traction_pushes_only_along_the_sheet_and_cannot_pull_a_faster_pin": "pass",
+    "test_stalled_band_load_has_to_accelerate_again": "pass",
+    "test_centering_wedge_cannot_turn_a_stopped_load_or_exceed_its_braking_torque": "pass",
+    "test_tilted_guide_reaches_its_measured_support_height": "pass",
+    "test_horizontal_tray_retains_load_and_slippery_bead_slides_faster": "pass",
+    "test_missed_shovel_waits_for_another_flight_while_neighbours_feed": "pass",
+    "test_isolated_skewed_deadwood_rolls_onto_the_band_on_all_lanes": "pass",
+    "test_rear_contact_cannot_hold_back_the_leading_pin": "pass",
+    "test_curtain_dissipates_a_glancing_hit_only_during_contact_on_every_lane": "pass",
+    "test_intake_needs_moving_loaded_contact_and_uses_bounded_guide_forces": "pass",
+    "test_two_pins_in_compression_keep_their_momentum_until_actual_pickup": "pass",
+    "test_ball_touching_the_trailing_face_of_a_scoop_allows_only_separation": "pass",
+    "test_bunched_intake_advances_before_turning_against_a_follower": "pass",
+    "test_the_ramp_preserves_both_headings_and_responds_to_impacts": "pass",
+    "test_the_receiving_shovel_has_to_catch_the_rolling_pin": "pass"
+   }
+  },
+  "test_native_return": {
+   "seconds": 40.4,
+   "note": "",
+   "tests": {
+    "test_guided_contact_and_weight": "pass",
+    "test_drums_and_as_share_one_link_per_pair": "pass",
+    "test_pin_below_the_track_does_not_trip_a_ball_that_clears_it": "pass",
+    "test_deep_pin_catches_partner_ball_at_its_actual_depth_and_restores_contact": "pass",
+    "test_comb_pressure_releases_a_bridge_without_swinging_for_a_single_impact": "pass",
+    "test_cushion_reacts_to_actual_impact_and_relaxes": "pass",
+    "test_pin_trapped_at_drum_preserves_deck_and_hand_inventory": "pass",
+    "test_dropped_tool_lodges_then_leaves_the_far_pair": "pass",
+    "test_local_door_plug_controls_actual_lock_and_meter_but_cannot_override_other_leaf": "pass",
+    "test_door_short_trips_only_on_demand_and_replays_the_common_fuse": "pass"
+   }
+  },
+  "test_natural_feed": {
+   "seconds": 62.3,
+   "note": "",
+   "tests": {
+    "test_a_live_delivery_lifts_the_entire_rack": "pass",
+    "test_pins_in_the_accelerator_cannot_count_as_lifts": "pass",
+    "test_mixed_headings_meet_on_a_blocked_upper_run": "pass",
+    "test_moving_pins_and_unpowered_belts_cannot_build_pressure": "pass",
+    "test_cord_tracking_relaxes_per_run_and_resets_with_the_machine": "pass"
+   }
+  },
+  "test_natural_shark_pinch": {
+   "seconds": 72.3,
+   "note": "",
+   "tests": {
+    "test_a_real_delivery_can_pinch_two_rack_pins_and_recover_after_both_are_removed": "fail"
+   }
+  },
+  "test_nexgen_service": {
+   "seconds": 40.9,
+   "note": "",
+   "tests": {
+    "test_both_start_keys_recheck_every_training_code_without_a_repair": "pass",
+    "test_pin_light_tracks_ej_during_a_retry_and_another_stop": "pass",
+    "test_component_service_and_restart_for_each_code": "pass"
+   }
+  },
+  "test_operating_conditions": {
+   "seconds": 63.5,
+   "note": "",
+   "tests": {
+    "test_motor_history_survives_saves_idle_and_power_loss": "pass",
+    "test_accumulated_bearing_wear_stops_one_lane_and_requires_mechanical_service": "pass",
+    "test_distributor_overheats_under_continuous_duty_and_the_missing_ec_pulse_stops_one_lane": "pass",
+    "test_a_bound_reverse_opens_the_even_ccw_fuse_and_the_next_detection_cannot_leave_a": "fail",
+    "test_legacy_lane_retains_installed_wear_and_settings_cannot_release_a_seizure": "pass",
+    "test_late_supply_loss_at_a_made_home_switch_finishes_once_then_fails_departure": "pass",
+    "test_expert_can_service_one_stopped_motor_with_partner_still_running": "pass",
+    "test_coach_uses_the_motor_readout_when_a_hot_distributor_stops_the_chain": "pass"
+   }
+  },
+  "test_overflow_return": {
+   "seconds": 88.0,
+   "note": "",
+   "tests": {
+    "test_full_side_returns_the_same_pin_to_the_elevator": "fail",
+    "test_a_pin_arriving_from_the_shovel_uses_the_actual_fin_and_overflows": "fail",
+    "test_lodged_body_backs_up_the_sock_and_the_waiting_holder_times_out": "fail",
+    "test_missed_outer_ejector_does_not_pull_the_pin_back_upstream": "fail",
+    "test_session_reset_reparks_spares_without_launching_the_new_rack": "pass",
+    "test_last_empty_station_with_a_physical_blocker_sends_pin_down_sock": "fail",
+    "test_committed_outer_run_cannot_jump_back_to_an_inner_station": "fail",
+    "test_manual_sock_feed_falls_under_gravity_and_rejoins_the_band": "fail",
+    "test_manual_feed_respects_a_lodged_pin_and_releases_a_regrabbed_pin": "fail"
+   }
+  },
+  "test_pair_service_visuals": {
+   "seconds": 43.0,
+   "note": "",
+   "tests": {
+    "test_shark_and_elevator_jams_are_lane_local_and_watchdog_driven": "pass",
+    "test_separate_table_and_swing_shaft_jams_use_local_pivots": "pass",
+    "test_off_spot_and_sweep_obstructions_are_on_the_correct_deck": "pass",
+    "test_paired_returns_carry_independent_house_balls_without_scoring": "pass",
+    "test_even_cushion_keeps_its_handed_mount_through_the_impact_stroke": "pass",
+    "test_lane_02_house_ball_can_block_the_shared_belt_while_01_stays_on_rack": "pass",
+    "test_scored_delivery_waits_for_other_side_to_clear_the_track": "pass",
+    "test_even_deliveries_with_odd_controllers_at_stop_can_be_serviced_after_reload": "pass",
+    "test_as_disconnect_keeps_the_scored_ball_at_its_drum_across_reload": "pass"
+   }
+  },
+  "test_physical_holders": {
+   "seconds": 14.9,
+   "note": "",
+   "tests": {
+    "test_all_forty_pins_fall_into_their_holders_and_set_under_gravity": "pass"
+   }
+  },
+  "test_physics_tools": {
+   "seconds": 6.8,
+   "note": "",
+   "tests": {
+    "test_telemetry_is_opt_in_and_tracks_the_selected_drive_and_actual_faults": "pass",
+    "test_shot_setup_applies_or_cancels_before_the_next_delivery": "pass",
+    "test_inspector_follows_the_real_elevator_pin_and_reports_its_watchdog": "pass",
+    "test_inspector_uses_live_belt_and_independent_jaw_readings_outside_expert": "pass"
+   }
+  },
+  "test_pin_contacts": {
+   "seconds": 13.3,
+   "note": "",
+   "tests": {
+    "test_a_pin_released_by_hand_hits_the_table_without_affecting_the_rack": "pass",
+    "test_an_incoming_pin_hits_the_one_in_the_mechanics_hand": "pass",
+    "test_thrown_pin_hits_curtain_then_falls_onto_transport_band": "pass",
+    "test_free_pins_meet_the_actual_belts_on_each_machine": "pass",
+    "test_shark_belts_are_level_with_distributor_and_preserve_the_center_gap": "pass",
+    "test_both_sides_of_the_fin_have_live_support_before_the_rear_shaft": "pass",
+    "test_loose_pins_can_rest_beside_the_fin_without_automatic_feeding": "pass",
+    "test_tosses_cannot_cross_kickbacks_closed_guards_or_rear_wall": "pass"
+   }
+  },
+  "test_pin_controls": {
+   "seconds": 169.8,
+   "note": "",
+   "tests": {
+    "test_nexgen_reset_sets_ten_then_set_restores_the_scored_single_pin_leave": "pass",
+    "test_four_unscored_racks_remember_different_leaves_across_full_resets": "pass",
+    "test_cleared_guide_only_recloses_if_another_pin_stops_the_rod": "fail",
+    "test_both_switches_must_be_on_then_a_key_starts_the_lane": "pass",
+    "test_repaired_el_stays_dark_after_rear_on_until_set_or_reset": "fail",
+    "test_front_run_waits_for_reset_and_replays_the_wait": "pass",
+    "test_set_retries_an_uncleared_el_only_after_rear_run": "pass",
+    "test_set_cannot_bypass_power_recovery_after_clearing_el": "fail",
+    "test_restart_key_resumes_the_interrupted_cycle_once": "fail",
+    "test_second_pair_waits_for_its_own_key_after_save_and_reload": "pass",
+    "test_set_still_recovers_an_older_save_waiting_with_both_switches_on": "pass",
+    "test_stopped_and_in_flight_controls_never_begin_a_rack": "pass",
+    "test_delivery_waits_at_the_pin_even_when_reset_acknowledges_75": "pass"
+   }
+  },
+  "test_pin_grip": {
+   "seconds": 18.2,
+   "note": "",
+   "tests": {
+    "test_relocation_does_not_launch_a_pin_touching_the_old_grip": "pass",
+    "test_scroll_and_rotate_together_then_keep_the_selected_distance": "pass",
+    "test_wheel_alone_accepts_partial_steps_and_stays_within_reach": "pass",
+    "test_outward_scroll_during_a_long_pickup_cannot_extend_normal_carry": "pass",
+    "test_close_up_keeps_zoom_and_trackpad_scrolling_works_after_exit": "pass",
+    "test_a_rail_stops_the_pin_and_one_reverse_step_draws_it_clear": "pass",
+    "test_drag_turns_a_held_pin_independently_and_the_next_grab_starts_neutral": "pass",
+    "test_lost_mouse_release_does_not_leave_the_pin_pivoting_in_place": "pass",
+    "test_obstructed_eye_cannot_trap_the_grip_or_allow_a_throw": "pass",
+    "test_release_at_the_lip_restores_contact_without_moving_the_pin": "pass",
+    "test_turn_a_pin_resting_on_the_entry_belt_without_forcing_it_through": "pass"
+   }
+  },
+  "test_pin_slip": {
+   "seconds": 38.6,
+   "note": "",
+   "tests": {
+    "test_a_live_strike_can_drive_its_own_ten_pin_through_the_gate": "pass",
+    "test_a_glancing_ten_pin_that_misses_the_gate_leaves_the_return_clear": "pass",
+    "test_free_pin_enters_before_the_next_ball_loads_the_drive": "pass",
+    "test_a_settled_pin_can_be_pulled_back_out_of_the_open_leaf": "pass",
+    "test_a_pin_across_the_jamb_stays_on_the_transport_band": "pass",
+    "test_a_parallel_pin_must_clear_the_jamb_at_its_belly_before_the_sill_can_pull_it_in": "pass",
+    "test_closed_leaf_keeps_the_pin_out_even_if_the_other_side_opens": "pass"
+   }
+  },
+  "test_player_walk": {
+   "seconds": 27.8,
+   "note": "",
+   "tests": {
+    "test_mechanic_walks_from_the_approach_to_the_rear_walkway": "pass",
+    "test_the_lane_is_not_a_way_through": "pass",
+    "test_roles_switch_the_bowler_input": "pass"
+   }
+  },
+  "test_practice_start": {
+   "seconds": 70.8,
+   "note": "",
+   "tests": {
+    "test_saved_rates_start_one_physical_cycle_from_title_without_automatic_traffic": "pass",
+    "test_start_with_an_edited_pair_uses_that_pair_and_selected_sandbox": "pass",
+    "test_mechanic_role_alone_preserves_free_bowling_and_never_auto_restarts": "pass",
+    "test_all_rates_at_100_show_real_controller_code_from_the_title_shortcut": "pass",
+    "test_quick_practice_follows_an_enabled_off_camera_lane": "pass",
+    "test_quick_practice_el_stops_only_the_jammed_lane_after_five_seconds": "fail",
+    "test_quick_practice_09_stops_after_40_seconds_and_blocks_premature_throws": "pass",
+    "test_title_practice_with_only_59_runs_the_detector_test": "pass"
+   }
+  },
+  "test_probability_strokes": {
+   "seconds": 99.3,
+   "note": "",
+   "tests": {
+    "test_set_samples_each_contact_and_jam_on_real_motions": "pass",
+    "test_tong_and_oor_opportunities_need_the_respective_stroke": "pass",
+    "test_returning_pins_trigger_elevator_shark_and_missing_station": "fail"
+   }
+  },
+  "test_procedure_reach": {
+   "seconds": 225.0,
+   "note": "",
+   "tests": {
+    "test_fittings_belong_to_the_visible_station_and_machine": "pass",
+    "test_stuck_pin_comes_out_by_hand_at_stop_with_nexgen_powered": "pass",
+    "test_every_documented_target_is_reachable_by_input": "pass",
+    "test_crawl_under_mask_and_catwalk_and_return_to_lane": "pass"
+   }
+  },
+  "test_rear_controls": {
+   "seconds": 29.5,
+   "note": "",
+   "tests": {
+    "test_rear_nexgen_toggle_tracks_catwalk_but_keeps_mechanic_stop_independent": "pass",
+    "test_rear_reset_and_set_drive_only_their_own_deck": "pass",
+    "test_ba_pair_can_complete_the_timed_restart_entirely_at_the_rear": "pass",
+    "test_rebinding_replaces_rear_targets": "pass"
+   }
+  },
+  "test_rear_guard": {
+   "seconds": 24.2,
+   "note": "",
+   "tests": {
+    "test_reversing_the_quick_locks_brakes_the_moving_guard_in_place": "pass",
+    "test_mounted_sheet_can_be_grabbed_through_the_ej_procedure": "pass",
+    "test_a_wall_stops_the_carried_guard_and_does_not_trap_it": "pass",
+    "test_guards_from_a_loaded_case_rest_clear_of_each_other_and_the_walls": "pass",
+    "test_parked_lid_is_reachable_standing_after_elevator_restart": "pass",
+    "test_cover_fits_beside_side_wall_and_can_be_picked_back_up_standing": "pass"
+   }
+  },
+  "test_recovered_delivery": {
+   "seconds": 9.0,
+   "note": "",
+   "tests": {
+    "test_delivery_during_recovery_runs_once_after_the_guard_returns": "pass"
+   }
+  },
+  "test_registry_glb": {
+   "seconds": 1.1,
+   "note": "",
+   "tests": {
+    "test_metadata_and_sidecar_register_the_same_ids": "pass",
+    "test_components_resolve_by_id_not_by_path": "pass",
+    "test_the_three_assets_together_have_no_duplicate_components": "pass"
+   }
+  },
+  "test_removable_ladder": {
+   "seconds": 17.6,
+   "note": "",
+   "tests": {
+    "test_each_ladder_can_be_removed_parked_retrieved_and_installed": "pass",
+    "test_each_landing_fits_a_standing_mechanic_before_turning_sideways": "pass",
+    "test_climbing_reserves_the_installed_ladder": "pass",
+    "test_independent_states_and_positions_survive_loading": "pass",
+    "test_blocked_floor_placement_keeps_the_ladder_in_both_hands": "pass",
+    "test_invalid_ladder_saves_are_refused_before_scene_reset": "pass",
+    "test_legacy_division_ladder_is_retired_without_discarding_pair_states": "pass"
+   }
+  },
+  "test_repair_help": {
+   "seconds": 22.8,
+   "note": "",
+   "tests": {
+    "test_guide_opens_the_live_code_and_esc_returns_to_gameplay": "pass",
+    "test_shelf_is_in_the_main_scene": "pass",
+    "test_guide_only_recommends_a_wiring_kit_after_matching_meter_evidence": "pass",
+    "test_loose_as_plug_needs_no_kit": "pass",
+    "test_broken_as_cable_has_a_visible_kit": "pass",
+    "test_kit_can_climb_the_ladder_and_fit_through_the_interact_key": "pass",
+    "test_only_failed_parts_route_the_player_to_a_replacement": "pass",
+    "test_starting_a_new_case_returns_the_uninstalled_kit": "pass"
+   }
+  },
+  "test_repair_pages": {
+   "seconds": 1.7,
+   "note": "",
+   "tests": {
+    "test_every_playable_code_and_pf_have_a_complete_page": "pass",
+    "test_pages_follow_the_simulators_station_and_detector_numbering": "pass",
+    "test_ba_guide_covers_both_orders_of_balls_and_pins": "pass",
+    "test_spares_and_meter_readings_match_the_repair_data": "pass",
+    "test_hidden_parts_and_special_restarts_are_explained": "pass"
+   }
+  },
+  "test_repair_step_matrix": {
+   "seconds": 11.7,
+   "note": "",
+   "tests": {
+    "test_numeric_switches_plates_and_sweep_positions": "pass",
+    "test_empty_holder_without_a_stuck_pin_needs_no_replacement": "pass",
+    "test_belt_tension_requires_adjustment_and_a_stuck_pin_does_not_need_a_motor": "pass",
+    "test_broken_and_disconnected_cables_have_different_repairs": "pass"
+   }
+  },
+  "test_return_coast": {
+   "seconds": 6.8,
+   "note": "",
+   "tests": {
+    "test_level_rods_dissipate_roll_and_never_start_a_stationary_load": "pass",
+    "test_lift_cannot_pull_a_ball_that_has_fallen_clear_of_the_guides": "pass",
+    "test_rubber_brakes_settle_both_weights_and_release_the_actual_spheres": "pass"
+   }
+  },
+  "test_return_plunger": {
+   "seconds": 105.0,
+   "note": "",
+   "tests": {
+    "test_tool_is_by_the_bowler_and_never_on_the_accelerator": "pass",
+    "test_house_ball_and_pin_at_the_floor_hatch_are_manual": "pass",
+    "test_the_plunger_cannot_operate_a_rear_door": "pass",
+    "test_sandbox_offers_the_floor_exercises_separately_from_ba": "pass",
+    "test_return_pin_can_leave_the_rails_and_reverse_on_impact": "pass",
+    "test_incoming_ball_shares_momentum_with_a_sliding_pin": "pass",
+    "test_balls_queued_behind_a_pin_at_the_lift_are_a_ball_jam_without_a_code": "pass",
+    "test_end_on_deck_pin_can_travel_under_the_lane_and_be_lifted_out": "pass_alone"
+   }
+  },
+  "test_return_track": {
+   "seconds": 5.9,
+   "note": "",
+   "tests": {
+    "test_each_transition_runs_on_twin_rods_into_one_fixed_lift": "pass",
+    "test_rear_drum_supports_both_sides_of_the_ball_up_to_the_grip_rails": "pass",
+    "test_no_solid_floor_or_hood_crosses_the_return_path": "pass",
+    "test_ball_rolls_continuously_through_pickup_and_brakes_on_rack": "pass"
+   }
+  },
+  "test_rigid_machine": {
+   "seconds": 20.0,
+   "note": "",
+   "tests": {
+    "test_no_prescribed_moving_contacts_on_any_lane": "pass",
+    "test_stopped_shaft_takes_load_at_the_actual_bearing": "pass",
+    "test_static_contacts_stay_fixed_during_a_set_cycle": "pass"
+   }
+  },
+  "test_rigid_shark": {
+   "seconds": 5.5,
+   "note": "",
+   "tests": {
+    "test_the_blade_stalls_on_a_real_obstruction_until_the_solenoid_can_finish": "pass",
+    "test_real_shovels_discharge_both_headings_onto_powered_rollers_without_repositioning": "pass"
+   }
+  },
+  "test_rigid_transfers": {
+   "seconds": 16.0,
+   "note": "",
+   "tests": {
+    "test_no_travelling_distributor_cage": "pass",
+    "test_all_ten_station_routes_use_physical_contacts_through_capture": "pass",
+    "test_braked_rollers_cannot_carry_a_pin_and_the_same_pin_restarts": "pass",
+    "test_belt_transmits_force_to_a_loose_pin_from_another_lane": "pass",
+    "test_a_real_obstruction_stalls_the_belt_and_removal_restarts_the_transfer": "pass"
+   }
+  },
+  "test_sandbox_drives": {
+   "seconds": 5.0,
+   "note": "",
+   "tests": {
+    "test_arm_and_cancel_on_both_pairs_without_selecting_a_code": "pass",
+    "test_refusal_keeps_the_same_condition_until_matching_service": "pass",
+    "test_leaving_sandbox_hides_and_rejects_stale_drive_actions": "pass"
+   }
+  },
+  "test_sandbox_tools": {
+   "seconds": 3.8,
+   "note": "",
+   "tests": {
+    "test_edits_apply_to_the_new_lane_only_and_never_touch_data": "pass",
+    "test_faults_and_incidents_go_through_the_core": "pass",
+    "test_copy_data_is_deep": "pass",
+    "test_start_state_applies_to_the_new_lane": "pass",
+    "test_named_variants_of_every_supported_code": "pass",
+    "test_sandbox_detector_trials_have_a_real_stroke_and_no_scored_delivery": "pass"
+   }
+  },
+  "test_save_load": {
+   "seconds": 101.4,
+   "note": "",
+   "tests": {
+    "test_save_mid_game_and_mid_fault_then_load_into_fresh_lanes": "pass",
+    "test_save_keeps_a_scored_ball_coasting_to_an_operator_stopped_gate": "fail",
+    "test_ts1_out_of_adjustment_save_reloads_with_ts1_reported_closed": "pass",
+    "test_corrupted_and_unknown_files_are_refused_and_change_nothing": "pass",
+    "test_hot_keys_save_and_load_slot_zero": "pass",
+    "test_a_lane_without_a_started_session_saves_and_loads": "pass"
+   }
+  },
+  "test_service_catwalk": {
+   "seconds": 190.7,
+   "note": "",
+   "tests": {
+    "test_one_continuous_walk_in_front_of_all_four_boxes_and_back": "pass",
+    "test_two_catalog_walkways_and_division_bridge_share_one_flat_collision_plane": "pass",
+    "test_ladder_walk_off_and_climb_back": "pass",
+    "test_ladder_needs_a_clear_landing": "pass",
+    "test_the_sweep_clears_the_relocated_deck_during_a_delivery": "fail",
+    "test_descend_and_crawl_in_each_lane": "pass",
+    "test_strafe_at_chevrons": "pass",
+    "test_climb_down_from_numbered_tread_into_crawl": "pass",
+    "test_climb_down_needs_free_hands_and_a_clear_opening": "pass",
+    "test_climb_down_rechecks_the_path_and_preserves_the_ladder_landing_prompt": "pass",
+    "test_division_guard_closes_seam_without_extending_into_the_lane_access_slot": "pass"
+   }
+  },
+  "test_service_connectors": {
+   "seconds": 9.6,
+   "note": "",
+   "tests": {
+    "test_each_local_connector_and_only_one_panel_and_as_lead_per_pair": "pass",
+    "test_as_remains_selectable_after_reconnection_and_on_saved_second_pair": "pass",
+    "test_service_defects_are_independent_on_an_unplugged_switch": "pass",
+    "test_p23_uses_even_circuit_on_shared_odd_mount": "pass",
+    "test_broken_and_removed_belts_and_brake_caps_follow_hardware": "pass",
+    "test_all_eighty_holder_plugs_can_be_picked_clear_of_the_rack": "pass"
+   }
+  },
+  "test_session_save": {
+   "seconds": 4.3,
+   "note": "",
+   "tests": {
+    "test_mechanic_training_scenario_survives_a_save": "pass",
+    "test_expert_challenge_stats_survive_a_save_and_stay_hidden": "pass",
+    "test_center_operations_incident_schedule_survives_a_save": "pass",
+    "test_a_lane_run_through_config_alone_saves_in_every_mode": "pass",
+    "test_saved_machine_cycling_error_retains_evidence_without_rescoring": "pass"
+   }
+  },
+  "test_shark_inventory": {
+   "seconds": 53.8,
+   "note": "",
+   "tests": {
+    "test_guide_reservation_repeated_notifications_programmatic_clear_and_rack_restore": "fail",
+    "test_stopped_machine_regrab_and_real_transport_and_shark_belt_contacts": "fail",
+    "test_after_the_switch_both_the_fork_and_side_belt_feed_without_a_count": "fail",
+    "test_wrong_lane_and_outer_guide_rails_cannot_capture_a_service_pin": "fail",
+    "test_incoming_pin_can_jam_at_guide_without_double_travel_or_a_phantom_count": "pass"
+   }
+  },
+  "test_shark_pin_replay": {
+   "seconds": 22.4,
+   "note": "",
+   "tests": {
+    "test_each_lane_restores_one_pin_and_requires_a_second_repair": "fail"
+   }
+  },
+  "test_shark_pinch": {
+   "seconds": 14.6,
+   "note": "",
+   "tests": {
+    "test_a_pair_at_the_guide_preserves_both_poses_and_holds_el_until_both_are_clear": "fail",
+    "test_a_remote_collision_or_a_pin_from_another_lane_cannot_close_the_switch": "pass",
+    "test_only_a_pin_protruding_into_the_feed_can_block_a_following_load": "pass",
+    "test_a_pinch_at_the_opposite_inner_cord_can_break_free_before_timeout": "fail"
+   }
+  },
+  "test_shovel_load": {
+   "seconds": 48.9,
+   "note": "",
+   "tests": {
+    "test_a_second_pin_rises_on_the_first_then_rolls_onto_the_sheet_for_another_shovel": "pass",
+    "test_pin_can_settle_back_onto_a_shovel_between_the_centering_shoes": "pass",
+    "test_a_rising_pin_responds_to_a_small_lateral_impulse_on_its_shovel": "pass",
+    "test_stopped_axle_allows_the_shovel_to_yield_to_load_and_spring_back": "pass",
+    "test_crowd_gear_responds_to_pressure_and_keeps_a_loaded_pan_moving": "pass",
+    "test_a_brief_overload_can_fold_the_pan_before_the_backup_spring_engages": "pass",
+    "test_crowded_band_never_runs_away_from_the_elevator": "pass",
+    "test_band_surface_coasts_forward_with_the_pulley_after_power_is_cut": "pass",
+    "test_pit_pulley_stops_at_the_backstop_and_roller_lead_stays_forward": "pass",
+    "test_pressure_clutch_needs_chain_travel_and_load": "pass",
+    "test_a_loaded_flight_releases_the_pressure_clutch": "pass",
+    "test_pin_grazing_the_flare_stays_outside_the_closed_ball_door": "pass",
+    "test_pin_braced_below_the_cushion_loads_the_sheet_at_its_far_end": "pass",
+    "test_pin_braced_against_the_side_wall_can_roll_back_to_the_comb": "pass"
+   }
+  },
+  "test_sideways_binding": {
+   "seconds": 7.2,
+   "note": "",
+   "tests": {
+    "test_toggle_defaults_to_b_and_rebinding_persists": "pass",
+    "test_conflicts_are_refused_and_escape_cancels_capture": "pass",
+    "test_saved_binding_cannot_take_over_another_action": "pass",
+    "test_rebound_key_drives_player_and_matches_the_landing_prompt": "pass"
+   }
+  },
+  "test_sock_assist": {
+   "seconds": 31.4,
+   "note": "",
+   "tests": {
+    "test_right_click_guides_the_same_pin_and_reserves_close_up_for_orbit": "pass",
+    "test_scrolling_while_holding_right_mouse_near_a_sock_does_not_feed_it": "pass",
+    "test_sock_controls_cannot_pull_a_ball_from_the_open_accelerator": "pass",
+    "test_q_places_a_pin_base_first_without_aiming": "pass",
+    "test_an_upright_pin_at_the_mouth_never_lifts_before_release": "pass",
+    "test_distant_q_does_not_move_pin_or_replace_ordinary_drop": "pass",
+    "test_can_feed_both_el_pins_without_restarting_the_lane": "pass",
+    "test_centered_prop_can_be_fed_and_stays_out_of_inventory": "pass",
+    "test_cancel_or_block_keeps_the_pin_in_hand": "pass"
+   }
+  },
+  "test_spare_shelf": {
+   "seconds": 5.9,
+   "note": "",
+   "tests": {
+    "test_each_replaceable_component_has_one_stocked_bin_for_all_lanes": "pass",
+    "test_standing_by_the_shelf_can_pick_every_bin_and_return_a_kit": "pass"
+   }
+  },
+  "test_stroke_feedback": {
+   "seconds": 23.1,
+   "note": "",
+   "tests": {
+    "test_real_racks_report_one_measured_sample_per_stroke_on_both_pairs": "pass",
+    "test_travel_limits_cannot_report_a_successful_cycle_by_finishing_a_clip": "pass",
+    "test_stalled_shaft_does_not_need_a_clip_end_or_a_second_draw": "pass",
+    "test_same_endpoint_different_excursions_and_window_boundaries": "pass",
+    "test_reject_partial_or_impossible_feedback_before_any_sensor_changes": "pass"
+   }
+  },
+  "test_sweep_ball": {
+   "seconds": 24.5,
+   "note": "",
+   "tests": {
+    "test_slow_ball_can_settle_against_the_already_closed_guard": "pass",
+    "test_oblique_hit_rebounds_and_survives_rest_and_role_change": "pass",
+    "test_recovered_ball_stays_off_the_rack_until_the_real_return_collects_it": "pass",
+    "test_starting_a_session_during_set_keeps_the_new_rack_on_its_spots": "pass",
+    "test_forward_return_stroke_physically_pushes_a_ball_out_toward_the_lane": "pass"
+   }
+  },
+  "test_sweep_crossing": {
+   "seconds": 24.3,
+   "note": "",
+   "tests": {
+    "test_fully_lowered_sweep_and_normal_movement_after_return": "pass",
+    "test_cross_both_ways_without_disturbing_the_jam_on_all_four_lanes": "pass",
+    "test_only_near_a_lowered_stationary_guard_and_facing_it": "pass",
+    "test_blocked_landing_and_overhead_are_checked_before_and_during_crossing": "pass",
+    "test_guard_restart_during_crossing_cancels_and_restores_gravity": "pass",
+    "test_ball_present_at_landing_is_never_displaced_by_the_crossing": "pass",
+    "test_can_press_the_button_right_against_the_plank_and_look_around": "pass"
+   }
+  },
+  "test_sweep_obstruction": {
+   "seconds": 58.5,
+   "note": "",
+   "tests": {
+    "test_all_four_drops_stop_at_first_contact_and_restore_that_pose": "pass",
+    "test_sweep_plank_legs_and_gutter_adapters_leave_the_center_open": "pass",
+    "test_fault_parks_only_its_guard_until_repaired_and_restarted": "pass",
+    "test_elevator_jam_and_obstructed_sweep_do_not_force_a_drop": "pass",
+    "test_live_fault_cannot_replay_the_drop_or_start_the_lift": "pass",
+    "test_09_on_second_pair_leaves_an_already_lowered_guard_down_through_replay": "pass",
+    "test_fault_on_ball_detection_completes_just_one_drop": "pass",
+    "test_crawl_lift_and_pull_from_the_board_without_a_menu": "pass",
+    "test_lift_and_pull_without_stop_or_lockout": "pass",
+    "test_throw_the_pulled_pin_past_the_sweep": "pass",
+    "test_parked_lift_releases_on_retreat_or_loss_of_stop": "pass",
+    "test_loading_during_lift_restores_the_pin_at_contact_without_a_grip": "pass",
+    "test_distant_pin_stays_jammed_even_if_the_end_of_the_blade_is_near": "pass",
+    "test_pick_actual_obstruction_only_after_lane_stop": "pass",
+    "test_parked_guard_waits_for_key_before_returning_home": "pass",
+    "test_pin_meeting_a_moving_guard_holds_the_wagon_until_descent_finishes": "pass",
+    "test_reloading_a_released_drop_reaches_g_and_waits_for_one_restart": "pass"
+   }
+  },
+  "test_sweep_pin_contact": {
+   "seconds": 5.6,
+   "note": "",
+   "tests": {
+    "test_sweep_pushes_axial_deadwood_at_the_blade_speed": "pass"
+   }
+  },
+  "test_switch_g": {
+   "seconds": 16.3,
+   "note": "",
+   "tests": {
+    "test_measure_replace_and_restart_from_the_front_of_all_four_machines": "pass",
+    "test_training_banner_leaves_meter_readings_clear_and_returns_on_close": "pass",
+    "test_visible_bracket_is_selectable_even_beside_the_tiny_switch_contact": "pass"
+   }
+  },
+  "test_transfer_impact": {
+   "seconds": 16.4,
+   "note": "",
+   "tests": {
+    "test_jaws_capture_the_actual_print_rotation_after_a_drop": "pass",
+    "test_different_transverse_impulses_retain_or_eject_the_real_transfer_pin": "pass",
+    "test_obstruction_after_departure_cannot_repark_a_moving_body": "pass",
+    "test_stopping_during_a_drop_leaves_gravity_live_and_preserves_the_pin": "pass",
+    "test_withdrawal_during_transfer_frees_the_reservation_for_the_next_pin": "pass",
+    "test_an_approaching_pin_has_priority_over_stock_at_its_reserved_station": "pass",
+    "test_a_second_pin_on_top_falls_when_the_first_is_pulled_by_hand": "pass"
+   }
+  },
+  "test_transfer_solver": {
+   "seconds": 1.8,
+   "note": "",
+   "tests": {
+    "test_guide_turn_depends_on_inertia_at_the_same_belt_speed": "pass",
+    "test_chute_keeps_the_pin_mark_even_if_the_receiver_has_a_different_roll": "pass",
+    "test_handoff_keeps_crosswise_motion_until_a_hard_contact": "pass",
+    "test_rail_overlap_requires_traction_and_cannot_skip_a_blocked_climb": "pass",
+    "test_chute_acceleration_and_energy_converge_across_tick_rates": "pass",
+    "test_seized_belt_and_clearance_have_no_stored_advance": "pass",
+    "test_misaligned_load_escapes_a_closed_capture_envelope": "pass",
+    "test_unseated_grip_release_preserves_lateral_position_and_momentum": "pass",
+    "test_diagonal_turn_clears_the_end_of_a_parked_pin_before_crossing": "pass"
+   }
+  },
+  "test_ui_assistant": {
+   "seconds": 34.4,
+   "note": "",
+   "tests": {
+    "test_mounted_collapsed_at_the_right_edge": "pass",
+    "test_f1_and_the_tab_toggle_without_blocking_bowling": "pass",
+    "test_backend_off_answer_shows_godot_offline_and_its_citations": "pass",
+    "test_backend_on_answer_names_the_backend_provider": "pass",
+    "test_busy_indicator_and_refusal_are_shown": "pass",
+    "test_answer_while_collapsed_marks_the_tab": "pass",
+    "test_typing_never_reaches_gameplay": "pass",
+    "test_close_all_collapses_and_releases_the_field": "pass",
+    "test_esc_collapses_unless_the_camera_is_framing_a_part": "pass",
+    "test_bowling_keys_never_move_focus_into_the_field": "pass",
+    "test_suspect_names_follow_the_level_permissions": "pass",
+    "test_info_step_and_reference_cards_are_shown": "pass",
+    "test_offline_answer_shows_its_reference_card": "pass",
+    "test_level_change_drops_the_pending_answer": "pass"
+   }
+  },
+  "test_ui_bowling": {
+   "seconds": 127.2,
+   "note": "",
+   "tests": {
+    "test_hud_is_mounted_and_ignores_the_mouse": "pass",
+    "test_sheet_shows_marks_and_totals_after_real_deliveries": "fail",
+    "test_hud_hides_in_the_mechanic_role_and_comes_back": "pass",
+    "test_power_meter_follows_the_bowler_while_charging": "pass",
+    "test_stopped_machine_shows_the_nexgen_code": "pass",
+    "test_new_game_after_the_tenth_frame": "pass",
+    "test_new_game_never_touches_an_open_fault": "pass"
+   }
+  },
+  "test_ui_mechanic": {
+   "seconds": 106.5,
+   "note": "",
+   "tests": {
+    "test_j1_panel_rechecks_the_table_on_each_key_and_restarts_after_removal": "pass",
+    "test_j1_mounted_controls_recheck_only_the_target_lane_and_respect_stop": "pass",
+    "test_fault_retry_buttons_report_a_live_j2_on_expert_and_respect_stop": "pass",
+    "test_fault_retry_for_09_shows_the_open_holder_and_the_new_wait": "pass",
+    "test_el_hud_follows_the_main_power_cycle_even_with_front_switch_at_run": "pass_alone",
+    "test_sweep_hint_follows_the_live_controls_from_stop_to_restart": "pass",
+    "test_ba_practice_pin_clear_prompts_only_the_affected_lane_to_restart": "pass",
+    "test_ba_practice_ball_prompts_follow_the_actual_return_even_if_it_rolls_back": "pass",
+    "test_ba_expert_clear_separates_the_return_from_the_nexgen_latch": "pass",
+    "test_ba_expert_as_fault_is_not_shown_as_a_cleared_jam": "pass",
+    "test_ba_cable_hint_survives_pair_controls_and_follows_reset_clock": "pass",
+    "test_ba_hints_distinguish_retrieving_the_ball_from_repairing_the_cable": "pass",
+    "test_ba_ball_hint_follows_the_ladder_mouse_drag_and_door_after_lockout": "pass",
+    "test_confirmed_ba_cable_does_not_send_the_player_after_a_pin": "pass",
+    "test_full_repair_through_the_interface": "pass_alone",
+    "test_intermediate_reports_a_skipped_step_after_a_successful_repair": "pass",
+    "test_dot_prompt_and_stop_first_warning": "pass",
+    "test_expert_level_hides_guidance_and_suspects": "pass",
+    "test_menu_and_panel_rules": "pass"
+   }
+  },
+  "test_ui_menus": {
+   "seconds": 53.4,
+   "note": "",
+   "tests": {
+    "test_menu_opens_at_start_and_holds_gameplay": "pass",
+    "test_j1_start_as_mechanic_has_a_pin_at_the_table_without_a_throw": "pass",
+    "test_start_mechanic_training_through_the_menu": "pass",
+    "test_start_refused_shows_the_reason": "pass",
+    "test_level_change_explains_safety_without_restarting_the_lane": "pass",
+    "test_ba_picker_only_appears_for_training_and_keeps_random_cause_available": "pass",
+    "test_ba_start_save_and_resume_distinguish_the_target_even_with_the_same_seed": "pass",
+    "test_random_ba_pin_exercise_as_mechanic_feeds_a_ball_before_heating": "pass",
+    "test_ba_pin_jam_traps_the_delivery_and_keeps_heating_across_a_save": "pass",
+    "test_ba_two_ball_jam_keeps_latest_delivery_nearest_the_door_across_a_save": "pass",
+    "test_training_el_jams_the_shark_without_a_throw_and_restores_the_five_second_timer": "pass",
+    "test_training_selection_survives_back_and_escape_without_starting_a_game": "pass",
+    "test_training_selection_saves_the_selected_game_and_keeps_the_timer": "pass",
+    "test_training_selection_needs_a_code_and_never_overwrites_a_slot_by_mistake": "pass",
+    "test_training_selection_keeps_current_game_save_available_and_load_discards_draft": "pass",
+    "test_training_selection_from_title_can_be_saved_and_switched_to_a_different_code": "pass",
+    "test_training_selection_is_preserved_when_saving_f6_rates": "pass",
+    "test_save_and_load_through_the_panel": "pass",
+    "test_sandbox_panel_refuses_outside_a_sandbox_session": "pass",
+    "test_sandbox_pin_injection_explains_the_missing_load_without_claiming_a_trip": "pass",
+    "test_sandbox_return_target_chooses_one_side_or_both": "pass",
+    "test_sandbox_panel_edits_applies_and_forces_a_fault": "pass",
+    "test_challenge_hud_follows_the_session": "pass",
+    "test_challenge_hud_leaves_the_score_sheet_clear": "pass",
+    "test_start_as_mechanic_and_change_view_without_resetting_the_lane": "pass",
+    "test_unstuck_button_and_key_resume_the_same_repair": "pass",
+    "test_resume_mechanic_opens_the_existing_expert_case_without_drawing_a_new_fault": "pass"
+   }
+  },
+  "test_unstuck": {
+   "seconds": 15.8,
+   "note": "",
+   "tests": {
+    "test_unstuck_exits_the_distributor_with_the_fault_still_present": "pass",
+    "test_each_machine_returns_an_upright_mechanic_free_to_walk": "pass",
+    "test_blocked_grating_falls_back_to_floor_and_aborts_climb": "pass",
+    "test_escape_carries_the_same_held_pin": "fail",
+    "test_unstuck_interrupts_ball_service_without_carrying_it_away": "pass",
+    "test_bowler_cannot_teleport_and_front_mechanic_stays_in_front": "pass"
+   }
+  },
+  "test_upper_belt": {
+   "seconds": 5.2,
+   "note": "",
+   "tests": {
+    "test_follower_transfers_momentum_before_belt_traction_recovers": "pass",
+    "test_glancing_contact_changes_heading_and_lets_the_front_pin_pull_away": "pass",
+    "test_contact_while_approaching_the_distributor_still_pushes_another_belt_pin": "pass",
+    "test_clearance_at_the_neck_does_not_jam_crossing_pins": "pass"
+   }
+  },
+  "test_upper_dynamics": {
+   "seconds": 7.2,
+   "note": "",
+   "tests": {
+    "test_air_gap_preserves_both_arrival_rates_until_contact": "pass",
+    "test_unloaded_guides_do_not_erase_a_glancing_arrival": "fail",
+    "test_tilted_crown_touches_the_cords_before_the_belly": "pass"
+   }
+  },
+  "test_upper_impact": {
+   "seconds": 1.7,
+   "note": "",
+   "tests": {
+    "test_end_on_impact_passes_momentum_to_the_leading_pin": "pass",
+    "test_rebound_decays_under_traction_and_station_guide_has_a_backstop": "pass",
+    "test_slow_queue_passes_belt_load_without_repeated_bounces": "pass",
+    "test_separating_contact_corrects_penetration_without_a_second_kick": "pass",
+    "test_belly_hit_turns_both_pins_and_surface_friction_transfers_spin": "pass",
+    "test_crossed_belts_allow_neck_clearance_and_resolve_vertical_hits": "pass",
+    "test_pose_delta_returns_world_spin_across_the_angle_wrap": "pass"
+   }
+  },
+  "test_upper_return": {
+   "seconds": 20.7,
+   "note": "",
+   "tests": {
+    "test_guard_stops_an_outer_return_until_the_path_is_clear": "fail",
+    "test_transverse_pin_clears_the_fixed_distributor_frame": "fail",
+    "test_fork_returns_to_the_near_run_without_a_jump": "fail",
+    "test_hand_drop_on_the_live_belt_stops_at_a_wall": "fail"
+   }
+  },
+  "test_vertical_slice": {
+   "seconds": 37.9,
+   "note": "",
+   "tests": {
+    "test_scene_registers_every_glb_component": "pass",
+    "test_bowl_fault_repair_verify_resume": "pass"
+   }
+  }
+ }
+}

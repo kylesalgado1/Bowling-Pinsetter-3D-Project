@@ -19,9 +19,11 @@ const THROWS: Array = [
 ]
 
 var lane: BowlingLane = null
+var controls: OperatorControls
 var recorded: Array = []
 var ready_count: int = 0
 var gutters: int = 0
+var serviced_guide: bool = false
 
 
 func _on_gutter(_side: StringName) -> void:
@@ -29,6 +31,8 @@ func _on_gutter(_side: StringName) -> void:
 
 
 func before_each() -> void:
+	controls = OperatorControls.new()
+	add_child_autofree(controls)
 	ComponentRegistry.clear()
 	recorded = []
 	ready_count = 0
@@ -48,7 +52,7 @@ func after_each() -> void:
 func _start(mode: StringName) -> void:
 	Config.set_game_mode(mode)
 	lane = BowlingLane.new()
-	add_child_autofree(lane)
+	TestPhysicsWorld.mount(self, lane)
 	await wait_physics_frames(3)
 
 
@@ -66,9 +70,33 @@ func _aim(throw: Array) -> void:
 	lane.bowler.set_spin(float(throw[3]))
 
 
+## Free bowling still allows a real pair of pins to pinch the count rod.
+## Service one verified pinch within the same cycle timeout. A repeat stop,
+## a false EL or a different fault must still fail the game.
+func _cycle_and_return(ready_before: int) -> bool:
+	var controller := lane.controller
+	if not serviced_guide and controller.displayed_code() == "EL" and controller.machine_state() == &"stopped_fault":
+		serviced_guide = true
+		var pair := lane.deck.shark_pins()
+		assert_eq(pair.size(), 2)
+		assert_true(lane.view.shark.linkage_held())
+		assert_eq(controller.sensor_reading(SharkDrive.SWITCH), "closed")
+		controls.set_stop_run(false)
+		assert_true(controller.interact(SharkDrive.PIN_GUIDE, &"inspect").allowed)
+		assert_true(controller.interact(SharkDrive.PIN_GUIDE, &"clear_obstruction").validated)
+		assert_eq(controller.sensor_reading(SharkDrive.SWITCH), "open")
+		controls.set_stop_run(true)
+		assert_eq(controls.operate(OperatorControls.RESET), "")
+		assert_eq(controller.verification_status(), "passed")
+		assert_eq(controller.machine_state(), &"running")
+	return ready_count > ready_before and lane.ball_return.on_rack
+
+
 func _bowl_and_cycle(throw: Array) -> bool:
 	var before: int = recorded.size()
 	var ready_before: int = ready_count
+	var original := lane.deck.pins.duplicate()
+	serviced_guide = false
 	_aim(throw)
 	if not lane.bowler.throw_ball(float(throw[4])):
 		fail_test("the bowler could not throw")
@@ -77,8 +105,11 @@ func _bowl_and_cycle(throw: Array) -> bool:
 	if recorded.size() == before:
 		fail_test("no delivery was recorded")
 		return false
-	assert_true(await wait_until(func() -> bool: return ready_count > ready_before and lane.ball_return.on_rack, MAX_CYCLE_S, "cycle and ball return"), "cycle and ball return")
-	if ready_count == ready_before:
+	assert_true(await wait_until(_cycle_and_return.bind(ready_before), MAX_CYCLE_S, "cycle and ball return"), "cycle and ball return")
+	assert_eq(recorded.size(), before + 1, "one score for this ball")
+	assert_eq(ready_count, ready_before + 1, "one completed cycle")
+	assert_eq(lane.deck.pins, original, "all original pins retained")
+	if ready_count == ready_before or not lane.ball_return.on_rack:
 		fail_test("the pinsetter cycle did not finish (%s, path %d, holders %d)" % [lane.view.driver.active_motions(), lane.deck.pins_on_path(), lane.deck.loaded_count()])
 		return false
 	return true
@@ -139,23 +170,27 @@ func test_fault_drawn_mid_cycle_then_resume() -> void:
 	assert_true(await wait_until(func() -> bool: return controller.machine_state() == &"stopped_fault", MAX_CYCLE_S, "stopped inside the cycle"), "stopped inside the cycle")
 	assert_eq(controller.displayed_code(), "J1")
 	assert_true(lane.cycle.running, "the cycle holds where it stopped")
-	# Nothing of the machine moves while it is stopped: the cycle's motions keep their clip times,
-	# the table and sweep their poses, the pin path and the holders their pins. (The ball return
-	# and the J1 jam pose are not cycle motions and may still move.)
+	# The drives hold their positions while the load can settle on the stationary steel.
 	assert_true(lane.view.driver.paused, "a stopped machine pauses the pinsetter")
 	var held: Array = _cycle_motions()
 	var poses: Array = _machine_poses()
 	var path_pins: Dictionary = _path_pin_places()
+	var advance := lane.view.elevator.advance
 	var loaded: int = lane.deck.loaded_count()
 	await wait_seconds(2.0)
 	assert_true(lane.cycle.running)
 	assert_true(lane.view.driver.paused)
 	assert_eq(_cycle_motions(), held, "the cycle's motions hold their clip times")
 	assert_eq(_machine_poses(), poses, "the table and sweep hold their poses")
-	# (A pin still falling into the pit may join the path meanwhile; the ones on it stay put.)
+	assert_eq(lane.view.elevator.advance, advance)
 	var now_on_path: Dictionary = _path_pin_places()
-	for pin_name: Variant in path_pins:
-		assert_eq(now_on_path.get(pin_name), path_pins[pin_name], "%s on the path does not travel" % pin_name)
+	for pin: Pin in path_pins:
+		assert_true(now_on_path.has(pin))
+		if lane.deck._on_path.get(pin, {}).get("tray", 0) > 0:
+			assert_false(pin.freeze)
+			assert_lt(pin.global_position.distance_to(path_pins[pin]), PinDeck.PIN_RADIUS_M, "settled on the stopped chain")
+		else:
+			assert_eq(now_on_path.get(pin), path_pins[pin], "%s stayed at the stopped station" % pin.name)
 	assert_eq(lane.deck.loaded_count(), loaded, "no holder loads")
 	# Rear isolation, the documented repair, restart.
 	EventBus.mechanic_stop_switch_changed.emit(false)
@@ -164,6 +199,9 @@ func test_fault_drawn_mid_cycle_then_resume() -> void:
 	assert_true(await wait_until(func() -> bool: return controller.reported_switch(&"table.switch_ts1") == "open", 3.0, "TS1 open"), "TS1 open")
 	EventBus.mechanic_stop_switch_changed.emit(true)
 	EventBus.stop_run_changed.emit(true)
+	assert_ne(controller.machine_state(), &"running")
+	assert_true(lane.view.driver.paused)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(controller.machine_state(), &"running", "restarted (held motions: %s)" % [held])
 	assert_eq(controller.verification_status(), &"passed")
 	assert_true(await wait_until(func() -> bool: return not lane.cycle.running and lane.ball_return.on_rack, MAX_CYCLE_S, "the cycle resumes and finishes"), "the cycle resumes and finishes")
@@ -178,8 +216,10 @@ func test_premature_delivery_runs_its_cycle_next() -> void:
 	assert_true(lane.bowler.throw_ball(0.6))
 	assert_true(await wait_until(func() -> bool: return recorded.size() == 1, MAX_DELIVERY_S, "first delivery"), "first delivery")
 	assert_eq(recorded.size(), 1, "the first delivery is scored")
-	# The operator stops the machine mid-cycle (STOP/RUN): the cycle holds while the ball comes
-	# back, and the bowler throws before the pinsetter is ready (a premature delivery).
+	# Let the first ball clear its pit door. The partner can then run the
+	# shared accelerator while lane 01 holds the sweep down mid-cycle.
+	assert_true(await wait_until(func() -> bool: return lane.ball_return._at_drum, MAX_DELIVERY_S, "at the drum"))
+	assert_true(lane.cycle.running)
 	EventBus.stop_run_changed.emit(false)
 	assert_ne(controller.machine_state(), &"running")
 	assert_true(await wait_until(func() -> bool: return lane.ball_return.on_rack, MAX_CYCLE_S, "ball back"), "ball back")
@@ -190,11 +230,26 @@ func test_premature_delivery_runs_its_cycle_next() -> void:
 	assert_true(await wait_until(func() -> bool: return recorded.size() == 2, MAX_DELIVERY_S, "premature delivery scored"), "premature delivery scored")
 	assert_eq(recorded.size(), 2, "the premature delivery is scored")
 	assert_eq(controller.last_delivery_error, "", "Scoring accepted the premature delivery")
+	var original := lane.ball
+	assert_true(original.struck_sweep, "the second delivery hit the stopped guard")
 	EventBus.stop_run_changed.emit(true)
+	assert_ne(controller.machine_state(), &"running")
+	assert_true(lane.view.driver.paused)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(controller.machine_state(), &"running")
-	assert_true(await wait_until(func() -> bool: return not lane.cycle.running and lane.ball_return.on_rack, MAX_CYCLE_S * 2.0, "both cycles finish"), "both cycles finish")
+	assert_true(await wait_until(func() -> bool: return not lane.cycle.running, MAX_CYCLE_S * 2.0, "both cycles finish"), "both cycles finish")
 	assert_false(lane.cycle.running)
 	_check_deck("after a premature delivery")
+	assert_false(lane.ball_return.on_rack, "finishing the cycles must not fetch a dead ball")
+	assert_false(lane.bowler.can_throw())
+	# Simulate the mechanic placing this same ball on the running pit belt.
+	var pit := Vector3(0, -0.08, lane.ball_return.channels[0].head_z - 1.23)
+	original.launch(pit, Vector3.ZERO, Vector3.ZERO)
+	lane.ball_return.put_down_by_hand()
+	assert_true(await wait_until(lane.ball_return.is_travelling, 2.0))
+	assert_true(await wait_until(lane.bowler.can_throw, MAX_CYCLE_S))
+	assert_same(lane.ball, original)
+	assert_eq(recorded.size(), 2, "retrieval does not score another throw")
 
 
 func test_second_game_other_throws() -> void:
@@ -238,7 +293,7 @@ func _path_pin_places() -> Dictionary:
 	var result: Dictionary = {}
 	for pin: Pin in lane.deck.pins:
 		if pin.state == Pin.State.PATH:
-			result[String(pin.name)] = pin.global_position
+			result[pin] = pin.global_position
 	return result
 
 

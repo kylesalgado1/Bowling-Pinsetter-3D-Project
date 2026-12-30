@@ -30,7 +30,7 @@ func before_each() -> void:
 	EventBus.ready_to_bowl.connect(_on_ready)
 	EventBus.assistant_answered.connect(_on_answer)
 	center = (load(MAIN) as PackedScene).instantiate() as BowlingCenter
-	add_child_autofree(center)
+	TestPhysicsWorld.mount(self, center)
 	await wait_physics_frames(3)
 	UiRoot.find(get_tree()).close_all()
 
@@ -138,11 +138,16 @@ func _run_case(cause_id: String, variant: int, backend_on: bool) -> void:
 	var repair_tool: StringName = StringName(str(step["tool"])) if step["tool"] != null else InteractionSystem.NO_TOOL
 	var mechanical: bool = cause_id == "ts1_adjust"
 
-	# A ball, then the forced cause stops the machine on the next one.
+	# Aim at the left corner, away from the ball door. A loose pin
+	# following the first ball into the accelerator can trip BA during
+	# the TS1 repair, depending on how long the assistant takes.
+	center.lane.bowler.set_aim(-1.4)
 	assert_true(center.lane.bowler.throw_ball(0.7), label)
 	assert_true(await wait_until(func() -> bool: return recorded == 1, MAX_S, "first delivery"), "first delivery")
 	assert_true(await wait_until(func() -> bool: return ready_count >= 1 and center.lane.ball_return.on_rack, MAX_S, "cycle"), "cycle")
 	assert_true(lane.force_fault("J1", cause_id, variant), label)
+	# Repeat that line for the interrupted ball, then test the centre
+	# of the next rack after the restart.
 	assert_true(center.lane.bowler.throw_ball(0.6), label)
 	assert_true(await wait_until(func() -> bool: return lane.machine_state() == &"stopped_fault", MAX_S, "stopped"), "stopped")
 	assert_eq(lane.machine_state(), &"stopped_fault", label)
@@ -175,9 +180,12 @@ func _run_case(cause_id: String, variant: int, backend_on: bool) -> void:
 
 	# Isolate at the rear, diagnose: inspect the mechanism, or measure with the ohmmeter from the
 	# workbench (picked up with the interaction ray).
+	var previous_level := center.session.level
+	assert_eq(center.session.set_level(&"expert"), "")
 	assert_false(_perform(interaction, target, StringName(str(step["interaction_type"]))).allowed, "%s: refused before isolation" % label)
 	assert_true(_perform(interaction, OperatorControls.MECHANIC_STOP, &"operate_control").allowed, label)
 	assert_true(lane.is_isolated(), label)
+	assert_eq(center.session.set_level(previous_level), "")
 	if mechanical:
 		assert_true(_perform(interaction, target, &"inspect").allowed, label)
 	else:
@@ -216,6 +224,7 @@ func _run_case(cause_id: String, variant: int, backend_on: bool) -> void:
 	assert_eq(player.set_role(PlayerController.ROLE_BOWLER), "", label)
 	assert_true(await wait_until(func() -> bool: return not center.lane.cycle.running and center.lane.ball_return.on_rack, MAX_S, "resume"), "resume")
 	assert_true(center.lane.cycle.is_ready(), "%s: the cycle finished" % label)
+	center.lane.bowler.set_aim(0.0)
 	assert_true(center.lane.bowler.throw_ball(0.8), label)
 	assert_true(await wait_until(func() -> bool: return recorded == 3, MAX_S, "third delivery"), "third delivery")
 	assert_eq(recorded, 3, "%s: the next ball scores" % label)
@@ -250,6 +259,7 @@ func _restart_attempt(interaction: InteractionSystem) -> void:
 	assert_false(center.controls.stop_run_at_run())
 	assert_true(_perform(interaction, OperatorControls.STOP_RUN, &"operate_control").allowed)
 	assert_true(center.controls.stop_run_at_run())
+	_perform(interaction, OperatorControls.SET_PINS, &"operate_control")
 
 
 func _perform(interaction: InteractionSystem, id: StringName, kind: StringName) -> InteractionResult:

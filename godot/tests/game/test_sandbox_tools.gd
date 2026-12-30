@@ -99,12 +99,12 @@ func test_faults_and_incidents_go_through_the_core() -> void:
 	assert_eq(tools.supported_codes(), FaultEffects.supported_codes())
 	assert_eq(tools.cause_ids("J1"), PackedStringArray(["foreign_object", "ts1_adjust", "ts1_short"]))
 	assert_eq(tools.variant_count("J1", "foreign_object"), 3)
-	assert_string_contains(tools.force_fault("P0"), "not supported")
-	assert_string_contains(tools.force_fault("01"), "not supported")
+	assert_string_contains(tools.force_fault("77"), "not supported")
+	assert_string_contains(tools.force_fault("00"), "not supported")
 	assert_string_contains(tools.force_fault("J1", "gremlins"), "no modelled cause")
 	assert_string_contains(tools.force_fault("J1", "foreign_object", 3), "no variant 3")
 	assert_string_contains(tools.force_fault("J1", "", 1), "pick a cause")
-	assert_string_contains(tools.inject_incident("P0"), "not supported")
+	assert_string_contains(tools.inject_incident("77"), "not supported")
 	assert_eq(lane.sim.event_log.size(), 0, "nothing reached the core")
 
 	# Inject an incident now: the core applies it, derives J1 and stops.
@@ -153,7 +153,7 @@ func test_named_variants_of_every_supported_code() -> void:
 	assert_eq(session.start(Config.MODE_SANDBOX, &"intermediate", 9), "")
 	var tools: SandboxTools = session.sandbox
 	lane.clock_running = false
-	for code: String in ["J1", "J2", "EL", "EJ", "BA"]:
+	for code: String in FaultEffects.supported_codes():
 		assert_true(tools.supported_codes().has(code), "%s in the force-fault list" % code)
 		for cause_id: String in tools.cause_ids(code):
 			var ids: PackedStringArray = tools.variant_ids(code, cause_id)
@@ -172,5 +172,29 @@ func test_named_variants_of_every_supported_code() -> void:
 	assert_eq(tools.apply(9), "")
 	assert_eq(tools.force_variant("BA", "pin_in_accelerator"), "")
 	EventBus.ball_detected.emit()
+	assert_eq(lane.physical_field(&"ball_accelerator.assembly", &"obstruction"), "pin")
+	assert_false(lane.pair.link.blocked())
+	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["", ""]))
+	lane.machine_input(1, &"motion_blocked", {"component_id": &"ball_accelerator.assembly",
+			"blocker_id": &"", "ball_against_pin": true})
+	lane.advance_clock(3.999)
+	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["", ""]))
+	lane.advance_clock(0.001)
 	assert_eq(lane.displayed_code(), "BA")
 	assert_eq(lane.partner_displayed_code(), "BA", "both pinsetters of the pair stop")
+
+func test_sandbox_detector_trials_have_a_real_stroke_and_no_scored_delivery() -> void:
+	for code: String in ["50", "51", "59"]:
+		assert_eq(session.start(Config.MODE_SANDBOX, &"beginner", 210), "")
+		var tools: SandboxTools = session.sandbox
+		var cause_id := tools.cause_ids(code)[0]
+		var variant := tools.variant_ids(code, cause_id)[0]
+		var result := tools.inject_variant(code, variant) if code != "51" else tools.force_variant(code, variant)
+		assert_eq(result, "", code)
+		assert_eq(lane.displayed_code(), "")
+		lane._advance(40000)
+		assert_eq(lane.displayed_code(), code)
+		assert_eq(lane.sim.cycle.missed_pin, 10 if code == "50" else int(code) - 50)
+		assert_eq(lane.deliveries.size(), 0)
+		assert_ne(tools.inject_incident(code), "", "cannot start a second trial with an outstanding error")
+		assert_eq(lane.displayed_code(), code)

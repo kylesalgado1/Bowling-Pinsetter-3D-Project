@@ -144,8 +144,9 @@ func test_forced_code_still_needs_eligibility() -> void:
 	assert_null(engine.apply(draw, store))
 	engine.force_next("01")
 	var pin_load: FaultDraw = engine.evaluate(&"motion_completed", &"running", PackedStringArray(), store, safety)
-	assert_false(pin_load.ok)
-	assert_true(pin_load.reasons.has("not_modelled"), "the engine never raises an underivable code")
+	assert_true(pin_load.ok)
+	assert_eq(pin_load.cause_id, "distributor_jam")
+	assert_false(engine.force_next("01", "table_too_high"), "an unmodelled alternative cannot be drawn")
 
 
 func test_incident_uses_the_same_engine() -> void:

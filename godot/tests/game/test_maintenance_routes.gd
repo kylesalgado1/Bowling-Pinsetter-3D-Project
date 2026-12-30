@@ -1,5 +1,5 @@
 extends GutTest
-## Exercise the rear aisle, all three longitudinal passages and the single front
+## Exercise the rear aisle, both accelerator platforms and the single front
 ## catwalk as one trip. Only the starting pose is set directly. Climbing uses the
 ## same input action as the player. The routes stay level between rear ladders.
 
@@ -30,7 +30,7 @@ func after_each() -> void:
 
 
 func _gap_x(gap: int) -> float:
-	return deck.passages[gap - 1].center_x
+	return deck.passage_for_gap(gap).center_x
 
 
 ## Sample both edges of the usable walkway as well as the middle. A player can
@@ -44,10 +44,11 @@ func test_passages_have_continuous_floor_and_standing_clearance() -> void:
 	query.collision_mask = player.collision_mask
 	query.exclude = player._walk_exclude
 	query.margin = player.safe_margin
-	for gap: int in range(1, CenterBuilding.NEIGHBOUR_LANES + 1):
-		var paired: bool = CenterBuilding.shares_accelerator(gap)
-		var width: float = 0.278 if paired else 0.458
-		var required: float = 0.260 if paired else 0.340
+	assert_eq(deck.passages.size(), 2, "one platform per accelerator")
+	assert_null(deck.passage_for_gap(2), "no route through the division")
+	for gap: int in [1, 3]:
+		var width: float = 0.2678
+		var required: float = 0.2418
 		room.size = Vector3(required - 2.0 * player.safe_margin - 0.001, PlayerController.CAPSULE_HEIGHT, length - 0.02)
 		var x: float = _gap_x(gap)
 		var z: float = deck.GALLERY_REAR_Z + length * 0.5
@@ -55,7 +56,7 @@ func test_passages_have_continuous_floor_and_standing_clearance() -> void:
 		for hit: Dictionary in space.intersect_shape(query, 1):
 			fail_test("standing room in passage %d obstructed by %s" % [gap, hit["collider"].get_path()])
 			return
-		var passage: ServiceAisle.Catwalk.Passage = deck.passages[gap - 1]
+		var passage: ServiceAisle.Catwalk.Passage = deck.passage_for_gap(gap)
 		assert_eq(passage.sections.size(), 1, "one full-width plate per passage")
 		var plate: Rect2 = passage.sections.front()
 		assert_almost_eq(plate.position.y, deck.GALLERY_REAR_Z, 0.001)
@@ -63,15 +64,14 @@ func test_passages_have_continuous_floor_and_standing_clearance() -> void:
 		assert_almost_eq(plate.get_center().x, x, 0.001)
 		assert_almost_eq(plate.size.x, width, 0.001)
 		assert_gte(plate.size.x, required)
-		var body_depth: float = PlayerController.Stance.TUCKED_DEPTH if paired else PlayerController.Stance.DEPTH
+		var body_depth: float = PlayerController.Stance.TUCKED_DEPTH
 		assert_gt(passage.clear_width, body_depth + 2.0 * player.safe_margin)
 		assert_lt(passage.clear_width, PlayerController.Stance.SHOULDERS)
 		assert_almost_eq(passage.clear_width, required, 0.001)
 		var spot: Vector3 = Vector3(x, deck.DECK_Y, z)
-		var stance := PlayerController.Stance.Mode.PAIRED if paired else PlayerController.Stance.Mode.PASSAGE
+		var stance := PlayerController.Stance.Mode.PAIRED
 		assert_true(player._clear_profile(stance, spot, PlayerController.CRAWL_HEIGHT), "side-on inspection")
-		if paired:
-			assert_false(player.fits_at(spot, PlayerController.CRAWL_HEIGHT), "a normal prone body cannot bypass the posts")
+		assert_false(player.fits_at(spot, PlayerController.CRAWL_HEIGHT), "a normal prone body cannot bypass the posts")
 		# Probe physical toe boards and the full-width landing and corner at both ends.
 		for side: float in [-1.0, 1.0]:
 			var origin: Vector3 = Vector3(x, deck.DECK_Y + passage.TOE_HEIGHT * 0.5, z)
@@ -87,14 +87,20 @@ func test_passages_have_continuous_floor_and_standing_clearance() -> void:
 				assert_eq(ground.get("collider"), passage)
 				if not ground.is_empty():
 					assert_almost_eq((ground["position"] as Vector3).y, deck.DECK_Y, 0.001, "unobstructed landing")
-		assert_eq(passage.paired, CenterBuilding.shares_accelerator(gap))
-		if passage.paired:
-			# The panel spans the channel. Clearance is vertical, including the housing.
-			for part: StringName in [&"ball_accelerator.assembly", &"ball_accelerator.motor", &"ball_accelerator.box",
-					&"ball_accelerator.flat_belt", &"ball_return.transition_track"]:
-				var hardware: AABB = ComponentRegistry.world_aabb(part)
-				assert_gt(hardware.size.y, 0.0, "registered %s" % part)
-				assert_lt(hardware.end.y, deck.DECK_Y - deck.THICKNESS, "%s below plate %d" % [part, gap])
+		assert_eq(passage.gap, gap)
+		# Each panel sits directly above its own shared accelerator.
+		var lane: Node3D = center.lane.view.glb_root if gap == 1 else building.neighbours[gap - 2]
+		for part: String in ["ball_accelerator_assembly", "ball_accelerator_motor", "ball_accelerator_box",
+				"ball_accelerator_flat_belt", "ball_return_transition_track"]:
+			var mesh: MeshInstance3D = lane.find_child(part, true, false) as MeshInstance3D
+			assert_not_null(mesh, part)
+			if mesh == null:
+				continue
+			var hardware: AABB = mesh.global_transform * mesh.get_aabb()
+			assert_gt(hardware.size.y, 0.0, part)
+			assert_lt(hardware.end.y, deck.DECK_Y - deck.THICKNESS, "%s below plate %d" % [part, gap])
+			if part == "ball_accelerator_box":
+				assert_almost_eq(hardware.get_center().x, x, 0.002)
 		# Sample both edges of the clear tread up to its joint with the front span.
 		var samples: int = ceili(length / 0.05)
 		var edge: float = required * 0.5 - 0.003
@@ -119,8 +125,6 @@ func test_paired_machines_block_shoulders_but_clear_a_tucked_body() -> void:
 	query.exclude = player._walk_exclude
 	query.margin = player.safe_margin
 	for passage: ServiceAisle.Catwalk.Passage in deck.passages:
-		if not passage.paired:
-			continue
 		var z: float = passage.rear_z + passage.LANDING_LENGTH + 0.04
 		while z < passage.front_z - 0.12:
 			query.transform.origin = Vector3(passage.center_x, deck.DECK_Y + PlayerController.CAPSULE_HEIGHT * 0.5 + 0.003, z)
@@ -138,13 +142,13 @@ func test_paired_machines_block_shoulders_but_clear_a_tucked_body() -> void:
 
 ## Start in the rear aisle. Ascend each ladder and return down the next one,
 ## including travelling across the two intervening lanes on the return leg.
-func test_all_three_passages_connect_front_catwalk_to_rear_aisle_by_input() -> void:
+func test_both_pair_passages_connect_front_catwalk_to_rear_aisle_by_input() -> void:
 	var aisle_y: float = building.aisle.mechanic_top_y
 	player.global_position = Vector3(_gap_x(1), aisle_y + 0.06, deck.GALLERY_REAR_Z - 1.45)
 	player.velocity = Vector3.ZERO
 	await wait_physics_frames(25)
-	for gap: int in range(1, CenterBuilding.NEIGHBOUR_LANES + 1):
-		var next: int = gap % CenterBuilding.NEIGHBOUR_LANES + 1
+	for gap: int in [1, 3]:
+		var next: int = 3 if gap == 1 else 1
 		var rear: float = deck.GALLERY_REAR_Z
 		assert_not_null(RearLadder.for_gap(get_tree(), gap))
 		if not await _walk_to(Vector2(_gap_x(gap), rear - 0.53), aisle_y):
@@ -154,7 +158,7 @@ func test_all_three_passages_connect_front_catwalk_to_rear_aisle_by_input() -> v
 		await _enter_sideways()
 		assert_lt(player.move_speed(Vector2.UP, true), PlayerController.WALK_SPEED)
 		var body: CollisionShape3D = player.get_node("Body") as CollisionShape3D
-		var body_depth: float = PlayerController.Stance.TUCKED_DEPTH if deck.passages[gap - 1].paired else PlayerController.Stance.DEPTH
+		var body_depth: float = PlayerController.Stance.TUCKED_DEPTH
 		var turning_at: Vector3 = player.global_position
 		for angle: float in [0.0, 0.7, PI / 2.0, PI]:
 			player.set_look(angle, 0.0)
@@ -307,9 +311,12 @@ func _climb_ladder(yaw: float, destination_y: float) -> bool:
 ## One continuous trip. Only the initial pose in the rear aisle is set by the
 ## fixture. Use the real camera ray, HUD and interact key for the return climb.
 func test_ladder_to_lane_and_back(lane: Variant = use_parameters([1, 2, 3, 4])) -> void:
-	assert_eq(center.controls.operate(OperatorControls.MECHANIC_STOP), "")
-	assert_eq(center.controls.set_main_power(false), "")
-	var gap: int = mini(int(lane), CenterBuilding.NEIGHBOUR_LANES)
+	var gap: int = int(lane) if CenterBuilding.shares_accelerator(int(lane)) else int(lane) - 1
+	var stop: StringName = OperatorControls.MECHANIC_STOP if lane == 1 else ComponentRegistry.instance_id(OperatorControls.MECHANIC_STOP, int(lane))
+	var main: StringName = OperatorControls.MAIN_POWER if gap == 1 else ComponentRegistry.instance_id(OperatorControls.MAIN_POWER, gap)
+	assert_eq(center.controls.operate(stop), "")
+	assert_eq(center.controls.operate(main), "")
+	assert_true(center.lane.controller.machine(int(lane)).safety.is_isolated())
 	var rear: float = deck.GALLERY_REAR_Z
 	var aisle_y: float = building.aisle.mechanic_top_y
 	player.global_position = Vector3(_gap_x(gap), aisle_y + 0.03, rear - 0.63)
@@ -406,16 +413,16 @@ func _interact() -> void:
 	await wait_process_frames(2)
 
 
-func test_climb_requires_safe_machine_clear_lift_and_clear_landing() -> void:
-	# Begin in the opening as a crawler. Crossing the live photosensor
-	# on the way down would trip it before we can test the safety gate.
+## Start at lane level so the test covers the climb independently of
+## the path taken down from the gallery.
+func _face_catwalk_from_lane(number: int) -> void:
 	Input.action_press(&"crouch")
 	await wait_physics_frames(24)
 	Input.action_press(&"crawl")
 	await wait_physics_frames(3)
 	Input.action_release(&"crawl")
 	assert_true(player.is_prone())
-	player.global_position = Vector3(0.0, deck.floor_y + 0.006, (deck.FRONT_Z + deck.mask_z) * 0.5)
+	player.global_position = Vector3(building.lane_center_x(number), deck.floor_y + 0.006, (deck.FRONT_Z + deck.mask_z) * 0.5)
 	player.velocity = Vector3.ZERO
 	await wait_physics_frames(48)
 	await _toggle_stance()
@@ -425,12 +432,39 @@ func test_climb_requires_safe_machine_clear_lift_and_clear_landing() -> void:
 	await wait_physics_frames(48)
 	assert_true(player.is_sideways() and player.is_crouched())
 	await _look_at_edge()
-	var hud: MechanicHud = UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
-	assert_string_contains(hud.crosshair_view()["prompt"], "Stop lane")
+
+
+func test_climb_up_during_live_cycle(lane: Variant = use_parameters([1, 2, 3, 4])) -> void:
+	var previous_level := center.session.level
+	assert_eq(center.session.set_level(&"expert"), "")
+	var number := int(lane)
+	await _face_catwalk_from_lane(number)
+	var controller := center.lane.controller
+	assert_false(controller.is_isolated(number))
+	assert_eq(center.lane.request_set(number), "")
+	await wait_physics_frames(12)
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	assert_string_contains(hud.crosshair_view()["prompt"], "Climb Up")
+	assert_true(hud.safety_warning.visible)
+	assert_string_contains(hud.safety_warning.text, "BEFORE SERVICE")
 	await _interact()
-	assert_false(player.is_climbing())
-	assert_eq(center.controls.operate(OperatorControls.MECHANIC_STOP), "")
-	assert_eq(center.controls.set_main_power(false), "")
+	assert_true(player.is_climbing())
+	player.set_look(0.44, 0.18)
+	Input.action_release(&"crouch")
+	await wait_physics_frames(165)
+	assert_true(_standing_at(deck.DECK_Y), "landed on the front catwalk")
+	assert_almost_eq(player.yaw, 0.44, 0.001)
+	assert_almost_eq(player.pitch, 0.18, 0.001)
+	assert_eq(controller.machine_state(number), &"running")
+	assert_false(controller.is_isolated(number))
+	assert_true(center.lane.views[number - 1].driver.is_active(NexgenCycle.SWEEP, &"sweep_once"))
+	assert_eq(center.session.set_level(previous_level), "")
+
+
+func test_climb_requires_clear_lift_and_clear_landing() -> void:
+	await _face_catwalk_from_lane(1)
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	assert_string_contains(hud.crosshair_view()["prompt"], "Climb Up")
 	var blocker: StaticBody3D = StaticBody3D.new()
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var box: BoxShape3D = BoxShape3D.new()
@@ -460,3 +494,218 @@ func test_climb_requires_safe_machine_clear_lift_and_clear_landing() -> void:
 	await wait_physics_frames(160)
 	assert_false(player.is_climbing())
 	assert_almost_eq(player.global_position.y, deck.floor_y, 0.015)
+
+
+## A prone mechanic can inspect either side of an accelerator. The sideways
+## collision hull must stay aligned with the tread while the view turns.
+func test_prone_look_does_not_swing_shoulders_through_the_machine() -> void:
+	var plate: ServiceAisle.Catwalk.Passage = deck.passages.front()
+	player.global_position = Vector3(plate.center_x, deck.DECK_Y + 0.01, plate.rear_z + RearLadder.LANDING_INSET_M)
+	player.velocity = Vector3.ZERO
+	await wait_physics_frames(20)
+	await _enter_sideways()
+	if not await _walk_to(Vector2(plate.center_x, plate.rear_z + 1.2), deck.DECK_Y):
+		return
+	Input.action_press(&"crouch")
+	await wait_physics_frames(30)
+	Input.action_press(&"crawl")
+	await wait_physics_frames(2)
+	Input.action_release(&"crawl")
+	assert_true(player.is_prone(), player.crawl_refusal)
+	var position_before: Vector3 = player.global_position
+	var body: CollisionShape3D = player.get_node("Body") as CollisionShape3D
+	for angle: float in [PI / 2.0, 0.2, -PI / 2.0, 0.0]:
+		player.set_look(angle, 0.31)
+		await wait_physics_frames(3)
+		var bounds: AABB = body.global_transform * body.shape.get_debug_mesh().get_aabb()
+		assert_lt(bounds.size.x, plate.clear_width)
+		assert_almost_eq(player.yaw, angle, 0.001)
+		assert_almost_eq(player.pitch, 0.31, 0.001)
+		assert_lt(player.global_position.distance_to(position_before), 0.01)
+
+
+## The ascent has been preflighted, but the world can change mid-climb.
+## Looking around should neither steer the body nor bypass a new obstacle.
+func test_ladder_sweeps_new_obstacles_while_the_player_looks_around() -> void:
+	var ladder: RearLadder = RearLadder.for_gap(get_tree(), 1)
+	player.global_position = ladder.foot_approach() + Vector3.UP * 0.01
+	player.velocity = Vector3.ZERO
+	player.set_look(PI, 0.0)
+	await wait_physics_frames(20)
+	Input.action_press(&"jump")
+	await wait_physics_frames(6)
+	Input.action_release(&"jump")
+	assert_true(player.is_climbing())
+	var blocker: StaticBody3D = StaticBody3D.new()
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(0.52, 0.05, 0.6)
+	shape.shape = box
+	blocker.add_child(shape)
+	add_child_autofree(blocker)
+	blocker.global_position = Vector3(ladder.center_x(), 1.82, ladder.back_z - 0.33)
+	player.set_look(1.1, 0.29)
+	var highest: float = player.global_position.y
+	for i: int in 220:
+		await get_tree().physics_frame
+		highest = maxf(highest, player.global_position.y)
+	assert_lt(highest + PlayerController.CAPSULE_HEIGHT, blocker.global_position.y)
+	assert_false(player.is_climbing())
+	assert_almost_eq(player.yaw, 1.1, 0.001)
+	assert_almost_eq(player.pitch, 0.29, 0.001)
+	assert_almost_eq(player.global_position.y, ladder.foot_approach().y, 0.02)
+
+
+func test_second_ladder_gives_physical_access_to_its_own_power_and_lockout() -> void:
+	var ladder: RearLadder = RearLadder.for_gap(get_tree(), 3)
+	var id: StringName = ComponentRegistry.instance_id(OperatorControls.MAIN_POWER, 3)
+	var target: Vector3 = ComponentRegistry.world_aabb(id).get_center()
+	player.global_position = ladder.foot_approach() + Vector3.UP * 0.01
+	player.velocity = Vector3.ZERO
+	await wait_physics_frames(20)
+	if not await _walk_to(Vector2(target.x + 0.12, target.z - 0.44), building.aisle.mechanic_top_y):
+		return
+	var line: Vector3 = target - player.eye.global_position
+	player.set_look(atan2(-line.x, -line.z), atan2(line.y, Vector2(line.x, line.z).length()))
+	await wait_physics_frames(5)
+	var interaction: InteractionSystem = InteractionSystem.find(get_tree())
+	assert_eq(interaction.hovered_id, id)
+	assert_lte(interaction.hit_distance(interaction.hovered_hit), InteractionSystem.HAND_REACH_M)
+	for action: StringName in [&"operate_machine", &"toggle_lockout"]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = true
+		get_viewport().push_input(event)
+		event.pressed = false
+		get_viewport().push_input(event)
+		await wait_physics_frames(3)
+	assert_true(center.lane.controller.machine(3).safety.main_power_locked_out)
+	assert_true(center.lane.controller.machine(4).safety.is_isolated())
+	assert_false(center.lane.controller.machine(1).safety.is_isolated())
+	assert_true(interaction.select(id))
+	var menu: ActionMenu = (UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud).action_menu
+	assert_eq(menu.open(), "")
+	var lockout: Button = menu.button_for(ActionMenu.LOCKOUT)
+	assert_not_null(lockout)
+	if lockout != null:
+		assert_string_contains(lockout.text, "remove")
+		lockout.pressed.emit()
+		assert_false(center.lane.controller.machine(3).safety.main_power_locked_out)
+		assert_false(center.lane.controller.machine(1).safety.is_isolated())
+
+
+## The front turn is not a rail or a teleport. Allow a shoe-width of
+## human aiming error when approaching the opening from the side.
+func test_approach_from_front_with_small_offset(offset: Variant = use_parameters([-0.04, 0.04])) -> void:
+	var plate: ServiceAisle.Catwalk.Passage = deck.passages.back()
+	player.global_position = Vector3(plate.center_x + float(offset), deck.DECK_Y + 0.01, deck.ladder_z)
+	player.velocity = Vector3.ZERO
+	await wait_physics_frames(20)
+	await _enter_sideways()
+	player.set_look(0.0, -0.2)
+	Input.action_press(&"move_forward")
+	await wait_physics_frames(305)
+	Input.action_release(&"move_forward")
+	await wait_physics_frames(35)
+	assert_lt(player.global_position.z, plate.rear_z + 1.2, "walked through at %s" % player.global_position)
+	assert_almost_eq(player.global_position.x, plate.center_x, 0.02)
+	assert_true(player.is_sideways())
+	assert_true(player.in_pinsetter_envelope(), "second pair has its own machine envelope")
+	assert_almost_eq(player.pitch, -0.2, 0.001)
+	assert_almost_eq(player.yaw, 0.0, 0.001)
+
+
+## Approach from underneath without using either ladder or a sideways key.
+## The upper walkway still needs a narrow collision profile between the boxes.
+func test_crawl_straight_out_and_climb_without_sideways(lane: Variant = use_parameters([1, 2, 3, 4])) -> void:
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	var x := building.lane_center_x(int(lane))
+	await _tap_crouch()
+	await _tap_crouch()
+	assert_true(player.is_prone())
+	player.global_position = Vector3(x, deck.floor_y + 0.006, deck.REAR_Z - 0.46)
+	player.velocity = Vector3.ZERO
+	player.set_look(0.0, 0.0)
+	await wait_physics_frames(24)
+	assert_eq(player._stance.mode, PlayerController.Stance.Mode.NORMAL)
+	assert_lt(player.global_position.z, deck.REAR_Z)
+	Input.action_press(&"move_back")
+	await wait_physics_frames(305)
+	Input.action_release(&"move_back")
+	await wait_physics_frames(20)
+	assert_true(player.is_prone())
+	assert_true(PlayerController.Mantle.in_opening(deck, player.global_position), "reached the opening at %s" % player.global_position)
+	assert_string_contains(player.catwalk_prompt(), "red edge")
+	assert_false(hud.sideways_label.visible, hud.sideways_label.text)
+	await _look_at_edge()
+	assert_eq(player._stance.mode, PlayerController.Stance.Mode.NORMAL)
+	assert_string_contains(hud.crosshair_view().prompt, "[E] Climb Up")
+	assert_false(hud.sideways_label.visible, hud.sideways_label.text)
+	await _interact()
+	assert_true(player.is_climbing())
+	assert_false(hud.sideways_label.visible, "no sideways step during the climb")
+	await wait_physics_frames(155)
+	assert_true(_standing_at(deck.DECK_Y), "landed on lane %d at %s" % [lane, player.global_position])
+	assert_false(hud.sideways_label.visible, "no stance prompt after landing")
+	assert_almost_eq(player.global_position.x, x, 0.02)
+	assert_almost_eq(player.yaw, 0.0, 0.001)
+	assert_almost_eq(player.global_position.z, deck.ladder_z, 0.03)
+
+
+func _tap_crouch() -> void:
+	Input.action_press(&"crouch")
+	await wait_physics_frames(3)
+	Input.action_release(&"crouch")
+	await wait_physics_frames(6)
+
+
+func test_normal_crawl_can_climb_from_the_middle_of_the_opening() -> void:
+	await _tap_crouch()
+	await _tap_crouch()
+	player.global_position = Vector3(0, deck.floor_y + 0.006, (deck.FRONT_Z + deck.mask_z) * 0.5)
+	player.velocity = Vector3.ZERO
+	await wait_physics_frames(18)
+	await _look_at_edge()
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	assert_eq(player._stance.mode, PlayerController.Stance.Mode.NORMAL)
+	assert_false(hud.sideways_label.visible)
+	assert_string_contains(hud.crosshair_view().prompt, "[E] Climb Up")
+	await _interact()
+	assert_true(player.is_climbing())
+	assert_false(player.is_prone(), "already clear to rise")
+	await wait_physics_frames(148)
+	assert_true(_standing_at(deck.DECK_Y))
+	# Leave the tread by walking to the side steps, still without B.
+	assert_true(await _walk_to(Vector2(deck.ladder_x + 0.31, deck.ladder_z), deck.DECK_Y))
+	assert_false(player.is_sideways())
+
+
+func test_low_brace_checks_again_before_rising() -> void:
+	await _tap_crouch()
+	await _tap_crouch()
+	player.global_position = Vector3(0, deck.floor_y + 0.006, deck.mask_z - 0.07)
+	player.velocity = Vector3.ZERO
+	await wait_physics_frames(22)
+	await _look_at_edge()
+	await _interact()
+	assert_true(player.is_climbing())
+	assert_eq(player.body_height(), PlayerController.CRAWL_HEIGHT)
+	# A new obstruction is above the crawling body but in the rising torso.
+	var blocker := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.4, 0.1, 0.10)
+	shape.shape = box
+	blocker.add_child(shape)
+	add_child_autofree(blocker)
+	blocker.global_position = Vector3(0, 0.80, deck.FRONT_Z + 0.20)
+	await wait_physics_frames(44)
+	assert_false(player.is_climbing())
+	assert_true(player.is_prone())
+	assert_almost_eq(player.global_position.y, deck.floor_y, 0.012)
+	blocker.queue_free()
+	await _look_at_edge()
+	await _interact()
+	assert_true(player.is_climbing())
+	await wait_physics_frames(153)
+	assert_true(_standing_at(deck.DECK_Y))

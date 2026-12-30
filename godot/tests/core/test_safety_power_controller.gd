@@ -145,8 +145,7 @@ func test_lockout_blocks_the_switch_and_isolates() -> void:
 
 
 ## The power cycle is the GS-X "reset": it never fixes a root condition (CLAUDE.md hard rule).
-## Every supported code with its cause unrepaired comes back: J1 at once, BA when the accelerator
-## is energized again, EL and EJ after their watchdog.
+## A failed verification keeps the original stop, even for a disarmed watchdog.
 func test_a_power_cycle_never_fixes_a_cause() -> void:
 	var cases: Array = [["J1", "pin_in_table", 0.0], ["BA", "as_cable_broken", 0.0], ["EL", "pin_count_wiring_shorted", 5.0], ["EJ", "pin_at_bottom", 6.0]]
 	for item: Array in cases:
@@ -167,11 +166,10 @@ func test_a_power_cycle_never_fixes_a_cause() -> void:
 		assert_eq(sim.displayed_code(), "PF", code)
 		CoreTestSupport.restart_front(sim)
 		assert_eq(sim.diagnostics.verification_status, &"failed", "%s: nothing was repaired" % code)
-		if float(item[2]) > 0.0:
-			assert_eq(sim.state(), &"running", "%s: a timer code waits for its watchdog" % code)
-			CoreTestSupport.advance(sim, float(item[2]))
 		assert_eq(sim.state(), &"stopped_fault", code)
 		assert_eq(sim.displayed_code(), code, "%s comes back after the power cycle" % code)
+		CoreTestSupport.advance(sim, 10.0)
+		assert_eq(sim.state(), &"stopped_fault", code)
 		assert_eq(sim.faults.active_codes(), PackedStringArray([code]), code)
 
 
@@ -198,6 +196,28 @@ func test_a_repair_with_the_nexgen_unpowered_verifies_on_the_pf_restart() -> voi
 	assert_eq(sim.state(), &"running")
 	assert_eq(sim.diagnostics.verification_status, &"passed")
 	assert_eq(sim.displayed_code(), "")
+
+
+func test_switch_only_pf_acknowledgement_survives_replay_but_not_another_power_loss() -> void:
+	var pair := LanePair.new(CoreTestSupport.data(), 61)
+	var on := {"run": true, "switch_only": true}
+	pair.handle_event(0, &"emergency_stop_changed", {"pressed": true})
+	pair.handle_event(0, &"emergency_stop_changed", {"pressed": false})
+	pair.handle_event(0, &"safety_restart_pressed")
+	pair.handle_event(0, &"stop_run_changed", on)
+	assert_false(pair.lane(0).pf_acknowledged, "No STOP edge since the power cut")
+	pair.set_run(0, false)
+	pair.handle_event(0, &"stop_run_changed", on)
+	assert_true(pair.lane(0).pf_acknowledged)
+	assert_false(pair.lane(1).pf_acknowledged)
+	assert_eq(pair.lane(0).state(), &"power_failure")
+	var replayed := LanePair.replay(CoreTestSupport.data(), 61, &"center_operations", &"running", pair.input_log)
+	assert_eq(replayed.snapshot(), pair.snapshot())
+	replayed.set_run(0, true)
+	assert_eq(replayed.lane(0).state(), &"running")
+	assert_false(replayed.lane(0).pf_acknowledged)
+	pair.handle_event(0, &"main_power_switch_changed", {"on": false})
+	assert_false(pair.lane(0).pf_acknowledged)
 
 
 func test_the_pair_shares_one_controller() -> void:

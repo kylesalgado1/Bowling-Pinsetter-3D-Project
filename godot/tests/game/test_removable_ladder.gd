@@ -113,17 +113,18 @@ func _remove_and_park(ladder: RearLadder) -> void:
 
 
 func test_each_ladder_can_be_removed_parked_retrieved_and_installed() -> void:
-	assert_eq(get_tree().get_nodes_in_group(RearLadder.GROUP).size(), CenterBuilding.NEIGHBOUR_LANES)
+	assert_eq(get_tree().get_nodes_in_group(RearLadder.GROUP).size(), 2)
+	assert_null(RearLadder.for_gap(get_tree(), 2))
 	var deck: ServiceAisle.Catwalk = CenterBuilding.find(get_tree()).aisle.catwalk
-	for gap: int in range(1, CenterBuilding.NEIGHBOUR_LANES + 1):
+	for gap: int in [1, 3]:
 		var ladder: RearLadder = RearLadder.for_gap(get_tree(), gap)
 		var home: Transform3D = ladder.global_transform
 		assert_eq(ladder.find_children("Rung*", "MeshInstance3D", true, false).size(), 4)
 		assert_eq(ladder.find_children("*Grip", "MeshInstance3D", true, false).size(), 2)
-		var landing: Rect2 = deck.passages[gap - 1].sections.front()
+		var landing: Rect2 = deck.passage_for_gap(gap).sections.front()
 		assert_almost_eq(ladder.center_x(), landing.get_center().x, 0.0001)
 		assert_lte(ladder.width_m, landing.size.x)
-		assert_almost_eq(ladder.width_m, 0.26 if gap in [1, 3] else 0.36, 0.001)
+		assert_almost_eq(ladder.width_m, 0.250, 0.001)
 		for side: String in ["Left", "Right"]:
 			var rail: MeshInstance3D = ladder.find_child(side + "Rail", true, false) as MeshInstance3D
 			var expected: float = landing.get_center().x + (-0.5 if side == "Left" else 0.5) * ladder.carry_span()
@@ -163,7 +164,7 @@ func test_each_ladder_can_be_removed_parked_retrieved_and_installed() -> void:
 
 
 func test_each_landing_fits_a_standing_mechanic_before_turning_sideways() -> void:
-	for gap: int in range(1, CenterBuilding.NEIGHBOUR_LANES + 1):
+	for gap: int in [1, 3]:
 		var ladder: RearLadder = RearLadder.for_gap(get_tree(), gap)
 		await _at_foot(ladder)
 		Input.action_press(&"jump")
@@ -219,15 +220,13 @@ func test_climbing_reserves_the_installed_ladder() -> void:
 
 func test_independent_states_and_positions_survive_loading() -> void:
 	var first: RearLadder = RearLadder.for_gap(get_tree(), 1)
-	var second: RearLadder = RearLadder.for_gap(get_tree(), 2)
-	var third: RearLadder = RearLadder.for_gap(get_tree(), 3)
+	var second: RearLadder = RearLadder.for_gap(get_tree(), 3)
 	await _remove_and_park(first)
 	var parked: Transform3D = first.global_transform
 	await _at_foot(second)
 	await _interact()
 	assert_eq(hand.held, second)
-	assert_ne(third.carry_pick_up(player), "", "the carried ladder already occupies both hands")
-	assert_true(third.is_home())
+	assert_ne(first.carry_pick_up(player), "", "the carried ladder already occupies both hands")
 	assert_eq(center.saves.save_slot(1), "")
 	await _interact()
 	assert_true(second.is_home(), hand.last_refusal)
@@ -240,10 +239,8 @@ func test_independent_states_and_positions_survive_loading() -> void:
 	assert_true(first.global_transform.is_equal_approx(parked))
 	assert_eq(hand.held, second)
 	assert_true(second.carried)
-	assert_true(third.is_home())
 	assert_false(_mounted_hit(first))
 	assert_false(_mounted_hit(second))
-	assert_true(_mounted_hit(third))
 	# At the first ladder's empty mount, the second cannot snap into its place.
 	player.global_position = first.foot_approach()
 	player.set_look(PI, 0.0)
@@ -251,7 +248,7 @@ func test_independent_states_and_positions_survive_loading() -> void:
 	await _interact()
 	assert_eq(hand.held, second)
 	assert_eq(first.state, RearLadder.State.DETACHED)
-	assert_string_contains(hand.last_refusal, "between lanes 02 and 03")
+	assert_string_contains(hand.last_refusal, "between lanes 03 and 04")
 
 
 func test_blocked_floor_placement_keeps_the_ladder_in_both_hands() -> void:
@@ -286,11 +283,30 @@ func test_invalid_ladder_saves_are_refused_before_scene_reset() -> void:
 	var first: RearLadder = RearLadder.for_gap(get_tree(), 1)
 	await _remove_and_park(first)
 	var records: Dictionary = RearLadder.save_all(get_tree())
-	records[String(RearLadder.id_for_gap(2))] = records[String(first.ladder_id)].duplicate()
+	records[String(RearLadder.id_for_gap(3))] = records[String(first.ladder_id)].duplicate()
 	assert_ne(RearLadder.check_placements(get_tree(), records), "", "no two ladders can occupy the same spot")
 	records[String(first.ladder_id)]["z"] = -17.0
 	assert_ne(RearLadder.check_placements(get_tree(), records), "", "no detached ladder on a bowling lane")
 	records[String(first.ladder_id)] = {"state": "CARRIED"}
-	records[String(RearLadder.id_for_gap(2))] = {"state": "CARRIED"}
+	records[String(RearLadder.id_for_gap(3))] = {"state": "CARRIED"}
 	assert_ne(RearLadder.check_save(records), "", "no duplicate hands")
 	assert_eq(first.state, RearLadder.State.DETACHED)
+
+
+func test_legacy_division_ladder_is_retired_without_discarding_pair_states() -> void:
+	var first: RearLadder = RearLadder.for_gap(get_tree(), 1)
+	await _remove_and_park(first)
+	var parked: Transform3D = first.global_transform
+	var old: Dictionary = RearLadder.save_all(get_tree())
+	old["ladder_02_03"] = {"state": "CARRIED"}
+	assert_eq(RearLadder.check_save(old), "")
+	assert_eq(RearLadder.check_placements(get_tree(), old), "")
+	first.go_home()
+	RearLadder.restore_all(get_tree(), old)
+	assert_eq(first.state, RearLadder.State.DETACHED)
+	assert_true(first.global_transform.is_equal_approx(parked))
+	assert_false(hand.is_holding())
+	assert_true(RearLadder.for_gap(get_tree(), 3).is_home())
+	assert_false(RearLadder.save_all(get_tree()).has("ladder_02_03"))
+	old.erase("ladder_03_04")
+	assert_ne(RearLadder.check_save(old), "", "a real pair cannot be missing")

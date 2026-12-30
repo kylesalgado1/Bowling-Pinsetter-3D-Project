@@ -108,26 +108,36 @@ func test_the_aisle_guard_runs_beside_the_lane() -> void:
 		"the aisle's inner edge is set by the lane and the machine, not the wider rear walkway")
 
 
-func test_neighbouring_lanes_are_scenery() -> void:
+func test_neighbouring_lanes_resolve_to_their_own_machine_and_shared_hardware() -> void:
 	var building: CenterBuilding = CenterBuilding.find(get_tree())
 	assert_eq(building.neighbours.size(), CenterBuilding.NEIGHBOUR_LANES)
 	var interaction: InteractionSystem = center.services["interaction"] as InteractionSystem
 	var machine: AABB = ComponentRegistry.world_aabb(&"pinsetter.assembly")
 	var hits: int = 0
 	for root: Node3D in building.neighbours:
+		var number: int = building.neighbours.find(root) + 2
+		var bad: Array[String] = []
 		for node: Node in root.find_children("*", "", true, false):
-			# The one exception: lane 2, the playable lane's GS-X pair partner, carries its
-			# Nexgen STOP/RUN switch, reset button, display and trouble light as instance ids
-			# ("nexgen.stop_run_switch@2"), so the BA clear is done on both machines.
-			var tag: Variant = node.get_meta(ComponentRegistry.META_COMPONENT) if node.has_meta(ComponentRegistry.META_COMPONENT) else null
-			if tag != null and ComponentRegistry.is_instance(StringName(str(tag))):
-				assert_eq(ComponentRegistry.instance_lane(StringName(str(tag))), CenterBuilding.PARTNER_LANE, "only the partner lane's parts: %s" % node.get_path())
-				assert_true(CenterBuilding.PARTNER_PARTS.has(ComponentRegistry.base_id(StringName(str(tag)))), "only the partner's operator parts: %s" % node.get_path())
-				continue
-			assert_false(node.has_meta(ComponentRegistry.META_COMPONENT) or node.has_meta(ComponentRegistry.META_PROP),
-				"scenery carries no component or prop tag: %s" % node.get_path())
-			assert_false(node is AnimationPlayer, "scenery does not move: %s" % node.get_path())
-		# The interaction ray hits the neighbour's machine and lane, and resolves to nothing.
+			# The even STOP/RUN, RESET and SET caps mount on the paired odd console.
+			var id := StringName(str(node.get_meta(ComponentRegistry.META_COMPONENT, "")))
+			if not id.is_empty():
+				var owner := ComponentRegistry.instance_lane(id)
+				if owner != number and not (number % 2 == 1 and owner == number + 1 and MachinePairAssembly.RIGHT_CONTROLS.has(String(ComponentRegistry.base_id(id)))):
+					bad.append("%s on %s" % [id, node.get_path()])
+			if node is AnimationPlayer or node.has_meta(ComponentRegistry.META_PROP):
+				bad.append("duplicate prop or animation on %s" % node.get_path())
+		assert_eq(bad, [], "local service IDs and one motion clock per machine")
+		for base: StringName in [&"table.switch_a", &"elevator.rear_guard", &"distributor.pin_station.09", &"lane.playing_surface", &"lane.pin_deck"]:
+			var id := ComponentRegistry.instance_id(base, number)
+			var part := ComponentRegistry.node_of(id)
+			assert_not_null(part, String(id))
+			if part != null:
+				assert_true(root.is_ancestor_of(part))
+				assert_eq(ComponentRegistry.component_of(part), id)
+		for shared: StringName in [&"ball_accelerator.assembly", &"safety_controller.assembly", &"nexgen.assembly"]:
+			assert_eq(ComponentRegistry.has_component(ComponentRegistry.instance_id(shared, number)), number == 3, "%s only on the odd carrier" % shared)
+			assert_true(ComponentRegistry.has_component(ComponentRegistry.mounted_id(shared, number)))
+		# Check the actual raycast as well as the registry metadata.
 		var dx: float = root.position.x
 		for target: Vector3 in [machine.get_center() + Vector3(dx, 0.0, 0.0), Vector3(dx, 0.0, -8.0)]:
 			var origin: Vector3 = Vector3(target.x, 1.5, target.z + 1.2) if target.z > -10.0 else Vector3(target.x, 1.0, machine.position.z - 1.0)
@@ -156,6 +166,25 @@ func _player() -> PlayerController:
 	return center.services["player"] as PlayerController
 
 
+func test_gutter_lips_and_pit_slabs_clear_the_overlapping_floor_faces() -> void:
+	var concrete := CenterBuilding.find(get_tree()).mechanic_floor.end.y
+	for number: int in range(1, 5):
+		var surface := ComponentRegistry.node_of(ComponentRegistry.mounted_id(&"lane.playing_surface", number)) as MeshInstance3D
+		var lane_top := surface.global_position.y + surface.get_aabb().end.y
+		for component: StringName in [&"lane.gutter.01", &"lane.gutter.02", &"lane.pit"]:
+			var mesh := ComponentRegistry.node_of(ComponentRegistry.mounted_id(component, number)) as MeshInstance3D
+			var pit := component == &"lane.pit"
+			var floor_y := concrete if pit else lane_top
+			var separation := INF
+			for vertex: Vector3 in mesh.mesh.get_faces():
+				var point := mesh.global_transform * vertex
+				if not pit and absf(point.x - surface.global_position.x) > surface.get_aabb().size.x * 0.5:
+					continue
+				separation = minf(separation, absf(point.y - floor_y))
+			assert_gt(separation, 0.0002, "%s lane %d has no coplanar seam" % [component, number])
+			assert_lt(separation, 0.001, "the visual offset stays under a millimetre")
+
+
 func test_lane_finishes_preserve_markings_and_neighbours_stand_upright() -> void:
 	var building: CenterBuilding = CenterBuilding.find(get_tree())
 	var surfaces: Array[MeshInstance3D] = ComponentRegistry.meshes_of(&"lane.playing_surface")
@@ -169,10 +198,15 @@ func test_lane_finishes_preserve_markings_and_neighbours_stand_upright() -> void
 			marks = true
 	assert_true(wood)
 	assert_true(marks)
-	for root: Node3D in building.neighbours:
-		var pins: int = 0
-		for node: Node in root.get_children():
-			if node is Node3D and String(node.name).begins_with("Pin") and node.name != &"Pinsetter":
-				assert_eq((node as Node3D).basis.y, Vector3.UP)
+	for index: int in building.neighbours.size():
+		var deck := center.lane.views[index + 1].deck
+		var pins := 0
+		for pin: Pin in deck.pins:
+			if pin.state == Pin.State.DECK:
+				assert_true(pin.is_upright())
+				assert_lt(absf(pin.global_position.x - building.neighbours[index].global_position.x), 0.53)
 				pins += 1
 		assert_eq(pins, 10)
+		assert_eq(deck.loaded_count(), 0, "the next rack waits above the empty table")
+		assert_eq(deck.waiting_count(), 10)
+		assert_eq(deck.standing_mask(), PinsetterCycle.FULL_RACK)

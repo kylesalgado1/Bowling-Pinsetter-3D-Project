@@ -8,7 +8,7 @@ extends GutTest
 ##   never fires;
 ## - each EJ variant stops the elevator where the core says it stops; EJ comes from the 6 s watchdog;
 ## - pin at the top bracket / at the bottom, flipped shovel: GS-X OM p.38 by real input: refused
-##   while running, refused without the main power locked out, the rear guard off first (grabbed by
+##   while running, allowed at STOP with the pair powered, the rear guard off first (grabbed by
 ##   its handles, slid off, carried, set down on the floor), the object or the shovel freed by hand,
 ##   the guard carried back and reinstalled on its mount, power restored, verify and recover;
 ## - the variants with no object (transport bind, loose belt, distributor motor) leave nothing in
@@ -33,6 +33,7 @@ func before_each() -> void:
 	Config.set_assistance_level(&"beginner")
 	center = (load(MAIN) as PackedScene).instantiate() as BowlingCenter
 	add_child_autofree(center)
+	TestPhysicsWorld.load_tables(center.lane)
 	await wait_physics_frames(3)
 	UiRoot.find(get_tree()).close_all()
 	clock = TestCoreClock.attach(center, center.lane.controller)
@@ -65,7 +66,7 @@ func test_ec_pulses_keep_ej_from_firing_in_normal_running() -> void:
 	assert_eq(lane.machine_state(), &"running")
 	assert_eq(lane.reported_switch(&"elevator.switch_ec"), "", "EC is pulsed, never reported as a switch")
 	assert_true(elevator.has_chain_scroll(), "the chain's scroll material (build record scroll_elevator_chains) is driven")
-	assert_eq(elevator.belt_scroll_count(), 2, "the distributor belt and the accelerator flat belt scroll materials are driven")
+	assert_eq(elevator.belt_scroll_count(), 11, "all exported drive belts and the pit band have individual motion")
 
 
 ## One full chain length: every shovel goes round the whole path (both runs, both gears) with no
@@ -78,8 +79,8 @@ func test_chain_goes_round_without_jumps() -> void:
 		var node: Node3D = ComponentRegistry.node_of(StringName("elevator.shovel.%02d" % index))
 		shovels.append(node)
 		starts.append(node.global_transform)
-	var length: float = 3.556
-	var steps: int = 700
+	var length := elevator._length
+	var steps := roundi(ElevatorDrive.PULSE_INTERVAL_S * shovels.size() * Engine.physics_ticks_per_second)
 	var largest: float = 0.0
 	var lowest: float = INF
 	var highest: float = -INF
@@ -87,12 +88,11 @@ func test_chain_goes_round_without_jumps() -> void:
 	var last: Array[Vector3] = []
 	for node: Node3D in shovels:
 		last.append(node.global_position)
-	# One turn of chain on the game clock (35 s at one pitch per 2.5 s), in small slices.
-	var lane: LaneController = center.lane.controller
-	lane.clock_running = false
+	# The controller advances the axles. The actual pans only move when
+	# Jolt solves their joints, so observe every physics step for a turn.
 	assert_true(elevator.is_turning(), "the core says the elevator turns")
 	for i: int in steps:
-		lane.advance_clock(ElevatorDrive.PULSE_INTERVAL_S * 14.0 / float(steps))
+		await get_tree().physics_frame
 		for k: int in shovels.size():
 			var at: Vector3 = shovels[k].global_position
 			largest = maxf(largest, at.distance_to(last[k]))
@@ -100,7 +100,8 @@ func test_chain_goes_round_without_jumps() -> void:
 			highest = maxf(highest, at.y)
 			last[k] = at
 	assert_lt(largest, 0.02, "no jump along the path (largest step %.4f m for %.4f m of chain)" % [largest, length / float(steps)])
-	assert_gt(highest - lowest, 1.5, "the shovels went over the top and round the bottom")
+	assert_almost_eq(highest, elevator._upper_centre.y + elevator._radius, 0.001, "over the drive gear")
+	assert_almost_eq(lowest, elevator._lower_centre.y - elevator._radius, 0.001, "under the idler")
 	for k: int in shovels.size():
 		assert_true(shovels[k].global_transform.is_equal_approx(starts[k]) or shovels[k].global_position.distance_to(starts[k].origin) < 0.001, "shovel %d back where it started" % (k + 1))
 	assert_eq(elevator.pulses_sent - pulses, 14, "one EC pulse per shovel pitch: 14 a turn")
@@ -148,11 +149,77 @@ func test_every_ej_variant_stops_the_elevator_and_ej_follows() -> void:
 		assert_true(interaction.select(id), "%s selectable" % id)
 
 
+func test_retry_ej_keeps_the_same_stalled_chain_and_rechecks_for_six_seconds() -> void:
+	var lane := center.lane.controller
+	var view := center.lane.view
+	lane.clock_running = false
+	assert_true(lane.inject_variant("EJ", "pin_at_bottom"))
+	lane.advance_clock(6.0)
+	assert_eq(lane.displayed_code(), "EJ")
+	var jam := view.stuck_object(ELEVATOR)
+	assert_not_null(jam)
+	var advance := view.elevator.advance
+	var pulses := view.elevator.pulses_sent
+	for key: StringName in [OperatorControls.RESET, OperatorControls.SET_PINS]:
+		assert_eq(center.controls.operate(key), "")
+		assert_eq(lane.machine_state(), &"running")
+		assert_eq(lane.displayed_code(), "")
+		assert_eq(lane.verification_status(), &"pending")
+		assert_false(view.driver.paused)
+		assert_false(view.elevator.is_turning(), "the stalled chain cannot move through a pin")
+		lane.advance_clock(5.999)
+		assert_eq(lane.displayed_code(), "")
+		lane.machine_input(1, &"elevator_pulsed")
+		assert_eq(lane.sim.monitors.elapsed_ms("EJ"), 5999)
+		assert_eq(view.elevator.advance, advance)
+		assert_eq(view.elevator.pulses_sent, pulses)
+		lane.advance_clock(0.001)
+		assert_eq(lane.displayed_code(), "EJ")
+		assert_eq(lane.machine_state(), &"stopped_fault")
+		assert_same(view.stuck_object(ELEVATOR), jam)
+		assert_true(view.driver.paused)
+		assert_eq(lane.machine_state(2), &"running")
+	assert_true(lane.interact(GUARD, &"remove").validated)
+	assert_true(lane.interact(ELEVATOR, &"clear_obstruction").validated)
+	assert_true(lane.interact(GUARD, &"reinstall").validated)
+	assert_eq(center.controls.operate(OperatorControls.RESET), "")
+	lane.advance_clock(6.0)
+	assert_gt(view.elevator.pulses_sent, pulses)
+	assert_eq(lane.displayed_code(), "")
+	assert_eq(lane.machine_state(), &"running")
+	assert_eq(lane.verification_status(), &"passed")
+
+
+func test_retry_ej_with_guard_off_keeps_the_remaining_repair_accessible(pin_cleared: Variant = use_parameters([false, true])) -> void:
+	var lane := center.lane.controller
+	lane.clock_running = false
+	assert_true(lane.inject_variant("EJ", "pin_at_bottom"))
+	lane.advance_clock(6.0)
+	assert_eq(lane.displayed_code(), "EJ")
+	assert_true(lane.interact(GUARD, &"remove").validated)
+	if pin_cleared:
+		assert_true(lane.interact(ELEVATOR, &"clear_obstruction").validated)
+	center.controls.operate(OperatorControls.SET_PINS)
+	lane.advance_clock(6.0)
+	assert_eq(lane.physical_field(GUARD, &"connection_status"), "disconnected")
+	if not pin_cleared:
+		var clear := lane.interact(ELEVATOR, &"clear_obstruction")
+		assert_true(clear.validated, clear.reason)
+	var mount := lane.interact(GUARD, &"reinstall")
+	assert_true(mount.validated, mount.reason)
+	assert_eq(lane.physical_field(GUARD, &"connection_status"), "connected")
+
+
 ## Pin at the top bracket: GS-X OM p.38 by real input, then verify and recover.
 func test_ej_pin_at_top_bracket_cleared_in_documented_order() -> void:
+	assert_eq(center.session.set_level(&"expert"), "")
 	var lane: LaneController = center.lane.controller
 	var view: PinsetterView = center.lane.view
 	var interaction: InteractionSystem = _interaction()
+	# Keep this single-fault service case free of a second pit jam.
+	# A gutter delivery still has to trip the detector and return.
+	center.lane.bowler.set_stance(-0.45, 4.4)
+	center.lane.bowler.set_aim(-4.0)
 	await _force_on_ball("EJ", "pin_at_top_bracket")
 	assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "EJ", 8.0, "EJ"), "EJ raised by the watchdog")
 	assert_eq(lane.machine_state(), &"stopped_fault")
@@ -177,28 +244,20 @@ func test_ej_pin_at_top_bracket_cleared_in_documented_order() -> void:
 	assert_false(interaction.last_result.allowed, "refused while running")
 	assert_eq(interaction.last_result.component_id, GUARD)
 	assert_eq(str(lane.physical_field(GUARD, &"connection_status")), "connected")
-	# STOP/RUN to STOP: still refused, the main power is not locked out (OM p.38 step 1).
+	# A deliberate lane stop is sufficient in the game.
 	assert_eq(center.controls.operate(OperatorControls.STOP_RUN), "")
-	await _press(&"interact")
-	assert_false(interaction.last_result.allowed, "refused without the lockout")
-	assert_string_contains(interaction.last_result.reason, "p.38")
-	assert_eq(view.rear_guard.place, ElevatorRearGuard.Place.MOUNTED, "the guard stays on")
-	# Main power off and locked out on the safety controller (OperatorControls, as the world switch).
-	_lock_out(lane)
-	assert_eq(lane.machine_state(), &"powered_off")
+	assert_true(lane.nexgen_powered())
 	await _press(&"interact")
 	assert_true(interaction.last_result.allowed and interaction.last_result.validated, interaction.last_result.reason)
 	assert_eq(str(lane.physical_field(GUARD, &"connection_status")), "disconnected")
 	assert_true(await wait_until(func() -> bool: return _hand().held_kind == HandGrab.KIND_CARRY, 3.0, "guard in hands"), "the guard slid off its quick-locks into both hands")
-	# Set down on the walkway, facing along it.
-	_player().set_look(PI / 2.0, -0.3)
-	await wait_physics_frames(5)
-	await _press(&"interact")
+	await _park_guard_on_rear_floor()
 	assert_false(_hand().is_holding(), "the guard is set down (%s)" % _hand().last_refusal)
 	assert_eq(view.rear_guard.place, ElevatorRearGuard.Place.LOOSE)
-	var walkway: AABB = ComponentRegistry.world_aabb(&"lane.mechanic_walkway")
-	assert_almost_eq(view.rear_guard.guard.global_position.y, walkway.end.y, 0.1, "lying on the walkway")
 
+	# Also exercise the optional power cycle and recovery path.
+	_lock_out(lane)
+	assert_eq(lane.machine_state(), &"powered_off")
 	# The bracket with the green sticker (Kyle, field_experience) is highlighted as the suspected or confirmed place.
 	var highlight: HighlightService = get_tree().get_first_node_in_group(HighlightService.GROUP) as HighlightService
 	assert_true(_perform(BRACKET, &"inspect").allowed, "the top bracket inspected")
@@ -214,12 +273,20 @@ func test_ej_pin_at_top_bracket_cleared_in_documented_order() -> void:
 	assert_true(interaction.last_result.allowed and interaction.last_result.validated, interaction.last_result.reason)
 	assert_eq(str(lane.physical_field(BRACKET, &"obstruction")), "none")
 	assert_null(view.stuck_object(BRACKET))
-	assert_eq(_hand().held_kind, HandGrab.KIND_LOOSE, "the pin is in the hand")
-	_player().set_look(PI / 2.0, -0.6)
-	await wait_physics_frames(3)
-	await _press(&"interact")
-	assert_false(_hand().is_holding())
+	assert_eq(_hand().held_kind, HandGrab.KIND_PIN)
+	assert_same(_hand().held, stuck, "the hand removes the original pin from the bracket")
+	# Carry the pin back to the walkway. Face along the aisle so both
+	# ends clear the elevator and the guard lying on the rear floor.
+	var removed_pin := _hand().held as RigidBody3D
 	await _stand_up()
+	await _stand_facing(_guard_mount(view.rear_guard), 0.7)
+	_player().set_look(PI / 2.0, -0.6)
+	await wait_physics_frames(45)
+	await _press(&"interact")
+	assert_false(_hand().is_holding(), "the pin is set down (%s)" % _hand().last_refusal)
+	assert_false(removed_pin.freeze, "the loose pin is free of the hand")
+	assert_eq(removed_pin.collision_layer, PhysicsLayers.PINS)
+	assert_true(view.deck.pins.has(removed_pin))
 
 	# Guard back: picked up off the floor, carried to its mount, reinstalled through the core.
 	await _pick_up_guard(view.rear_guard)
@@ -230,10 +297,13 @@ func test_ej_pin_at_top_bracket_cleared_in_documented_order() -> void:
 	assert_true(await wait_until(func() -> bool: return view.rear_guard.place == ElevatorRearGuard.Place.MOUNTED, 2.0, "mounted"), "the guard slid back on")
 	assert_true(view.rear_guard.guard.global_transform.is_equal_approx(view.rear_guard.mount_transform()), "on its own place")
 
-	# Power back, PF toggle with STOP/RUN (OM p.38 steps 5-6): verified, running, the elevator turns.
+	# Acknowledge PF with STOP/RUN, then press SET to start the elevator.
 	_power_up(lane)
 	assert_eq(lane.machine_state(), &"power_failure")
 	assert_eq(center.controls.operate(OperatorControls.STOP_RUN), "")
+	assert_ne(lane.machine_state(), &"running")
+	assert_false(view.elevator.is_turning())
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.verification_status(), &"passed")
 	assert_eq(lane.machine_state(), &"running")
 	assert_eq(lane.displayed_code(), "")
@@ -259,9 +329,7 @@ func test_ej_flipped_shovel_freed_by_hand() -> void:
 	await _press(&"interact")
 	assert_true(interaction.last_result.allowed, interaction.last_result.reason)
 	assert_true(await wait_until(func() -> bool: return _hand().held_kind == HandGrab.KIND_CARRY, 3.0, "guard in hands"), "guard in both hands")
-	_player().set_look(PI / 2.0, -0.3)
-	await wait_physics_frames(5)
-	await _press(&"interact")
+	await _park_guard_on_rear_floor()
 	assert_false(_hand().is_holding(), "guard set down (%s)" % _hand().last_refusal)
 	# The flipped shovel at the bottom of the elevator (OM p.38 step 3c), from the walkway through
 	# the open back: its handle under the dot within reach.
@@ -284,11 +352,108 @@ func test_ej_flipped_shovel_freed_by_hand() -> void:
 	assert_eq(str(lane.physical_field(GUARD, &"connection_status")), "connected", _hand().last_refusal)
 	_power_up(lane)
 	assert_eq(center.controls.operate(OperatorControls.STOP_RUN), "")
+	assert_ne(lane.machine_state(), &"running")
+	assert_false(view.elevator.is_turning())
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.verification_status(), &"passed")
 	assert_eq(lane.machine_state(), &"running")
 
 
-## Pin at the bottom: the carried guard is refused where it does not fit; set down on the walkway;
+func test_turn_and_release_the_same_pin_after_clearing_the_lower_elevator(wheel: Variant = use_parameters([false, true])) -> void:
+	var lane := center.lane.controller
+	assert_true(lane.inject_variant("EJ", "pin_at_bottom"))
+	assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "EJ", 8.0, "EJ"))
+	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
+	assert_eq(center.controls.operate(OperatorControls.STOP_RUN), "")
+	_lock_out(lane)
+	await _stand_facing(_guard_handle(), 0.6)
+	await _press(&"interact")
+	assert_true(await wait_until(func() -> bool: return _hand().held_kind == HandGrab.KIND_CARRY, 3.0))
+	await _park_guard_on_rear_floor()
+	await _maneuver_lower_pin(center.lane.view, wheel)
+
+
+func test_wheel_extraction_on_each_elevator(number: Variant = use_parameters([1, 2, 3, 4])) -> void:
+	var lane := center.lane.controller
+	var pair := lane.machine_pair(number)
+	var index := (int(number) - 1) % 2
+	assert_true(pair.inject_variant(index, "EJ", "pin_at_bottom"))
+	assert_true(await wait_until(func() -> bool: return lane.displayed_code(number) == "EJ", 8.0, "EJ"))
+	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
+	pair.set_run(index, false)
+	var removal := lane.interact(ComponentRegistry.mounted_id(GUARD, number), &"remove")
+	assert_true(removal.allowed, removal.reason)
+	await wait_physics_frames(130)
+	await _maneuver_lower_pin(lane.machine_view(number), true)
+
+
+func _maneuver_lower_pin(view: PinsetterView, wheel: bool) -> void:
+	var pin := view.stuck_object(ELEVATOR) as Pin
+	assert_not_null(pin)
+	if pin == null:
+		return
+	assert_true(await _find_spot_behind(pin))
+	await _press(&"interact")
+	assert_same(_hand().held, pin)
+	if not wheel:
+		await wait_physics_frames(45)
+	var mid := Vector3.UP * (Pin.HEIGHT_M * 0.5)
+	var eye := _player().eye.global_position
+	var start := pin.to_global(mid)
+	var initial := pin.global_basis.y
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_RIGHT
+	mouse.pressed = true
+	get_viewport().push_input(mouse)
+	var motion := InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_RIGHT
+	if wheel:
+		# The angle between the flights varies as the loose pin settles.
+		# Drag it level and parallel to the opening using screen pixels.
+		var angles := Vector2(atan2(initial.z, -initial.x), asin(initial.y))
+		motion.screen_relative = angles / (Config.mouse_sensitivity * 2.5)
+		motion.relative = motion.screen_relative
+	else:
+		motion.relative = Vector2(100, -25)
+	get_viewport().push_input(motion)
+	if wheel:
+		var opening := view.rear_guard.mount_aabb()
+		assert_gt(start.z, opening.end.z, "the pin starts inside the elevator")
+		await _scroll_pin(MOUSE_BUTTON_WHEEL_DOWN, 8)
+		var near := pin.to_global(mid)
+		assert_lt(eye.distance_to(near), eye.distance_to(start) - 0.30, "scroll down pulls the grip closer during a turn")
+		assert_lt(near.z, opening.position.z, "the pin comes out through the rear opening")
+		assert_lt(pin.global_basis.y.angle_to(Vector3.LEFT), 0.02, "the pin reached the requested level orientation")
+		assert_gte(_hand()._grip_sweep(_hand()._item_transform(), Vector3.ZERO, 0.0), 0.0)
+		await _scroll_pin(MOUSE_BUTTON_WHEEL_UP, 2)
+		assert_almost_eq(eye.distance_to(pin.to_global(mid)), eye.distance_to(near) + 0.12, 0.01, "two clicks away in clear air")
+		assert_same(_hand().held, pin)
+	else:
+		await wait_physics_frames(18)
+		assert_gt(initial.angle_to(pin.global_basis.y), 0.2)
+	mouse.pressed = false
+	get_viewport().push_input(mouse)
+	await _press(&"interact")
+	assert_false(_hand().is_holding(), _hand().last_refusal)
+	assert_true(pin.is_free())
+	assert_false(pin.freeze)
+	assert_null(view.stuck_object(ELEVATOR))
+	assert_eq(view.deck.pins.size(), 22)
+
+
+func _scroll_pin(button: MouseButton, clicks: int) -> void:
+	for click: int in clicks:
+		var wheel := InputEventMouseButton.new()
+		wheel.button_index = button
+		wheel.button_mask = MOUSE_BUTTON_MASK_RIGHT
+		wheel.pressed = true
+		get_viewport().push_input(wheel)
+		wheel.pressed = false
+		get_viewport().push_input(wheel)
+		await wait_physics_frames(8)
+
+
+## Pin at the bottom: the carried guard is refused where it does not fit, set down on the rear floor,
 ## the pin grabbed out from the walkway through the open back; a lane reset empties the hands and
 ## leaves the guard where the core says; reinstalled through the core it slides back on.
 func test_rear_guard_put_down_rules_pin_at_bottom_and_reset() -> void:
@@ -309,11 +474,9 @@ func test_rear_guard_put_down_rules_pin_at_bottom_and_reset() -> void:
 	await _press(&"interact")
 	assert_true(_hand().is_holding(), "refused where it does not fit: still in the hands (guard at %s, player %s)" % [view.rear_guard.guard.global_position, _player().global_position])
 	assert_ne(_hand().last_refusal, "", "with the reason")
-	# Set down on the walkway; the pin at the bottom of the elevator grabbed out by hand from the
+	# Set down on the rear floor. The pin at the bottom of the elevator grabbed out by hand from the
 	# walkway, crouched, through the open back (clear_obstruction on elevator.assembly).
-	_player().set_look(PI / 2.0, -0.3)
-	await wait_physics_frames(5)
-	await _press(&"interact")
+	await _park_guard_on_rear_floor()
 	assert_false(_hand().is_holding(), "the guard set down (%s)" % _hand().last_refusal)
 	var pin: Node3D = view.stuck_object(ELEVATOR)
 	var interaction: InteractionSystem = _interaction()
@@ -323,7 +486,8 @@ func test_rear_guard_put_down_rules_pin_at_bottom_and_reset() -> void:
 	await _press(&"interact")
 	assert_true(interaction.last_result.allowed and interaction.last_result.validated, interaction.last_result.reason)
 	assert_eq(str(lane.physical_field(ELEVATOR, &"obstruction")), "none")
-	assert_eq(_hand().held_kind, HandGrab.KIND_LOOSE, "the pin in the hand")
+	assert_eq(_hand().held_kind, HandGrab.KIND_PIN)
+	assert_same(_hand().held, pin, "the hand removes the original pin from the elevator")
 	await _stand_up()
 	# A lane reset empties the hands; the guard goes where the core says (off: set aside).
 	EventBus.lane_reset.emit()
@@ -365,10 +529,7 @@ func test_the_action_menu_moves_the_guard_only_through_the_hands() -> void:
 	var lowest: float = guard.world_box().position.y
 	assert_gte(lowest, _player().global_position.y, "the carried guard is not in the floor (lowest %.3f, feet %.3f)" % [lowest, _player().global_position.y])
 	await _stand_up()
-	# Set down on the walkway.
-	_player().set_look(PI / 2.0, -0.3)
-	await wait_physics_frames(5)
-	await _press(&"interact")
+	await _park_guard_on_rear_floor()
 	assert_false(_hand().is_holding(), "set down (%s)" % _hand().last_refusal)
 	var lying: Transform3D = guard.guard.global_transform
 	# Reinstall from the menu while it lies on the floor: refused, nothing moves.
@@ -412,16 +573,21 @@ func test_pins_do_not_ride_a_stopped_elevator() -> void:
 	assert_ne(str(lane.physical_field(ELEVATOR, &"operational_status")), "running", "the core stopped the elevator")
 	var top_y: float = ComponentRegistry.world_aabb(ELEVATOR).end.y
 	var highest: float = -INF
-	var on_path: int = 0
+	var reached_pit := false
 	var start_ms: int = lane.clock_ms()
 	while lane.displayed_code() != "EJ" and lane.clock_ms() - start_ms < 9000:
 		await wait_physics_frames(1)
-		on_path = maxi(on_path, deck.pins_on_path())
 		for pin: Pin in deck.pins:
+			if pin.state == Pin.State.PIT:
+				reached_pit = true
+				if pin.freeze:
+					fail_test("the stopped band captured a loose pin")
+					return
 			if pin.state == Pin.State.PATH:
 				highest = maxf(highest, pin.global_position.y)
 	assert_eq(lane.displayed_code(), "EJ")
-	assert_gt(on_path, 0, "the sweep put pins on the path while the machine still ran")
+	assert_true(reached_pit, "pinfall reaches the pit while the elevator is stalled")
+	assert_eq(deck.pins_on_path(), 0, "no deadwood advances onto the stopped drive")
 	assert_eq(shark_passes[0], 0, "no pin reached the shark")
 	assert_lt(highest, top_y - 0.5, "no pin climbed the elevator (highest %.2f, elevator top %.2f)" % [highest, top_y])
 
@@ -447,6 +613,7 @@ func _fresh_lane() -> void:
 	await wait_physics_frames(2)
 	center = (load(MAIN) as PackedScene).instantiate() as BowlingCenter
 	add_child_autofree(center)
+	TestPhysicsWorld.load_tables(center.lane)
 	await wait_physics_frames(3)
 	UiRoot.find(get_tree()).close_all()
 	clock = TestCoreClock.attach(center, center.lane.controller)
@@ -486,6 +653,20 @@ func _logged_events(lane: LaneController, from: int) -> Array[String]:
 		if item.has("entry"):
 			events.append(str((item["entry"] as Dictionary).get("event", "")))
 	return events
+
+
+## Face away from the machine. A sideways drop beside the new paired grating
+## would leave the 1.69 m sheet across the rising service ramp.
+func _park_guard_on_rear_floor() -> void:
+	_player().set_look(0.0, -0.3)
+	await wait_physics_frames(5)
+	await _press(&"interact")
+	assert_true(await wait_until(center.lane.view.rear_guard.at_rest, 1.5, "cover settles on the floor"))
+	var box: AABB = center.lane.view.rear_guard.world_box()
+	var floor_box: AABB = ServiceAisle.prop_aabb(&"mechanic_floor")
+	assert_almost_eq(box.position.y, floor_box.end.y, 0.01, "flat against the rear floor")
+	var walkway: AABB = ComponentRegistry.world_aabb(&"lane.mechanic_walkway")
+	assert_lt(box.end.z, walkway.position.z, "entire guard behind the grating")
 
 
 ## Crouched beside the guard lying on the floor, the dot on its near half, E: into both hands.
@@ -572,16 +753,34 @@ func _find_handle_behind(handle: Node3D, component: StringName) -> bool:
 func _find_spot_inside(stuck: Node3D) -> bool:
 	for spot: Vector2 in [Vector2(0.0, -19.6), Vector2(0.0, -19.75), Vector2(0.15, -19.7), Vector2(-0.15, -19.7), Vector2(0.25, -19.5), Vector2(-0.25, -19.5)]:
 		await _crouch_inside(spot, _center_of(stuck))
-		await _aim_at_stuck(stuck)
-		var hit: Dictionary = _interaction().hovered_hit
-		if HandGrab.kind_of(hit) == HandGrab.KIND_STUCK and _interaction().hit_distance(hit) <= InteractionSystem.HAND_REACH_M:
-			return true
+		# The mechanic can still be sliding off a moving pin. Keep the
+		# handle under the dot through the next input frame before pressing E.
+		for attempt: int in 3:
+			await _aim_at_stuck(stuck)
+			var stance := _player().global_position
+			var stable := true
+			for frame: int in 4:
+				await get_tree().physics_frame
+				var hit: Dictionary = _interaction().pick_from_camera()
+				if _player().global_position.distance_to(stance) > 0.001 or HandGrab.kind_of(hit) != HandGrab.KIND_STUCK or _interaction().hit_distance(hit) > InteractionSystem.HAND_REACH_M:
+					stable = false
+					break
+			if stable:
+				return true
 		await _stand_up()
 	return false
 
 
 ## Nudges the view along the stuck object (as a player moves the mouse) until it is under the dot.
 func _aim_at_stuck(stuck: Node3D) -> void:
+	if stuck is Pin:
+		# A bottom pin can settle diagonally between two flights. Follow
+		# its actual base-to-head axis before looking across the housing.
+		for fraction: float in [0.5, 0.625, 0.375, 0.75, 0.25, 0.875, 0.125]:
+			await _look_at(stuck.to_global(Vector3.UP * Pin.HEIGHT_M * fraction))
+			var hit := _interaction().hovered_hit
+			if hit.get("collider") == stuck and _interaction().hit_distance(hit) <= InteractionSystem.HAND_REACH_M:
+				return
 	var box: AABB = stuck.global_transform * StuckObject.local_bounds(stuck)
 	for step: int in 9:
 		var along: float = (float(step) / 8.0 - 0.5) * 0.9

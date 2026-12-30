@@ -3,6 +3,8 @@ extends GutTest
 ## offset outward as visual copies; never moves a real part (transforms, colliders and the TS1
 ## reading stay the same); collapse restores everything exactly; closes when the machine moves.
 
+const Bow := preload("res://scripts/bowling/split_bow.gd")
+
 var lane: BowlingLane = null
 var holder: Node3D = null
 var services: Dictionary = {}
@@ -67,8 +69,23 @@ func test_refused_while_the_machine_runs() -> void:
 func test_explode_shows_offset_copies_and_restores_exactly() -> void:
 	var view: ExplodedView = _exploded()
 	assert_true(lane.controller.inject_incident("J1", "foreign_object", 0))
+	# The snapshot includes the pair's shared pulley. J1 alone leaves
+	# its partner supplying power (OSM 2-26).
+	assert_true(lane.controller.pair.link.energized())
+	lane.controller.machine_input(2, &"stop_run_changed", {"run": false})
+	assert_false(lane.controller.pair.link.energized())
 	# The jam pose takes its clip's hold time to settle (PinsetterView.JAM_HOLD_TIME).
 	await wait_seconds(1.5)
+	assert_true(await wait_until(func() -> bool: return lane.controller.pair.link.drum_rpm == 0.0, 3.5))
+	# Ten pins wait on the distributor (docs/adr/0007) and press their ejector flaps to the
+	# stop. There the springs never come fully to rest (split_bow.gd, step). The swing of about
+	# 0.01 degrees is invisible, but it is a movement to this comparison. Lock the spindle
+	# of every flap, so that only the view itself could still move a part.
+	var bows: Array = lane.deck.transfers._stations._bows
+	assert_eq(bows.size(), 10)
+	for bow: Bow in bows:
+		bow.feeler.freeze = true
+	await wait_physics_frames(2)
 	var before: Dictionary = _snapshot()
 	await wait_physics_frames(10)
 	_assert_same_transforms(before, "control: the stopped machine holds still")
@@ -141,5 +158,9 @@ func test_selection_explodes_its_assembly_and_closes_when_the_machine_moves() ->
 	assert_eq(system.toggle_exploded_view(), "")
 	assert_eq(view.assembly_id, &"table.assembly", "a part explodes its assembly")
 	EventBus.stop_run_changed.emit(true)
+	assert_eq(lane.controller.machine_state(), &"stopped_by_operator")
+	var controls := OperatorControls.new()
+	add_child_autofree(controls)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.controller.machine_state(), &"running")
 	assert_false(view.is_active(), "the view closes when the machine runs")

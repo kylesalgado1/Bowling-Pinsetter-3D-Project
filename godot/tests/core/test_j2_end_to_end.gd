@@ -12,7 +12,7 @@ func _raise_by_seed(case: Dictionary) -> LaneSimulation:
 	var sim: LaneSimulation = CoreTestSupport.new_sim(seed_value)
 	sim.handle_event(&"ball_detected")
 	assert_false(sim.last_draw.forced)
-	assert_eq(sim.last_draw.eligible, PackedStringArray(["EL", "EJ", "J1", "J2", "BA"]), "every supported code is drawable")
+	assert_eq(sim.last_draw.eligible, CoreTestSupport.running_codes(), "every running code is drawable")
 	return sim
 
 
@@ -93,15 +93,15 @@ func test_every_cause_and_variant_by_force() -> void:
 
 
 func test_the_j2_window_follows_j1_in_data_order() -> void:
-	# SPEC section 8 step 4: cumulative selection in data order (EL 0.002, EJ 0.004, J1 0.005,
-	# J2 0.003, BA 0.001), so J2 is drawn for u in [0.011, 0.014).
+	# SPEC section 8 step 4: cumulative selection in data order (new codes 0.0235, EL 0.002, EJ 0.004, J1 0.005,
+	# J2 0.003, BA 0.001), so J2 is drawn for u in [0.0345, 0.0375).
 	var window: Array[float] = CoreTestSupport.draw_window("J2")
-	assert_almost_eq(window[0], 0.011, 1e-12)
-	assert_almost_eq(window[1], 0.014, 1e-12)
+	assert_almost_eq(window[0], 0.0345, 1e-12)
+	assert_almost_eq(window[1], 0.0375, 1e-12)
 	var seed_value: int = CoreTestSupport.find_seed("J2", "wiring", 0)
 	var sim: LaneSimulation = CoreTestSupport.new_sim(seed_value)
 	sim.handle_event(&"pins_settled", {"standing_mask": 0})
-	assert_true(sim.last_draw.u >= 0.011 and sim.last_draw.u < 0.014)
+	assert_true(sim.last_draw.u >= 0.0345 and sim.last_draw.u < 0.0375)
 	assert_eq(sim.last_draw.code, "J2")
 
 

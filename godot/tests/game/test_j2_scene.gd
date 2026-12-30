@@ -23,6 +23,8 @@ var ready_count: int = 0
 
 
 func before_each() -> void:
+	# The deliveries of the first test scatter differently after other tests (physics_world.gd).
+	TestPhysicsWorld.renew(self)
 	ComponentRegistry.clear()
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
 	Config.set_assistance_level(&"beginner")
@@ -32,6 +34,7 @@ func before_each() -> void:
 	EventBus.ready_to_bowl.connect(_on_ready)
 	center = (load(MAIN) as PackedScene).instantiate() as BowlingCenter
 	add_child_autofree(center)
+	TestPhysicsWorld.load_tables(center.lane)
 	await wait_physics_frames(3)
 	UiRoot.find(get_tree()).close_all()
 
@@ -58,12 +61,13 @@ func _on_ready() -> void:
 ## is refused before isolation, works after the rear stop switch; TS2 opens and the lever swings
 ## back at once, the table waits for the restart, then rises home and bowling resumes.
 func test_j2_wedged_pin_cleared_by_hand() -> void:
+	assert_eq(center.session.set_level(&"expert"), "")
 	var lane: LaneController = center.lane.controller
 	var view: PinsetterView = center.lane.view
 	var deck: PinDeck = center.lane.deck
 	var interaction: InteractionSystem = _interaction()
 	var hud: MechanicHud = UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
-	assert_true(center.lane.bowler.throw_ball(0.7))
+	assert_true(center.lane.bowler.throw_ball(0.76))
 	assert_true(await wait_until(func() -> bool: return recorded == 1, MAX_S, "first delivery"), "the first delivery was scored")
 	assert_true(await wait_until(func() -> bool: return ready_count >= 1 and center.lane.ball_return.on_rack, MAX_S, "cycle"), "the pinsetter cycle finished")
 	assert_true(lane.force_fault("J2", "wedged_object", 0))
@@ -80,7 +84,15 @@ func test_j2_wedged_pin_cleared_by_hand() -> void:
 	assert_eq(str(stuck.get_meta(StuckObject.META_KIND, "")), "pin")
 	assert_eq(lane.physical_field(TABLE, &"obstruction"), "pin")
 	_assert_wedged(view, stuck, "pin")
-	assert_gt(view.table_short_m, 0.1, "a lying pin keeps the table about its own thickness short of home")
+	# A strike on the first delivery can leave holder 7 empty. Measure
+	# contact with the actual supporting surface in either case.
+	var stop_depth := view.table_depth()
+	var support := view.bounds_of(PinsetterView.J2_HOLDER)
+	var loaded := deck.holder_pin(PinsetterView.J2_HOLDER_POSITION)
+	if loaded != null:
+		support = PinsetterView._mesh_bounds(loaded)
+	var wedge := stuck.global_transform * StuckObject.local_bounds(stuck)
+	assert_almost_eq(wedge.position.y, support.end.y, 0.002, "the pin rests against the carriage load")
 	assert_almost_eq(view.ts2_lever_angle_deg(), 3.0, 0.05, "the TS-2 lever is on its switch")
 	assert_eq(lane.sensor_reading(TS2), "closed", "the CPU reads TS2 made")
 	assert_eq(lane.reported_switch(TS2), "", "the scene never reports TS2")
@@ -125,7 +137,7 @@ func test_j2_wedged_pin_cleared_by_hand() -> void:
 	assert_false(view.table_held)
 	assert_true(view.table_blocked(), "the table waits for the machine to run")
 	await wait_seconds(1.0)
-	assert_gt(view.table_depth(), 0.1, "stopped, the table stays where the pin stopped it")
+	assert_almost_eq(view.table_depth(), stop_depth, 0.0005, "stopped, the table stays where the pin stopped it")
 	await _press(&"interact")
 	assert_false(_hand().is_holding(), "put down")
 	await _stand_up()
@@ -136,7 +148,7 @@ func test_j2_wedged_pin_cleared_by_hand() -> void:
 	await _press(&"interact")
 	assert_true(interaction.perform_by_player(InteractionSystem.OPERATE_CONTROL).allowed)
 	assert_true(center.controls.mechanic_stop_switch_on())
-	await _operate_stop_run_by_input()
+	await _operate_stop_run_then_set()
 	assert_eq(lane.machine_state(), &"running")
 	assert_eq(lane.verification_status(), &"passed")
 	assert_eq(lane.displayed_code(), "")
@@ -184,7 +196,31 @@ func test_every_wedged_object_is_shown_and_within_hand_reach() -> void:
 		assert_eq(HandGrab.kind_of(hit), HandGrab.KIND_STUCK, "%s: under the dot (%s)" % [kind, hit.get("collider")])
 		assert_lte(interaction.hit_distance(hit), InteractionSystem.HAND_REACH_M, "%s: within arm's reach" % kind)
 		gut.p("wedged %s: %.2f m from the eye, table %.3f m short of home" % [kind, interaction.hit_distance(hit), view.table_short_m])
+		_assert_rack_steel_covers(_center_of(stuck), kind)
 		await _stand_up()
+
+
+## The crosshair passes the open side frame of the rack, never the drawn steel itself. Aim at
+## the object through each nearby triangle of the rack, from 0.3 m outside it.
+func _assert_rack_steel_covers(at: Vector3, kind: String) -> void:
+	var covered := 0
+	for rack: MeshInstance3D in ComponentRegistry.meshes_of(&"table.rack"):
+		var faces := rack.mesh.get_faces()
+		for i: int in range(0, faces.size(), 3):
+			var a := rack.to_global(faces[i])
+			var b := rack.to_global(faces[i + 1])
+			var c := rack.to_global(faces[i + 2])
+			var steel := (a + b + c) / 3.0
+			var out := at.direction_to(steel)
+			# Leave out the far side and triangles seen edge on.
+			if steel.distance_to(at) > 0.3 or absf((b - a).cross(c - a).normalized().dot(out)) < 0.1:
+				continue
+			var hit := _interaction().pick(steel + out * 0.3, -out)
+			if hit.get("component_id") == &"table.rack":
+				covered += 1
+			if HandGrab.kind_of(hit) == HandGrab.KIND_STUCK:
+				assert_lt((hit.position as Vector3).distance_to(steel + out * 0.3), 0.3, "%s: taken through the steel at %s" % [kind, steel])
+	assert_gt(covered, 0, "%s: some of the steel is in the way" % kind)
 
 
 ## Items 2 and 3 swing the lever onto TS2 with the table at home; item 4 (a short) moves nothing.
@@ -271,7 +307,7 @@ func _assert_wedged(view: PinsetterView, stuck: Node3D, label: String) -> void:
 
 
 ## The restart by the player: the rear stop switch on (E on it from the walkway, perform_by_player),
-## then STOP/RUN to RUN from the aisle (_operate_stop_run_by_input).
+## then STOP/RUN to RUN from the aisle (_operate_stop_run_then_set).
 func _restart() -> void:
 	var interaction: InteractionSystem = _interaction()
 	if not center.controls.mechanic_stop_switch_on():
@@ -281,7 +317,7 @@ func _restart() -> void:
 		await _press(&"interact")
 		assert_eq(interaction.selected_id, OperatorControls.MECHANIC_STOP, "the rear stop switch selected with E")
 		assert_true(interaction.perform_by_player(InteractionSystem.OPERATE_CONTROL).allowed)
-	await _operate_stop_run_by_input()
+	await _operate_stop_run_then_set()
 
 
 func _perform(interaction: InteractionSystem, id: StringName, kind: StringName) -> InteractionResult:
@@ -358,11 +394,11 @@ func _press(action: StringName) -> void:
 	await wait_process_frames(2)
 
 
-## The restart's STOP/RUN, by the player: from the service aisle beside the Nexgen controller the
+## The player switches to RUN from the aisle, then presses SET. The front
 ## switch is put under the dot (the view turns), E selects it, and it is operated with
 ## perform_by_player (operator controls: pointing range). Positions are only set at the step's
 ## start, one aisle spot after another until the switch is under the dot.
-func _operate_stop_run_by_input() -> void:
+func _operate_stop_run_then_set() -> void:
 	var interaction: InteractionSystem = _interaction()
 	var player: PlayerController = _player()
 	var aisle: ServiceAisle = get_tree().get_first_node_in_group(ServiceAisle.GROUP) as ServiceAisle
@@ -383,3 +419,6 @@ func _operate_stop_run_by_input() -> void:
 	if center.controls.stop_run_at_run():
 		assert_true(interaction.perform_by_player(InteractionSystem.OPERATE_CONTROL).allowed)
 	assert_true(interaction.perform_by_player(InteractionSystem.OPERATE_CONTROL).allowed)
+	assert_ne(center.lane.controller.machine_state(), &"running")
+	assert_true(center.lane.view.driver.paused)
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")

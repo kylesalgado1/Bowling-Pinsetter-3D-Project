@@ -68,10 +68,24 @@ func test_meaning_cites_the_code_page() -> void:
 	assert_true(answer["commands"].has({"type": "show_doc_reference", "doc_id": GS_DOC, "page": "6-12"}))
 
 
+func test_pin_timeout_answers_explain_the_game_interval() -> void:
+	for code: String in ["09", "50", "59"]:
+		var answer := _ask("What does code %s mean?" % code)
+		assert_string_contains(answer["message"], "40 seconds")
+
+
 func test_stopped_cites_the_state() -> void:
 	var answer: Dictionary = _ask("Why did the machine stop?")
 	assert_string_contains(answer["message"], "trouble light")
 	assert_true(_has_citation(answer, GS_DOC, "6-3"))
+
+
+## The example of Milestone 11, also while the camera is on another switch.
+func test_the_affected_sensor_is_that_of_the_code() -> void:
+	for question: String in ["Can you show me where the affected sensor is?", "Show me the affected switch", "Where is the sensor that failed?"]:
+		for scene: Dictionary in [{}, {"camera_target": "table.switch_a"}]:
+			var marks: Array = (_ask(question, scene)["commands"] as Array).filter(func(command: Dictionary) -> bool: return command["type"] == "highlight")
+			assert_eq(marks, [{"type": "highlight", "component_ids": ["table.switch_ts1"], "role": "selected"}], "%s %s" % [question, scene])
 
 
 func test_beginner_inspect_highlights_all_suspects_without_naming_the_cause() -> void:
@@ -220,6 +234,8 @@ func test_cause_specific_facts_follow_the_assistance_level() -> void:
 	var revealed: String = _ask("What does BA mean?")["message"]
 	Config.set_reveal_root_cause(false)
 	assert_string_contains(revealed, "From field experience (not in the manual):")
+	assert_string_contains(revealed, "motor overheats")
+	assert_string_contains(revealed, "ball jam with no error code")
 
 
 func test_panel_source_lines_tell_the_tags_apart() -> void:

@@ -67,7 +67,7 @@ func test_mechanic_training_scenario_survives_a_save() -> void:
 func test_expert_challenge_stats_survive_a_save_and_stay_hidden() -> void:
 	var found: bool = false
 	for seed_value: int in range(1, 60):
-		assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", seed_value), "")
+		assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", seed_value, "J1"), "")
 		EventBus.ball_detected.emit()
 		var actual: ActiveFault = lane.sim.diagnostics.actual_fault
 		if actual != null and actual.cause_id == "foreign_object":
@@ -96,6 +96,8 @@ func test_expert_challenge_stats_survive_a_save_and_stay_hidden() -> void:
 	assert_true(lane.interact(&"table.swing_shaft", &"clear_obstruction").validated)
 	EventBus.mechanic_stop_switch_changed.emit(true)
 	EventBus.stop_run_changed.emit(true)
+	assert_false(session.challenge.completed)
+	assert_true(lane.request_restart(1))
 	var done: Dictionary = session.visible_state()["challenge"]
 	assert_true(bool(done["completed"]))
 	assert_eq(done["blocked_actions"], 1)
@@ -146,3 +148,28 @@ func test_a_lane_run_through_config_alone_saves_in_every_mode() -> void:
 		assert_eq(saves.load_slot(1), "", "%s loads" % mode)
 		assert_eq(lane.sim.mode, mode)
 		assert_false(session.active)
+
+
+func test_saved_machine_cycling_error_retains_evidence_without_rescoring() -> void:
+	lane.clock_running = false
+	assert_eq(session.start(Config.MODE_EXPERT_CHALLENGE, &"expert", 210, "50"), "")
+	lane._advance(31000)
+	assert_eq(lane.displayed_code(), "")
+	assert_eq(saves.save_slot(1), "")
+	assert_eq(session.start(Config.MODE_FREE_BOWLING, &"beginner", 11), "")
+	assert_eq(saves.load_slot(1), "")
+	lane._advance(8999)
+	assert_eq(lane.displayed_code(), "")
+	assert_false(session.challenge.running)
+	lane._advance(1)
+	assert_eq(lane.displayed_code(), "50")
+	assert_eq(lane.deliveries.size(), 0)
+	var before: Dictionary = lane.sim.cycle.snapshot()
+	assert_eq(saves.save_slot(1), "")
+	assert_eq(session.start(Config.MODE_FREE_BOWLING, &"beginner", 11), "")
+	assert_eq(saves.load_slot(1), "")
+	assert_eq(session.scenario_label(), "")
+	assert_eq(lane.deliveries.size(), 0)
+	assert_eq(lane.displayed_code(), "50")
+	assert_eq(lane.sim.cycle.snapshot(), before)
+	assert_true(session.challenge.running)

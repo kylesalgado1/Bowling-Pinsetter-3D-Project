@@ -147,6 +147,28 @@ func test_replay_reproduces_clock_and_pulses() -> void:
 # ------------------------------------------------------------------ EL
 
 
+func test_a_pin_blocking_the_guide_trips_el_without_a_fault_draw() -> void:
+	var sim := _running_sim()
+	sim.handle_event(&"motion_blocked", {"component_id": &"shark.pin_guide", "blocker_id": &""})
+	assert_true(sim.monitors.is_armed("EL"))
+	CoreTestSupport.advance(sim, 4.999)
+	assert_eq(sim.state(), &"running")
+	CoreTestSupport.advance(sim, 0.001)
+	assert_eq(sim.displayed_code(), "EL")
+	assert_eq(sim.state(), &"stopped_fault")
+	assert_eq(sim.store.get_field(&"distributor.motor", &"operational_status"), "stopped")
+	assert_true(sim.trouble_light)
+	CoreTestSupport.isolate_front(sim)
+	assert_true(CoreTestSupport.interact(sim, "shark.pin_guide", "inspect").allowed)
+	assert_true(CoreTestSupport.interact(sim, "shark.pin_guide", "clear_obstruction").validated)
+	assert_eq(sim.state(), &"clearing")
+	assert_eq(sim.store.get_field(&"distributor.motor", &"operational_status"), "stopped")
+	CoreTestSupport.restart_front(sim)
+	CoreTestSupport.run_with_pulses(sim, 6.0, 2.0)
+	assert_eq(sim.state(), &"running")
+	assert_eq(sim.displayed_code(), "")
+
+
 func test_el_fires_after_five_seconds_continuously_closed() -> void:
 	var sim: LaneSimulation = _running_sim()
 	_close_pin_count(sim, true)
@@ -190,6 +212,30 @@ func test_el_momentary_pin_count_pulses_never_hold_the_switch() -> void:
 		sim.handle_event(&"elevator_pulsed")
 	assert_eq(sim.state(), &"running")
 	assert_eq(sim.displayed_code(), "")
+
+
+func test_count_rod_contact_is_replayable_and_cannot_override_a_stuck_switch() -> void:
+	var sim := _running_sim()
+	var id := &"shark.pin_count_switch"
+	var edge := {"component_id": id, "rod_contact": true, "closed": true}
+	sim.handle_event(&"switch_changed", edge)
+	assert_eq(sim.last_event_error, "")
+	assert_eq(sim.sensors.reading_for(id), "closed")
+	assert_false(sim.sensors.snapshot().has(String(id)))
+	CoreTestSupport.advance(sim, 4.999)
+	assert_eq(sim.monitors.elapsed_ms("EL"), 4999)
+	var replayed := LaneSimulation.replay(sim.data, sim.rng_seed, sim.mode, sim.initial_state, sim.event_log)
+	assert_eq(replayed.snapshot(), sim.snapshot())
+	edge.closed = false
+	sim.handle_event(&"switch_changed", edge)
+	assert_eq(sim.monitors.elapsed_ms("EL"), 0)
+	assert_eq(sim.sensors.reading_for(id), "open")
+	sim.store.set_field(id, ComponentStore.FIELD_MECHANICAL, "binding")
+	sim.handle_event(&"switch_changed", edge)
+	assert_eq(sim.sensors.reading_for(id), "closed")
+	edge.component_id = &"table.switch_a"
+	sim.handle_event(&"switch_changed", edge)
+	assert_push_error("rod_contact requires the pin count switch or the guard switch")
 
 
 func test_el_is_watched_only_while_the_machine_runs() -> void:

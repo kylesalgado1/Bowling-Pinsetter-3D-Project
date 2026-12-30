@@ -148,7 +148,7 @@ func test_diagnostics_enter_detect_leave() -> void:
 	assert_true(_handle(&"diagnostic_mode_changed", {"mode": &"machine_cycling", "enable_50_err": true}))
 	assert_eq(sm.state, &"machine_cycling_diagnostics")
 	assert_eq(sm.last_transition["transition_id"], "enter_diagnostics")
-	assert_eq(sm.last_transition["source"], "TODO(UNVERIFIED)")
+	assert_eq(sm.last_transition["source"]["page"], "3-29")
 	assert_true(_handle(&"diagnostic_mode_changed", {"mode": &"off", "enable_50_err": false}))
 	assert_eq(sm.last_transition["transition_id"], "leave_diagnostics")
 	assert_eq(sm.state, &"stopped_by_operator")
@@ -185,6 +185,47 @@ func test_power_lost_from_every_state_and_pf_cleared() -> void:
 	assert_eq(sm.last_transition["transition_id"], "clear_power_failure")
 
 
+func test_validated_practice_step_allows_restart_without_moving_a_switch() -> void:
+	assert_true(_handle(&"fault_raised", {"code": "75"}))
+	assert_false(_handle(&"component_interacted", {}))
+	assert_true(_handle(&"component_interacted", {"practice_repair": true}))
+	assert_eq(sm.state, &"clearing")
+	assert_false(safety.is_isolated())
+	assert_true(_stop_run(true))
+	assert_eq(sm.state, &"running")
+
+
+func test_j1_recheck_still_requires_the_start_key_and_home_contacts() -> void:
+	assert_true(_handle(&"fault_raised", {"code": "J1"}))
+	assert_false(_stop_run(true), "a plain RUN command cannot clear a fault")
+	var retry := {"run": true, "retry_j1": true}
+	sensors.report_switch(&"table.switch_ts1", true)
+	assert_false(_handle(&"stop_run_changed", retry))
+	sensors.report_switch(&"table.switch_ts1", false)
+	_switches(false, false, false, true)
+	assert_false(_handle(&"stop_run_changed", retry))
+	_switches(false, true, false, false)
+	assert_false(_handle(&"stop_run_changed", retry))
+	_home()
+	assert_true(_handle(&"stop_run_changed", retry))
+	assert_eq(sm.last_transition["transition_id"], "retry_j1")
+	assert_eq(sm.state, &"running")
+
+
+func test_ba_start_key_requires_the_table_and_sweep_at_home() -> void:
+	assert_true(_handle(&"fault_raised", {"code": "BA"}))
+	assert_false(_stop_run(true))
+	var retry := {"run": true, "retry_ba": true}
+	_switches(false, false, false, true)
+	assert_false(_handle(&"stop_run_changed", retry))
+	_switches(false, true, false, false)
+	assert_false(_handle(&"stop_run_changed", retry))
+	_home()
+	assert_true(_handle(&"stop_run_changed", retry))
+	assert_eq(sm.state, &"running")
+	assert_eq(sm.last_transition["transition_id"], "retry_fault")
+
+
 func test_no_transitions_between_running_phases() -> void:
 	for t: Dictionary in data.machine["transitions"]:
 		for phase: String in ["waiting_for_ball", "ready_to_sweep", "table_lowered", "table_home"]:
@@ -198,6 +239,9 @@ func test_every_transition_in_data_is_reachable() -> void:
 		test_cpu_stop_and_clearing_and_restart, test_rear_stop_paths, test_front_operator_stop,
 		test_every_invalid_state_and_return_home, test_controller_reset_is_a_silent_self_loop,
 		test_diagnostics_enter_detect_leave, test_power_lost_from_every_state_and_pf_cleared,
+		test_validated_practice_step_allows_restart_without_moving_a_switch,
+		test_j1_recheck_still_requires_the_start_key_and_home_contacts,
+		test_ba_start_key_requires_the_table_and_sweep_at_home,
 	]
 	for scenario: Callable in scenarios:
 		before_each()
@@ -205,7 +249,7 @@ func test_every_transition_in_data_is_reachable() -> void:
 		all_taken.append_array(taken)
 	for id: String in sm.transition_ids():
 		assert_true(all_taken.has(id), "transition %s reached" % id)
-	assert_eq(sm.transition_ids().size(), 37, "23 Section 6 transitions + 12 power_lost_* + power_restored + clear_power_failure")
+	assert_eq(sm.transition_ids().size(), 40, "23 Section 6 transitions + 14 power transitions + practice repair, J1 and BA retries")
 
 
 func test_facade_keeps_diagnostic_mode_in_step_with_the_state() -> void:
@@ -252,5 +296,5 @@ func test_diagnostics_need_the_rear_stop_switch_on() -> void:
 	sim.handle_event(&"diagnostic_mode_changed", {"mode": &"machine_cycling", "enable_50_err": true})
 	assert_eq(sim.state(), &"stopped_by_operator", "the pinsetter does not turn on with the rear switch off")
 	assert_false(sim.safety.diagnostic_mode)
-	assert_string_contains(sim.state_machine.last_refusal_reason, "p.6-14")
+	assert_string_contains(sim.state_machine.last_refusal_reason, "p.3-29")
 	assert_true(sim.safety.is_isolated())

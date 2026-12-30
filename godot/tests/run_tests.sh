@@ -22,6 +22,8 @@ PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="$(cd "$PROJECT/.." && pwd)"
 GODOT="$("$PROJECT/tools/setup.sh" | tail -n1)"
 
+# A local player's saved probabilities must not leak into clean-session tests.
+export BOWLINGSIM_FAULT_SETTINGS="user://gut_fault_settings_$$.json"
 backend_pid=""
 cleanup() {
   if [[ -n "$backend_pid" ]]; then
@@ -33,14 +35,14 @@ trap cleanup EXIT
 
 if [[ "${BOWLINGSIM_NO_BACKEND:-0}" != "1" ]]; then
   if [[ ! -x "$REPO/.venv/bin/python" ]]; then
-    echo "The repo venv is missing (.venv). Create it (CLAUDE.md) or set BOWLINGSIM_NO_BACKEND=1." >&2
+    echo "The repo venv is missing (.venv). Create it (docs/DEPLOYMENT.md, step 2) or set BOWLINGSIM_NO_BACKEND=1." >&2
     exit 2
   fi
   port="$("$REPO/.venv/bin/python" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')"
   backend_log="$(mktemp "${TMPDIR:-/tmp}/bowlingsim-backend.XXXXXX")"
   # exec: the subshell becomes uvicorn, so $! (and cleanup's kill) is the backend itself. bash 3.2
   # forks the last command of a subshell's && list instead of exec'ing it, which orphaned uvicorn.
-  (cd "$REPO" && exec env GEMINI_API_KEY="" BOWLINGSIM_PROVIDER=offline \
+  (cd "$REPO" && exec env ANTHROPIC_API_KEY="" GEMINI_API_KEY="" BOWLINGSIM_PROVIDER=offline BOWLINGSIM_DATABASE_URL="" BOWLINGSIM_CHATS_PER_MINUTE=6000 \
     "$REPO/.venv/bin/python" -m uvicorn backend.api.app:app --host 127.0.0.1 --port "$port" \
     >"$backend_log" 2>&1) &
   backend_pid=$!
@@ -63,7 +65,7 @@ gut_log="$(mktemp "${TMPDIR:-/tmp}/bowlingsim-gut.XXXXXX")"
 set +e
 "$GODOT" --headless --fixed-fps 120 --path "$PROJECT" -s addons/gut/gut_cmdln.gd \
   -gdir=res://tests/game -ginclude_subdirs -gprefix=test_ -gsuffix=.gd \
-  -gexit -glog=1 -gdisable_colors "$@" 2>&1 | tee "$gut_log"
+  -gpre_run_script=res://tests/keep_models.gd -gexit -glog=1 -gdisable_colors "$@" 2>&1 | tee "$gut_log"
 status=${PIPESTATUS[0]}
 set -e
 if [[ "$status" -ne 0 ]]; then

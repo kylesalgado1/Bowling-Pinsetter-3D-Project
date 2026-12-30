@@ -8,7 +8,7 @@ extends GutTest
 ## EL: pin count switch closed for 5.0 s (Table 6-1 p.6-5, p.6-12). EJ: EC not pulsed for 6.0 s
 ## while the distributor motor runs (p.6-12; Kyle). BA: the AS overload flag (Kyle; p.6-12).
 
-## Seconds after the fault until the CPU raises the code (0 for BA: no timer).
+## Remaining controller delay after the trigger (zero for an open AS circuit).
 const RAISE_AFTER: Dictionary = {"EL": 5.0, "EJ": 6.0, "BA": 0.0}
 ## The p.6-12 cause count of each code.
 const CAUSE_COUNT: Dictionary = {"EL": 4, "EJ": 5, "BA": 2}
@@ -22,6 +22,10 @@ func _raise_by_seed(code: String, case: Dictionary) -> LaneSimulation:
 	sim.handle_event(&"ball_detected")
 	assert_false(sim.last_draw.forced)
 	assert_eq(sim.last_draw.code, code)
+	if code == "BA" and case["cause_id"] == "stuck_object":
+		assert_eq(sim.displayed_code(), "", "a new blockage starts cold")
+		if case["variant_id"] == "ball_in_accelerator":
+			sim.advance_time_ms(AcceleratorLink.STALL_TRIP_MS)
 	return sim
 
 
@@ -34,8 +38,14 @@ func _raise_by_force(code: String, case: Dictionary) -> LaneSimulation:
 	return sim
 
 
-func _run_case(code: String, sim: LaneSimulation, case: Dictionary) -> void:
+func _run_case(code: String, sim: LaneSimulation, case: Dictionary, cycle_power: bool = false) -> void:
 	var label: String = "%s %s" % [code, case["variant_id"]]
+	if case["variant_id"] == "pin_in_accelerator":
+		assert_false(sim.accelerator.blocked(), "the pin needs a ball against it")
+		assert_eq(sim.displayed_code(), "")
+		sim.handle_event(&"motion_blocked", {"component_id": &"ball_accelerator.assembly",
+				"blocker_id": &"", "ball_against_pin": true})
+		sim.advance_time_ms(AcceleratorLink.STALL_TRIP_MS)
 	var actual: ActiveFault = sim.diagnostics.actual_fault
 	assert_eq(sim.faults.active_codes(), PackedStringArray([code]), label)
 	var raise_after: float = float(RAISE_AFTER[code])
@@ -60,16 +70,15 @@ func _run_case(code: String, sim: LaneSimulation, case: Dictionary) -> void:
 	# Isolate at the front (STOP/RUN to STOP; for BA this starts the both-lanes-off wait).
 	CoreTestSupport.isolate_front(sim)
 	assert_eq(sim.state(), &"clearing", label)
-	var lockout: bool = bool(case.get("lockout", false))
-	if lockout:
-		# GS-X OM p.38 step 1: the repair is refused until the main power is locked out.
-		var early: InteractionResult = CoreTestSupport.interact(sim, "elevator.rear_guard", "remove")
-		assert_false(early.allowed, label)
-		assert_string_contains(early.reason, "p.38", label)
+	# Exercises cover both the optional simulated power cycle (OM p.38)
+	# and the simulator-only STOP shortcut for the very same procedures.
+	var guard_required := bool(case.get("lockout", false))
+	if guard_required and cycle_power:
 		CoreTestSupport.lock_out(sim)
 		assert_eq(sim.state(), &"powered_off", label)
 		assert_eq(sim.displayed_code(), "", "%s: no power, no display" % label)
 		assert_true(sim.diagnostics.is_case_open(), "%s: the case survives the power loss" % label)
+	if guard_required:
 		# p.38 step 2: the rear elevator guard comes off first.
 		var guard_off: InteractionResult = CoreTestSupport.interact(sim, "elevator.rear_guard", "remove")
 		assert_true(guard_off.allowed and guard_off.validated, "%s: %s" % [label, guard_off.reason])
@@ -86,14 +95,17 @@ func _run_case(code: String, sim: LaneSimulation, case: Dictionary) -> void:
 	assert_true(fixed.validated, label)
 	var step: Array = case["step"]
 	assert_signal_emitted_with_parameters(sim, "repair_step_validated", [StringName(step[0]), StringName(step[1])])
-	if lockout:
+	if guard_required:
 		# p.38 step 4: reinstall the guard; step 5: restart the controller; the Nexgen shows PF.
 		var guard_on: InteractionResult = CoreTestSupport.interact(sim, "elevator.rear_guard", "reinstall")
 		assert_true(guard_on.allowed and guard_on.validated, "%s: %s" % [label, guard_on.reason])
+	if guard_required and cycle_power:
 		CoreTestSupport.power_up(sim)
 		assert_eq(sim.state(), &"power_failure", label)
 		assert_eq(sim.displayed_code(), "PF", label)
 	else:
+		assert_true(sim.power.main_power_on)
+		assert_false(sim.safety.main_power_locked_out)
 		assert_eq(sim.displayed_code(), code, "%s: the display holds until restart" % label)
 	if code == "BA":
 		# Kyle (field_experience): both lanes off, wait 5 seconds, both on.
@@ -133,7 +145,7 @@ func test_ej_every_variant_by_force() -> void:
 
 func test_ej_every_variant_by_seeded_draw() -> void:
 	for case: Dictionary in CoreTestSupport.EJ_CASES:
-		_run_case("EJ", _raise_by_seed("EJ", case), case)
+		_run_case("EJ", _raise_by_seed("EJ", case), case, true)
 
 
 func test_ba_every_variant_by_force() -> void:
@@ -170,7 +182,7 @@ func test_kyle_named_ej_variants() -> void:
 	assert_false(CoreTestSupport.new_sim(1).force_variant("EJ", "pin_in_table"), "a J1 variant is not an EJ one")
 
 
-func test_a_wrong_repair_does_not_clear_ej_and_it_returns_after_six_seconds() -> void:
+func test_a_wrong_repair_keeps_ej_stopped_without_another_six_second_run() -> void:
 	var sim: LaneSimulation = CoreTestSupport.new_sim(12)
 	assert_true(sim.force_variant("EJ", "pin_at_bottom"))
 	sim.handle_event(&"ball_detected")
@@ -181,14 +193,15 @@ func test_a_wrong_repair_does_not_clear_ej_and_it_returns_after_six_seconds() ->
 	assert_true(CoreTestSupport.interact(sim, "distributor.motor_belt", "adjust").validated)
 	CoreTestSupport.restart_front(sim)
 	assert_eq(sim.diagnostics.verification_status, &"failed")
-	assert_eq(sim.state(), &"running", "EJ is not derived at the restart instant")
+	assert_eq(sim.state(), &"stopped_fault")
+	assert_eq(sim.displayed_code(), "EJ")
 	assert_true(sim.diagnostics.is_case_open(), "the case stays open")
 	for i: int in 5:
 		CoreTestSupport.advance(sim, 1.0)
 		sim.handle_event(&"elevator_pulsed")
-	assert_eq(sim.state(), &"running")
+	assert_eq(sim.state(), &"stopped_fault")
 	CoreTestSupport.advance(sim, 1.0)
-	assert_eq(sim.state(), &"stopped_fault", "p.6-17 problem 14: runs six seconds and then shuts off")
+	assert_eq(sim.state(), &"stopped_fault")
 	assert_eq(sim.displayed_code(), "EJ")
 	assert_eq(sim.diagnostics.actual_fault.cause_id, "pin_caught")
 	# The right repair now recovers it, in the GS-X order of OM p.38.
@@ -216,6 +229,8 @@ func test_a_wrong_repair_does_not_clear_el() -> void:
 	assert_eq(CoreTestSupport.sensor(sim, "shark.pin_count_switch"), "closed", "the shorted wiring still closes it")
 	CoreTestSupport.restart_rear(sim)
 	assert_eq(sim.diagnostics.verification_status, &"failed")
+	assert_eq(sim.state(), &"stopped_fault")
+	assert_eq(sim.displayed_code(), "EL")
 	sim.handle_event(&"elevator_pulsed")
 	CoreTestSupport.advance(sim, 5.0)
 	assert_eq(sim.displayed_code(), "EL")

@@ -19,6 +19,7 @@ const PAYLOADS: Array = [
 	["pin_count_pulsed", []],
 	["elevator_pulsed", []],
 	["pin_loaded", [3]],
+	["motion_sampled", [&"table.assembly", &"lower_to_set", 500, 1000, false]],
 	["motion_completed", [&"table.assembly", &"lower_to_set"]],
 	["motion_blocked", [&"table.assembly", &""]],
 	["timer_expired", [&"pin_load_90s"]],
@@ -96,7 +97,7 @@ func _contract_inputs() -> PackedStringArray:
 
 func test_every_contract_input_has_a_payload_here() -> void:
 	var contract: PackedStringArray = _contract_inputs()
-	assert_eq(contract.size(), 23, "docs/EVENTS.md lists 23 inputs (18 + the 5 GS-X Safety Power Controller events)")
+	assert_eq(contract.size(), 24, "docs/EVENTS.md lists 24 inputs including live shaft feedback")
 	var covered: PackedStringArray = PackedStringArray()
 	for item: Array in PAYLOADS:
 		covered.append(str(item[0]))

@@ -13,9 +13,11 @@ const TS1: StringName = &"table.switch_ts1"
 var center: BowlingCenter = null
 var recorded: int = 0
 var ready_count: int = 0
+var _seed: int
 
 
 func before_each() -> void:
+	_seed = Config.rng_seed
 	ComponentRegistry.clear()
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
 	Config.set_assistance_level(&"beginner")
@@ -37,6 +39,7 @@ func after_each() -> void:
 	center = null
 	await wait_physics_frames(1)
 	ComponentRegistry.clear()
+	Config.rng_seed = _seed
 
 
 func _on_delivery(_f: int, _b: int, _p: int, _foul: bool, _m: int, _g: bool) -> void:
@@ -70,6 +73,59 @@ func test_the_hand_is_installed() -> void:
 	assert_true(PhysicsLayers.INTERACTION_MASK & PhysicsLayers.PICKABLE != 0, "the view ray sees grab handles")
 
 
+func test_opening_the_hand_during_a_pickup_preserves_the_pins_momentum() -> void:
+	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
+	await _stand_facing(Vector3(0, 0.1, -10), 0.6)
+	_player().set_look(0.0, 0.0)
+	var pin := _pin_on_spot(center.lane.deck, 1)
+	pin.release_at(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.0, 0.15, -10.0)))
+	pin.linear_velocity = Vector3.RIGHT * 0.25
+	pin.angular_velocity = Vector3.UP
+	var pose := pin.global_transform
+	var hand := _hand()
+	hand.take_pin(pin)
+	assert_false(pin.freeze)
+	assert_eq(pin.global_transform, pose)
+	assert_eq(pin.linear_velocity, Vector3.RIGHT * 0.25)
+	assert_eq(pin.angular_velocity, Vector3.UP)
+	assert_ne(pin.collision_mask & PhysicsLayers.WORLD, 0)
+	await wait_physics_frames(5)
+	var speed := pin.linear_velocity
+	var spin := pin.angular_velocity
+	pose = pin.global_transform
+	assert_gt(speed.y, 0.1, "gravity and the lifting force act on the same pin")
+	assert_true(hand.drop())
+	assert_eq(pin.global_transform, pose)
+	assert_eq(pin.linear_velocity, speed)
+	assert_eq(pin.angular_velocity, spin)
+	assert_false(pin.freeze)
+
+
+func test_released_deadwood_reports_contacts_for_the_elevator(from_pit: Variant = use_parameters([false, true])) -> void:
+	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
+	await _stand_facing(Vector3(0, 0.1, -10), 0.6)
+	_player().set_look(0.0, 0.0)
+	var deck := center.lane.deck
+	var pin := _pin_on_spot(deck, 1)
+	# An ordinary fallen pin begins without a service pin's contact monitor.
+	var pose := Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0.07, -10))
+	pin.release_at(pose, Pin.State.PIT if from_pit else Pin.State.DECK)
+	assert_false(pin.shark_return)
+	var hand := _hand()
+	assert_eq(hand.grab({"collider": pin}), "")
+	await wait_physics_frames(8)
+	assert_false(pin.shark_return, "picking up deadwood alone does not activate transport")
+	var impacts: Array[Node] = []
+	pin.body_entered.connect(func(body: Node) -> void: impacts.append(body))
+	assert_true(hand.toss() if from_pit else hand.drop(), hand.last_refusal)
+	assert_true(pin.shark_return)
+	assert_true(pin.contact_monitor)
+	assert_true(await wait_until(func() -> bool: return not impacts.is_empty(), 2.0, "released pin impact"))
+	assert_true(pin.is_free())
+	assert_false(_pin_on_spot(deck, 2).shark_return, "ordinary rack pins stay on their scoring path")
+	assert_eq(deck.pins.size(), 22)
+
+
 ## A standing pin on its spot counts for the frame: the hand refuses it. A pin that rolled off the
 ## deck onto the lane is grabbed (crouched: standing, the floor is beyond arm's reach), carried,
 ## put down and tossed; PinDeck keeps its 22 pins and never counts the held one.
@@ -86,8 +142,10 @@ func test_grab_a_loose_pin_and_toss_it() -> void:
 	assert_ne(_hand().grab(standing), "")
 	assert_false(_hand().is_holding(), "a standing pin is not taken")
 	# Test start: the head pin has rolled off the deck and lies on the lane in front of the machine.
+	# By trial, 4 m keeps the place where it comes to rest after the put-down below well clear of the
+	# masking unit. A toss from under that has no room.
 	var front: float = ComponentRegistry.world_aabb(&"pinsetter.assembly").end.z
-	head.release_at(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.1, 0.07, front + 1.5)))
+	head.release_at(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.1, 0.07, front + 4.0)))
 	assert_true(await wait_until(func() -> bool: return head.is_still(), 6.0, "rest"), "the pin lies still")
 	assert_eq(deck.standing_mask(), full_mask & ~1)
 	var lying: Vector3 = head.global_transform * head.center_of_mass
@@ -150,6 +208,50 @@ func test_grab_a_loose_pin_and_toss_it() -> void:
 	assert_eq(deck.pins.size(), 22)
 
 
+## A thin wall off the reticle catches just the end of the pin. Shorten the
+## reach, recheck before release and leave collision to Jolt after the throw.
+func test_pin_toss_checks_the_whole_pin_even_between_aim_updates() -> void:
+	var player := _player()
+	assert_eq(player.set_role(PlayerController.ROLE_MECHANIC), "")
+	await _stand_facing(Vector3(0, 0.1, -10), 0.6)
+	player.set_look(0.0, 0.0)
+	await wait_physics_frames(20)
+	var hand := _hand()
+	var pin := center.lane.deck.reserve_shark_pins(1)[0]
+	hand.take_pin(pin)
+	TestPhysicsWorld.stage_grip(hand, hand.hold_transform())
+	center.lane.deck.release_shark_pins()
+	await wait_physics_frames(30)
+	var eye := player.eye.global_position
+	var wall := StaticBody3D.new()
+	wall.collision_layer = PhysicsLayers.PIN_CONTACT
+	wall.collision_mask = PhysicsLayers.PINS
+	var collider := CollisionShape3D.new()
+	var guard := BoxShape3D.new()
+	guard.size = Vector3(0.15, 1.0, 0.01)
+	collider.shape = guard
+	wall.add_child(collider)
+	center.add_child(wall)
+	wall.global_position = eye + Vector3(-0.14, 0.0, -0.035)
+	await wait_physics_frames(2)
+	assert_false(hand.toss(), "insufficient room even at the eye")
+	assert_eq(hand.held, pin)
+	assert_string_contains(hand.last_refusal, "clear")
+	wall.global_position.z = eye.z - 0.31
+	await wait_physics_frames(30)
+	var middle := Vector3.UP * Pin.HEIGHT_M * 0.5
+	assert_gt((pin.global_transform * middle).z, wall.global_position.z)
+	assert_true(hand.toss(), hand.last_refusal)
+	var touched := false
+	for tick: int in 10:
+		await get_tree().physics_frame
+		# The guard can already be touching the dynamic pin at release.
+		touched = touched or pin.get_colliding_bodies().has(wall)
+	assert_true(touched, "the released hull struck the offset guard")
+	assert_true(pin.is_free())
+	assert_false(pin.freeze)
+
+
 ## A pin held through a lane restart: PinDeck re-racks all 22 (none stays HELD), the hand is empty,
 ## and the next delivery is scored on a full rack.
 func test_a_held_pin_through_a_lane_restart() -> void:
@@ -210,6 +312,9 @@ func test_grab_and_toss_a_loose_ball() -> void:
 	await _press(&"interact")
 	assert_true(_hand().is_holding(), _interaction().last_blocked_reason)
 	assert_eq(_hand().held_kind, HandGrab.KIND_BALL)
+	assert_false(ball.freeze)
+	assert_ne(ball.collision_mask & PhysicsLayers.WORLD, 0)
+	assert_ne(ball.collision_mask & PhysicsLayers.BALL, 0)
 	Input.action_release(&"crouch")
 	await wait_seconds(BallReturn.OUT_OF_PLAY_S + 1.0)
 	assert_true(_hand().is_holding(), "the ball return does not take a held ball")
@@ -290,12 +395,14 @@ func test_pick_up_and_put_down_a_tool() -> void:
 ## hand as a loose object (never one of the 22 pins), the obstruction is none, TS1 opens; the
 ## machine restarts and verifies.
 func test_j1_stuck_pin_cleared_by_hand() -> void:
+	assert_eq(center.session.set_level(&"expert"), "")
 	var lane: LaneController = center.lane.controller
 	var view: PinsetterView = center.lane.view
 	var deck: PinDeck = center.lane.deck
 	var interaction: InteractionSystem = _interaction()
 	var hud: MechanicHud = _hud()
 	await _stop_with_j1()
+	assert_true(await wait_until(view.ts1.is_made, 1.0))
 	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
 	var stuck: Node3D = view.stuck_object(SHAFT)
 	assert_not_null(stuck, "the J1 stuck object is shown at the swing shaft")
@@ -353,6 +460,13 @@ func test_j1_stuck_pin_cleared_by_hand() -> void:
 	await _press(&"interact")
 	assert_false(_hand().is_holding())
 	assert_eq(debris.collision_layer, PhysicsLayers.LOOSE)
+	assert_almost_eq(debris.mass, Pin.MASS_KG, 0.0001)
+	assert_true(debris.continuous_cd)
+	assert_true(debris.collision_mask & PhysicsLayers.PIN_CONTACT != 0)
+	var shapes := debris.find_children("*", "CollisionShape3D", true, false)
+	assert_false(shapes.is_empty())
+	for shape: CollisionShape3D in shapes:
+		assert_true(shape.shape is ConvexPolygonShape3D, "loose repair pin uses the pin hull")
 	assert_true(await wait_until(func() -> bool: return debris.sleeping or debris.linear_velocity.length() < 0.02, 6.0, "rest"), "the loose pin came to rest")
 	assert_gt(debris.global_position.y, -1.0, "it did not fall through the floor")
 	# Restart: rear switch on, STOP/RUN to RUN (from the aisle, the operator controls' pointing range).
@@ -360,21 +474,72 @@ func test_j1_stuck_pin_cleared_by_hand() -> void:
 	await _press(&"interact")
 	assert_true(interaction.perform_by_player(InteractionSystem.OPERATE_CONTROL).allowed)
 	assert_true(center.controls.mechanic_stop_switch_on())
-	await _operate_stop_run_by_input()
+	await _operate_stop_run_then_set()
 	assert_eq(lane.machine_state(), &"running")
 	assert_eq(lane.verification_status(), &"passed")
+
+
+## A live J1 on the other pair, viewed from the boards. Measure the actual
+## mesh. A grab handle protruding through the tray on its own is insufficient.
+func test_j1_pin_hangs_below_the_tray_and_can_be_pulled_from_the_deck() -> void:
+	assert_eq(center.session.start(Config.MODE_SANDBOX, &"beginner", 471), "")
+	var lane := center.lane.controller
+	var rig := lane.machine_view(4)
+	lane.machine_input(4, MachineProbabilities.EVENT, {
+		"opportunity": "configure", "number": 4, "seed": 471, "rates": {"J1": 1.0}})
+	assert_eq(center.lane.request_set(4), "")
+	assert_true(await wait_until(func() -> bool: return lane.displayed_code(4) == "J1", 10.0))
+	assert_true(await wait_until(rig.ts1.is_made, 1.0))
+	var stuck := rig.stuck_object(SHAFT)
+	assert_not_null(stuck)
+	if stuck == null:
+		return
+	var shaft := rig._rig_node(SHAFT)
+	var tray_y := rig.bounds_of(&"table.rack").position.y
+	var low := Vector3(0.0, INF, 0.0)
+	var nearest := INF
+	for mesh: MeshInstance3D in stuck.find_children("*", "MeshInstance3D", true, false):
+		assert_true(mesh.is_visible_in_tree())
+		for vertex: Vector3 in mesh.mesh.get_faces():
+			var point := mesh.to_global(vertex)
+			var local := shaft.to_local(point)
+			nearest = minf(nearest, Vector2(local.y, local.z).length())
+			if point.y < low.y:
+				low = point
+	assert_almost_eq(nearest, 0.012, 0.001, "the base rests against the rear shaft")
+	assert_lt(low.y, tray_y - 0.06, "the pin head is visible below the tray")
+	var player := _player()
+	assert_eq(player.set_role(PlayerController.ROLE_MECHANIC), "")
+	Input.action_press(&"crouch")
+	await wait_physics_frames(40)
+	assert_eq(player.toggle_crawl(), "")
+	Input.action_release(&"crouch")
+	player.global_position = rig.deck.spots[7].origin + Vector3(0.03, 0.01, 0.55)
+	player.velocity = Vector3.ZERO
+	await wait_physics_frames(50)
+	assert_true(player.is_prone())
+	await _look_at(low + Vector3.UP * 0.03)
+	var hit := _interaction().pick_from_camera()
+	assert_eq(hit.get("component_id"), rig.part_id(SHAFT), str(hit))
+	assert_eq(HandGrab.kind_of(hit), HandGrab.KIND_STUCK)
+	assert_lte(_interaction().hit_distance(hit), InteractionSystem.HAND_REACH_M)
+	await _press(&"interact")
+	assert_null(rig.stuck_object(SHAFT), _interaction().last_blocked_reason)
+	assert_true(_hand().holding_pin())
+	assert_eq(lane.completed_steps(4).size(), 1)
 
 
 ## Every J1 cause is in reach of the hands from the ramp beside the table: each stuck object the
 ## manual names (pin, broken part, tool; the J1 variants) is under the dot within arm's reach, and
 ## the TS1 switch and jam mechanism are selectable by sight within it. A geometry check:
-## the objects are shown with PinsetterView's public API at the J1 place.
+## the same placement as a live J1 is used for each object.
 func test_every_j1_cause_is_within_hand_reach_beside_the_table() -> void:
 	var view: PinsetterView = center.lane.view
 	var interaction: InteractionSystem = _interaction()
 	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
 	for kind: String in ["pin", "broken_part", "tool"]:
-		var stuck: Node3D = view.show_stuck_object(SHAFT, kind, PinsetterView.J1_STUCK_INTERACTION, Transform3D(Basis.IDENTITY, PinsetterView.J1_STUCK_OFFSET))
+		view._show_stuck_object(kind)
+		var stuck := view.stuck_object(SHAFT)
 		await wait_physics_frames(2)
 		await _crouch_at_table_side(_stuck_center(stuck))
 		var hit: Dictionary = interaction.hovered_hit
@@ -414,9 +579,15 @@ func test_every_j1_cause_is_within_hand_reach_beside_the_table() -> void:
 
 func _stop_with_j1() -> void:
 	var lane: LaneController = center.lane.controller
+	# Start with an outside delivery so a real pin at the ball door
+	# cannot trip a different fault before we insert the J1 obstruction.
+	center.lane.bowler.set_stance(-0.45, 4.4)
+	center.lane.bowler.set_aim(-4.0)
 	assert_true(center.lane.bowler.throw_ball(0.7))
 	assert_true(await wait_until(func() -> bool: return recorded == 1, MAX_S, "first delivery"), "the first delivery was scored")
 	assert_true(await wait_until(func() -> bool: return ready_count >= 1 and center.lane.ball_return.on_rack, MAX_S, "cycle"), "the pinsetter cycle finished")
+	center.lane.bowler.set_stance(0.0, Bowler.START_DEFAULT_M)
+	center.lane.bowler.set_aim(0.0)
 	assert_true(lane.force_fault("J1", "foreign_object", 0))
 	assert_true(center.lane.bowler.throw_ball(0.6))
 	assert_true(await wait_until(func() -> bool: return lane.machine_state() == &"stopped_fault", MAX_S, "stopped"), "J1 stopped the machine")
@@ -496,11 +667,11 @@ func _press(action: StringName) -> void:
 	await wait_process_frames(2)
 
 
-## The restart's STOP/RUN, by the player: from the service aisle beside the Nexgen controller the
+## The player switches to RUN from the aisle, then presses SET. The front
 ## switch is put under the dot (the view turns), E selects it, and it is operated with
 ## perform_by_player (operator controls: pointing range). Positions are only set at the step's
 ## start, one aisle spot after another until the switch is under the dot.
-func _operate_stop_run_by_input() -> void:
+func _operate_stop_run_then_set() -> void:
 	var interaction: InteractionSystem = _interaction()
 	var player: PlayerController = _player()
 	var aisle: ServiceAisle = get_tree().get_first_node_in_group(ServiceAisle.GROUP) as ServiceAisle
@@ -521,6 +692,9 @@ func _operate_stop_run_by_input() -> void:
 	if center.controls.stop_run_at_run():
 		assert_true(interaction.perform_by_player(InteractionSystem.OPERATE_CONTROL).allowed)
 	assert_true(interaction.perform_by_player(InteractionSystem.OPERATE_CONTROL).allowed)
+	assert_ne(center.lane.controller.machine_state(), &"running")
+	assert_true(center.lane.view.driver.paused)
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
 
 
 ## The Nexgen box's front cover (NexgenCover, gameplay_assumption): with it on, the CPU PCB behind

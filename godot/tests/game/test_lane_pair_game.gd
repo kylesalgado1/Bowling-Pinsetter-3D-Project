@@ -28,6 +28,7 @@ func before_each() -> void:
 	interaction = center.services["interaction"] as InteractionSystem
 	view = LanePairView.find(get_tree())
 	lane.start_lane(SEED, Config.MODE_FREE_BOWLING)
+	TestPhysicsWorld.load_tables(center.lane)
 	await wait_physics_frames(1)
 
 
@@ -86,6 +87,17 @@ func _both(code: String) -> void:
 		assert_eq(lane.lane_view(i)["displayed_code"], code, "lane %d displays '%s'" % [i + 1, code])
 
 
+func _start_pair(expect_running: bool) -> void:
+	for number: int in [1, 2]:
+		assert_ne(lane.machine_state(number), &"running", "RUN waits for a key on lane %d" % number)
+		var key := ComponentRegistry.mounted_id(OperatorControls.SET_PINS, number)
+		assert_eq(controls.operate(key), "", "lane %d accepts SET for a fresh check" % number)
+		assert_eq(lane.machine_state(number) == &"running", expect_running)
+		if not expect_running:
+			assert_eq(lane.displayed_code(number), "BA")
+			assert_true(lane.pair.link.latched)
+
+
 ## Restores power after the main switch was off: photosensor restart (green LED), then the blue
 ## restart button (yellow LED) (bb_om_47_902005_gbr p.17).
 func _restart_controller() -> void:
@@ -136,6 +148,7 @@ func test_ba_stops_both_lanes_and_clears_only_after_both_off_for_5_s() -> void:
 	lane.advance_clock(2.0)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.PARTNER_STOP_RUN).allowed)
+	_start_pair(false)
 	_both("BA")
 	# The clear: both off, wait 5 s, both on.
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
@@ -143,6 +156,7 @@ func test_ba_stops_both_lanes_and_clears_only_after_both_off_for_5_s() -> void:
 	lane.advance_clock(5.1)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.PARTNER_STOP_RUN).allowed)
+	_start_pair(true)
 	_both("")
 	for i: int in 2:
 		assert_eq(lane.lane_view(i)["machine_state"], &"running", "lane %d runs" % (i + 1))
@@ -166,6 +180,7 @@ func test_ba_needs_the_partner_lane_off_for_the_whole_5_s() -> void:
 	lane.advance_clock(2.0)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.PARTNER_STOP_RUN).allowed)
+	_start_pair(false)
 	_both("BA")
 	assert_ne(lane.verification_status(), &"passed", "lane 2 was off for 2 s only")
 	# Both off for 5.1 s, both on: the clear.
@@ -174,20 +189,102 @@ func test_ba_needs_the_partner_lane_off_for_the_whole_5_s() -> void:
 	lane.advance_clock(5.1)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.PARTNER_STOP_RUN).allowed)
+	_start_pair(true)
 	_both("")
 	assert_eq(lane.verification_status(), &"passed")
 
 
+func test_practice_ba_reset_checks_the_return_even_after_a_fast_stop_run_toggle() -> void:
+	assert_eq(center.session.start(Config.MODE_SANDBOX, &"beginner", 64), "")
+	lane.clock_running = false
+	lane.block_return(2, "pin")
+	lane.advance_clock(5.0)
+	assert_eq(lane.displayed_code(2), "")
+	assert_true(center.lane.ball_return.feed_spare(2))
+	assert_true(await wait_until(func() -> bool: return lane.pair.link.blocked(), 6.0))
+	lane.advance_clock(4.0)
+	assert_eq(lane.displayed_code(2), "BA")
+	assert_false(lane.interact(&"ball_accelerator.assembly", &"clear_obstruction").allowed)
+	var delivery := lane.accelerator.waiting_ball()
+	lane.accelerator.pull_ball(delivery)
+	delivery.launch(Vector3(1.8, -0.20, -19.76), Vector3.ZERO, Vector3.ZERO)
+	lane.accelerator.placed(delivery)
+	assert_true(lane.interact(&"ball_accelerator.assembly", &"clear_obstruction").validated)
+	assert_eq(controls.operate(OperatorControls.PARTNER_STOP_RUN), "")
+	assert_eq(controls.operate(OperatorControls.PARTNER_STOP_RUN), "")
+	assert_ne(lane.machine_state(2), &"running")
+	assert_eq(controls.operate(OperatorControls.PARTNER_RESET), "")
+	assert_eq(lane.machine_state(2), &"running")
+	assert_eq(lane.verification_status(2), &"passed")
+	lane.advance_clock(8.0)
+	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["", ""]))
+	assert_false(lane.pair.link.blocked())
+	assert_false(lane.is_case_open(2))
+
+
+func test_practice_ba_set_starts_a_fresh_stall_check_on_the_same_ball() -> void:
+	assert_eq(center.session.start(Config.MODE_MECHANIC_TRAINING, &"intermediate", 43, "BA", true, 1), "")
+	lane.clock_running = false
+	lane.advance_clock(4.0)
+	assert_eq(lane.displayed_code(1), "BA")
+	var ball := lane.accelerator._pending.front() as BowlingBall
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
+	assert_eq(lane.machine_state(1), &"running")
+	assert_ne(lane.verification_status(), &"passed")
+	assert_true(lane.pair.link.blocked())
+	lane.advance_clock(3.999)
+	assert_eq(lane.displayed_code(1), "")
+	lane.advance_clock(0.001)
+	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["BA", ""]))
+	assert_eq(lane.machine_state(1), &"stopped_fault")
+	assert_eq(lane.accelerator._pending, [ball])
+
+
+func test_practice_ba_power_cycle_times_the_current_ball_without_replacing_it() -> void:
+	assert_eq(center.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 44, "BA", true, 2), "")
+	lane.clock_running = false
+	lane.advance_clock(4.0)
+	var ball := lane.accelerator._pending.front() as BowlingBall
+	assert_eq(controls.operate(OperatorControls.MAIN_POWER), "")
+	assert_eq(lane.machine_state(2), &"powered_off")
+	assert_eq(controls.operate(OperatorControls.MAIN_POWER), "")
+	_restart_controller()
+	_both("PF")
+	assert_eq(controls.operate(OperatorControls.PARTNER_STOP_RUN), "")
+	assert_eq(controls.operate(OperatorControls.PARTNER_STOP_RUN), "")
+	assert_eq(controls.operate(OperatorControls.PARTNER_RESET), "")
+	assert_eq(lane.machine_state(2), &"running")
+	lane.advance_clock(1.0)
+	assert_eq(lane.displayed_code(2), "")
+	assert_eq(lane.accelerator._pending, [ball])
+	ball.global_position += Vector3(-0.5, 0, -1)
+	await wait_physics_frames(4)
+	assert_false(lane.pair.link.blocked())
+	lane.advance_clock(4.0)
+	assert_eq(lane.machine_state(2), &"running")
+	assert_eq(lane.verification_status(2), &"passed")
+	assert_eq(lane.displayed_code(1), "PF", "the other lane still needs its own power acknowledgement")
+
+
 func test_a_controller_reset_never_clears_ba() -> void:
+	assert_eq(center.session.start(Config.MODE_SANDBOX, &"expert", SEED), "")
 	assert_true(lane.inject_variant("BA", "ball_in_accelerator"), lane.sim.last_event_error)
 	await wait_physics_frames(1)
 	_both("BA")
 	assert_true(_operate(OperatorControls.RESET).allowed)
 	assert_true(_operate(OperatorControls.PARTNER_RESET).allowed)
+	_both("BA")
+	assert_true(lane.pair.link.latched)
 	lane.advance_clock(6.0)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.displayed_code(), "BA", "the ball is still in the accelerator")
+	assert_true(lane.pair.link.latched)
+	assert_true(lane.pair.link.blocked())
+	for number: int in [1, 2]:
+		assert_ne(lane.machine_state(number), &"running")
+		assert_ne(lane.verification_status(number), &"passed")
 
 
 # --- Safety Power Controller -----------------------------------------------------------------------
@@ -213,14 +310,18 @@ func test_power_loss_blanks_both_displays_and_restores_to_pf() -> void:
 	_both("PF")
 	assert_eq(lane.machine_state(), &"power_failure")
 	assert_eq(view.display_text(0), "PF")
-	# PF clears with STOP/RUN off then on, per lane.
+	# Each side needs its own PF acknowledgement and start key.
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
+	assert_false(lane.elevator_turning())
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.displayed_code(), "")
 	assert_eq(lane.machine_state(), &"running")
 	assert_eq(lane.lane_view(LaneController.PARTNER)["displayed_code"], "PF", "lane 2 needs its own switch")
 	assert_true(_operate(OperatorControls.PARTNER_STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.PARTNER_STOP_RUN).allowed)
+	assert_false(lane.elevator_turning(LaneController.PARTNER))
+	assert_eq(controls.operate(OperatorControls.PARTNER_RESET), "")
 	_both("")
 
 
@@ -255,6 +356,7 @@ func test_the_emergency_stop_drops_power_and_needs_a_twist_and_a_restart() -> vo
 
 
 func test_the_player_breaking_the_beam_drops_power() -> void:
+	assert_eq(center.session.set_level(&"expert"), "")
 	var beam: SafetyBeamSensor = SafetyBeamSensor.find(get_tree())
 	assert_true(beam.has_beam(), "the photo sensor's lenses were found")
 	var player: PlayerController = get_tree().get_first_node_in_group(PlayerController.GROUP) as PlayerController
@@ -281,6 +383,7 @@ func test_the_player_breaking_the_beam_drops_power() -> void:
 ## "interrupted" reading, the scene's sensor starts from it (not from "clear") and reports the beam
 ## clear, so the controller's photosensor restart works without walking back into the beam.
 func test_a_save_with_the_beam_broken_loads_and_the_beam_clears() -> void:
+	assert_eq(center.session.set_level(&"expert"), "")
 	var beam: SafetyBeamSensor = SafetyBeamSensor.find(get_tree())
 	var player: PlayerController = get_tree().get_first_node_in_group(PlayerController.GROUP) as PlayerController
 	var home: Vector3 = player.global_position
@@ -310,28 +413,33 @@ func test_a_save_with_the_beam_broken_loads_and_the_beam_clears() -> void:
 	assert_true(_operate(OperatorControls.PHOTOSENSOR_RESTART).allowed, lane.safety_controller_refusal())
 
 
-func test_lockout_satisfies_the_ej_procedure_prerequisite() -> void:
+func test_losing_main_power_is_optional_for_ej_and_still_needs_pf_recovery() -> void:
+	assert_eq(center.session.set_level(&"expert"), "")
 	var chain: ElevatorDrive = center.lane.view.elevator
 	assert_true(lane.inject_variant("EJ", "pin_at_bottom"), lane.sim.last_event_error)
 	lane.advance_clock(6.5)
 	assert_eq(lane.displayed_code(), "EJ", "no EC pulse for 6 s while the distributor runs")
 	assert_eq(lane.lane_view(LaneController.PARTNER)["displayed_code"], "", "the partner's elevator turns")
-	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	var refused: InteractionResult = lane.interact(&"elevator.rear_guard", &"remove")
-	assert_false(refused.allowed, "STOP alone is not enough for the rear elevator guard")
+	assert_false(refused.allowed, "the fault itself does not set STOP")
+	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
+	assert_true(lane.interact(&"elevator.rear_guard", &"remove").validated)
+	assert_eq(lane.partner_machine_state(),&"running")
 	assert_true(_operate(OperatorControls.MAIN_POWER).allowed)
 	assert_eq(controls.toggle_lockout(), "")
 	assert_true(lane.interact(&"elevator.assembly", &"inspect").allowed)
 	assert_eq(lane.confirmed_root_cause(), {"code": "EJ", "cause_id": "pin_caught"}, "diagnosed")
-	for step: Array in [[&"elevator.rear_guard", &"remove"], [&"elevator.assembly", &"clear_obstruction"], [&"elevator.rear_guard", &"reinstall"]]:
+	for step: Array in [[&"elevator.assembly", &"clear_obstruction"], [&"elevator.rear_guard", &"reinstall"]]:
 		var result: InteractionResult = lane.interact(step[0], step[1])
 		assert_true(result.allowed, "%s %s: %s" % [step[0], step[1], result.reason])
 	assert_eq(controls.toggle_lockout(), "")
 	assert_true(_operate(OperatorControls.MAIN_POWER).allowed)
 	_restart_controller()
 	_both("PF")
-	# PF: the switch was already at STOP when power returned; RUN clears it.
+	# The switch was already at STOP when power returned.
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
+	assert_false(chain.is_turning())
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.displayed_code(), "")
 	assert_eq(lane.machine_state(), &"running")
 	var pulses: int = chain.pulses_sent
@@ -343,14 +451,16 @@ func test_lockout_satisfies_the_ej_procedure_prerequisite() -> void:
 
 # --- The clock --------------------------------------------------------------------------------------
 
-## One source of EC pulses per lane: lane 1's animated chain (ElevatorDrive), lane 2's chain-travel
-## model. Both reach the pair as elevator_pulsed inputs about every 2.5 s of core time, on real
+## One source of EC pulses per mounted lane. Both chains reach the pair as elevator_pulsed inputs about every 2.5 s of core time, on real
 ## physics frames and on advance_clock alike, and EJ never fires.
 func test_normal_running_sends_ec_pulses_so_no_ej() -> void:
 	var chain: ElevatorDrive = center.lane.view.elevator
 	assert_eq(lane.ec_chain(LaneController.PLAYABLE), chain, "lane 1's chain is its EC source")
 	assert_false(lane.ec_model_enabled[LaneController.PLAYABLE], "so the model stands down for lane 1")
-	assert_true(lane.ec_model_enabled[LaneController.PARTNER], "lane 2 has no animated chain: the model")
+	for number: int in range(2, 5):
+		assert_same(lane.ec_chain(number - 1), lane.machine_view(number).elevator)
+		assert_false(lane.ec_model_enabled[number - 1], "mounted rows have no synthetic timer")
+	var partner_before := lane.ec_chain(1).pulses_sent
 	var chain_before: int = chain.pulses_sent
 	var start_ms: int = lane.clock_ms()
 	await wait_seconds(15.0)
@@ -359,7 +469,8 @@ func test_normal_running_sends_ec_pulses_so_no_ej() -> void:
 	assert_eq(lane.ec_pulses_sent[LaneController.PLAYABLE], 0, "the model sent lane 1 nothing")
 	var times: Array = [_pulse_times(LaneController.PLAYABLE, start_ms), _pulse_times(LaneController.PARTNER, start_ms)]
 	assert_eq((times[0] as Array).size(), chain.pulses_sent - chain_before, "every pulse of lane 1's chain reached the pair")
-	assert_eq((times[1] as Array).size(), lane.ec_pulses_sent[LaneController.PARTNER], "every pulse of lane 2's model reached the pair")
+	assert_eq(lane.ec_pulses_sent[LaneController.PARTNER], 0, "no duplicate timer pulses")
+	assert_eq((times[1] as Array).size(), lane.ec_chain(1).pulses_sent - partner_before, "each real lane 2 edge reached the pair")
 	for i: int in 2:
 		var lane_times: Array = times[i]
 		assert_true(lane.elevator_turning(i), "lane %d's elevator turns" % (i + 1))
@@ -493,6 +604,9 @@ func test_el_chain_on_the_game_clock() -> void:
 	var fixed: InteractionResult = lane.interact(&"shark.pin_guide", &"clear_obstruction")
 	assert_true(fixed.allowed and fixed.validated, fixed.reason)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
+	assert_eq(lane.verification_status(), &"pending")
+	assert_false(lane.elevator_turning())
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.verification_status(), &"passed")
 	assert_eq(lane.machine_state(), &"running")
 	lane.advance_clock(10.0)
@@ -512,8 +626,15 @@ func test_a_power_cycle_never_repairs_ej() -> void:
 	assert_eq(lane.displayed_code(), "PF", "the power failure shows first")
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
 	assert_true(_operate(OperatorControls.STOP_RUN).allowed)
-	lane.advance_clock(6.5)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
+	assert_eq(lane.machine_state(), &"running")
+	lane.advance_clock(5.999)
+	assert_eq(lane.displayed_code(), "", "the elevator has a fresh pulse deadline")
+	assert_ne(lane.verification_status(), &"passed")
+	lane.advance_clock(0.001)
 	assert_eq(lane.displayed_code(), "EJ", "the pin is still in the elevator")
+	assert_eq(lane.machine_state(), &"stopped_fault")
+	assert_eq(lane.displayed_code(2), "PF")
 	assert_ne(lane.verification_status(), &"passed")
 
 
@@ -663,10 +784,55 @@ func test_the_interface_shows_power_pf_and_the_partner() -> void:
 	for i: int in 2:
 		assert_true(_operate(OperatorControls.STOP_RUN if i == 0 else OperatorControls.PARTNER_STOP_RUN).allowed)
 		assert_true(_operate(OperatorControls.STOP_RUN if i == 0 else OperatorControls.PARTNER_STOP_RUN).allowed)
+	_start_pair(true)
+	# Let both SET cycles finish before introducing the BA fault. Otherwise
+	# the swept rack can intercept the partner's ball before it loads the pin.
+	assert_true(await wait_until(func() -> bool:
+		return center.lane.cycles[0].is_ready() and center.lane.cycles[1].is_ready(), 60.0, "both racks ready"))
 	assert_true(lane.inject_variant("BA", "pin_in_accelerator"), lane.sim.last_event_error)
+	assert_not_null(lane.accelerator.jammed_pin())
+	assert_null(lane.accelerator.waiting_ball(), "a pin must not create a house ball")
+	_both("")
+	var feed := center.lane.ball_return
+	assert_true(feed.feed_spare(2))
+	assert_true(await wait_until(func() -> bool: return lane.pair.link.blocked(), 6.0))
+	assert_same(lane.accelerator.pin_contact(), feed._spares[1].ball)
+	_both("")
+	assert_true(await wait_until(func() -> bool: return lane.pair.link.thermal_open(), 4.2))
 	nexgen.refresh()
 	hud.refresh()
 	assert_string_contains(nexgen.partner_label.text, "Lane 2")
 	assert_string_contains(nexgen.partner_label.text, "BA")
 	assert_string_contains(hud.partner_label.text, "BA")
 	assert_string_contains(hud.partner_label.text, "trouble light ON")
+
+
+func test_lower_levels_audit_access_without_a_power_trip_and_expert_enforces_live() -> void:
+	var beam := SafetyBeamSensor.find(get_tree())
+	var player := PlayerController.find(get_tree())
+	var home := player.global_position
+	var crossing := (beam.sender + beam.receiver) * 0.5 - Vector3.UP * 0.9
+	for level: StringName in [&"beginner", &"intermediate"]:
+		assert_eq(center.session.set_level(level), "")
+		player.global_position = crossing
+		await wait_physics_frames(4)
+		assert_true(beam.beam_blocked())
+		assert_true(lane.nexgen_powered(), "walking in during practice does not trip both machines")
+		assert_eq(lane.safety_skips(), 1 if level == &"intermediate" else 0, "one audit per crossing")
+		if level == &"beginner":
+			player.global_position = home
+			await wait_physics_frames(3)
+	assert_eq(center.session.set_level(&"expert"), "")
+	await wait_physics_frames(3)
+	assert_false(lane.nexgen_powered(), "recheck an occupied beam when Expert is enabled")
+	assert_true(lane.machine(2).safety.nexgen_power_off)
+
+
+func test_practice_exploded_view_does_not_require_stopping_the_machine() -> void:
+	var view_service := ExplodedView.find(get_tree())
+	assert_eq(view_service.explode(&"table.assembly"), "")
+	assert_true(view_service.is_active())
+	assert_eq(lane.machine_state(), &"running")
+	view_service.collapse()
+	assert_eq(center.session.set_level(&"expert"), "")
+	assert_ne(view_service.explode(&"table.assembly"), "")

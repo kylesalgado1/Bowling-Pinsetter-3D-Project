@@ -9,17 +9,22 @@ const MAX_DELIVERY_S: float = 20.0
 const MAX_CYCLE_S: float = 25.0
 
 var lane: BowlingLane = null
+var controls: OperatorControls
 var recorded: Array = []
 var ready_count: int = 0
 
 
 func before_each() -> void:
+	controls = OperatorControls.new()
+	add_child_autofree(controls)
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
 	ComponentRegistry.clear()
 	recorded = []
 	ready_count = 0
 	lane = BowlingLane.new()
-	add_child_autofree(lane)
+	# Recycled body slots from a previous rack can change which pins
+	# reach the accelerator during the J1 repair.
+	TestPhysicsWorld.mount(self, lane)
 	EventBus.delivery_recorded.connect(_on_delivery_recorded)
 	EventBus.ready_to_bowl.connect(_on_ready_to_bowl)
 	await wait_physics_frames(3)
@@ -65,7 +70,7 @@ func test_scene_registers_every_glb_component() -> void:
 func test_bowl_fault_repair_verify_resume() -> void:
 	var controller: LaneController = lane.controller
 	# 1. Bowl: the score comes from the pins that physics left standing.
-	assert_eq(await _bowl(0.75), 1)
+	assert_eq(await _bowl(0.6), 1)
 	var first: Dictionary = recorded[0]
 	assert_eq([first["frame"], first["ball"]], [1, 1])
 	assert_eq(controller.last_delivery_error, "")
@@ -112,6 +117,9 @@ func test_bowl_fault_repair_verify_resume() -> void:
 	# 4. Restart at the rear and front: the test cycle verifies the repair.
 	EventBus.mechanic_stop_switch_changed.emit(true)
 	EventBus.stop_run_changed.emit(true)
+	assert_ne(controller.machine_state(), &"running")
+	assert_true(lane.view.driver.paused)
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(controller.machine_state(), &"running")
 	assert_eq(controller.verification_status(), &"passed")
 	assert_false(controller.trouble_light())

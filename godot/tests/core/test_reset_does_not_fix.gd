@@ -94,6 +94,9 @@ func test_reset_never_fixes_el_ej_or_ba() -> void:
 			var sim: LaneSimulation = CoreTestSupport.new_sim(35)
 			assert_true(sim.force_variant(code, str(case["variant_id"])), label)
 			sim.handle_event(&"ball_detected")
+			if case["variant_id"] == "pin_in_accelerator":
+				sim.handle_event(&"motion_blocked", {"component_id": &"ball_accelerator.assembly",
+						"blocker_id": &"", "ball_against_pin": true})
 			CoreTestSupport.advance(sim, 6.0)
 			assert_eq(sim.displayed_code(), code, label)
 			var components_before: Dictionary = sim.store.snapshot()

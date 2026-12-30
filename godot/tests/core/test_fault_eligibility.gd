@@ -23,26 +23,17 @@ func _reasons(code: String, state: StringName, active: PackedStringArray = Packe
 
 
 func test_only_the_supported_codes_are_eligible_today() -> void:
-	# Data order (error_codes.json): EL, EJ, J1, J2, BA.
-	assert_eq(engine.eligible_codes(&"running", PackedStringArray(), store, safety), PackedStringArray(["EL", "EJ", "J1", "J2", "BA"]))
-	var sorted_eligible: PackedStringArray = engine.eligible_codes(&"running", PackedStringArray(), store, safety)
-	sorted_eligible.sort()
-	assert_eq(sorted_eligible, FaultEffects.supported_codes())
-	for code: String in ["J1", "J2", "EL", "EJ", "BA"]:
+	assert_eq(engine.eligible_codes(&"running", PackedStringArray(), store, safety), CoreTestSupport.running_codes())
+	for code: String in CoreTestSupport.running_codes():
 		assert_eq(_reasons(code, &"running").size(), 0, code)
-	assert_true(_reasons("01", &"running").has("not_modelled"), "the pin-load timer codes are not modelled")
-	assert_true(_reasons("P0", &"running").has("not_modelled"))
-	assert_true(_reasons("90", &"clearing").has("not_modelled"))
 	for code: String in data.code_order:
-		if not FaultEffects.supported_codes().has(code):
-			assert_true(_reasons(code, &"running").has("not_modelled") or _reasons(code, &"running").has("not_in_state"), code)
-			assert_true(_reasons(code, &"running").has("not_modelled"), code)
+		assert_false(_reasons(code, &"running").has("not_modelled"), code)
 
 
 func test_state_filter() -> void:
 	assert_true(_reasons("J1", &"clearing").has("not_in_state"))
 	assert_true(_reasons("J1", &"stopped_fault").has("not_in_state"))
-	assert_eq(engine.eligible_codes(&"clearing", PackedStringArray(), store, safety).size(), 0)
+	assert_eq(engine.eligible_codes(&"clearing", PackedStringArray(), store, safety), PackedStringArray(["90", "91", "92", "93", "94", "95"]))
 	assert_true(_reasons("ZZ", &"running").has("unknown_code"))
 
 
@@ -56,7 +47,7 @@ func test_diagnostic_only_codes_need_diagnostic_mode_and_enable_50_err() -> void
 	assert_true(_reasons("50", state).has("diagnostic_only"), "not in diagnostic mode")
 	safety.set_diagnostics(true, true)
 	assert_false(_reasons("50", state).has("diagnostic_only"))
-	assert_true(_reasons("50", state).has("not_modelled"), "still not modelled")
+	assert_true(_reasons("50", state).is_empty())
 	assert_true(_reasons("59", &"running").has("not_in_state"))
 	assert_false(_reasons("J1", &"running").has("diagnostic_only"))
 
@@ -80,14 +71,18 @@ func test_incompatible_active() -> void:
 func test_generation_conditions() -> void:
 	sensors.report_switch(&"table.switch_ts1", true)
 	assert_eq(_reasons("J1", &"running"), PackedStringArray(["generation_conditions"]))
-	assert_eq(engine.eligible_codes(&"running", PackedStringArray(), store, safety), PackedStringArray(["EL", "EJ", "J2", "BA"]))
+	var without_j1: PackedStringArray = CoreTestSupport.running_codes()
+	without_j1.remove_at(without_j1.find("J1"))
+	assert_eq(engine.eligible_codes(&"running", PackedStringArray(), store, safety), without_j1)
 	sensors.report_switch(&"table.switch_ts1", false)
 	assert_eq(_reasons("J1", &"running").size(), 0)
 	# J2 needs TS2 open (gameplay_assumption, like J1): a J2 raised on an already made TS2 would
 	# change nothing the CPU can see.
 	sensors.report_switch(&"tower.switch_ts2", true)
 	assert_eq(_reasons("J2", &"running"), PackedStringArray(["generation_conditions"]))
-	assert_eq(engine.eligible_codes(&"running", PackedStringArray(), store, safety), PackedStringArray(["EL", "EJ", "J1", "BA"]))
+	var without_j2: PackedStringArray = CoreTestSupport.running_codes()
+	without_j2.remove_at(without_j2.find("J2"))
+	assert_eq(engine.eligible_codes(&"running", PackedStringArray(), store, safety), without_j2)
 	sensors.report_switch(&"tower.switch_ts2", false)
 	assert_eq(_reasons("J2", &"running").size(), 0)
 	# EL needs the pin count switch open, EJ a turning elevator, BA a running accelerator motor
@@ -108,10 +103,10 @@ func test_generation_conditions() -> void:
 func test_evaluate_uses_the_eligible_set() -> void:
 	var draw: FaultDraw = engine.evaluate(&"ball_detected", &"running", PackedStringArray(), store, safety)
 	assert_true(draw.ok)
-	assert_eq(draw.eligible, PackedStringArray(["EL", "EJ", "J1", "J2", "BA"]))
-	assert_eq(draw.p.keys(), ["EL", "EJ", "J1", "J2", "BA"])
-	assert_almost_eq(draw.p_sum, 0.015, 1e-12, "0.002 + 0.004 + 0.005 + 0.003 + 0.001 (SPEC section 8)")
-	var stopped: FaultDraw = engine.evaluate(&"ball_detected", &"clearing", PackedStringArray(), store, safety)
+	assert_eq(draw.eligible, CoreTestSupport.running_codes())
+	assert_eq(draw.p.keys(), Array(CoreTestSupport.running_codes()))
+	assert_almost_eq(draw.p_sum, 0.0385, 1e-12, "0.015 + 0.001 + 0.0075 + 0.015")
+	var stopped: FaultDraw = engine.evaluate(&"ball_detected", &"stopped_by_operator", PackedStringArray(), store, safety)
 	assert_eq(stopped.eligible.size(), 0)
 	assert_eq(stopped.code, "")
 	assert_eq(stopped.p_none, 1.0)

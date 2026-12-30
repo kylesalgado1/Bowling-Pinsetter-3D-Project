@@ -90,6 +90,45 @@ func test_every_cause_and_variant_by_force() -> void:
 		rear = not rear
 
 
+func test_j1_retry_samples_each_cause_without_running_or_losing_the_case() -> void:
+	for cause: Dictionary in CoreTestSupport.J1_CASES:
+		var sim := _raise_by_force(cause)
+		var original := sim.diagnostics.actual_fault
+		sim.handle_event(&"controller_reset")
+		assert_eq(sim.displayed_code(), "")
+		watch_signals(sim)
+		for attempt: int in 2:
+			sim.handle_event(&"stop_run_changed", {"run": true, "retry_j1": true})
+			assert_eq(sim.last_event_error, "")
+			assert_eq(sim.displayed_code(), "J1")
+			assert_eq(sim.diagnostics.verification_status, &"failed")
+			assert_eq(sim.diagnostics.actual_fault, original)
+			assert_eq(sim.diagnostics.case_number, 1)
+			assert_true(sim.trouble_light)
+			assert_eq(sim.state(), &"stopped_fault")
+			assert_signal_emit_count(sim, "verification_changed", attempt + 1)
+			assert_signal_emit_count(sim, "fault_raised", attempt + 1)
+			assert_signal_not_emitted(sim, "machine_state_changed")
+		var replay := LaneSimulation.replay(sim.data, 4242, &"center_operations", &"running", sim.event_log)
+		assert_eq(replay.snapshot(), sim.snapshot())
+
+
+func test_j1_retry_accepts_a_released_contact_without_an_unrelated_repair() -> void:
+	var sim := CoreTestSupport.new_sim()
+	sim.handle_event(&"switch_changed", {"component_id": &"table.switch_ts1", "closed": true})
+	assert_eq(sim.displayed_code(), "J1")
+	sim.handle_event(&"stop_run_changed", {"run": true, "retry_j1": true})
+	assert_eq(sim.diagnostics.verification_status, &"failed")
+	sim.handle_event(&"switch_changed", {"component_id": &"table.switch_ts1", "closed": false})
+	assert_eq(sim.state(), &"stopped_fault")
+	sim.handle_event(&"stop_run_changed", {"run": true, "retry_j1": true})
+	assert_eq(sim.state(), &"running")
+	assert_eq(sim.diagnostics.verification_status, &"passed")
+	assert_eq(sim.displayed_code(), "")
+	assert_false(sim.trouble_light)
+	assert_false(sim.diagnostics.is_case_open())
+
+
 var _listened: LaneSimulation = null
 var _seen: Array = []
 

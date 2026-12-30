@@ -22,6 +22,7 @@ func before_each() -> void:
 	Config.set_assistance_level(&"beginner")
 	center = (load(MAIN) as PackedScene).instantiate() as BowlingCenter
 	add_child_autofree(center)
+	TestPhysicsWorld.load_tables(center.lane)
 	await wait_physics_frames(3)
 	UiRoot.find(get_tree()).close_all()
 
@@ -30,6 +31,7 @@ func after_each() -> void:
 	for action: StringName in [&"interact", &"toss", &"crouch", &"move_forward", &"spin_right"]:
 		Input.action_release(action)
 	_key(KEY_C, false)
+	_key(KEY_Z, false)
 	UiRoot.find(get_tree()).close_all()
 	center = null
 	await wait_physics_frames(1)
@@ -45,7 +47,6 @@ func test_crouch_is_the_c_key_for_the_mechanic_and_spin_for_the_bowler() -> void
 			keys.append((event as InputEventKey).physical_keycode)
 	assert_has(keys, KEY_C, "crouch is on C")
 	assert_does_not_have(keys, KEY_CTRL, "Ctrl is not bound (macOS uses Ctrl+arrows and Ctrl+Space)")
-	assert_string_contains(MechanicUiText.controls_help(), "C (hold) crouch")
 	var player: PlayerController = _player()
 	var bowler: Bowler = center.lane.bowler
 	assert_eq(player.set_role(PlayerController.ROLE_MECHANIC), "")
@@ -65,6 +66,41 @@ func test_crouch_is_the_c_key_for_the_mechanic_and_spin_for_the_bowler() -> void
 	assert_false(player.is_crouched(), "the bowler does not crouch")
 	assert_gt(bowler.spin, spin, "C is the bowler's spin_right")
 	_key(KEY_C, false)
+
+
+func test_c_taps_cycle_crouch_crawl_stand_without_a_second_key() -> void:
+	var player: PlayerController = _player()
+	assert_eq(player.set_role(PlayerController.ROLE_MECHANIC), "")
+	await wait_physics_frames(10)
+	_key(KEY_C, true)
+	await wait_physics_frames(5)
+	_key(KEY_C, false)
+	await wait_physics_frames(50)
+	assert_true(player.is_crouched() and not player.is_prone(), "a tap keeps the mechanic crouched")
+	_key(KEY_Z, true)
+	await wait_physics_frames(2)
+	_key(KEY_Z, false)
+	assert_false(player.is_prone(), "Z no longer changes mechanic posture")
+	var menu: MainMenu = UiRoot.find(get_tree()).panel("main_menu") as MainMenu
+	menu.open()
+	_key(KEY_C, true)
+	await wait_physics_frames(4)
+	_key(KEY_C, false)
+	await wait_physics_frames(4)
+	menu.close()
+	await wait_physics_frames(3)
+	assert_true(player.is_crouched() and not player.is_prone(), "typing in the UI does not change posture")
+	_key(KEY_C, true)
+	await wait_physics_frames(40)
+	assert_true(player.is_prone(), "one more press enters crawl only once")
+	_key(KEY_C, false)
+	await wait_physics_frames(4)
+	assert_true(player.is_prone(), "releasing the key keeps the mechanic crawling")
+	_key(KEY_C, true)
+	await wait_physics_frames(3)
+	_key(KEY_C, false)
+	await wait_physics_frames(40)
+	assert_false(player.is_crouched(), "a third press stands up in open space")
 
 
 # --- 3: the action menu does not stand a crouched mechanic up ---------------------------------
@@ -203,8 +239,16 @@ func test_a_tool_is_put_down_only_off_the_machine_and_goes_home_on_reset() -> vo
 	# On the rear ladder's platform (a floor, not the machine): put down.
 	var ladder: RearLadder = get_tree().get_first_node_in_group(RearLadder.GROUP) as RearLadder
 	await _stand_at(ladder.top_center() + Vector3.UP * 0.3)
-	await _look_at(ladder.top_center() + Vector3(0.3, 0.0, 0.0))
+	# The paired landing is 0.268 m wide. Reach along its centreline,
+	# crouching so the tread itself is within arm's reach.
+	_key(KEY_C, true)
+	await wait_physics_frames(35)
+	await _look_at(ladder.top_center() + Vector3.BACK * 0.42)
+	var passage := ServiceAisle.ensure(center).catwalk.passage_for_gap(ladder.gap)
+	assert_eq(interaction.hovered_hit.get("collider"), passage, "aimed at the actual tread")
+	assert_lte(interaction.hit_distance(interaction.hovered_hit), InteractionSystem.HAND_REACH_M)
 	await _press(&"interact")
+	_key(KEY_C, false)
 	assert_false(_hand().is_holding(), "put down on the ladder's platform: %s" % _hand().last_refusal)
 	assert_almost_eq(ServiceAisle.prop_aabb(METER).position.y, ladder.platform_top_y(), 0.02, "on the platform")
 	# A lane reset sends it home: the bench spot it started on, not where it was last picked up.
@@ -247,6 +291,7 @@ func test_e_with_a_tool_in_hand_selects_a_part_and_keeps_the_tool() -> void:
 func test_loose_debris_is_freed_on_lane_reset_and_on_load() -> void:
 	var saves: SaveService = SaveService.find(get_tree())
 	assert_not_null(saves)
+	saves.save_dir = "user://test_debris_%d" % OS.get_process_id()
 	assert_eq(saves.save_slot(SAVE_SLOT), "")
 	var first: RigidBody3D = _drop_debris()
 	center.lane.controller.start_lane(21, Config.MODE_FREE_BOWLING)
@@ -257,6 +302,7 @@ func test_loose_debris_is_freed_on_lane_reset_and_on_load() -> void:
 	await wait_physics_frames(2)
 	assert_false(is_instance_valid(second), "a load clears loose debris")
 	DirAccess.remove_absolute(saves.slot_path(SAVE_SLOT))
+	DirAccess.remove_absolute(saves.save_dir)
 
 
 # --- 13: clearing from the action menu leaves what a grab leaves --------------------------------
@@ -344,8 +390,10 @@ func test_a_ball_put_down_behind_the_pit_is_not_carried_through_the_machine() ->
 	await _press(&"interact")
 	assert_true(_hand().is_holding(), _interaction().last_blocked_reason)
 	_key(KEY_C, false)
-	await wait_physics_frames(30)
 	await _look_at(spot + Vector3(0.0, 0.0, 0.25))
+	# A released object keeps its velocity (docs/RIGID_MACHINE.md). Put the ball down once the mechanic
+	# has stood up and it hangs still in the hand. Before that it is thrown toward the rear aisle.
+	assert_true(await wait_until(func() -> bool: return not _player().is_crouched() and ball.linear_velocity.length() < BallReturn.AT_REST_SPEED_M_S, 3.0, "still in the hand"), "the ball hangs still in the hand")
 	await _press(&"interact")
 	assert_false(_hand().is_holding(), "put down on the walkway")
 	var travelled: bool = false
@@ -390,6 +438,104 @@ func test_the_hud_says_the_machine_is_short_of_pins() -> void:
 	if label != null:
 		assert_true(label.visible, "the hint shows")
 		assert_string_contains(label.text, "short of pins (1 missing)")
+	# The absent tenth pin stops this cycle. A retry gives the same empty
+	# holder another 40 seconds.
+	var controller := center.lane.controller
+	assert_true(await wait_until(controller.is_case_open, 41.0, "load timeout"))
+	# The guide and available bows now decide which holder remains open. Some of
+	# the nine pins can wait above a full holder. Then more than one is open, and
+	# the lowest number reports. The staged table of the next test has exactly one.
+	# Verify the fault against the physical vacancy, including on retry.
+	var vacancies: Array[int] = []
+	for position: int in range(1, 11):
+		if deck.holder_pin(position) == null:
+			vacancies.append(position)
+	assert_gt(vacancies.size(), 0)
+	var vacancy: int = vacancies.min()
+	assert_eq(controller.sensor_reading(NexgenCycle.holder(vacancy)), "open")
+	assert_eq(controller.displayed_code(), "%02d" % vacancy)
+	center.controls.set_stop_run(false)
+	center.controls.set_stop_run(true)
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
+	assert_eq(controller.machine_state(), &"running")
+	controller.advance_clock(39.999)
+	assert_eq(controller.displayed_code(), "")
+	assert_ne(controller.verification_status(), &"passed")
+	assert_eq(deck.pins_short(), 1)
+	controller.advance_clock(0.001)
+	assert_eq(controller.displayed_code(), "%02d" % vacancy)
+	assert_null(deck.holder_pin(vacancy))
+	assert_eq(controller.machine_state(), &"stopped_fault")
+	assert_true(controller.is_case_open())
+	for pin: Pin in deck.pins:
+		if pin.is_free() and pin.global_position.x < -1.0:
+			pin.release_at(Transform3D(Basis.IDENTITY, Vector3(0.0, deck.deck_y, deck.pit_edge_z - 0.1)))
+			break
+	await wait_physics_frames(3)
+	assert_eq(deck.pins_short(), 0)
+	center.controls.set_stop_run(false)
+	center.controls.set_stop_run(true)
+	assert_true(controller.is_case_open())
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
+	assert_eq(controller.machine_state(), &"running")
+	assert_false(controller.is_case_open())
+
+
+## The load timeout on a staged table: nine pins are in the holders and holder 7 is empty. Its code
+## appears after 40 s and again 40 s after a retry, until a tenth pin is in the machine.
+func test_an_empty_holder_stops_the_cycle_with_its_own_code_and_again_on_retry() -> void:
+	var deck: PinDeck = center.lane.deck
+	var cycle: PinsetterCycle = center.lane.cycle
+	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
+	# Test start: the standing rack, both spares and the pin of holder 7 are out on the mechanic floor.
+	const EMPTIED: int = 7
+	var floor_box: AABB = ServiceAisle.prop_aabb(&"mechanic_floor")
+	var out: int = 0
+	for pin: Pin in deck.pins:
+		if pin.state == Pin.State.DECK or pin.state == Pin.State.DISTRIBUTOR or (pin.state == Pin.State.HOLDER and pin.spot == EMPTIED):
+			pin.release_at(Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(-2.2 + 0.12 * float(out), floor_box.end.y + 0.15, floor_box.position.z + 0.3)))
+			out += 1
+	assert_eq(out, 13)
+	await wait_physics_frames(10)
+	center.lane.cycle.run_cycle(1023)
+	assert_true(await wait_until(func() -> bool: return bool(cycle.call(&"waiting_for_pins")) and int(deck.call(&"pins_short")) > 0, 30.0, "short"), "the cycle waits for the tenth pin")
+	assert_eq(int(deck.call(&"pins_short")), 1, "one pin short of a rack")
+	var controller := center.lane.controller
+	assert_true(await wait_until(controller.is_case_open, 41.0, "load timeout"))
+	# Verify the fault against the physical vacancy, including on retry.
+	assert_eq(deck.loaded_count(), 9)
+	var vacancy := 0
+	for position: int in range(1, 11):
+		if deck.holder_pin(position) == null:
+			vacancy = position
+	assert_eq(vacancy, EMPTIED, "no other holder is open")
+	assert_eq(controller.sensor_reading(NexgenCycle.holder(vacancy)), "open")
+	assert_eq(controller.displayed_code(), "%02d" % vacancy)
+	center.controls.set_stop_run(false)
+	center.controls.set_stop_run(true)
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
+	assert_eq(controller.machine_state(), &"running")
+	controller.advance_clock(39.999)
+	assert_eq(controller.displayed_code(), "")
+	assert_ne(controller.verification_status(), &"passed")
+	assert_eq(deck.pins_short(), 1)
+	controller.advance_clock(0.001)
+	assert_eq(controller.displayed_code(), "%02d" % vacancy)
+	assert_null(deck.holder_pin(vacancy))
+	assert_eq(controller.machine_state(), &"stopped_fault")
+	assert_true(controller.is_case_open())
+	for pin: Pin in deck.pins:
+		if pin.is_free() and pin.global_position.x < -1.0:
+			pin.release_at(Transform3D(Basis.IDENTITY, Vector3(0.0, deck.deck_y, deck.pit_edge_z - 0.1)))
+			break
+	await wait_physics_frames(3)
+	assert_eq(deck.pins_short(), 0)
+	center.controls.set_stop_run(false)
+	center.controls.set_stop_run(true)
+	assert_true(controller.is_case_open())
+	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
+	assert_eq(controller.machine_state(), &"running")
+	assert_false(controller.is_case_open())
 
 
 # --- 6: J2 landing at home: the table never jumps ------------------------------------------------
@@ -425,6 +571,7 @@ func test_j2_landing_with_the_table_at_home_shows_on_its_next_rise() -> void:
 # --- The stop-first warning is a compact banner at the top ---------------------------------------
 
 func test_the_stop_first_warning_is_a_compact_banner_at_the_top() -> void:
+	assert_eq(center.session.set_level(&"expert"), "")
 	var hud: MechanicHud = _hud()
 	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
 	await _crouch_at_table_side(ComponentRegistry.world_aabb(SHAFT).get_center())

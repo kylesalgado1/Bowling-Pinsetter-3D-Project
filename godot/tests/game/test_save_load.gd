@@ -124,8 +124,12 @@ func _load_into_fresh_lane(slot: int, saved: Dictionary) -> void:
 	assert_eq(session.start(Config.MODE_CENTER_OPERATIONS, &"expert", 1), "")
 	switch_reports = []
 	assert_eq(saves.load_slot(slot), "", "slot %d loads" % slot)
+	# Compare the restored instant before a live elevator can emit its
+	# next pulse. Still allow ten frames for the scene checks below.
+	var restored_snapshot := JSON.stringify(lane.controller.sim.snapshot())
 	await wait_physics_frames(10)
 	var loaded: Dictionary = _state()
+	loaded["snapshot"] = restored_snapshot
 	for key: String in saved:
 		assert_eq(loaded[key], saved[key], "slot %d: %s restored" % [slot, key])
 	assert_eq(switch_reports, [], "slot %d: the re-sync reported no switch change" % slot)
@@ -178,9 +182,15 @@ func test_save_mid_game_and_mid_fault_then_load_into_fresh_lanes() -> void:
 	assert_eq(lane.controller.machine_state(), &"stopped_fault")
 	assert_true(lane.controller.trouble_light())
 	assert_eq(lane.controller.sensor_reading(TS1), "closed")
-	# The loaded fault is repairable as usual (and not by a controller reset).
-	EventBus.controller_reset.emit()
-	EventBus.stop_run_changed.emit(true)
+	# Either key rechecks the saved J1. A failed check leaves it repairable.
+	var controls := OperatorControls.new()
+	add_child_autofree(controls)
+	watch_signals(lane.controller)
+	for key: StringName in [OperatorControls.RESET, OperatorControls.SET_PINS]:
+		assert_eq(controls.operate(key), "")
+		assert_eq(lane.controller.displayed_code(), "J1")
+		assert_eq(lane.controller.verification_status(), &"failed")
+	assert_signal_emit_count(lane.controller, "machine_fault_raised", 2)
 	assert_eq(lane.controller.machine_state(), &"stopped_fault", "a reset never fixes the jam")
 	EventBus.mechanic_stop_switch_changed.emit(false)
 	assert_true(lane.controller.interact(&"table.swing_shaft", &"inspect").allowed)
@@ -188,8 +198,59 @@ func test_save_mid_game_and_mid_fault_then_load_into_fresh_lanes() -> void:
 	assert_true(await wait_until(func() -> bool: return lane.controller.reported_switch(TS1) == "open", 3.0, "TS1 reported open"), "TS1 reported open")
 	EventBus.mechanic_stop_switch_changed.emit(true)
 	EventBus.stop_run_changed.emit(true)
+	assert_eq(lane.controller.verification_status(), &"pending")
+	assert_eq(controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.controller.verification_status(), &"passed")
 	assert_eq(lane.controller.machine_state(), &"running")
+
+
+func test_save_keeps_a_scored_ball_coasting_to_an_operator_stopped_gate() -> void:
+	assert_eq(session.start(Config.MODE_FREE_BOWLING, &"intermediate", 424242), "")
+	await wait_physics_frames(3)
+	# The left gutter feeds the far end of the pit without disturbing the rack. This throw is the
+	# mirror image of the one in test_delivery_physics.gd that stays in the channel. A faster ball
+	# hops over the gutter adapter and can fell a pin; it then reaches the gate before its score.
+	# A headpin collision can leave the ball at the gate before the pins settle.
+	lane.bowler.set_stance(-0.45, 4.4)
+	lane.bowler.set_aim(-4.0)
+	await _bowl(0.7)
+	assert_eq(lane.deck.standing_mask(), PinDeck.FULL_RACK, "the rack is undisturbed")
+	var feed := lane.ball_return
+	EventBus.stop_run_changed.emit(false)
+	assert_true(await wait_until(feed.is_travelling, 3.0, "rolling in the pit"))
+	# The guide takes ownership at rest. Save after measurable travel.
+	var start := lane.ball.global_position
+	assert_true(await wait_until(func() -> bool: return lane.ball.global_position.distance_to(start) > 0.05, 1.0, "coasting toward gate"))
+	assert_true(feed.transport_moving(1))
+	var point := lane.ball.global_position
+	var rolls := lane.controller.scoring.rolls()
+	assert_eq(saves.save_slot(3), "")
+	await _fresh_lane()
+	assert_eq(saves.load_slot(3), "")
+	feed = lane.ball_return
+	assert_false(feed.on_rack)
+	assert_almost_eq(lane.ball.global_position, point, Vector3.ONE * 0.002)
+	assert_true(await wait_until(func() -> bool: return feed.stopped_for_service(1) == feed and lane.ball.linear_velocity.length() < BallReturn.AT_REST_SPEED_M_S, 4.0))
+	# No guide sets the ball on its mark. The slope takes it on to the closed door, where it lies on
+	# the band and leans on the panel, up to 41 mm behind the middle of the door (the cushion).
+	await wait_physics_frames(60)
+	var rest := lane.ball.global_position
+	assert_between(feed.channels[0].door_gap(rest), -0.002, 0.003, "leans on the closed door")
+	assert_between(rest.z - feed.channels[0].door_entry(0).z, -0.045, 0.070, "at the panel")
+	var ray := PhysicsRayQueryParameters3D.create(rest, rest + Vector3.DOWN * 0.3, lane.ball.collision_mask, [lane.ball.get_rid()])
+	var below := lane.get_world_3d().direct_space_state.intersect_ray(ray)
+	assert_eq(ComponentRegistry.component_of(below.get("collider") as Node), &"ball_return.transport_band", "over the band")
+	assert_almost_eq(rest.y - (below.get("position", Vector3.INF) as Vector3).y, BowlingBall.RADIUS_M, 0.002, "and on it")
+	await wait_physics_frames(60)
+	assert_almost_eq(lane.ball.global_position, rest, Vector3.ONE * 0.002, "and it stays there")
+	assert_eq(feed.channels[0].active_side, -1)
+	var controls := OperatorControls.new()
+	add_child_autofree(controls)
+	EventBus.stop_run_changed.emit(true)
+	assert_eq(controls.operate(OperatorControls.RESET), "")
+	assert_true(await wait_until(func() -> bool: return feed.on_rack, MAX_CYCLE_S, "released after restart"))
+	assert_eq(lane.controller.scoring.rolls(), rolls)
+	assert_true(lane.controller.service_for(1)._house.is_empty())
 
 
 func test_ts1_out_of_adjustment_save_reloads_with_ts1_reported_closed() -> void:
@@ -233,7 +294,10 @@ func test_corrupted_and_unknown_files_are_refused_and_change_nothing() -> void:
 	wrong_format["format"] = "someone-elses-save"
 	bad_files["other format"] = JSON.stringify(wrong_format)
 	var tampered: Dictionary = parsed.duplicate(true)
-	((tampered["body"] as Dictionary)["lane"] as Dictionary)["deliveries"] = [{"before": 1023, "after": 0, "foul": false}]
+	# A legal first delivery can already be a strike. Always change a recorded bit.
+	var delivery: Dictionary = tampered.body.lane.deliveries[0]
+	delivery["foul"] = not bool(delivery["foul"])
+	assert_ne(tampered, parsed)
 	bad_files["tampered"] = JSON.stringify(tampered)
 	var expected_reason: Dictionary = {
 		"truncated": "corrupted", "garbage": "corrupted", "array": "corrupted",
@@ -290,7 +354,7 @@ func test_a_lane_without_a_started_session_saves_and_loads() -> void:
 	assert_false(session.active)
 	Config.set_assistance_level(&"intermediate")
 	await _bowl(0.7)
-	var saved: Dictionary = _state()
 	assert_eq(saves.save_slot(6), "")
+	var saved: Dictionary = _state()
 	await _load_into_fresh_lane(6, saved)
 	assert_false(session.active, "the saved session was inactive")

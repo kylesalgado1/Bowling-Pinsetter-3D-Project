@@ -1,7 +1,7 @@
 extends GutTest
 ## DemonstrationService (SPEC sections 13 and 14): a normal-operation demonstration animates a
-## visual copy from the component's documented clips and never moves the real machine; components
-## without a documented normal-operation clip are refused with a reason.
+## visual copy with its own drive and leaves the real machine untouched. The
+## rig identifies the documented motions and the joints they operate.
 
 var lane: BowlingLane = null
 var holder: Node3D = null
@@ -45,7 +45,13 @@ func test_demonstration_moves_a_copy_and_leaves_the_real_machine_untouched() -> 
 	assert_eq(DemonstrationService.find(get_tree()), service)
 	# A jammed, stopped machine: the real shaft is held off horizontal (J1).
 	assert_true(lane.controller.inject_incident("J1", "foreign_object", 0))
+	# The healthy neighbour still powers the shared pulley (OSM 2-26).
+	# Stop it and let the drum coast down before taking the baseline.
+	assert_true(lane.controller.pair.link.energized())
+	lane.controller.machine_input(2, &"stop_run_changed", {"run": false})
+	assert_false(lane.controller.pair.link.energized())
 	await wait_seconds(1.5)
+	assert_true(await wait_until(func() -> bool: return lane.controller.pair.link.drum_rpm == 0.0, 3.5))
 	var shaft: Node3D = ComponentRegistry.node_of(&"table.swing_shaft")
 	var before: Dictionary = _transforms()
 	var ts1: String = lane.controller.reported_switch(&"table.switch_ts1")
@@ -68,10 +74,12 @@ func test_demonstration_moves_a_copy_and_leaves_the_real_machine_untouched() -> 
 	assert_false(shaft.transform.is_equal_approx(lane.view.driver.rest_transform(shaft)), "the real shaft is jammed")
 	var home: Quaternion = copy.quaternion
 	var turned: float = 0.0
+	# Step just the independent preview between snapshots. The stopped
+	# lane still has live springs and pins that can deflect its feelers.
 	for i: int in 60:
-		await wait_process_frames(1)
+		service._physics_process(1.0 / 120.0)
 		turned = maxf(turned, copy.quaternion.angle_to(home))
-	assert_gt(turned, deg_to_rad(20.0), "the copy swings like the documented clip")
+	assert_gt(turned, deg_to_rad(20.0), "the roller turns the copied shaft")
 	# The real machine did not move.
 	var moved: PackedStringArray = PackedStringArray()
 	for node: Variant in before:
@@ -111,3 +119,59 @@ func test_components_without_a_documented_motion_are_refused() -> void:
 	assert_ne(service.demonstrate(&"table.no_such_part"), "")
 	assert_false(service.is_active())
 	assert_signal_emit_count(service, "demonstration_refused", 4)
+
+
+func test_preview_cannot_advance_on_render_frames_without_a_physics_step() -> void:
+	var service := _service()
+	assert_eq(service.demonstrate(&"table.swing_shaft"), "")
+	var copy := service.copy_root()
+	var home := copy.transform
+	service.set_physics_process(false)
+	await wait_process_frames(24)
+	assert_true(copy.transform.is_equal_approx(home), "rendering cannot turn a stopped shaft")
+	service._shaft.brake()
+	service.set_physics_process(true)
+	await wait_physics_frames(24)
+	assert_true(copy.transform.is_equal_approx(home), "a braked shaft cannot turn on physics ticks")
+	service._shaft.engage(false, service._period, 0.0)
+	await wait_physics_frames(45)
+	assert_gt(copy.quaternion.angle_to(home.basis.get_rotation_quaternion()), deg_to_rad(10.0))
+	service.stop()
+
+
+func test_guard_preview_falls_and_lifts_under_torque() -> void:
+	var service := _service()
+	assert_eq(service.demonstrate(&"sweep.assembly"), "")
+	var guard := service.motions.find("lower_guard")
+	assert_gte(guard, 0)
+	service._verb_index = guard
+	service._start_drive()
+	var peak := 0.0
+	var previous := 0.0
+	for tick: int in 180:
+		service._physics_process(1.0 / 120.0)
+		var angle := service._guard.x
+		assert_lt(absf(angle - previous), 0.06, "no jump at the return stop")
+		previous = angle
+		peak = maxf(peak, angle)
+		if service._gap > 0.0:
+			break
+	assert_eq(peak, 1.0)
+	assert_eq(previous, 0.0)
+	service.stop()
+
+
+func test_cushion_demo_absorbs_a_single_impulse_without_turning_the_drive() -> void:
+	var service := _service()
+	assert_eq(service.demonstrate(&"ball_return.ball_cushion"), "")
+	var copy := service.copy_root()
+	var home := copy.basis
+	assert_false(service._shaft.running, "an impact can move the board with the motor off")
+	var peak := 0.0
+	for tick: int in 90:
+		service._physics_process(1.0 / 120.0)
+		peak = maxf(peak, copy.basis.y.angle_to(home.y))
+	assert_gt(peak, deg_to_rad(0.5))
+	assert_lte(peak, deg_to_rad(4.01))
+	assert_true(copy.basis.is_equal_approx(home), "the damper settles the board back against its stop")
+	service.stop()

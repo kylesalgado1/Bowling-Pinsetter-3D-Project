@@ -9,7 +9,10 @@ func before_all() -> void:
 
 
 func test_supported_codes() -> void:
-	assert_eq(FaultEffects.supported_codes(), PackedStringArray(["BA", "EJ", "EL", "J1", "J2"]))
+	var expected: PackedStringArray = data.code_order.duplicate()
+	expected.sort()
+	assert_eq(expected.size(), 47)
+	assert_eq(FaultEffects.supported_codes(), expected)
 	for code: String in FaultEffects.supported_codes():
 		assert_true(data.error_codes.has(code))
 		assert_true(FaultEffects.is_modelled(code, data.error_codes[code]))
@@ -29,14 +32,17 @@ func test_fault_effect_values_are_in_domain() -> void:
 				for effect: Dictionary in variant:
 					assert_true(ComponentStore.ROOT_FIELDS.has(StringName(str(effect["field"]))), "effects change root conditions only")
 					assert_true(store.set_field(StringName(str(effect["component_id"])), StringName(str(effect["field"])), effect["value"]), str(effect))
-			assert_eq(FaultEffects.source_of(code, cause_id)["page"], "6-12")
+			assert_eq(FaultEffects.source_of(code, cause_id)["page"], data.error_codes[code]["source"]["page"])
 
 
 func test_fault_effect_causes_match_the_registry() -> void:
 	for code: String in FaultEffects.supported_codes():
 		var registry: PackedStringArray = PackedStringArray()
 		for cause: Dictionary in (data.error_codes[code] as Dictionary)["causes"]:
-			registry.append(str(cause["cause_id"]))
+			if cause.has("repair_procedure_id"):
+				registry.append(str(cause["cause_id"]))
+			else:
+				assert_true(FaultEffects.variants(code, str(cause["cause_id"])).is_empty(), "reference-only causes cannot be drawn")
 		assert_eq(FaultEffects.cause_ids(code), registry, code)
 	assert_eq(FaultEffects.variants("J1", "foreign_object").size(), 3, "a pin, broken part or tool (p.6-12)")
 	assert_eq(FaultEffects.variants("J1", "ts1_short").size(), 2, "the switch or its wiring (p.6-12)")
@@ -118,6 +124,9 @@ func test_registry_links_every_cause_to_its_procedure() -> void:
 		assert_eq(PackedStringArray(entry["repair_procedure_ids"]), procedure_ids, code)
 		for cause: Dictionary in entry["causes"]:
 			var linked: String = str(cause.get("repair_procedure_id", ""))
+			if linked.is_empty():
+				assert_false(FaultEffects.cause_ids(code).has(str(cause["cause_id"])))
+				continue
 			assert_true(procedure_ids.has(linked), "%s/%s -> %s" % [code, cause["cause_id"], linked])
 			for procedure: Dictionary in data.procedures[code]:
 				if str(procedure["procedure_id"]) == linked:
@@ -138,7 +147,10 @@ func test_every_variant_makes_its_switch_and_its_repair_opens_it() -> void:
 			for effect: Dictionary in FaultEffects.variants(code, str(case["cause_id"]))[int(case["variant"])]:
 				assert_true(store.set_field(StringName(str(effect["component_id"])), StringName(str(effect["field"])), effect["value"]))
 			var link: AcceleratorLink = AcceleratorLink.new(1)
-			link.set_lane(0, true, false, AcceleratorLink.lane_fault(store))
+			link.set_lane(0, true, false, AcceleratorLink.lane_fault(store), AcceleratorLink.obstructed(store))
+			if link.blocked():
+				assert_false(link.latched, "a physical blockage is not yet an electrical trip")
+				link.advance(AcceleratorLink.STALL_TRIP_MS)
 			sensors.set_cpu_inputs(true, link.energized(), link.latched)
 			sensors.recompute()
 			var evidence: Array = CoreTestSupport.CODE_EVIDENCE[code]
@@ -152,7 +164,7 @@ func test_every_variant_makes_its_switch_and_its_repair_opens_it() -> void:
 				store.set_field(StringName(str(repair[0])), StringName(field), effect[field])
 			# A fresh link: the BA latch itself only clears after both lanes are off for 5 s.
 			var after: AcceleratorLink = AcceleratorLink.new(1)
-			after.set_lane(0, true, false, AcceleratorLink.lane_fault(store))
+			after.set_lane(0, true, false, AcceleratorLink.lane_fault(store), AcceleratorLink.obstructed(store))
 			sensors.set_cpu_inputs(true, after.energized(), after.latched)
 			sensors.recompute()
 			assert_eq(store.get_field(StringName(str(evidence[0])), StringName(str(evidence[1]))), evidence[3], label)

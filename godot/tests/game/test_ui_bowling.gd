@@ -28,8 +28,23 @@ func before_each() -> void:
 	flashes = PackedStringArray()
 	EventBus.delivery_recorded.connect(_on_delivery)
 	EventBus.ready_to_bowl.connect(_on_ready)
+	await _open_center(false)
+
+
+## In a physics space of its own the pins fall the same way whatever test ran before
+## (TestPhysicsWorld). Key events do not reach the scene there, so only the deliveries use it.
+func _open_center(own_space: bool) -> void:
+	if center != null:
+		EventBus.foul_detected.disconnect(_on_flash_event)
+		EventBus.gutter_entered.disconnect(_on_gutter)
+		center.free()
+		await wait_physics_frames(1)
+		ComponentRegistry.clear()
 	center = (load(MAIN) as PackedScene).instantiate() as BowlingCenter
-	add_child_autofree(center)
+	if own_space:
+		TestPhysicsWorld.mount(self, center)
+	else:
+		add_child_autofree(center)
 	# After the scene: the HUD's handlers run first, so its flash is up when these run.
 	EventBus.foul_detected.connect(_on_flash_event)
 	EventBus.gutter_entered.connect(_on_gutter)
@@ -148,6 +163,7 @@ func test_hud_is_mounted_and_ignores_the_mouse() -> void:
 
 
 func test_sheet_shows_marks_and_totals_after_real_deliveries() -> void:
+	await _open_center(true)
 	var scoring: Scoring = center.lane.controller.scoring
 	assert_true(await _bowl_and_cycle(GUTTER_THROW))
 	assert_eq(center.lane.controller.last_delivery_error, "")
@@ -261,6 +277,13 @@ func test_new_game_after_the_tenth_frame() -> void:
 	assert_same(lane.scoring, scoring, "the press was refused")
 	controls.set_stop_run(true)
 	await wait_process_frames(2)
+	assert_true(hud.new_game_button.disabled, "RUN alone does not start the lane")
+	assert_eq(controls.operate(OperatorControls.RESET), "")
+	assert_true(await wait_until(center.lane.cycle.is_ready, MAX_CYCLE_S, "reset finished"))
+	# The ten pins that the reset swept away are still on their way up. A ball thrown now puts
+	# twenty pins into one elevator, and that jams about one time in three with either rack order.
+	# This test is about the score sheet, so it lets the next rack fill up above the table first.
+	assert_true(await wait_until(func() -> bool: return center.lane.deck.waiting_count() == 10, MAX_CYCLE_S, "next rack"), "next rack")
 	assert_eq(lane.machine_state(), &"running")
 	assert_false(hud.new_game_button.disabled)
 

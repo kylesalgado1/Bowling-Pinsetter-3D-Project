@@ -193,6 +193,39 @@ func test_tenth_rack_state_between_balls() -> void:
 	assert_eq(_s.frame_score(10), -1, "10th frame not final until its last ball")
 
 
+func test_the_throw_at_the_rack_starts_again_with_ten_new_pins() -> void:
+	assert_eq(_s.throw_on_rack(), 1)
+	_play([3])
+	assert_eq(_s.throw_on_rack(), 2)
+	_play([7])
+	assert_eq(_s.throw_on_rack(), 1, "a spare ends the frame")
+	_play([10])
+	assert_eq(_s.throw_on_rack(), 1, "a strike too")
+	_play([0])
+	assert_eq(_s.throw_on_rack(), 2, "a gutter ball is a throw")
+	_play([0])
+	assert_true(_s.roll(4, true))
+	assert_eq(_s.throw_on_rack(), 2, "a foul counts as the first throw at the ten pins that are set again")
+	_play([10])
+	assert_eq(_s.throw_on_rack(), 1)
+
+
+func test_the_throw_at_the_rack_in_the_tenth_frame() -> void:
+	_gutter_nine_frames()
+	assert_eq(_s.throw_on_rack(), 1)
+	_play([10])
+	assert_eq(_s.ball_in_frame(), 2)
+	assert_eq(_s.throw_on_rack(), 1, "a strike brings ten new pins")
+	_play([6])
+	assert_eq(_s.throw_on_rack(), 2)
+	_s.reset()
+	_gutter_nine_frames()
+	_play([6])
+	assert_eq(_s.throw_on_rack(), 2)
+	_play([4])
+	assert_eq(_s.throw_on_rack(), 1, "a spare too")
+
+
 func test_tenth_spare_gives_fresh_rack() -> void:
 	_gutter_nine_frames()
 	_play([4, 6])

@@ -151,6 +151,30 @@ func test_space_bar_throws() -> void:
 	assert_eq(released, 1, "releasing Space bowls the ball")
 
 
+func test_stance_and_guide_move_together_between_physics_ticks() -> void:
+	var guide := (UiRoot.find(get_tree()).panel("bowling_hud") as BowlingHud).guide
+	var rig := CameraRig.find(get_tree())
+	var player := PlayerController.find(get_tree())
+	var feet := player.global_position
+	var start := rig.camera.global_position
+	var offset := guide.path[0] - start
+	Input.action_press(&"move_right")
+	Input.action_press(&"move_forward")
+	# Two renders before the capsule's next 120 Hz step.
+	for _frame: int in 2:
+		bowler._process(1.0 / 240.0)
+		rig._process(1.0 / 240.0)
+		guide._process(1.0 / 240.0)
+		assert_gt(guide.path[0].x, start.x)
+		assert_almost_eq(guide.path[0] - rig.camera.global_position, offset, Vector3.ONE * 0.00001)
+		assert_eq(player.global_position, feet)
+	Input.action_release(&"move_right")
+	Input.action_release(&"move_forward")
+	var moved := rig.camera.global_position
+	await wait_process_frames(2)
+	assert_almost_eq(rig.camera.global_position, moved, Vector3.ONE * 0.0001, "no second step when the capsule catches up")
+
+
 func test_red_moves_the_view_blue_changes_only_the_hook_and_x_centers() -> void:
 	var hud: BowlingHud = UiRoot.find(get_tree()).panel("bowling_hud") as BowlingHud
 	var camera: Camera3D = get_viewport().get_camera_3d()
@@ -180,7 +204,8 @@ func test_red_moves_the_view_blue_changes_only_the_hook_and_x_centers() -> void:
 	assert_eq(bowler.spin, 0.0)
 	assert_eq(bowler.aim_deg, 0.0)
 	assert_eq(bowler.stance_x, 0.0)
-	assert_eq(hud.guide.path[-1].x, 0.0)
+	# The weight block sits beside the axis in the hand, so a straight ball drifts by millimetres.
+	assert_almost_eq(hud.guide.path[-1].x, 0.0, 0.01)
 	assert_eq(released, 0)
 
 

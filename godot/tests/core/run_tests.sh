@@ -55,6 +55,7 @@ fi
 PROJECT="$(mktemp -d "${TMPDIR:-/tmp}/bowlingsim-core-tests.XXXXXX")"
 trap 'rm -rf "$PROJECT"' EXIT
 mkdir -p "$PROJECT/scripts/core" "$PROJECT/tests/core" "$PROJECT/addons" "$PROJECT/data" "$PROJECT/docs"
+"$REPO/native/install.sh" "$PROJECT"
 filter="${CORE_TEST_FILTER:-}"
 find "$REPO/godot/scripts/core" -maxdepth 1 -type f -name '*.gd' -exec cp {} "$PROJECT/scripts/core/" \;
 # Helpers (no test_ prefix) are always needed; the filter applies to test files only.

@@ -1,17 +1,18 @@
 extends GutTest
 ## Every documented target of every supported error code (FaultEffects.supported_codes(): the
 ## repair steps of data/repair_procedures/<code>.json and the components of the code's diagnostic
-## procedure in data/error_codes) can be put under the dot, selected with E and acted on through
+## procedure in data/error_codes) can be selected with E, using F on the mounting
+## for hardware behind the visible part, and acted on through
 ## InteractionSystem.perform_by_player from a spot the mechanic reaches by real input, at the
 ## approved arm's reach (InteractionSystem.HAND_REACH_M, 1.1 m from the eye).
 ##
-## Nothing here names a target: they come from the data, so a code added later (EL, EJ, BA) is
+## Nothing here names a target: they come from the data, so a code added later is
 ## covered automatically, and a documented target no spot reaches FAILS, with its best distance.
 ## The spots are routes the player walks, climbs, crouches and crawls along (move, jump, crouch and
 ## crawl input, mouse look); positions are set only at a route's start. The machine is stopped first
-## with both stop switches (GS-TS-47-902739-000 p.6-3). This test measures reach only: OM
-## 47-902005-GBR p.29 also requires the main power locked off before work areas 3 to 5, which is the
-## core's safety rule (SafetyState), not checked here. Every route into the machine also comes back
+## with both stop switches. This test measures in-game reach. OM 47-902005-GBR p.29 describes
+## separate requirements for real equipment in work areas 3 to 5.
+## Every route into the machine also comes back
 ## out via the rear ladder, the service aisle or the opening under the masking unit. The
 ## routes follow the work areas of GS-X OM p.29: the floor behind the machine (Area 1), the ball
 ## accelerator platform reached from the ladder (Area 2, p.31), the distributor inside the machine
@@ -22,12 +23,11 @@ extends GutTest
 ## from the walkway's end it stood on, behind the ball accelerator's open rear end. In front of the
 ## machine the Nexgen box's front cover (NexgenCover) is taken off by hand first: with it on,
 ## nothing inside the box is under the dot.
-## A target is done at the first spot where E selects it and the core is asked (perform_by_player
-## not refused for reach); "nearest" is the smallest pick distance seen from any spot, so the margin
-## to HAND_REACH_M shows even when the first success was a close one.
-## Codes whose repair needs the main power locked out (EJ, GS-X OM p.38 step 1) also check the
-## GS-X Safety Power Controller's face controls (SAFETY_FACE_CONTROLS): they are not in the data's
-## targets, but the mechanic must reach them to lock out and restart.
+## Deduplicate by target and interaction, keeping all source codes in the report.
+## A target is done at the first spot where input selects it and perform_by_player
+## reaches it. Skip subsequent observations once it has been exercised.
+## Keep testing the optional power controls referenced by documented
+## procedures (EJ, GS-X OM p.38 step 1) even when using STOP in the game.
 
 const MAIN: String = "res://scenes/bowling_center/main.tscn"
 const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"crouch", &"crawl", &"interact"]
@@ -55,27 +55,140 @@ func after_each() -> void:
 	for action: StringName in ACTIONS:
 		Input.action_release(action)
 	_key(KEY_C, false)
-	_key(KEY_Z, false)
 	await wait_physics_frames(1)
 	ComponentRegistry.clear()
 
 
-static func _codes() -> Array:
-	var codes: Array = []
+var _code: String
+
+
+func test_fittings_belong_to_the_visible_station_and_machine() -> void:
+	var plate: StringName = ComponentRegistry.instance_id(&"table.pin_detector_plate.07", 4)
+	assert_eq(ActionMenu.fittings_for(plate), [
+		ComponentRegistry.instance_id(&"table.pinholder_solenoid.07", 4),
+		ComponentRegistry.instance_id(&"table.pinholder_switch.07", 4)])
+	assert_true(ActionMenu.fittings_for(&"table.assembly").is_empty())
+	assert_true(ActionMenu.fittings_for(NexgenCover.ASSEMBLY).is_empty())
+	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
+	var aisle: ServiceAisle = CenterBuilding.find(get_tree()).aisle
+	var x: float = aisle.inner_x - PlayerController.CAPSULE_RADIUS - 0.05
+	await _start_at(Vector3(x, aisle.floor_top_y, -17.6), 0.0)
+	var interaction := InteractionSystem.find(get_tree())
+	var menu: ActionMenu = (UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud).action_menu
+	var point: Vector3 = MechanicAim.aim_point(interaction, _player().eye.global_position, &"sweep.release", InteractionSystem.HAND_REACH_M)
+	assert_true(point.is_finite())
+	if not point.is_finite():
+		return
+	await _look_at(point)
+	await _press(&"interact")
+	assert_eq(interaction.selected_id, &"sweep.release")
+	for level: StringName in [&"beginner", &"intermediate"]:
+		assert_eq(center.session.set_level(level), "")
+		await _press(&"action_menu")
+		assert_true(menu.fittings.is_visible_in_tree(), String(level))
+		menu.close()
+	assert_eq(center.session.set_level(&"expert"), "")
+	await _press(&"action_menu")
+	assert_true(menu.visible)
+	assert_false(menu.fittings.visible, "no access while running")
+	menu.close()
+	assert_eq(center.controls.operate(OperatorControls.MECHANIC_STOP), "")
+	await _press(&"action_menu")
+	assert_true(menu.fittings.is_visible_in_tree())
+	assert_eq(menu.fittings.item_count, 3)
+	if menu.fittings.item_count != 3:
+		return
+	assert_eq(menu.fittings.get_item_metadata(1), &"sweep.release_solenoid")
+	assert_eq(menu.fittings.get_item_metadata(2), NexgenCycle.G)
+	assert_eq(center.controls.operate(OperatorControls.MECHANIC_STOP), "")
+	menu.fittings.item_selected.emit(1)
+	assert_eq(interaction.selected_id, &"sweep.release", "rechecks live isolation before selection")
+	assert_false(menu.visible)
+	assert_eq(center.controls.operate(OperatorControls.MECHANIC_STOP), "")
+	await _start_at(_player().bowler_spot(), 0.0)
+	assert_eq(center.session.set_level(&"beginner"), "")
+	await _press(&"action_menu")
+	assert_true(menu.visible)
+	assert_false(menu.fittings.visible, "selection retained from across the room grants no access")
+	menu.close()
+
+
+## A clear line to the mounting alone is insufficient when a pin is
+## jammed. Reproduce each staged blockage and hit the pin's own collider.
+func test_stuck_pin_comes_out_by_hand_at_stop_with_nexgen_powered(code: Variant = use_parameters([
+		"P0", "75", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10"])) -> void:
+	var lane := center.lane.controller
+	lane.clock_running = false
+	assert_eq(center.session.start(Config.MODE_MECHANIC_TRAINING, &"expert", 180, code), "")
+	lane.machine_input(1, &"ball_detected")
+	if NexgenCycle.is_load(code):
+		# Expire the load timer with the elevator still sending EC pulses.
+		for i: int in 8:
+			lane.pair.advance_time_ms(5000)
+			for number: int in [1, 2]:
+				lane.machine_input(number, &"elevator_pulsed")
+	await wait_physics_frames(3)
+	assert_eq(lane.displayed_code(), code)
+	var step: Dictionary = lane.procedures(code)[0]["steps"][0]
+	var target := StringName(step["target_component_id"])
+	var stuck := center.lane.view.stuck_object(target)
+	assert_not_null(stuck)
+	if stuck == null:
+		return
+	var player := _player()
+	assert_eq(player.set_role(PlayerController.ROLE_MECHANIC), "")
+	center.controls.set_stop_run(false)
+	assert_true(lane.nexgen_powered())
+	assert_eq(lane.partner_machine_state(),&"running")
+	if NexgenCycle.is_load(code):
+		var ladder := RearLadder.for_gap(get_tree(), 1)
+		var walk := ComponentRegistry.world_aabb(&"lane.mechanic_walkway")
+		await _start_at(ladder.foot_approach(), PI)
+		var rail: Vector3 = await _onto_frame(ladder, walk)
+		assert_true(await _walk_to(rail.x, rail.z))
+		assert_true(await _walk_to(INSIDE_SPOTS[0].x, INSIDE_SPOTS[0].y))
+		await wait_physics_frames(30)
+	else:
+		# P0 and 75 leave the guard across the lane. Approach from the side.
+		var aisle := CenterBuilding.find(get_tree()).aisle
+		await _start_at(Vector3(aisle.table_side_spot().x, aisle.floor_top_y, -17.7), 0.0)
+	await _tap_c()
+	await wait_physics_frames(40)
+	await _crawl_toggle(true)
+	await _look_at(stuck.global_transform * StuckObject.local_bounds(stuck).get_center())
+	var interaction := InteractionSystem.find(get_tree())
+	var hit := interaction.pick_from_camera()
+	assert_eq(HandGrab.kind_of(hit), HandGrab.KIND_STUCK)
+	assert_eq(hit.get("component_id"), target)
+	assert_lte(interaction.hit_distance(hit), InteractionSystem.HAND_REACH_M)
+	assert_eq(center.lane.view.stuck_object(target), stuck)
+	assert_true(interaction.select(target))
+	assert_true(interaction.perform_by_player(&"inspect").allowed)
+	await _press(&"interact")
+	assert_true(interaction.last_result.validated, interaction.last_result.reason)
+	assert_eq(lane.physical_field(target, &"obstruction"), "none")
+	assert_null(center.lane.view.stuck_object(target))
+	assert_eq(HandGrab.find(get_tree()).held_kind, HandGrab.KIND_LOOSE)
+
+
+func test_every_documented_target_is_reachable_by_input() -> void:
 	for code: String in FaultEffects.supported_codes():
-		codes.append(code)
-	return codes
-
-
-func test_every_documented_target_is_reachable_by_input(code: Variant = use_parameters(_codes())) -> void:
-	_collect_targets(str(code))
-	assert_gt(targets.size(), 0, "%s documents targets" % code)
+		_code = code
+		_collect_targets(code)
+		assert_true(targets.values().any(func(t: Dictionary) -> bool: return code in t.codes), "%s documents targets" % code)
+	# Index the live menu links by target, without duplicating the mounting rules.
+	for anchor: String in Config.core_data().components:
+		for part: StringName in ActionMenu.fittings_for(anchor):
+			for target: Dictionary in targets.values():
+				if target.id == part:
+					target.mounts.append(StringName(anchor))
 	var controls: OperatorControls = center.controls
 	controls.operate(OperatorControls.MECHANIC_STOP)
 	controls.operate(OperatorControls.STOP_RUN)
 	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
 	await _route_walkway()
 	await _route_aisle()
+	await _route_pindeck()
 	await _route_inside()
 	await _route_accelerator()
 	await _route_ladder_moved()
@@ -84,8 +197,9 @@ func test_every_documented_target_is_reachable_by_input(code: Variant = use_para
 	keys.sort()
 	for key: Variant in keys:
 		var target: Dictionary = targets[key]
+		var code: String = ",".join(target.codes)
 		if bool(target["done"]):
-			gut.p("%s %s: %s from %s (pick %.3f m; nearest %.3f m from %s)" % [code, target["id"], target["interaction"], target["where"], float(target["best"]), float(target["nearest"]), target["nearest_where"]])
+			gut.p("%s %s: %s from %s (pick %.3f m)" % [code, target["id"], target["interaction"], target["where"], float(target["best"])])
 		assert_true(bool(target["done"]), "%s: %s (%s) is not reachable by input at arm's reach %.1f m: best pick distance %.3f m from %s, nearest bounds %.3f m from any spot; %s" % [code, target["id"], target["interaction"], InteractionSystem.HAND_REACH_M, float(target["best"]), target["where"], float(target["bounds"]), String(target["why"]) + String(target.get("note", ""))])
 
 
@@ -113,7 +227,7 @@ func _collect_targets(code: String) -> void:
 
 ## The GS-X Safety Power Controller's face controls (bb_om_47_902005_gbr p.15-16: main power switch
 ## item 8, restart button item 2, emergency stop item 3, photosensor restart item 14), checked as
-## "inspect" by hand (gameplay_assumption: OperatorControls does not operate them yet).
+## "inspect" by hand to avoid cycling power in a test of reach.
 const SAFETY_FACE_CONTROLS: Array[StringName] = [&"safety_controller.main_power_switch", &"safety_controller.restart_button", &"safety_controller.emergency_stop_button", &"safety_controller.photosensor_restart_button"]
 
 
@@ -129,6 +243,8 @@ func _add_target(id: StringName, interaction: StringName) -> void:
 		return
 	var key: String = "%s|%s" % [id, interaction]
 	if targets.has(key):
+		if _code not in targets[key].codes:
+			targets[key].codes.append(_code)
 		return
 	# An assembly with no geometry of its own is selected by E on one of its parts, then E again.
 	var aim_ids: Array[StringName] = [id]
@@ -142,7 +258,7 @@ func _add_target(id: StringName, interaction: StringName) -> void:
 			var child: Dictionary = Config.core_data().components[key_child]
 			if str(child.get("parent_id", "")) == String(id) and not ComponentRegistry.meshes_of(StringName(str(key_child))).is_empty():
 				aim_ids.append(StringName(str(key_child)))
-	targets[key] = {"id": id, "interaction": interaction, "aim_ids": aim_ids, "presses": presses, "done": false, "best": INF, "bounds": INF, "where": "nowhere", "why": "never under the dot", "nearest": INF, "nearest_where": "nowhere"}
+	targets[key] = {"id": id, "interaction": interaction, "aim_ids": aim_ids, "mounts": [], "presses": presses, "done": false, "best": INF, "bounds": INF, "where": "nowhere", "why": "never under the dot", "codes": [_code]}
 
 
 # --- Routes (real input) --------------------------------------------------------------------------
@@ -173,14 +289,14 @@ func _route_aisle() -> void:
 	_key(KEY_C, true)
 	await wait_physics_frames(40)
 	await _check("table side, crouched")
-	for z: float in [-17.6, -18.2, -19.35]:
+	for z: float in [-17.6, -17.83, -18.2, -19.35]:
 		await _walk_to(side.x, z)
 		await _check("aisle crouched z %.2f" % z)
 	# Beside the shark: pressed against the guard panel (the capsule's own inner limit, not the
 	# table-side spot's x).
 	for z: float in [-19.57, -19.77]:
 		await _walk_to(side.x, z)
-		await _walk_to(aisle.inner_x + 0.2, z, 2.0)
+		await _walk_to(aisle.inner_x - PlayerController.CAPSULE_RADIUS + 0.02, z, 2.0)
 		await _check("aisle crouched against the guard panel z %.2f (x %.3f)" % [z, _player().global_position.x])
 	_key(KEY_C, false)
 	await wait_physics_frames(40)
@@ -194,15 +310,7 @@ func _route_inside() -> void:
 	var walkway: AABB = ComponentRegistry.world_aabb(&"lane.mechanic_walkway")
 	var frame: AABB = ComponentRegistry.world_aabb(&"pinsetter.assembly")
 	await _start_at(Vector3(walkway.get_center().x - 0.6, walkway.end.y, walkway.get_center().z), 0.0)
-	await _up_the_ladder(ladder, walkway)
-	var rail: Vector3 = Vector3(frame.end.x - 0.04, frame.end.y, frame.position.z + 0.25)
-	# Aim just past the rear corner of the frame from the level ladder landing.
-	# This lets the whole capsule clear the upright during the mantle.
-	player.set_look(PI / 2.0 + 0.4, 0.0)
-	await wait_physics_frames(2)
-	await _tap(&"jump")
-	await wait_physics_frames(120)
-	assert_gt(player.global_position.y, frame.end.y - 0.05, "up on the frame rail (%s)" % player.global_position)
+	var rail: Vector3 = await _onto_frame(ladder, walkway)
 	await _check("frame rail")
 	# The sideways stance lands on the rear crossbar. Reach its corner before
 	# turning along the rail, otherwise the diagonal drops onto the distributor.
@@ -213,16 +321,27 @@ func _route_inside() -> void:
 	for spot: Vector2 in INSIDE_SPOTS:
 		await _walk_to(spot.x, spot.y)
 		await wait_physics_frames(30)
-		_key(KEY_C, true)
+		await _tap_c()
 		await wait_physics_frames(40)
 		await _check("inside the machine at (%.2f, %.2f, %.2f), crouched" % [player.global_position.x, player.global_position.y, player.global_position.z])
-		# Lying on the distributor (Work Area 5, OM p.34), then up to a crouch again.
+		# Lying on the distributor (Work Area 5, OM p.34), then up again.
 		await _crawl_toggle(true)
 		await _check("inside the machine at (%.2f, %.2f, %.2f), lying on the distributor" % [player.global_position.x, player.global_position.y, player.global_position.z])
 		await _crawl_toggle(false)
-		_key(KEY_C, false)
 		await wait_physics_frames(10)
 	await _climb_out(rail, ladder, walkway)
+
+
+func _onto_frame(ladder: RearLadder, walkway: AABB) -> Vector3:
+	await _up_the_ladder(ladder, walkway)
+	var frame := ComponentRegistry.world_aabb(&"pinsetter.assembly")
+	# Aim just past the corner so the capsule clears the rear upright.
+	_player().set_look(PI / 2.0 + 0.4, 0.0)
+	await wait_physics_frames(2)
+	await _tap(&"jump")
+	await wait_physics_frames(120)
+	assert_gt(_player().global_position.y, frame.end.y - 0.05, "up on the frame rail")
+	return Vector3(frame.end.x - 0.04, frame.end.y, frame.position.z + 0.25)
 
 
 ## Walk around the rear stop switch to the ladder and climb onto the level service floor.
@@ -305,13 +424,12 @@ func _route_ladder_moved() -> void:
 	for x: float in [0.95, 0.75, 1.15]:
 		await _walk_to(x, behind)
 		await _check("walkway's end x %.2f (ladder moved)" % x)
-		_key(KEY_C, true)
+		await _tap_c()
 		await wait_physics_frames(40)
 		await _check("walkway's end x %.2f crouched (ladder moved)" % x)
 		await _crawl_toggle(true)
 		await _check("behind the accelerator at floor level x %.2f" % x)
 		await _crawl_toggle(false)
-		_key(KEY_C, false)
 		await wait_physics_frames(30)
 
 
@@ -325,17 +443,36 @@ func _route_accelerator() -> void:
 	await _up_the_ladder(ladder, walkway)
 	# Follow the channel to the front of the platform, where the cable rises to the box.
 	var front: float = ServiceAisle.Catwalk.REAR_Z - 0.12
-	for z: float in [-19.4, -19.1, -18.95, front]:
+	for z: float in [-19.4, -19.1, -18.95, -18.77, -18.53, -18.35, -18.13, front]:
 		assert_true(await _walk_to(ladder.center_x(), z))
-		_key(KEY_C, true)
+		await _check("standing over accelerator at %s" % player.global_position)
+		await _tap_c()
 		await wait_physics_frames(40)
 		await _check("over the accelerator at %s" % player.global_position)
 		await _crawl_toggle(true)
 		await _check("lying on the service floor at %s" % player.global_position)
 		await _crawl_toggle(false)
-		_key(KEY_C, false)
 		await wait_physics_frames(30)
 	await _down_the_ladder(ladder, walkway)
+
+
+## Area 4. Crawl under the mask to inspect the pin holders and the
+## detector plates from below, then back out by the same route.
+func _route_pindeck() -> void:
+	var mask: AABB = ComponentRegistry.world_aabb(&"lane.masking_unit")
+	for x: float in [0.0, -0.42, 0.42]:
+		await _start_at(Vector3(x, 0.0, mask.end.z + 0.45), 0.0)
+		await _tap_c()
+		await wait_physics_frames(35)
+		await _crawl_toggle(true)
+		for z: float in [-17.50, -17.95, -18.30, -18.50, -18.65, -18.825, -19.0, -19.17]:
+			var arrived: bool = await _walk_to(x, z, 4.0)
+			await _check("under the table at %s" % _player().global_position)
+			if not arrived:
+				break
+		assert_true(await _walk_to(x, mask.end.z + 0.45, CRAWL_WALK_S), "crawl out")
+		await _crawl_toggle(false)
+		await wait_physics_frames(35)
 
 
 ## The mask stops a standing or crouched mechanic. The lane still has room for the mechanic
@@ -354,7 +491,7 @@ func test_crawl_under_mask_and_catwalk_and_return_to_lane() -> void:
 	await _start_at(player.bowler_spot(), 0.0)
 	await _walk_to(x, masking.end.z + 0.1, 12.0)
 	assert_gt(player.global_position.z, masking.end.z, "a standing body stops at the masking unit (%s)" % player.global_position)
-	_key(KEY_C, true)
+	await _tap_c()
 	await wait_physics_frames(40)
 	await _walk_to(x, masking.end.z - 0.2, 2.0)
 	assert_gt(player.global_position.z, masking.end.z, "a crouched body stops at the masking unit too (%s)" % player.global_position)
@@ -362,13 +499,10 @@ func test_crawl_under_mask_and_catwalk_and_return_to_lane() -> void:
 	assert_true(await _walk_to(x, deck.ladder_z, CRAWL_WALK_S), "reach the underside of the catwalk")
 	assert_lt(player.global_position.z, masking.position.z - 0.3, "crawled under the masking unit (%s)" % player.global_position)
 	assert_lt(player.global_position.z, ServiceAisle.Catwalk.FRONT_Z, "under the tread")
-	_key(KEY_Z, true)
-	await wait_physics_frames(2)
-	_key(KEY_Z, false)
+	await _tap_c()
 	assert_true(player.is_prone(), "cannot get up through the catwalk")
 	await _walk_to(x, masking.end.z + 0.35, CRAWL_WALK_S)
 	await _crawl_toggle(false)
-	_key(KEY_C, false)
 	await wait_physics_frames(40)
 	assert_false(player.is_crouched(), "standing on the lane again (%s)" % player.global_position)
 	gut.p("front route: the safety photo sensor's reading changed %d times (beam %.3f m above the lane, crawling body %.2f m high)" % [beam.reports - reports, beam.sender.y, PlayerController.CRAWL_HEIGHT])
@@ -394,6 +528,14 @@ func _route_electronics() -> void:
 	assert_almost_eq(player.global_position.y, deck.DECK_Y, 0.025, "on the catwalk")
 	await _tap(Config.TOGGLE_SIDEWAYS)
 	assert_true(player.is_sideways())
+	for side_x: float in [-0.62, -0.35, -0.05]:
+		assert_true(await _walk_to(side_x, front_z))
+		_key(KEY_C, true)
+		await wait_physics_frames(40)
+		await _check("on catwalk at %s" % player.global_position)
+		_key(KEY_C, false)
+		await wait_physics_frames(40)
+		await _check("standing on catwalk at %s" % player.global_position)
 	assert_true(await _walk_to(x, front_z), "walk along the catwalk to the Nexgen box")
 	_key(KEY_C, true)
 	await wait_physics_frames(40)
@@ -444,7 +586,8 @@ func _route_electronics() -> void:
 ## Spots inside the machine (x, z) the route walks to, in order (gameplay_assumption: measured on
 ## the scene's geometry, pockets on the distributor beside the table's adjustments and the TS-2
 ## lever).
-const INSIDE_SPOTS: Array[Vector2] = [Vector2(0.15, -19.15), Vector2(0.25, -19.3), Vector2(0.0, -19.6)]
+const INSIDE_SPOTS: Array[Vector2] = [
+	Vector2(0.15, -19.15), Vector2(0.25, -19.3), Vector2(0.0, -19.6)]
 
 
 # --- Trying the targets from where the player is --------------------------------------------------
@@ -458,15 +601,14 @@ func _check(where: String) -> void:
 		var target: Dictionary = targets[key]
 		var eye: Vector3 = player.eye.global_position
 		if bool(target["done"]):
-			# Done: only the nearest pick is kept (no second interaction with the core).
-			for done_id: StringName in target["aim_ids"]:
-				var done_distance: float = MechanicAim.pick_distance(interaction, eye, done_id)
-				if done_distance < float(target["nearest"]):
-					target["nearest"] = done_distance
-					target["nearest_where"] = where
 			continue
-		var box: AABB = ComponentRegistry.world_aabb(target["id"] as StringName)
-		target["bounds"] = minf(float(target["bounds"]), eye.distance_to(eye.clamp(box.position, box.end)))
+		var id: StringName = target["id"]
+		var sight: bool = OperatorControls.is_remote_operable(id) or InteractionSystem.is_display(id)
+		var box: AABB = ComponentRegistry.world_aabb(id)
+		var lower_bound: float = eye.distance_to(eye.clamp(box.position, box.end))
+		target["bounds"] = minf(float(target["bounds"]), lower_bound)
+		if not sight and lower_bound > InteractionSystem.HAND_REACH_M:
+			continue
 		var aim_id: StringName = &""
 		var distance: float = INF
 		for candidate_id: StringName in target["aim_ids"]:
@@ -474,16 +616,20 @@ func _check(where: String) -> void:
 			if candidate_distance < distance:
 				aim_id = candidate_id
 				distance = candidate_distance
+		var via_mount: bool = false
+		if distance > InteractionSystem.HAND_REACH_M:
+			for mount: StringName in target.mounts:
+				var d: float = MechanicAim.pick_distance(interaction, eye, mount)
+				if d <= InteractionSystem.HAND_REACH_M:
+					distance = d
+					aim_id = mount
+					via_mount = true
+					break
 		if aim_id.is_empty():
 			continue
 		if distance < float(target["best"]):
 			target["best"] = distance
 			target["where"] = where
-		if distance < float(target["nearest"]):
-			target["nearest"] = distance
-			target["nearest_where"] = where
-		var id: StringName = target["id"]
-		var sight: bool = OperatorControls.is_remote_operable(id) or InteractionSystem.is_display(id)
 		if not sight and distance > InteractionSystem.HAND_REACH_M:
 			target["why"] = "in view, beyond arm's reach from every spot reached"
 			continue
@@ -495,6 +641,16 @@ func _check(where: String) -> void:
 		interaction.select(&"")
 		for i: int in int(target["presses"]):
 			await _press(&"interact")
+		if via_mount and interaction.selected_id == aim_id:
+			await _press(&"action_menu")
+			var menu: ActionMenu = (UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud).action_menu
+			if menu.fittings.is_visible_in_tree():
+				for index: int in menu.fittings.item_count:
+					if menu.fittings.get_item_metadata(index) == id:
+						menu.fittings.select(index)
+						menu.fittings.item_selected.emit(index)
+						break
+			menu.close()
 		if interaction.selected_id != id:
 			target["why"] = "E selected '%s' at %s" % [interaction.selected_id, where]
 			continue
@@ -507,7 +663,7 @@ func _check(where: String) -> void:
 			# Put the stop back as it was (the machine stays stopped by the other switch).
 			interaction.perform_by_player(kind)
 		target["done"] = true
-		target["where"] = where
+		target["where"] = where + (" via " + String(aim_id) if via_mount else "")
 		target["best"] = distance
 
 
@@ -568,12 +724,16 @@ func _press(action: StringName) -> void:
 	await wait_process_frames(2)
 
 
-## Z (the crawl toggle) pressed and released: lies down from a crouch (`prone` true) or gets up to
-## a crouch; asserts it happened.
-func _crawl_toggle(prone: bool) -> void:
-	_key(KEY_Z, true)
+func _tap_c() -> void:
+	_key(KEY_C, true)
 	await wait_physics_frames(2)
-	_key(KEY_Z, false)
+	_key(KEY_C, false)
+	await wait_physics_frames(2)
+
+
+## The second C enters crawl and the third gets back up if there's room.
+func _crawl_toggle(prone: bool) -> void:
+	await _tap_c()
 	await wait_physics_frames(40)
 	assert_eq(_player().is_prone(), prone, "%s (%s) at %s" % ["lying down to crawl" if prone else "up from the crawl", _player().crawl_refusal, _player().global_position])
 

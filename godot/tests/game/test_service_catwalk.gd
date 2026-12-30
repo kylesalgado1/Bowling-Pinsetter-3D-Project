@@ -9,8 +9,22 @@ var deck: ServiceAisle.Catwalk
 func before_each() -> void:
 	ComponentRegistry.clear()
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
+	center = null
+	await _open_center(false)
+
+
+## In a physics space of its own the pins of a delivery fall the same way whatever test ran before
+## (TestPhysicsWorld).
+func _open_center(own_space: bool) -> void:
+	if center != null:
+		center.free()
+		await wait_physics_frames(1)
+		ComponentRegistry.clear()
 	center = (load("res://scenes/bowling_center/main.tscn") as PackedScene).instantiate() as BowlingCenter
-	add_child_autofree(center)
+	if own_space:
+		TestPhysicsWorld.mount(self, center)
+	else:
+		add_child_autofree(center)
 	await wait_physics_frames(3)
 	UiRoot.find(get_tree()).close_all()
 	player = center.services["player"] as PlayerController
@@ -22,7 +36,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	for action: StringName in [&"move_forward", &"move_right", &"jump", &"crouch", &"crawl", Config.TOGGLE_SIDEWAYS]:
+	for action: StringName in [&"move_forward", &"move_right", &"jump", &"cross_sweep", &"crouch", &"crawl", Config.TOGGLE_SIDEWAYS]:
 		Input.action_release(action)
 	await wait_physics_frames(1)
 	ComponentRegistry.clear()
@@ -103,32 +117,35 @@ func test_one_continuous_walk_in_front_of_all_four_boxes_and_back() -> void:
 	await _walk_to(deck.ladder_x + 0.33, deck.ladder_z, true)
 
 
-func test_original_span_and_matching_collision_are_at_the_boxes_only() -> void:
-	var surface: AABB = AABB()
-	var treads: int = 0
-	var spans: int = 0
-	var collider: AABB = AABB()
+func test_two_catalog_walkways_and_division_bridge_share_one_flat_collision_plane() -> void:
+	var treads: Array[AABB] = []
+	var colliders: Array[AABB] = []
 	for part: Node in deck.get_children():
 		if part is MeshInstance3D:
 			var mesh: MeshInstance3D = part as MeshInstance3D
 			var bounds: AABB = mesh.global_transform * mesh.get_aabb()
-			assert_lt(bounds.end.y, 0.605, "no high supports or suspended metalwork")
-			if mesh.get_active_material(0) is ShaderMaterial and bounds.size.x > CenterBuilding.LANE_PITCH_M:
-				treads += 1
-				surface = bounds
+			if is_equal_approx(bounds.size.z, deck.WIDTH) and is_equal_approx(bounds.size.y, deck.THICKNESS):
+				treads.append(bounds)
 		elif part is CollisionShape3D:
 			var shape: CollisionShape3D = part as CollisionShape3D
 			var size: Vector3 = (shape.shape as BoxShape3D).size
-			var bounds: AABB = shape.global_transform * AABB(-size * 0.5, size)
-			assert_lt(bounds.end.y, 0.605, "no floating collision at the old height")
-			if size.x > CenterBuilding.LANE_PITCH_M:
-				spans += 1
-				collider = bounds
+			if is_equal_approx(size.z, deck.WIDTH) and is_equal_approx(size.y, deck.THICKNESS):
+				colliders.append(shape.global_transform * AABB(-size * 0.5, size))
 	assert_almost_eq(deck.WIDTH, 0.38, 0.001)
-	assert_eq(treads, 1, "one continuous tread")
-	assert_eq(spans, 1, "one load-bearing span")
-	assert_eq(surface, collider)
-	assert_almost_eq(surface.size, Vector3(8.992, 0.052, deck.WIDTH), Vector3.ONE * 0.001)
+	assert_eq(treads.size(), 4, "aisle extension, pair 01/02, bridge, pair 03/04")
+	assert_eq(colliders.size(), 1, "one load-bearing span")
+	var surface: AABB = treads.front()
+	for i: int in treads.size():
+		var tread: AABB = treads[i]
+		assert_almost_eq(tread.end.y, deck.DECK_Y, 0.001)
+		assert_almost_eq(tread.size.x, [0.61, 3.38, 0.14, 3.38][i], 0.001)
+		if i > 0:
+			assert_almost_eq(tread.position.x, surface.end.x, 0.0001, "no joint gap or overlap")
+			surface = surface.merge(tread)
+	var collider: AABB = colliders.front()
+	assert_almost_eq(surface.position, collider.position, Vector3.ONE * 0.001)
+	assert_almost_eq(surface.size, collider.size, Vector3.ONE * 0.001)
+	assert_almost_eq(surface.size, Vector3(7.51, 0.052, deck.WIDTH), Vector3.ONE * 0.001)
 	var box: AABB = ComponentRegistry.world_aabb(&"nexgen.assembly")
 	assert_between(box.position.y - surface.end.y, 0.0, 0.02, "just below the controls")
 	assert_between(box.end.z, surface.position.z, surface.end.z)
@@ -184,6 +201,16 @@ func test_ladder_needs_a_clear_landing() -> void:
 ## A real delivery exercises the moving sweep under the tread. Detect any machine
 ## geometry entering the solid deck through the full drop, sweep and return.
 func test_the_sweep_clears_the_relocated_deck_during_a_delivery() -> void:
+	await _open_center(true)
+	assert_eq(center.lane.views.size(), 4)
+	# The board is open steelwork, and the mechanic meets that same body as the pins do
+	# (pinsetter_view.gd, _solidify_board). The checks of the passages below therefore see the real board.
+	for machine: PinsetterView in center.lane.views:
+		assert_not_null(machine.sweep_contact)
+		if machine.sweep_contact != null:
+			assert_false(player.get_collision_exceptions().has(machine.sweep_contact))
+			assert_false(player._walk_exclude.has(machine.sweep_contact.get_rid()))
+			assert_ne(player.collision_mask & machine.sweep_contact.collision_layer, 0, "the mechanic collides with the board")
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	var shape: BoxShape3D = BoxShape3D.new()
 	shape.size = Vector3(1.5, deck.THICKNESS - 0.002, deck.WIDTH - 0.002)
@@ -204,9 +231,8 @@ func test_the_sweep_clears_the_relocated_deck_during_a_delivery() -> void:
 		volume.size = Vector3(plate.clear_width - 0.002, PlayerController.CAPSULE_HEIGHT, plate.front_z - plate.rear_z - 0.002)
 		room.shape = volume
 		room.transform.origin = Vector3(plate.center_x, deck.DECK_Y + 0.004 + volume.size.y * 0.5, (plate.rear_z + plate.front_z) * 0.5)
-		# SweepWalkDetail follows the actual board and its gutter shoes.
-		# The pin-only convex hull fills the empty space above the shoes.
-		room.exclude = [center.lane.view.sweep_contact.get_rid()]
+		# Only the player's own body is left out, so the moving board and its gutter shoes count.
+		room.exclude = player._walk_exclude
 		room.collision_mask = player.collision_mask | PhysicsLayers.PINS | PhysicsLayers.CARRIED_PIN | PhysicsLayers.BALL
 		passages.append(room)
 		for part: Node in plate.get_children():
@@ -216,7 +242,9 @@ func test_the_sweep_clears_the_relocated_deck_during_a_delivery() -> void:
 				inside.size = ((part as CollisionShape3D).shape as BoxShape3D).size - Vector3.ONE * 0.002
 				physical.shape = inside
 				physical.transform = (part as CollisionShape3D).global_transform
-				physical.exclude = [plate.get_rid(), center.lane.view.sweep_contact.get_rid()]
+				var exclude: Array[RID] = player._walk_exclude.duplicate()
+				exclude.append(plate.get_rid())
+				physical.exclude = exclude
 				physical.collision_mask = room.collision_mask
 				passages.append(physical)
 	player.global_position = player.bowler_spot()
@@ -248,6 +276,102 @@ func test_descend_and_crawl_in_each_lane(lane_number: Variant = use_parameters([
 
 func test_strafe_at_chevrons(lane_number: Variant = use_parameters([1, 2, 3, 4])) -> void:
 	await _descend(int(lane_number), deck.DROP_OFFSET, true)
+
+
+func _press(key: StringName = &"cross_sweep") -> void:
+	Input.action_press(key)
+	await wait_physics_frames(3)
+	Input.action_release(key)
+
+
+func _block_opening(y: float) -> void:
+	var blocker := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.4, 0.1, 0.14)
+	shape.shape = box
+	blocker.add_child(shape)
+	add_child_autofree(blocker)
+	blocker.global_position = Vector3(0, y, deck.FRONT_Z + 0.2)
+
+
+func test_climb_down_from_numbered_tread_into_crawl(lane_number: Variant = use_parameters([1, 2, 3, 4])) -> void:
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	var x := CenterBuilding.center_for_index(int(lane_number) - 1)
+	if lane_number == 2:
+		x += deck.DROP_OFFSET
+	await _climb()
+	await _walk_to(x, deck.ladder_z, true)
+	player.set_look(PI if lane_number == 4 else 0.0, -0.4)
+	if lane_number in [2, 3]:
+		await _press(&"crouch")
+		if lane_number == 3:
+			await _press(&"crawl")
+			assert_true(player.is_prone())
+	await wait_physics_frames(10)
+	assert_true(hud.sweep_label.visible)
+	assert_string_contains(hud.sweep_label.text, "[J] Climb Down")
+	var start := player.global_position
+	await _press(&"jump" if lane_number == 4 else &"cross_sweep")
+	assert_true(player.is_climbing(), "descent started on lane %d at %s" % [lane_number, start])
+	if not player.is_climbing():
+		return
+	assert_string_contains(hud.crosshair_view().prompt, "Climbing down")
+	var worst := 0.0
+	for i: int in 150:
+		if i == 40:
+			player.set_look(0.0, 0.0)
+		var previous := player.global_position
+		await get_tree().physics_frame
+		worst = maxf(worst, previous.distance_to(player.global_position))
+	assert_lt(worst, 0.025, "continuous descent")
+	assert_false(player.is_climbing())
+	assert_true(player.is_on_floor())
+	assert_true(player.is_prone())
+	assert_almost_eq(player.global_position.y, deck.floor_y, 0.01)
+	assert_almost_eq(player.global_position.x, start.x, 0.01)
+	assert_almost_eq(player.yaw, 0.0, 0.001)
+	assert_false("Climb Down" in hud.sweep_label.text)
+	Input.action_press(&"move_forward")
+	await wait_physics_frames(225)
+	Input.action_release(&"move_forward")
+	assert_lt(player.global_position.z, deck.REAR_Z - 0.10, "crawled under the machine without another stance change")
+
+
+func test_climb_down_needs_free_hands_and_a_clear_opening() -> void:
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	await _press()
+	assert_false(player.is_climbing(), "the floor by the ladder is not the catwalk edge")
+	await _climb()
+	await _walk_to(0.0, deck.ladder_z, true)
+	var hand := HandGrab.find(get_tree())
+	hand.take_pin(center.lane.deck.pins[0])
+	await wait_physics_frames(4)
+	assert_string_contains(hud.sweep_label.text, "Free both hands")
+	await _press()
+	assert_false(player.is_climbing())
+	assert_true(hand.is_holding())
+	_block_opening(0.17)
+	assert_true(hand.drop())
+	await wait_physics_frames(16)
+	assert_string_contains(hud.sweep_label.text, "Clear")
+	player.set_look(PI, 0.0)
+	await _jump()
+	assert_false(player.is_climbing())
+	assert_true(_on_deck(), "blocked descent must not become a jump")
+
+
+func test_climb_down_rechecks_the_path_and_preserves_the_ladder_landing_prompt() -> void:
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	await _climb()
+	assert_true(hud.sideways_label.visible, "side steps retain their own route prompt")
+	await _walk_to(0.0, deck.ladder_z, true)
+	await _press()
+	assert_true(player.is_climbing())
+	_block_opening(1.0)
+	await wait_physics_frames(150)
+	assert_false(player.is_climbing())
+	assert_true(_on_deck(), "a new obstruction stops the climb before leaving the edge")
 
 
 func _descend(number: int, offset: float, strafe: bool) -> void:
@@ -292,3 +416,23 @@ func _descend(number: int, offset: float, strafe: bool) -> void:
 	await wait_physics_frames(285)
 	Input.action_release(&"move_forward")
 	assert_lt(player.global_position.z, -17.4, "crawl underneath at %s" % player.global_position)
+
+
+func test_division_guard_closes_seam_without_extending_into_the_lane_access_slot() -> void:
+	var x: float = (CenterBuilding.center_for_index(1) + CenterBuilding.center_for_index(2)) * 0.5
+	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
+	var frame: AABB = ComponentRegistry.world_aabb(&"pinsetter.assembly")
+	for i: int in 60:
+		var z: float = lerpf(frame.position.z, deck.REAR_Z, (i + 0.5) / 60.0)
+		for dx: float in [-0.027, 0.027]:
+			var point: Vector3 = Vector3(x + dx, deck.DECK_Y, z)
+			var ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.02, point - Vector3.UP * 0.02, PhysicsLayers.WORLD)
+			assert_eq(space.intersect_ray(ray).get("collider"), deck, "division capped at %s" % point)
+		if z < frame.end.z:
+			var guard: Vector3 = Vector3(x, deck.DECK_Y + 0.6, z)
+			var ray := PhysicsRayQueryParameters3D.create(guard - Vector3.RIGHT * 0.02, guard + Vector3.RIGHT * 0.02, PhysicsLayers.WORLD)
+			assert_eq(space.intersect_ray(ray).get("collider"), deck, "division guarded at %s" % guard)
+	for i: int in 4:
+		var slot: Vector3 = Vector3(CenterBuilding.center_for_index(i), deck.DECK_Y, (deck.FRONT_Z + deck.mask_z) * 0.5)
+		var ray := PhysicsRayQueryParameters3D.create(slot + Vector3.UP, slot - Vector3.UP * 0.3, PhysicsLayers.WORLD)
+		assert_true(space.intersect_ray(ray).is_empty(), "opening preserved in lane %d" % (i + 1))

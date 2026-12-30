@@ -124,6 +124,15 @@ static func run_with_pulses(sim: LaneSimulation, seconds: float, period: float =
 		left -= step
 
 
+## Running-state codes in manual order, excluding diagnostics and refused restarts.
+static func running_codes() -> PackedStringArray:
+	return PackedStringArray([
+		"01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "P0",
+		"60", "61", "62", "63", "64", "65", "66", "67",
+		"70", "71", "72", "73", "74", "75", "76", "EL", "EJ", "J1", "J2", "BA",
+	])
+
+
 ## [low, high): the u window that selects `code` on the first draw of a fresh running lane, from
 ## the real engine's eligible set (data order) and probabilities. [0, 0] when not eligible.
 static func draw_window(code: String) -> Array[float]:
@@ -147,7 +156,10 @@ static func find_seed(code: String, cause_id: String, variant: int, start: int =
 	var window: Array[float] = draw_window(code)
 	if window[1] <= window[0]:
 		return -1
-	var causes: Array = causes_of(code)
+	var causes: Array = []
+	for cause: Dictionary in causes_of(code):
+		if FaultEffects.cause_ids(code).has(str(cause["cause_id"])):
+			causes.append(cause)
 	var cause_index: int = -1
 	for i: int in causes.size():
 		if str((causes[i] as Dictionary)["cause_id"]) == cause_id:

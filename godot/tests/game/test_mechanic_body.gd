@@ -5,7 +5,7 @@ extends GutTest
 ## actions (Input.action_press) and physics frames; positions are only set to put the player at a
 ## test's start.
 
-const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"crouch", &"crawl"]
+const ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"crouch", &"crawl", &"sprint"]
 ## Largest move in one physics tick while walking or climbing (no teleport): walking speed plus the
 ## fastest climb's share of a tick, with slack.
 const MAX_TICK_M: float = 0.12
@@ -176,6 +176,43 @@ func test_crouch_lowers_the_body_and_needs_headroom_to_stand() -> void:
 	_assert_no_teleport("crouch")
 
 
+func test_sprint_stands_from_a_tapped_crouch_only_when_clear() -> void:
+	var player: PlayerController = _player()
+	await _start_at(_floor_spot(), 0.0)
+	await _tap(&"crouch")
+	await _frames(10)
+	assert_true(player.is_crouched())
+	var beam: StaticBody3D = _box(Vector3(1.2, 0.1, 1.2), player.global_position + Vector3.UP * 1.4)
+	await _frames(3)
+	await _tap(&"sprint")
+	await _frames(5)
+	assert_true(player.is_crouched() and not player.is_prone())
+	beam.queue_free()
+	await _frames(5)
+	assert_false(player.is_crouched())
+
+
+func test_repeating_a_hold_with_limited_headroom_does_not_enter_crawl() -> void:
+	var player: PlayerController = _player()
+	await _start_at(_floor_spot(), 0.0)
+	Input.action_press(&"crouch")
+	await _frames(40)
+	var beam: StaticBody3D = _box(Vector3(1.2, 0.1, 1.2), player.global_position + Vector3.UP * 1.4)
+	await _frames(3)
+	Input.action_release(&"crouch")
+	await _frames(5)
+	assert_true(player.is_crouched(), "the beam still prevents standing")
+	Input.action_press(&"crouch")
+	await _frames(40)
+	assert_true(player.is_crouched() and not player.is_prone(), "another hold keeps the crouched profile")
+	beam.queue_free()
+	await _frames(5)
+	assert_true(player.is_crouched() and not player.is_prone(), "still held after clearing the beam")
+	Input.action_release(&"crouch")
+	await _frames(5)
+	assert_false(player.is_crouched(), "stands when released with room")
+
+
 func test_climbs_a_ledge_in_front_and_not_a_wall() -> void:
 	var player: PlayerController = _player()
 	var start: Vector3 = _floor_spot()
@@ -282,6 +319,20 @@ func test_the_envelope_is_the_machine_not_the_walkway_route() -> void:
 	assert_true(player.in_pinsetter_envelope(), "the ladder's top is at the machine")
 
 
+func test_the_mechanic_can_hold_aim_after_lying_down() -> void:
+	var player := _player()
+	await _start_at(_floor_spot(), 0.0)
+	await _tap(&"crouch")
+	await wait_physics_frames(45)
+	await _tap(&"crouch")
+	assert_true(player.is_prone())
+	assert_gt(player.eye_height(), PlayerController.CRAWL_EYE_HEIGHT, "the view lowers gradually")
+	await wait_physics_frames(45)
+	var sight := player.eye.global_position
+	await wait_physics_frames(15)
+	assert_almost_eq(player.eye.global_position, sight, Vector3.ONE * 0.0002, "a stationary mechanic can keep a small switch in sight")
+
+
 ## The crawl (PlayerController crawl, gameplay_assumption): only the mechanic, only from a crouch.
 ## Lying down drops the body and the eye; under a bar as low as the masking unit's bottom (0.5588 m,
 ## Brunswick 10-095400-041 p.27) a crouched body stops and a crawling one passes, slowly; under the
@@ -292,16 +343,16 @@ func test_crawl_from_a_crouch_under_a_low_bar() -> void:
 	await wait_physics_frames(10)
 	await _tap(&"crawl")
 	await wait_physics_frames(5)
-	assert_false(player.is_prone(), "the bowler never crawls (Z is the bowler's spin)")
+	assert_false(player.is_prone(), "the bowler never crawls")
 	var start: Vector3 = _floor_spot()
 	await _start_at(start, 0.0)
 	await _tap(&"crawl")
 	await _frames(5)
 	assert_false(player.is_prone(), "standing: no lying down")
 	assert_string_contains(player.crawl_refusal, "crouch first")
-	Input.action_press(&"crouch")
+	await _tap(&"crouch")
 	await _frames(40)
-	await _tap(&"crawl")
+	await _tap(&"crouch")
 	await _frames(60)
 	assert_true(player.is_prone(), "lies down from a crouch (%s)" % player.crawl_refusal)
 	assert_almost_eq(player.body_height(), PlayerController.CRAWL_HEIGHT, 0.001)
@@ -310,31 +361,31 @@ func test_crawl_from_a_crouch_under_a_low_bar() -> void:
 	await _tap(&"jump")
 	await _frames(30)
 	assert_almost_eq(player.global_position.y, start.y, 0.03, "no jump while lying down")
-	# Up to a crouch again, then the bar: 0.5588 m from the floor to its bottom, 0.4 m deep.
-	await _tap(&"crawl")
+	# Stand and crouch again, then the bar: 0.5588 m from the floor to its bottom, 0.4 m deep.
+	await _tap(&"crouch")
 	await _frames(30)
-	assert_false(player.is_prone(), "up to a crouch")
+	assert_false(player.is_crouched(), "stands in the open")
+	await _tap(&"crouch")
+	await _frames(30)
+	assert_true(player.is_crouched() and not player.is_prone())
 	var floor_y: float = player.global_position.y
 	var bar_z: float = start.z - 1.2
 	_box(Vector3(1.6, 0.3, 0.4), Vector3(start.x, floor_y + 0.5588 + 0.15, bar_z))
 	await _walk_to(start.x, bar_z - 0.6, 3.0)
 	assert_gt(player.global_position.z, bar_z + 0.2, "a crouched body stops at the bar (%s)" % player.global_position)
-	await _tap(&"crawl")
+	await _tap(&"crouch")
 	await _frames(30)
 	assert_true(player.is_prone(), "lies down in front of the bar (%s)" % player.crawl_refusal)
 	# Under the bar: the body is under it, getting up is refused.
 	await _walk_to(start.x, bar_z, 4.0)
 	assert_almost_eq(player.global_position.z, bar_z, 0.08, "crawled under the bar (%s)" % player.global_position)
-	await _tap(&"crawl")
+	await _tap(&"crouch")
 	await _frames(10)
 	assert_true(player.is_prone(), "no getting up under the bar")
 	assert_string_contains(player.crawl_refusal, "no room to get up")
 	await _walk_to(start.x, bar_z - 0.6, 4.0)
 	assert_lt(player.global_position.z, bar_z - 0.5, "crawled past the bar (%s)" % player.global_position)
-	await _tap(&"crawl")
-	await _frames(30)
-	assert_false(player.is_prone(), "up to a crouch past the bar (%s)" % player.crawl_refusal)
-	Input.action_release(&"crouch")
+	await _tap(&"crouch")
 	await _frames(40)
 	assert_false(player.is_crouched(), "standing again")
 	assert_almost_eq(player.global_position.y, floor_y, 0.03, "never pushed into the floor or the bar")

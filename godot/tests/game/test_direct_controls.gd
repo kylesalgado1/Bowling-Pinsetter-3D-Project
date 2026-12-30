@@ -40,7 +40,7 @@ func _press(action: StringName) -> void:
 
 func _aim(id: StringName, offset: Vector3) -> void:
 	var target: Vector3 = ComponentRegistry.world_aabb(id).get_center()
-	var walkway: AABB = ComponentRegistry.world_aabb(&"lane.mechanic_walkway")
+	var walkway := ComponentRegistry.world_aabb(&"lane.mechanic_walkway@3" if ComponentRegistry.instance_lane(id) >= 3 else &"lane.mechanic_walkway")
 	player.global_position = Vector3(target.x, walkway.end.y + 0.03, target.z) + offset
 	player.velocity = Vector3.ZERO
 	await wait_physics_frames(24)
@@ -82,23 +82,29 @@ func test_rear_switch_operates_without_changing_selection_and_h_resizes_hud() ->
 	assert_true(center.controls.mechanic_stop_switch_on(), "modal input gate")
 
 
-func test_main_power_and_lockout_follow_the_real_controller() -> void:
-	var id: StringName = OperatorControls.MAIN_POWER
-	await _aim(id, Vector3(0.12, 0, -0.44))
+func test_main_power_and_lockout_follow_the_real_controller(first: Variant = use_parameters([1, 3])) -> void:
+	var id := ComponentRegistry.mounted_id(OperatorControls.MAIN_POWER, first)
+	var lane := center.lane.controller
+	var power := lane.machine_pair(first).power
+	var other := lane.machine_pair(4 - first).power
+	await _aim(id, Vector3(0.0, 0, -0.71))
+	assert_true(player.is_on_floor())
 	assert_lte(interaction.hit_distance(interaction.hovered_hit), InteractionSystem.HAND_REACH_M)
 	await _press(&"operate_machine")
-	assert_false(center.lane.controller.nexgen_powered())
+	assert_false(power.contactors_on)
+	assert_true(other.contactors_on)
 	assert_string_contains(hud.prompt_label.text, "K")
 	await _press(&"toggle_lockout")
-	assert_true(center.controls.safety_controller()["locked_out"])
+	assert_true(lane.safety_controller_state(first)["locked_out"])
 	await _press(&"operate_machine")
 	assert_string_contains(interaction.last_blocked_reason, "locked")
 	assert_true(hud.reason_label.visible)
-	assert_false(center.controls.safety_controller()["main_power_on"])
+	assert_false(lane.safety_controller_state(first)["main_power_on"])
 	await _press(&"toggle_lockout")
 	await _press(&"operate_machine")
-	assert_true(center.controls.safety_controller()["main_power_on"])
-	assert_false(center.lane.controller.nexgen_powered(), "turning on the switch alone cannot restart the controller")
+	assert_true(lane.safety_controller_state(first)["main_power_on"])
+	assert_false(power.contactors_on, "turning on the switch alone cannot restart the controller")
+	assert_true(other.contactors_on)
 	assert_eq(interaction.last_blocked_reason, "")
 
 
