@@ -5,7 +5,7 @@
   "objects": {
     "ball_accelerator.as_cable": {
       "origin": [
-        0.929,
+        0.959,
         19.95753,
         0.295
       ],
@@ -17,7 +17,7 @@
           0.29007
         ],
         "max": [
-          0.934,
+          0.964,
           19.95835,
           0.835
         ]
@@ -34,7 +34,7 @@
     },
     "ball_accelerator.assembly": {
       "origin": [
-        0.9,
+        0.93,
         18.78753,
         0.03
       ],
@@ -42,11 +42,11 @@
       "bounds": {
         "min": [
           0.78879,
-          17.83727,
+          17.83751,
           -0.4318
         ],
         "max": [
-          1.03429,
+          1.07121,
           20.20253,
           0.47
         ]
@@ -58,11 +58,11 @@
         "page": "1-8",
         "section": "Section 1 Operations, Ball Accelerator, Figure 1-4"
       },
-      "note": "Static accelerator structure between the two pinsetters of the pair, shared by both lanes. Origin between the drums. Members and where each is drawn: one rectangular centre beam above both drums (PARTS p.9D, inside the outline of item 32 Drive Frame - Complete, drawn as a hollow section and modelled solid; OSM p.1-8 Figure 1-4; OSM p.5-14 Figure 5-15). Holder for Roll Lever, a U channel under the beam's front end with hook slots (PARTS p.9D item 31; OSM p.5-14 Figure 5-15); that the slots take the Axle between the pivot levers is a figure estimate (PARTS p.9D item 17; OSM p.1-8 Figure 1-4). Motor Support Bracket, a saddle over the beam on two bolts with slanted sides, slotted cheeks and a rear leg (PARTS p.9D item 2; OSM p.1-8 Figure 1-4); the slot outline is simplified. Front Bracket under the beam just ahead of the rear drum and Rear Bracket under its rear end, each on a bolt with washers (PARTS p.9D items 24, 25; OSM p.1-8 Figure 1-4, p.5-13 Figure 5-14). The drive frame hangs in ball_accelerator.box by these two brackets. The Front Bracket has a down-turned flange across the unit with an elongated slot near each end (PARTS p.9D item 24). Each slot takes the pin of a Front Accelerator Mount Bracket w/Pin, which is screwed down on a Front Support, an angle screwed to a box wall (PARTS p.4D items 9, 29, 30, 10, 11, 12, drawn on p.5D GS-X/CPO Accelerator Box Assembly). p.5D draws one mount bracket, on the Front Support Right Hand, with its pin along the box on an upright lug at the rear end of its base, and it draws the box without the drive frame: that there is one on each support (taken from the Front Bracket's two slots) and that the pins enter those slots are inferences (TODO(UNVERIFIED)). The Rear Bracket is PARTS p.4D item 23 Mount Bracket (the same part number, 47-035228-003); p.5D draws it across the box with down-turned end tabs, and the leader of its Button Hd. Socket Screw (item 22, with 12, 11) ends on a hole in the side wall behind the door opening, so it reaches from wall to wall here with a screw through each wall. Departure in height: p.5D draws the Front Support screws and screw 22 at about 0.4 of the wall height, level with the top of the door opening; here they are at 0.59 and 0.64 of the box height, 0.10 m and 0.16 m above the top of the opening, because the drive frame's height follows the Layout (drum axis 0.46 m above the floor) and the beam height read from OSM p.1-8 Figure 1-4, and the mounts sit directly under the beam. The screws on the -x wall have no head outside, because that face lies against the lane model's kickback. Tension spring, Tension Rod, upright Bracket on the beam and two tensioning nuts (OSM p.5-13 Figure 5-14; PARTS p.9D items 1, 11, 33); the spring is 185 mm over its hooks and the thread runs 50 mm past the outside nut, the values OSM p.5-13 prints for proper tension and as a starting point. The spring hooks on a cross pin at the levers' tops, which is a gameplay_assumption (OSM p.5-14 Figure 5-15 draws its hook in a lever's top hole), and the rod's hooked front end is a closed ring here. Bracket (locking mechanism), a U with two slotted uprights (PARTS p.9D item 22; OSM p.1-8 Figure 1-4 item 8). OSM p.5-12 has two bolts mount each locking bolt/solenoid assembly to the accelerator frame, and Figure 5-13 draws one such assembly outboard of each upright, held by two hex head screws through the upright's slots, with the solenoid on top and the locking bolt on the side away from the bracket. This lane's assembly is on the -x upright: its frame plate, the two screws, the bolt's guide and the solenoid (mesh_01) are static here, and the locking bolt is ball_return.ball_door_solenoid. The frame plate and the guide are simplified shapes (gameplay_assumption); the bolt slides in the guide with a zero-clearance fit. In the machine a toggle of two links joins the solenoid's plunger to the bolt: energised, the plunger is pulled in and the toggle forces the bolt down (OSM p.1-9 Figure 1-5 and text; p.5-12 step 4c and Figure 5-13). The links have no registry ID and their pivots cannot be read from the figures (TODO(UNVERIFIED)), so they are replaced by a plunger rod under the solenoid whose cross pin sits in the slots of a fork on the bolt (gameplay_assumption); the plunger is static here and does not show the real plunger's travel. Not modelled: the other lane's assembly on the +x upright. Bottom Accelerator Plate as a shallow tray with side flanges and an upturned rear end (PARTS p.9D item 23; OSM p.1-8 Figure 1-4). It lies on the cross channel at the bottom of the box's front end and is bolted to it by two bolts through the two holes PARTS p.5D draws in the channel (OSM p.1-8 Figure 1-4 draws the plate on a lower member with a bolt at that member's front end; that this is the channel is a figure estimate). Ahead of the box the plate stands on two feet (gameplay_assumption: no document shows what carries its front half), which reach down to the floor level; the lane and environment models have no floor there. Rear Ball Rod Assembly Mount w/Pin (PARTS p.4D item 13): p.5D draws it bolted from above (screw 10, washers 12, locknut 11 underneath) to a horizontal surface at the bottom of the box just inside the door wall, under the door opening, with an upright lug and a pin like the front mount bracket's. It is built there on a ledge of the box wall. What the surface is and what the pin enters are not shown (p.5D draws the box without the ball rod assembly): the ledge, and the ear on the plate's side flange whose hole takes the pin, are gameplay_assumptions (TODO(UNVERIFIED)). Ball track rods with a hump under the belt (OSM p.1-8 Figure 1-4 item 4) on Spacers at the front, the middle and the rear (PARTS p.9D items 21, 27; p.9D draws a screw 28 with lockwasher 20 coming up through the plate under a spacer, not modelled), and the ball door shaft brackets (OSM p.5-11 Figure 5-12 item 2), fixed to the box's -x wall (gameplay_assumption: PARTS p.5D draws an EJOT Screw, an Axle Wedge and a Locknut, items 7, 8, 18, at the rear edge of the Ball Door Protector Plate, taken here to be the door shaft's holder; the plate is not modelled). The part names are those printed in the PARTS p.4D and p.8D indexes. Every size and every position along the beam is a figure estimate taken from those drawings by eye; plate thicknesses, the cheek spacing, the bottom plate's width, the rod spacing, the rods' heights, the fastener sizes and the solid beam section are gameplay_assumptions. The ball track's centre line is 4 mm to +x of Layout accel_x, so that the ball clears the box's -x wall (gameplay_assumption). Not modelled: the sloped Accelerator Plate under the door (PARTS p.9D item 34; OSM p.1-8 Figure 1-4), and the rods lying on the plate at their ends (OSM p.1-8 Figure 1-4). The Layout puts the band top and the transition track about 0.1 m above the plate, so the rods stay at that height and their Spacers are taller than PARTS p.9D draws them."
+      "note": "Static accelerator structure between the two pinsetters of the pair, shared by both lanes. Origin between the drums. Members and where each is drawn: one rectangular centre beam above both drums (PARTS p.9D, inside the outline of item 32 Drive Frame - Complete, drawn as a hollow section and modelled solid; OSM p.1-8 Figure 1-4; OSM p.5-14 Figure 5-15). Holder for Roll Lever, a U channel under the beam's front end with hook slots (PARTS p.9D item 31; OSM p.5-14 Figure 5-15); that the slots take the Axle between the pivot levers is a figure estimate (PARTS p.9D item 17; OSM p.1-8 Figure 1-4). Motor Support Bracket, a saddle over the beam on two bolts with slanted sides, slotted cheeks and a rear leg (PARTS p.9D item 2; OSM p.1-8 Figure 1-4); the slot outline is simplified. Front Bracket under the beam just ahead of the rear drum and Rear Bracket under its rear end, each on a bolt with washers (PARTS p.9D items 24, 25; OSM p.1-8 Figure 1-4, p.5-13 Figure 5-14). The drive frame hangs in ball_accelerator.box by these two brackets. The Front Bracket has a down-turned flange across the unit with an elongated slot near each end (PARTS p.9D item 24). Each slot takes the pin of a Front Accelerator Mount Bracket w/Pin, which is screwed down on a Front Support, an angle screwed to a box wall (PARTS p.4D items 9, 29, 30, 10, 11, 12, drawn on p.5D GS-X/CPO Accelerator Box Assembly). p.5D draws one mount bracket, on the Front Support Right Hand, with its pin along the box on an upright lug at the rear end of its base, and it draws the box without the drive frame: that there is one on each support (taken from the Front Bracket's two slots) and that the pins enter those slots are inferences (TODO(UNVERIFIED)). The Rear Bracket is PARTS p.4D item 23 Mount Bracket (the same part number, 47-035228-003); p.5D draws it across the box with down-turned end tabs, and the leader of its Button Hd. Socket Screw (item 22, with 12, 11) ends on a hole in the side wall behind the door opening, so it reaches from wall to wall here with a screw through each wall. Departure in height: p.5D draws the Front Support screws and screw 22 at about 0.4 of the wall height, level with the top of the door opening; here they are at 0.59 and 0.64 of the box height, 0.17 m and 0.22 m above the top of the opening, because the drive frame's height follows the Layout (drum axis 0.46 m above the floor) and the beam height read from OSM p.1-8 Figure 1-4, and the mounts sit directly under the beam. The screws on the -x wall have no head outside, because that face lies against the lane model's kickback. Tension spring, Tension Rod, upright Bracket on the beam and two tensioning nuts (OSM p.5-13 Figure 5-14; PARTS p.9D items 1, 11, 33); the spring is 185 mm over its hooks and the thread runs 50 mm past the outside nut, the values OSM p.5-13 prints for proper tension and as a starting point. The spring hooks on a cross pin at the levers' tops, which is a gameplay_assumption (OSM p.5-14 Figure 5-15 draws its hook in a lever's top hole), and the rod's hooked front end is a closed ring here. Bracket (locking mechanism), a U with two slotted uprights (PARTS p.9D item 22; OSM p.1-8 Figure 1-4 item 8). OSM p.5-12 has two bolts mount each locking bolt/solenoid assembly to the accelerator frame, and Figure 5-13 draws one such assembly outboard of each upright, held by two hex head screws through the upright's slots, with the solenoid on top and the locking bolt on the side away from the bracket. This lane's assembly is on the -x upright: its frame plate, the two screws, the bolt's guide and the solenoid (mesh_01) are static here, and the locking bolt is ball_return.ball_door_solenoid. The frame plate and the guide are simplified shapes (gameplay_assumption); the bolt slides in the guide with a zero-clearance fit. In the machine a toggle of two links joins the solenoid's plunger to the bolt: energised, the plunger is pulled in and the toggle forces the bolt down (OSM p.1-9 Figure 1-5 and text; p.5-12 step 4c and Figure 5-13). The links have no registry ID and their pivots cannot be read from the figures (TODO(UNVERIFIED)), so they are replaced by a plunger rod under the solenoid whose cross pin sits in the slots of a fork on the bolt (gameplay_assumption); the plunger is static here and does not show the real plunger's travel. The opposite lock and guide are reflected across the shared axis. Bottom Accelerator Plate as a shallow tray with side flanges and an upturned rear end (PARTS p.9D item 23; OSM p.1-8 Figure 1-4). It lies on the cross channel at the bottom of the box's front end and is bolted to it by two bolts through the two holes PARTS p.5D draws in the channel (OSM p.1-8 Figure 1-4 draws the plate on a lower member with a bolt at that member's front end; that this is the channel is a figure estimate). Ahead of the box the plate stands on two feet (gameplay_assumption: no document shows what carries its front half), which reach down to the floor level; the lane and environment models have no floor there. Rear Ball Rod Assembly Mount w/Pin (PARTS p.4D item 13): p.5D draws it bolted from above (screw 10, washers 12, locknut 11 underneath) to a horizontal surface at the bottom of the box just inside the door wall, under the door opening, with an upright lug and a pin like the front mount bracket's. It is built there on a ledge of the box wall. What the surface is and what the pin enters are not shown (p.5D draws the box without the ball rod assembly): the ledge, and the ear on the plate's side flange whose hole takes the pin, are gameplay_assumptions (TODO(UNVERIFIED)). Ball track rods with a hump under the belt (OSM p.1-8 Figure 1-4 item 4) on Spacers at the front, the middle and the rear (PARTS p.9D items 21, 27; p.9D draws a screw 28 with lockwasher 20 coming up through the plate under a spacer, not modelled), and the ball door shaft brackets (OSM p.5-11 Figure 5-12 item 2), fixed to the box's -x wall (gameplay_assumption: PARTS p.5D draws an EJOT Screw, an Axle Wedge and a Locknut, items 7, 8, 18, at the rear edge of the Ball Door Protector Plate, taken here to be the door shaft's holder; the plate is not modelled). The part names are those printed in the PARTS p.4D and p.8D indexes. Every size and every position along the beam is a figure estimate taken from those drawings by eye; plate thicknesses, the cheek spacing, the bottom plate's width, the rod spacing, the rods' heights, the fastener sizes and the solid beam section are gameplay_assumptions. The ball track, rear drum and front pulley share the pair axis, so that the ball clears the box's -x wall (gameplay_assumption). Not modelled: the sloped Accelerator Plate under the door (PARTS p.9D item 34; OSM p.1-8 Figure 1-4), and the rods lying on the plate at their ends (OSM p.1-8 Figure 1-4). The Layout puts the band top and the transition track about 0.1 m above the plate, so the rods stay at that height and their Spacers are taller than PARTS p.9D draws them."
     },
     "ball_accelerator.box": {
       "origin": [
-        0.90954,
+        0.93,
         19.62753,
         -0.4318
       ],
@@ -74,7 +74,7 @@
           -0.4318
         ],
         "max": [
-          1.13029,
+          1.09941,
           20.23753,
           0.5177
         ]
@@ -86,23 +86,23 @@
         "page": "5D",
         "section": "GS-X/CPO Accelerator Box Assembly, item 1 Ball Accelerator Box (complete)"
       },
-      "note": "The sheet metal box that the ball accelerator hangs in, beside the ball-return kickback (PARTS p.4D item 1 Ball Accelerator Box (complete), drawn on p.5D; OSM p.5-13 has the accelerator removed 'from the ball box'). Shape as drawn on p.5D: two flat side walls; a top in two plates, a short front one and the main one with seven screws along each long edge (one plate here); an open front end with an in-turned flange on each wall that stops above the bottom and a cross channel with two holes between the walls at the bottom; no bottom sheet visible through the open front; an out-turned foot flange with slots on both walls; and a round ball door opening low in the wall that faces the viewer, toward the rear, extended to the rear by a rectangular cut at the door centre's height (the level of the door arm in OSM p.5-11 Figure 5-12) with a tongue left in the middle of the cut's rear edge. Origin: the middle of its footprint at floor level. The drawing prints no size, so every size is a figure estimate scaled from one known dimension, the width: the box is taken to be as wide as the lane capping (0.2667 m, dimensions.json lane.capping_width, 10 1/2 in; that the two are equal is a gameplay_assumption). With the width as 1 the drawing gives a height of about 3.5 to 3.7, a door opening about 1.0 to 1.1 across with its centre 0.9 above the bottom, front flanges of 0.22 each and foot flanges of 0.4. Departures. (1) The lane model's solid kickback stands where the box's -x wall would be, so that wall stands 0.2 mm off the kickback's outer face and the box is 0.242 m wide; that wall's foot flange, which would lie under the kickback, is left out. The +x wall stands under the capping's +x edge and has its foot flange, which would lie under the neighbouring lane's kickback if that lane were modelled. (2) The box is 0.947 m tall, so that its top stays under the side frame's base tube on the kickback. (3) It is 1.22 m long (the drawn length is about 3.0 widths, 0.8 m), because the modelled drive frame, laid out from OSM p.1-8 Figure 1-4, has its Front Bracket and Rear Bracket further apart than this drawing has the two mounts; the front end is placed ahead of the Front Bracket and the rear end behind the Rear Bracket in the drawn proportion. (4) The front flanges end higher above the bottom than drawn, above the ball on the Layout's ball track. (5) PARTS p.4D lists a L.H. and a R.H. Ball Door Protector Plate (items 2, 3), one for each lane's door, so the box is taken to have a door opening in each side wall; the +x wall is closed here because the other lane's door, which would shut it, is not modelled. (6) The door opening is 0.34 m across, 1.27 widths, larger than drawn, so that the modelled 0.30 m leaf stands clear of it; the cut and its tongue are placed in the drawn proportion to the drawn opening. The front cross channel is an inverted U (the drawn section is not readable); the Bottom Accelerator Plate lies on it. What holds the box. p.5D draws EJOT Plastic Fastener Screws with washers (PARTS p.4D items 5, 6) coming through the holes of the Ball Door Protector Plate into EJOT Nut Plates (item 4) that sit in rectangular holes of the box wall. Six of them are modelled round the door opening, with the nut plates on the wall's inner face and the screws coming through the lane model's kickback, their heads on the kickback's pit face where the protector plate would be: that the kickback lies between plate and wall, and the six places, are inferences from that drawing (TODO(UNVERIFIED)). The foot flanges' slots suggest the box is also anchored to the floor; the lane and environment models have no floor under the box (it ends at the kickback and starts again behind the box), so in the model the box hangs on the six screws alone. The ledge inside the -x wall under the door opening carries the Rear Ball Rod Assembly Mount w/Pin (item 13), which p.5D draws bolted to a horizontal surface there; the ledge's shape is a gameplay_assumption. Not modelled: the protector plates, the remaining rectangular holes in the walls, the countersunk screw 16 on the tongue, the holes in the front flanges, the slots in the foot flange, the Ball Cushion Stop and Stop Bracket (items 17, 19), the ground straps (items 24, 25), a stepped section visible inside the box through the door opening, and a channel drawn in phantom at the top front. The rear end is not visible in the drawing and is left open (TODO(UNVERIFIED)). Sheet thickness, the top flanges under the top plate and the screw sizes are gameplay_assumptions. The drive frame's Front Supports and its Rear Bracket (Mount Bracket, item 23) are screwed to the walls; they and their screws are part of ball_accelerator.assembly. Collision is the panels as a triangle mesh, so a ball passes through the door opening, along the ball track and out of the open front."
+      "note": "The sheet metal box that the ball accelerator hangs in, beside the ball-return kickback (PARTS p.4D item 1 Ball Accelerator Box (complete), drawn on p.5D; OSM p.5-13 has the accelerator removed 'from the ball box'). Shape as drawn on p.5D: two flat side walls; a top in two plates, a short front one and the main one with seven screws along each long edge (one plate here); an open front end with an in-turned flange on each wall that stops above the bottom and a cross channel with two holes between the walls at the bottom; no bottom sheet visible through the open front; an out-turned foot flange with slots on both walls; and a round ball door opening low in the wall that faces the viewer, toward the rear, extended to the rear by a rectangular cut at the door centre's height (the level of the door arm in OSM p.5-11 Figure 5-12) with a tongue left in the middle of the cut's rear edge. Origin: the middle of its footprint at floor level. Box width is set by the pitch and the two kickbacks with 0.2 mm clearance on each side. Size 0.282 x 1.220 x 0.947 m. Its top fits under the base rails. Both walls have door openings facing their own kickbacks (PARTS p.4D items 2 and 3, left and right Ball Door Protector Plates). The outward foot flanges are omitted to clear the kickbacks. The front channel is an inverted U (assumed). The Bottom Accelerator Plate lies on it. What holds the box. p.5D draws EJOT Plastic Fastener Screws with washers (PARTS p.4D items 5, 6) coming through the holes of the Ball Door Protector Plate into EJOT Nut Plates (item 4) that sit in rectangular holes of the box wall. Six of them are modelled round the door opening, with the nut plates on the wall's inner face and the screws coming through the lane model's kickback, their heads on the kickback's pit face where the protector plate would be: that the kickback lies between plate and wall, and the six places, are inferences from that drawing (TODO(UNVERIFIED)). The foot flanges' slots suggest the box is also anchored to the floor; the lane and environment models have no floor under the box (it ends at the kickback and starts again behind the box), so in the model the box hangs on the six screws alone. The ledge inside the -x wall under the door opening carries the Rear Ball Rod Assembly Mount w/Pin (item 13), which p.5D draws bolted to a horizontal surface there; the ledge's shape is a gameplay_assumption. Not modelled: the protector plates, the remaining rectangular holes in the walls, the countersunk screw 16 on the tongue, the holes in the front flanges, the slots in the foot flange, the Ball Cushion Stop and Stop Bracket (items 17, 19), the ground straps (items 24, 25), a stepped section visible inside the box through the door opening, and a channel drawn in phantom at the top front. The rear end is not visible in the drawing and is left open (TODO(UNVERIFIED)). Sheet thickness, the top flanges under the top plate and the screw sizes are gameplay_assumptions. The drive frame's Front Supports and its Rear Bracket (Mount Bracket, item 23) are screwed to the walls; they and their screws are part of ball_accelerator.assembly. Collision is the panels as a triangle mesh, so a ball passes through the door opening, along the ball track and out of the open front."
     },
     "ball_accelerator.flat_belt": {
       "origin": [
-        0.9,
+        0.93,
         18.78753,
         0.03
       ],
       "parent": "ball_accelerator.assembly",
       "bounds": {
         "min": [
-          0.835,
+          0.865,
           18.05652,
           -0.081
         ],
         "max": [
-          0.965,
+          0.995,
           19.51852,
           0.141
         ]
@@ -118,19 +118,19 @@
     },
     "ball_accelerator.front_pulley": {
       "origin": [
-        0.9,
+        0.93,
         18.16752,
         0.03
       ],
       "parent": "ball_accelerator.assembly",
       "bounds": {
         "min": [
-          0.816,
+          0.846,
           18.06252,
           -0.075
         ],
         "max": [
-          0.984,
+          1.014,
           18.27252,
           0.135
         ]
@@ -147,19 +147,19 @@
     },
     "ball_accelerator.front_yoke": {
       "origin": [
-        0.9,
+        0.93,
         18.16752,
         0.03
       ],
       "parent": "ball_accelerator.assembly",
       "bounds": {
         "min": [
-          0.806,
+          0.836,
           18.14252,
           0.0
         ],
         "max": [
-          0.994,
+          1.024,
           18.19252,
           0.435
         ]
@@ -176,19 +176,19 @@
     },
     "ball_accelerator.motor": {
       "origin": [
-        0.9,
+        0.93,
         19.40752,
         0.03
       ],
       "parent": "ball_accelerator.assembly",
       "bounds": {
         "min": [
-          0.8,
+          0.83,
           19.30252,
           -0.075
         ],
         "max": [
-          1.0,
+          1.03,
           19.51252,
           0.135
         ]
@@ -291,7 +291,7 @@
         "max": [
           0.76359,
           20.26752,
-          0.915
+          0.73
         ]
       },
       "material": "painted_steel",
@@ -301,7 +301,7 @@
         "page": "1-5",
         "section": "Section 1 Operations, Pinsetter Description, Ball Pit"
       },
-      "note": "Static ball pit structure: transport band side frames, front and rear rollers, support boards and the V-belt drive pulley (OSM p.1-7 Figure 1-3); cushion pillow blocks and shock absorber (OSM p.1-6 Figure 1-2). The rollers turn with the band in the machine but have no registry ID, so they are not animated. The rear board's taper at the ball door is not modelled. Origin: band top centre. Every size and position is a figure estimate or gameplay_assumption."
+      "note": "Static ball pit structure: transport band side frames, front and rear rollers, support boards and the V-belt drive pulley (OSM p.1-7 Figure 1-3); cushion pillow blocks and handed shock mount (mesh_01, OSM p.1-6 Figure 1-2). The rollers turn with the band in the machine but have no registry ID, so they are not animated. The rear board's taper at the ball door is not modelled. Origin: band top centre. Every size and position is a figure estimate or gameplay_assumption."
     },
     "ball_return.ball_cushion": {
       "origin": [
@@ -333,21 +333,21 @@
     },
     "ball_return.ball_door": {
       "origin": [
-        0.83759,
+        0.83359,
         20.15752,
-        -0.15
+        -0.198
       ],
       "parent": "ball_return.assembly",
       "bounds": {
         "min": [
           0.79259,
-          19.62753,
-          -0.36
+          19.65153,
+          -0.408
         ],
         "max": [
-          0.84959,
+          0.84559,
           20.16953,
-          0.06
+          0.012
         ]
       },
       "material": "painted_steel",
@@ -357,23 +357,23 @@
         "page": "1-9",
         "section": "Section 1 Operations, Figure 1-5 Ball Door Assembly"
       },
-      "note": "Door leaf with a flat bottom, its lever and its arm on the vertical ball door shaft behind it (OSM p.1-8 Figure 1-4, p.5-11 Figure 5-12). Origin on the shaft. Departure: OSM p.5-11 Figure 5-12 draws the door inside the ball door opening, in the protector ring; here the leaf stands just inside the -x wall of ball_accelerator.box, behind the wall's door opening and the lane kickback's, because the shaft and the locking bolt are inside the box and the lane model's kickback is solid around its opening. The button (mesh_01) is near the top of the leaf's band side (OSM p.1-9 Figure 1-5 item 4); it is a fixed block and its place on the leaf is a figure estimate. It is 255 mm above the band, higher than the top of a 217 mm ball standing on the band, so a ball cannot touch it: Figure 5-12 draws the door about as tall as the ball, smaller than the leaf modelled from Figure 1-4 (TODO(UNVERIFIED): the door's size against the ball). The lever on top of the leaf, under the locking bolt (OSM p.1-9 Figure 1-5 item 5; p.5-12 Figure 5-13 KEY LEVER), is fixed to the leaf in its lowered position, 3 mm under the resting bolt: OSM p.5-12 has the key lever lower and clear the bolt by 2-4 mm when the ball presses the door key. The key's own motion is not modelled, so open_close shows a door that a ball has unlatched; with the solenoid's lock action played the bolt stands in the lever's way. Lever size is a gameplay_assumption."
+      "note": "Door leaf with a flat bottom, its lever and its arm on the vertical ball door shaft behind it (OSM p.1-8 Figure 1-4, p.5-11 Figure 5-12). Origin on the shaft. Departure: OSM p.5-11 Figure 5-12 draws the door inside the ball door opening, in the protector ring; here the leaf stands just inside the -x wall of ball_accelerator.box, behind the wall's door opening and the lane kickback's, because the shaft and the locking bolt are inside the box and the lane model's kickback is solid around its opening. The button (mesh_01) is near the top of the leaf's band side (OSM p.1-9 Figure 1-5 item 4). Leaf, button and arm dimensions are simulation estimates constrained by the ball clearance in OSM Fig 5-12. The lever on top, under the locking bolt (OSM p.1-9 Figure 1-5 item 5; p.5-12 Figure 5-13 KEY LEVER), is fixed to the leaf in its lowered position, 3 mm under the resting bolt: OSM p.5-12 has the key lever lower and clear the bolt by 2-4 mm when the ball presses the door key. The key's own motion is not modelled, so open_close shows a door that a ball has unlatched; with the solenoid's lock action played the bolt stands in the lever's way. Lever size is a gameplay_assumption."
     },
     "ball_return.ball_door_solenoid": {
       "origin": [
-        0.81659,
+        0.81259,
         19.77752,
         0.39
       ],
       "parent": "ball_accelerator.assembly",
       "bounds": {
         "min": [
-          0.81159,
+          0.80759,
           19.76553,
-          0.015
+          -0.057
         ],
         "max": [
-          0.847,
+          0.877,
           19.78952,
           0.39
         ]
@@ -389,19 +389,19 @@
     },
     "ball_return.transition_track": {
       "origin": [
-        0.904,
+        0.93,
         17.19753,
         -0.3
       ],
       "parent": "ball_return.assembly",
       "bounds": {
         "min": [
-          0.838,
+          0.864,
           17.19753,
           -0.4318
         ],
         "max": [
-          0.97,
+          0.996,
           17.83752,
           -0.292
         ]
@@ -413,7 +413,7 @@
         "page": "6D",
         "section": "Ball Accelerator, item 24 Transition Track (GS Accelerators to Return Track)"
       },
-      "note": "Two parallel rods on stands from the front end of the accelerator's ball track toward the return track, under the capping (GS-TS p.6-13: the capping is removed to retrieve a ball that fell off it). Placing it at the front end follows from its name. Position is a figure estimate; the stands are a gameplay_assumption. The rods are in line with the accelerator's ball track, 4 mm to +x of Layout accel_x. Collision is the rods only, so a ball rolls on it."
+      "note": "Two parallel rods on stands from the front end of the accelerator's ball track toward the return track, under the capping (GS-TS p.6-13: the capping is removed to retrieve a ball that fell off it). Placing it at the front end follows from its name. Position is a figure estimate; the stands are a gameplay_assumption. The rods are in line with the accelerator track at the pair centre. Collision is the rods only, so a ball rolls on it."
     },
     "ball_return.transport_band": {
       "origin": [
@@ -445,19 +445,19 @@
     },
     "ball_return.transport_band_drive_belt": {
       "origin": [
-        -0.736,
+        -0.743,
         19.90752,
         0.115
       ],
       "parent": "ball_return.transport_band",
       "bounds": {
         "min": [
-          -0.7475,
+          -0.747,
           19.57253,
           -0.41499
         ],
         "max": [
-          -0.7245,
+          -0.739,
           20.24252,
           0.64499
         ]
@@ -571,7 +571,7 @@
         ],
         "max": [
           0.79109,
-          19.49752,
+          19.66618,
           1.101
         ]
       },
@@ -599,7 +599,7 @@
         ],
         "max": [
           0.441,
-          19.49552,
+          19.72818,
           1.013
         ]
       },
@@ -610,7 +610,7 @@
         "page": "1-13",
         "section": "Section 1 Operations, Distributor, Figure 1-8"
       },
-      "note": "Green 12 mm polycord round belts (OSM p.8-7), two per lane. OSM p.1-13 Figure 1-8 (plan with direction arrows): the inner lanes, fed by the shark, run forward and end at the middle shaft; a crossover lane on each side, at about 32 degrees to the lanes, carries on forward and outward to the front end of the outer lane; the outer lanes run from the front distributor shaft rearward to the overflow chutes (OSM p.1-16). OSM p.8-7 Figure 8-4 prints the lengths: 3.93 m four times (drawn as the outer pairs; modelled 4.09 m), 3.66 m four times (the inner pairs; modelled 3.19 m) and 790 mm four times (the diagonal pairs; modelled 791 mm). The inner lanes are drawn here around the rear shaft's pulleys; Figure 1-8 draws them passing over the rear shaft to pulleys beside the shark (not modelled, so the inner loops are short). The two 1.39 m belts and the 1.21 m belt of Figure 8-4 are not modelled. Lane positions, the middle shaft's place and the crossover angle are figure estimates; the crossover belts' place within their channel is a gameplay_assumption (distributor.assembly)."
+      "note": "Green 12 mm polycord round belts (OSM p.8-7), two per lane. OSM p.1-13 Figure 1-8 (plan with direction arrows): the inner lanes, fed by the shark, run forward and end at the middle shaft; a crossover lane on each side, at about 32 degrees to the lanes, carries on forward and outward to the front end of the outer lane; the outer lanes run from the front distributor shaft rearward to the overflow chutes (OSM p.1-16). OSM p.8-7 Figure 8-4 prints the lengths: 3.93 m four times (drawn as the outer pairs; modelled 4.09 m), 3.66 m four times (the inner pairs; modelled 3.66 m) and 790 mm four times (the diagonal pairs; modelled 791 mm). The inner lanes pass over the rear shaft to idler pairs beside the shark (Figure 1-8). Their stub axles are a gameplay assumption. The two 1.39 m belts and the 1.21 m belt of Figure 8-4 are not modelled. Lane positions, the middle shaft's place and the crossover angle are figure estimates; the crossover belts' place within their channel is a gameplay_assumption (distributor.assembly)."
     },
     "distributor.belt_rail": {
       "origin": [
@@ -1948,7 +1948,7 @@
         "max": [
           0.77609,
           20.39753,
-          1.528
+          1.73025
         ]
       },
       "material": "painted_steel",
@@ -1965,7 +1965,7 @@
       "origin": [
         0.0,
         20.27852,
-        1.37
+        1.59225
       ],
       "parent": "elevator.assembly",
       "bounds": {
@@ -1977,7 +1977,7 @@
         "max": [
           0.278,
           20.33953,
-          1.431
+          1.65325
         ]
       },
       "material": "scroll_elevator_chains",
@@ -1987,13 +1987,13 @@
         "page": "1-10",
         "section": "Section 1 Operations, Pin Elevator"
       },
-      "note": "The two parallel chains that carry the shovels (OSM p.1-10; p.1-11 Figure 1-6 item 5; p.2-5 Figure 2-3), 5/8 inch pitch with long shovel pins (PARTS p.8A item 33; OSM p.8-17). Modelled as two strips centred on the pitch line at x = +-0.272, outboard of the shovels' track wheels (figure reading, Figure 2-3: the roller is drawn in front of the chain; the value is an assumption), 3556 mm = 224 links round (the short-pit chain: gameplay_assumption). Origin on the drive shaft axis. Links are not modelled: the scroll material shows the travel. The long shovel pins are meshed with each shovel node, because they follow its path point. Trimesh collision: a hull would fill the elevator."
+      "note": "The two parallel chains that carry the shovels (OSM p.1-10; p.1-11 Figure 1-6 item 5; p.2-5 Figure 2-3), 5/8 inch pitch with long shovel pins (PARTS p.8A item 33; OSM p.8-17). Modelled as two strips centred on the pitch line at x = +-0.272, outboard of the shovels' track wheels (figure reading, Figure 2-3: the roller is drawn in front of the chain; the value is an assumption), 4000.5 mm = 252 links round (extended lift, gameplay_assumption). Origin on the drive shaft axis. Links are not modelled: the scroll material shows the travel. The long shovel pins are meshed with each shovel node, because they follow its path point. Trimesh collision: a hull would fill the elevator."
     },
     "elevator.rear_guard": {
       "origin": [
         0.0,
         20.39803,
-        0.61085
+        0.72197
       ],
       "parent": "elevator.assembly",
       "bounds": {
@@ -2005,7 +2005,7 @@
         "max": [
           0.3435,
           20.44203,
-          1.5035
+          1.72575
         ]
       },
       "material": "guard_steel",
@@ -2016,7 +2016,7 @@
         "section": "Clearing an Elevator Jam",
         "pdf_page": 38
       },
-      "note": "The guard on the back of the elevator assembly, removed at step 2 and re-installed at step 5 of 'Clearing an Elevator Jam' (GS-X OM p.38); OM p.12 item 3 'Elevator Guard' (Advanced (CE) guards); parts 36N item 7 'Elevator Guard', 4N item 7 'Elevator Rear Guard Assembly'. Not interlocked: no page says so (OM p.12 and p.28 name the rear doors, the masking unit and the photo sensors). One sheet over the whole rear, from 0.14 m above the elevator foot to the top cover, with side and top return flanges round the rear posts, six quick-lock fasteners on the posts (parts 36N items 8, 9 and 11: Quick Lock Assembly, Retainer, Pan Head) and two handles. It replaces the static rear top sheet the frame had, so with it removed the return run, the drive shaft and elevator.top_bracket are open to view and reach from behind. Sizes, fasteners and handles are gameplay_assumption. A separate body (its own convex collider) so Godot can lift it off and put it back."
+      "note": "The guard on the back of the elevator assembly, removed at step 2 and re-installed at step 5 of 'Clearing an Elevator Jam' (GS-X OM p.38); OM p.12 item 3 'Elevator Guard' (Advanced (CE) guards); parts 36N item 7 'Elevator Guard', 4N item 7 'Elevator Rear Guard Assembly'. Not interlocked: no page says so (OM p.12 and p.28 name the rear doors, the masking unit and the photo sensors). One removable panel combining a mesh upper and sheet lower section (adapted from PARTS 5N items 6, 7), from 0.14 m above the elevator foot to the top cover, with side and top return flanges round the rear posts, six quick-lock fasteners on the posts (parts 36N items 8, 9 and 11: Quick Lock Assembly, Retainer, Pan Head) and two handles. It replaces the static rear top sheet the frame had, so with it removed the return run, the drive shaft and elevator.top_bracket are open to view and reach from behind. Sizes, fasteners and handles are gameplay_assumption. A separate body (its own convex collider) so Godot can lift it off and put it back."
     },
     "elevator.shovel": {
       "origin": [
@@ -2085,19 +2085,19 @@
       "origin": [
         0.0,
         20.22252,
-        0.05193
+        0.08368
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.14153,
-          0.02593
+          0.05768
         ],
         "max": [
           0.278,
           20.24852,
-          0.09934
+          0.13109
         ]
       },
       "material": "machined_steel",
@@ -2108,25 +2108,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 2 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 0.284 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 2 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 0.316 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.03": {
       "origin": [
         0.0,
         20.22252,
-        0.30593
+        0.36943
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.14153,
-          0.27993
+          0.34343
         ],
         "max": [
           0.278,
           20.24852,
-          0.35334
+          0.41684
         ]
       },
       "material": "machined_steel",
@@ -2137,25 +2137,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 3 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 0.538 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 3 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 0.602 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.04": {
       "origin": [
         0.0,
         20.22252,
-        0.55993
+        0.65518
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.14153,
-          0.53393
+          0.62918
         ],
         "max": [
           0.278,
           20.24852,
-          0.60734
+          0.70259
         ]
       },
       "material": "machined_steel",
@@ -2166,25 +2166,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 4 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 0.792 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 4 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 0.887 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.05": {
       "origin": [
         0.0,
         20.22252,
-        0.81393
+        0.94093
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.14153,
-          0.78793
+          0.91493
         ],
         "max": [
           0.278,
           20.24852,
-          0.86134
+          0.98834
         ]
       },
       "material": "machined_steel",
@@ -2195,25 +2195,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 5 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 1.046 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 5 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 1.173 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.06": {
       "origin": [
         0.0,
         20.22252,
-        1.06793
+        1.22668
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.14153,
-          1.04193
+          1.20068
         ],
         "max": [
           0.278,
           20.24852,
-          1.11534
+          1.27409
         ]
       },
       "material": "machined_steel",
@@ -2224,25 +2224,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 6 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 1.300 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 6 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 1.459 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.07": {
       "origin": [
         0.0,
         20.22252,
-        1.32193
+        1.51243
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.14153,
-          1.29593
+          1.48643
         ],
         "max": [
           0.278,
           20.24852,
-          1.36934
+          1.55984
         ]
       },
       "material": "machined_steel",
@@ -2253,25 +2253,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 7 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 1.554 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 7 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 1.745 m on the lifting run, attitude 0.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.08": {
       "origin": [
         0.0,
         20.33452,
-        1.34
+        1.56225
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.29594,
-          1.314
+          1.53625
         ],
         "max": [
           0.278,
           20.37547,
-          1.41568
+          1.63793
         ]
       },
       "material": "machined_steel",
@@ -2282,25 +2282,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 8 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 1.808 m on the return run, attitude -68.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 8 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.030 m on the return run, attitude -68.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.09": {
       "origin": [
         0.0,
         20.33452,
-        1.086
+        1.2765
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.28689,
-          1.005
+          1.1955
         ],
         "max": [
           0.278,
           20.36052,
-          1.112
+          1.3025
         ]
       },
       "material": "machined_steel",
@@ -2311,25 +2311,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 9 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.062 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 9 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.316 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.10": {
       "origin": [
         0.0,
         20.33452,
-        0.832
+        0.99075
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.28689,
-          0.751
+          0.90975
         ],
         "max": [
           0.278,
           20.36052,
-          0.858
+          1.01675
         ]
       },
       "material": "machined_steel",
@@ -2340,25 +2340,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 10 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.316 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 10 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.602 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.11": {
       "origin": [
         0.0,
         20.33452,
-        0.578
+        0.705
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.28689,
-          0.497
+          0.624
         ],
         "max": [
           0.278,
           20.36052,
-          0.604
+          0.731
         ]
       },
       "material": "machined_steel",
@@ -2369,25 +2369,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 11 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.570 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 11 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.887 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.12": {
       "origin": [
         0.0,
         20.33452,
-        0.324
+        0.41925
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.28689,
-          0.243
+          0.33825
         ],
         "max": [
           0.278,
           20.36052,
-          0.35
+          0.44525
         ]
       },
       "material": "machined_steel",
@@ -2398,25 +2398,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 12 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 2.824 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 12 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 3.173 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.13": {
       "origin": [
         0.0,
         20.33452,
-        0.07
+        0.1335
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
           20.28689,
-          -0.011
+          0.0525
         ],
         "max": [
           0.278,
           20.36052,
-          0.096
+          0.1595
         ]
       },
       "material": "machined_steel",
@@ -2427,25 +2427,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 13 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 3.078 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 13 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 3.459 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.shovel.14": {
       "origin": [
         0.0,
         20.33452,
-        -0.184
+        -0.15225
       ],
       "parent": "elevator.shovel",
       "bounds": {
         "min": [
           -0.278,
-          20.28574,
-          -0.26409
+          20.28689,
+          -0.23325
         ],
         "max": [
           0.278,
           20.36052,
-          -0.158
+          -0.12625
         ]
       },
       "material": "machined_steel",
@@ -2456,25 +2456,25 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       },
-      "note": "Pin shovel 14 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 3.332 m on the return run, attitude 81.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
+      "note": "Pin shovel 14 of 14 (OSM p.1-10; p.1-11 Figure 1-6 item 6; PARTS p.8A item 35 Pin Shovel Complete, drawn on p.9A). Origin on its shaft axis at x = 0. The shaft (12 mm: PARTS p.8A items 37, 38) ends outboard of the track wheels; the chains' long shovel pins fit into the shaft ends (OSM p.8-17) and are meshed with this node, through the chain strips. Tray reach 81 mm, hub, Pivoting Lever 40 mm long 75 deg ahead of the tray and the 18 mm guide roller on the right end: figure estimates, OSM p.5-16 Figure 5-17 scaled by its printed 22 mm (OSM p.1-12 Figure 1-7 suggests a deeper tray, about half the shovel pitch). Large Nylon Track Wheels (shovel rollers) 52 mm, inboard of the chains: figure estimate and figure reading, OSM p.2-5 Figure 2-3. Rounded bead along the front edge, 16 mm: figure estimate, OSM p.1-14 Figure 1-9 (Figure 5-17 draws the lower end plain). Width and centre section: figure estimates, Figure 1-6; the centre section stays inside the shark's turn wedges in x and its front is chamfered so that, tipped at the cam, the bead is the lowest surface of the shovel's end (assumption; OSM p.5-16 step 1 and Figure 5-17 set that surface 22 mm above the wedges). Rest: s = 3.745 m on the return run, attitude 90.0 deg baked into the mesh (numbering and rest phase: gameplay_assumption). Tray slots are not modelled. Collision: a trimesh of the tray alone (plate, bead, centre section, hub), so a pin rests on the tray's own surface and the wheels, lever and pins add no shape."
     },
     "elevator.switch_ec": {
       "origin": [
         -0.252,
         20.37952,
-        1.019
+        1.19362
       ],
       "parent": "elevator.assembly",
       "bounds": {
         "min": [
           -0.3,
           20.36054,
-          0.949
+          1.12362
         ],
         "max": [
           -0.24,
           20.39702,
-          1.089
+          1.26363
         ]
       },
       "material": "switch_body",
@@ -2490,19 +2490,19 @@
       "origin": [
         0.0,
         20.11953,
-        1.442
+        1.66425
       ],
       "parent": "elevator.assembly",
       "bounds": {
         "min": [
           -0.3,
           20.11653,
-          1.39
+          1.61225
         ],
         "max": [
           0.3,
           20.15252,
-          1.494
+          1.71625
         ]
       },
       "material": "bracket_grey",
@@ -2514,19 +2514,19 @@
       "origin": [
         -0.23,
         20.34752,
-        1.5
+        1.72225
       ],
       "parent": "elevator.assembly",
       "bounds": {
         "min": [
           -0.265,
           20.31252,
-          1.5
+          1.72225
         ],
         "max": [
           -0.195,
           20.38252,
-          1.565
+          1.78725
         ]
       },
       "material": "trouble_light",
@@ -3021,25 +3021,25 @@
         "page": "1-33",
         "section": "Section 1 Operations, Figure 1-29 Drive Frame Assemblies"
       },
-      "note": "Origin on the head pin spot. Frame members are a blockout of the drive frame and side frames; every size and position is a gameplay_assumption."
+      "note": "Origin on the head pin spot. Side braces from PARTS 5H and drive rails from 5G and 35G. Member sizes and positions and the front harness termination are gameplay assumptions."
     },
     "power.main_cable": {
       "origin": [
-        0.13494,
+        0.168,
         17.14252,
         1.016
       ],
       "parent": "pinsetter.assembly",
       "bounds": {
         "min": [
-          -0.018,
+          -0.853,
           16.88953,
-          0.71107
+          0.71007
         ],
         "max": [
-          0.14294,
-          17.28227,
-          2.97
+          0.176,
+          20.23052,
+          4.39
         ]
       },
       "material": "wire_black",
@@ -3049,23 +3049,23 @@
         "page": "26",
         "section": "GS Pinsetter Power Outlet Information, Detail A and side view"
       },
-      "note": "Customer drop cord (type S, 3 or 4 conductor + ground, 12 gauge) from the ceiling junction box 30 in left of the ball-return centre line down to the L15-20 connection, then the Brunswick adapter cable into P14 of the Nexgen box (PREINST p.26). The junction box (mesh_01) is customer equipment at Layout.junction_box (ceiling height is a gameplay_assumption). The cord hangs 0.06 m in front of the Nexgen box, so its origin (the L15-20 joint) is ~0.15 m ahead of the scout point at the box. Routes are gameplay assumptions. Non-collidable (asset_manifest)."
+      "note": "Customer drop cord (type S, 3 or 4 conductor + ground, 12 gauge) from the ceiling junction box 30 in left of the ball-return centre line down to the L15-20 connection (PREINST p.26), then via the Safety Power Controller (OM p.15 items 9, 10) to P14 of the Nexgen. The junction box (mesh_01) is at Layout.junction_box (ceiling height is a gameplay_assumption). The cord hangs 0.06 m in front of the Nexgen box, so its origin (the L15-20 joint) is ~0.15 m ahead of the scout point at the box. Routes are gameplay assumptions. Non-collidable (asset_manifest)."
     },
     "power.supply_connections": {
       "origin": [
-        0.13494,
+        0.168,
         17.14252,
         1.016
       ],
       "parent": "pinsetter.assembly",
       "bounds": {
         "min": [
-          0.10494,
+          0.138,
           17.11252,
           0.946
         ],
         "max": [
-          0.16494,
+          0.198,
           17.17253,
           1.086
         ]
@@ -3082,21 +3082,21 @@
     },
     "safety_controller.assembly": {
       "origin": [
-        0.6,
-        20.33752,
-        0.5
+        -0.795,
+        20.22252,
+        1.0
       ],
       "parent": null,
       "bounds": {
         "min": [
-          0.34,
-          20.26752,
-          0.232
+          -0.935,
+          20.07752,
+          0.732
         ],
         "max": [
-          0.74,
-          20.41953,
-          0.832
+          -0.655,
+          20.30453,
+          1.332
         ]
       },
       "material": "controller_case",
@@ -3106,25 +3106,25 @@
         "page": "15",
         "section": "Safety Power Controller, Figure 'Safety Power Controller'"
       },
-      "note": "GS-X Safety Power Controller, one per lane pair (OM p.15 item 3: the emergency stop shuts down power to both pinsetters of the lane pair). Box, door, top cable glands (items 9, 10), bottom connectors (items 14-18), fuse (7), hold-to-run access cover (1) and a name plate, from the OM p.15 figure (proportions; no size printed). The lettering MAIN POWER and RESTART (mesh_01, mesh_02) is gameplay_assumption, not the figure's text. Contactors, power supply and control module (items 11-13) are inside the closed door and not modelled. OM p.12 draws it at the back of the machines beside the mechanic's remote display, on rear guarding this build does not have, so it stands on two stand-off arms from the elevator's ball-return rear post, its face to the rear (Layout.safety_controller_center: figure reading and gameplay_assumption). It is a registry root homed in pinsetter.glb: a copy of that GLB used as an even lane carries a controller its pair does not have."
+      "note": "GS-X Safety Power Controller, one per lane pair (OM p.15 item 3: the emergency stop shuts down power to both pinsetters of the lane pair). Box, door, top cable glands (items 9, 10), bottom connectors (items 14-18), fuse (7), hold-to-run access cover (1) and a name plate, from the OM p.15 figure (proportions; no size printed). The lettering MAIN POWER and RESTART (mesh_01, mesh_02) is gameplay_assumption, not the figure's text. Contactors, power supply and control module (items 11-13) are inside the closed door and not modelled. OM p.12 draws it at the back of the machines beside the mechanic's remote display, on rear guarding this build does not have, so two brackets secure it to the odd machine's outer side frame, its face to the rear (Layout.safety_controller_center: figure reading and gameplay_assumption). It is a registry root. Godot retains only the odd carrier and its pair-wide sensor set."
     },
     "safety_controller.emergency_stop_button": {
       "origin": [
-        0.665,
-        20.40752,
-        0.44
+        -0.73,
+        20.29252,
+        0.94
       ],
       "parent": "safety_controller.assembly",
       "bounds": {
         "min": [
-          0.639,
-          20.40952,
-          0.414
+          -0.756,
+          20.29453,
+          0.914
         ],
         "max": [
-          0.691,
-          20.43752,
-          0.466
+          -0.704,
+          20.32253,
+          0.966
         ]
       },
       "material": "button_red",
@@ -3138,21 +3138,21 @@
     },
     "safety_controller.main_power_switch": {
       "origin": [
-        0.665,
-        20.40752,
-        0.6
+        -0.73,
+        20.29252,
+        1.1
       ],
       "parent": "safety_controller.assembly",
       "bounds": {
         "min": [
-          0.631,
-          20.40753,
-          0.564
+          -0.764,
+          20.29252,
+          1.064
         ],
         "max": [
-          0.699,
-          20.44152,
-          0.636
+          -0.696,
+          20.32652,
+          1.136
         ]
       },
       "material": "button_red",
@@ -3194,21 +3194,21 @@
     },
     "safety_controller.power_on_led": {
       "origin": [
-        0.635,
-        20.40752,
-        0.495
+        -0.76,
+        20.29252,
+        0.995
       ],
       "parent": "safety_controller.assembly",
       "bounds": {
         "min": [
-          0.628,
-          20.40653,
-          0.488
+          -0.767,
+          20.29152,
+          0.988
         ],
         "max": [
-          0.642,
-          20.41652,
-          0.502
+          -0.753,
+          20.30152,
+          1.002
         ]
       },
       "material": "led_red",
@@ -3222,21 +3222,21 @@
     },
     "safety_controller.ready_for_restart_led": {
       "origin": [
-        0.665,
-        20.40752,
-        0.495
+        -0.73,
+        20.29252,
+        0.995
       ],
       "parent": "safety_controller.assembly",
       "bounds": {
         "min": [
-          0.658,
-          20.40653,
-          0.488
+          -0.737,
+          20.29152,
+          0.988
         ],
         "max": [
-          0.672,
-          20.41652,
-          0.502
+          -0.723,
+          20.30152,
+          1.002
         ]
       },
       "material": "led_yellow",
@@ -3250,21 +3250,21 @@
     },
     "safety_controller.restart_button": {
       "origin": [
-        0.665,
-        20.40752,
-        0.35
+        -0.73,
+        20.29252,
+        0.85
       ],
       "parent": "safety_controller.assembly",
       "bounds": {
         "min": [
-          0.646,
-          20.40752,
-          0.331
+          -0.749,
+          20.29252,
+          0.831
         ],
         "max": [
-          0.684,
-          20.42152,
-          0.369
+          -0.711,
+          20.30652,
+          0.869
         ]
       },
       "material": "button_blue",
@@ -3278,21 +3278,21 @@
     },
     "safety_controller.restart_photosensors_led": {
       "origin": [
-        0.695,
-        20.40752,
-        0.495
+        -0.7,
+        20.29252,
+        0.995
       ],
       "parent": "safety_controller.assembly",
       "bounds": {
         "min": [
-          0.688,
-          20.40653,
-          0.488
+          -0.707,
+          20.29152,
+          0.988
         ],
         "max": [
-          0.702,
-          20.41652,
-          0.502
+          -0.693,
+          20.30152,
+          1.002
         ]
       },
       "material": "led_green",
@@ -3330,25 +3330,25 @@
         "page": "16",
         "section": "Safety Power Controller, items 17 Send Photo Sensor and 18 Receive Photo Sensor"
       },
-      "note": "The safety photo sensor: sender (this mesh, origin on its lens) and receiver (mesh_01), at the front of the pinsetters (OM p.16 items 17, 18), on the masking unit (p.15 item 6, p.17), at most 7 m apart (p.7; here 1.76 m). Mounted on the masking unit's back face (lane.masking_unit, lane.glb) near its bottom edge, one at each end of this lane's masking, lenses facing each other across the lane; on a real lane pair the beam spans both lanes, and only this lane exists in the assets (gameplay_assumption). The beam is the line between the two lenses. They do not follow the masking unit if Godot lifts it. One trimesh collider holds both housings. Housing sizes and heights: gameplay_assumption."
+      "note": "The safety photo sensor: sender (this mesh, origin on its lens) and receiver (mesh_01), at the front of the pinsetters (OM p.16 items 17, 18), on the masking unit (p.15 item 6, p.17), at most 7 m apart (p.7; here 3.38 m). Mounted on the masking unit's back face (lane.masking_unit, lane.glb) near its bottom edge. The sender spans the pair to a receiver on the even lane. Both mounts are part of the common assembly, instantiated once per pair (gameplay_assumption). The beam is the line between the two lenses. They do not follow the masking unit if Godot lifts it. One trimesh collider holds both housings. Housing sizes and heights: gameplay_assumption."
     },
     "shark.assembly": {
       "origin": [
         0.0,
         19.78753,
-        0.915
+        1.077
       ],
       "parent": "pinsetter.assembly",
       "bounds": {
         "min": [
-          -0.185,
-          19.5128,
-          0.715
+          -0.21,
+          19.45811,
+          0.877
         ],
         "max": [
-          0.185,
+          0.21,
           20.09752,
-          1.1
+          1.262
         ]
       },
       "material": "painted_steel",
@@ -3359,29 +3359,29 @@
         "section": "Section 6: Bowling in Progress / Pinsetter Clearing Procedure After Stop",
         "pdf_page": 3
       },
-      "note": "Static shark body: side rails, pin turn wedges, round-belt pulleys and the shark drive gear. Pin turn wedges (OSM p.1-13 Figure 1-8 item 9; PARTS p.26J L.H./R.H. Pin Guide Wedge, drawn on p.27J): drawn symmetric about the centre line (OSM p.5-18 Figure 5-19 top view), each a strip beside the round belts, narrow in plan (OSM p.1-13 Figure 1-8, p.5-18 Figure 5-19 top view) and with a level top (p.5-19 Figure 5-20), and a flare at the elevator end: a tall part with its peak at the rear (side views: p.5-18 Figure 5-19, p.5-19 Figure 5-20), an outward lobe in plan (p.1-13 Figure 1-8, p.5-18 Figure 5-19 top view) and a lower rear prong ending in the upper rear corner (p.5-19 Figure 5-20 item 2), with a V notch between prong and peak (p.5-18 Figure 5-19; p.5-20 Figures 5-21/5-22). Inferences from those views, shown by no figure: the tall part is built as one wall leaning out from the strip's foot line, and its peak is the outward lobe. Strip top rising 2 degrees toward the front: printed, OSM p.5-20 (set there by tilting the whole shark, which is level here). Tall peak's rear corner 20 mm ahead of the pin count switch rod: OSM p.5-18 Figure 5-19 prints 20 mm, and which faces it spans is a figure reading. The strips end 0.05 m behind the fin guide's tail (figure estimate: OSM p.1-14 Figure 1-9 draws the wedge ending upstream of the fin guide). Wedge length 0.245 m is what the Layout leaves between the elevator front (figure estimate) and the fin guide's tail (fin length a figure estimate, hinge position a gameplay_assumption): shorter than the figures give (~0.32 m from Figure 1-8 scaled by this build's inner lane spacing, ~0.45 m from Figure 5-20 scaled by its printed 135 mm), so the strip is under a third of the wedge where the figures draw more than half. Figure estimates: strip thickness 0.022 m, lobe tip 0.155 m from the centre line, the lengths of the tall part and the prong, peak and strip top relative to the top edge under the switch rod, the prong's slope. Gameplay assumptions: the inner face 0.069 m from the centre line, wall thickness, the height of that top edge above L.shark_center (layout: more of the strip stands above the round belts than drawn), the wedge's bottom level, its foot and the ties to the side rails. PARTS p.27J (exploded view, a figure reading) draws each wedge bolted through spacers to a side plate (p.26J R.H./L.H. Side Plate) that stands beside the belts; here the wedges stand inside the wider side rails. The upper rear corner is just ahead of the elevator front, not 135 mm from the elevator's rear plate (OSM p.5-19). The drive gear does not reach the rear distributor shaft gear in this build (round belts ~0.12 m below the rear shaft; Layout issue). Origin on L.shark_center. The moving part is the fin guide, on the carriage shark.assembly__pivot. Every other size and position is a gameplay_assumption from figure estimates (OSM Figures 1-9, 5-20)."
+      "note": "Static shark body: side rails, pin turn wedges, round-belt pulleys and the shark drive gear. Pin turn wedges (OSM p.1-13 Figure 1-8 item 9; PARTS p.26J L.H./R.H. Pin Guide Wedge, drawn on p.27J): drawn symmetric about the centre line (OSM p.5-18 Figure 5-19 top view), each a strip beside the round belts, narrow in plan (OSM p.1-13 Figure 1-8, p.5-18 Figure 5-19 top view) and with a level top (p.5-19 Figure 5-20), and a flare at the elevator end: a tall part with its peak at the rear (side views: p.5-18 Figure 5-19, p.5-19 Figure 5-20), an outward lobe in plan (p.1-13 Figure 1-8, p.5-18 Figure 5-19 top view) and a lower rear prong ending in the upper rear corner (p.5-19 Figure 5-20 item 2), with a V notch between prong and peak (p.5-18 Figure 5-19; p.5-20 Figures 5-21/5-22). Inferences from those views, shown by no figure: the tall part is built as one wall leaning out from the strip's foot line, and its peak is the outward lobe. Strip top rising 2 degrees toward the front: printed, OSM p.5-20 (set there by tilting the whole shark, which is level here). Tall peak's rear corner 20 mm ahead of the pin count switch rod: OSM p.5-18 Figure 5-19 prints 20 mm, and which faces it spans is a figure reading. The strips end 0.05 m behind the fin guide's tail (figure estimate: OSM p.1-14 Figure 1-9 draws the wedge ending upstream of the fin guide). Wedge length 0.245 m is what the Layout leaves between the elevator front (figure estimate) and the fin guide's tail (fin length a figure estimate, hinge position a gameplay_assumption): shorter than the figures give (~0.32 m from Figure 1-8 scaled by this build's inner lane spacing, ~0.45 m from Figure 5-20 scaled by its printed 135 mm), so the strip is under a third of the wedge where the figures draw more than half. Figure estimates: strip thickness 0.022 m, lobe tip 0.155 m from the centre line, the lengths of the tall part and the prong, peak and strip top relative to the top edge under the switch rod, the prong's slope. Gameplay assumptions: the inner face opens from 0.069 m to 0.136 m from the centre line for crown clearance. Other estimated sizes include wall thickness, the height of that top edge above L.shark_center (layout: more of the strip stands above the round belts than drawn), the wedge's bottom level, its foot and the ties to the side rails. PARTS p.27J (exploded view, a figure reading) draws each wedge bolted through spacers to a side plate (p.26J R.H./L.H. Side Plate) that stands beside the belts; here the wedges stand inside the wider side rails. The upper rear corner is just ahead of the elevator front, not 135 mm from the elevator's rear plate (OSM p.5-19). The central pair of round belts and two auxiliary cords run level with the distributor. The outboard cords support the turning pin on its way to either inner lane (gameplay assumption). The drive gear faces the rear shaft gear on the centre line. Origin on L.shark_center. The moving part is the fin guide, on the carriage shark.assembly__pivot. Every other size and position is a gameplay_assumption from figure estimates (OSM Figures 1-9, 5-20)."
     },
     "shark.pin_count_switch": {
       "origin": [
         0.0,
         20.02253,
-        1.195
+        1.562
       ],
       "parent": "shark.assembly",
       "bounds": {
         "min": [
           -0.015,
           20.00253,
-          1.133
+          1.295
         ],
         "max": [
           0.015,
-          20.10752,
-          1.231
+          20.04253,
+          1.598
         ]
       },
       "material": "switch_body",
-      "collision": "box",
+      "collision": "trimesh",
       "source": {
         "doc_id": "bb_osm_47_902735_000",
         "page": "2-15",
@@ -3393,19 +3393,19 @@
       "origin": [
         0.0,
         19.58253,
-        0.86
+        1.022
       ],
       "parent": "shark.assembly",
       "bounds": {
         "min": [
           -0.012,
           19.57053,
-          0.855
+          1.017
         ],
         "max": [
           0.05063,
           19.79876,
-          0.975
+          1.137
         ]
       },
       "material": "machined_steel",
@@ -3421,19 +3421,19 @@
       "origin": [
         0.07,
         19.56753,
-        0.745
+        0.907
       ],
       "parent": "shark.assembly",
       "bounds": {
         "min": [
-          0.04,
+          0.033,
           19.54553,
-          0.723
+          0.885
         ],
         "max": [
-          0.116,
+          0.1,
           19.58953,
-          0.767
+          0.929
         ]
       },
       "material": "solenoid_coil",
@@ -3450,19 +3450,19 @@
       "origin": [
         0.033,
         19.56753,
-        0.745
+        0.907
       ],
       "parent": "shark.assembly",
       "bounds": {
         "min": [
           -0.015,
           19.56153,
-          0.74
+          0.902
         ],
         "max": [
           0.039,
           19.57353,
-          0.75
+          0.912
         ]
       },
       "material": "plastic_white",
@@ -3694,21 +3694,21 @@
     },
     "sweep.drive_belt": {
       "origin": [
-        -0.85,
-        18.25752,
+        -0.80209,
+        18.26021,
         1.41
       ],
       "parent": "sweep.assembly",
       "bounds": {
         "min": [
-          -0.8539,
-          18.16901,
-          1.32149
+          -0.80709,
+          18.17437,
+          1.32401
         ],
         "max": [
-          -0.8461,
-          18.47604,
-          1.63852
+          -0.79709,
+          18.47352,
+          1.63595
         ]
       },
       "material": "scroll_sweep_drive_belt",
@@ -3719,7 +3719,7 @@
         "section": "Section 6: Problem/Cause/Corrective Action",
         "pdf_page": 15
       },
-      "note": "V-belt from the motor pulley to the middle pulley (path from the two pulleys; sizes are gameplay assumptions)."
+      "note": "Motor to middle pulley, 10 x 6 x 875 mm (PARTS 10G/11G, item 1). Estimated radii, solved centres."
     },
     "sweep.drive_shaft": {
       "origin": [
@@ -3751,21 +3751,21 @@
     },
     "sweep.middle_pulley": {
       "origin": [
-        -0.85,
-        18.25752,
+        -0.80209,
+        18.26021,
         1.41
       ],
       "parent": "sweep.assembly",
       "bounds": {
         "min": [
-          -0.86437,
-          18.16792,
-          1.3204
+          -0.80779,
+          18.17421,
+          1.324
         ],
         "max": [
           -0.735,
-          18.34712,
-          1.4996
+          18.34621,
+          1.496
         ]
       },
       "material": "machined_steel",
@@ -3787,7 +3787,7 @@
       "parent": "sweep.assembly",
       "bounds": {
         "min": [
-          -0.8615,
+          -0.80779,
           18.37753,
           1.54
         ],
@@ -7175,23 +7175,23 @@
       "bounds": {
         "min": [
           -0.686,
-          19.25152,
-          1.1675
+          19.22253,
+          1.174
         ],
         "max": [
           -0.654,
-          19.28353,
-          1.2285
+          19.30602,
+          1.206
         ]
       },
       "material": "solenoid_coil",
       "collision": "convex",
       "source": {
-        "doc_id": "GS-TS-47-902739-000",
-        "page": "6-18",
-        "section": "Section 6: Problem/Cause/Corrective Action",
-        "pdf_page": 18
-      }
+        "doc_id": "bb_osm_47_902735_000",
+        "page": "2-21",
+        "section": "Figure 2-18 Stroke Limiter Solenoid"
+      },
+      "note": "Coil high on the left side. Rigid linkage (mesh_01), buffer and bracket are figure estimates."
     },
     "table.swing_shaft": {
       "origin": [
@@ -7792,21 +7792,21 @@
     },
     "wiring.ball_door_cable": {
       "origin": [
-        0.83759,
+        0.83359,
         20.15752,
-        -0.15
+        -0.198
       ],
       "parent": "ball_return.ball_door",
       "bounds": {
         "min": [
-          0.82259,
+          0.81859,
           20.14752,
-          -0.15
+          -0.198
         ],
         "max": [
-          0.85259,
+          0.84859,
           20.16752,
-          -0.02
+          -0.068
         ]
       },
       "material": "wire_black",
@@ -7821,7 +7821,7 @@
     },
     "wiring.ball_lift_cable": {
       "origin": [
-        1.02,
+        0.832,
         19.40752,
         0.03
       ],
@@ -7829,13 +7829,13 @@
       "bounds": {
         "min": [
           0.425,
-          17.23853,
-          0.03
+          17.24553,
+          0.024
         ],
         "max": [
-          1.0652,
-          20.27353,
-          1.882
+          0.9052,
+          19.41352,
+          0.861
         ]
       },
       "material": "wire_black",
@@ -7846,7 +7846,7 @@
         "section": "Section 6: Problem/Cause/Corrective Action",
         "pdf_page": 21
       },
-      "note": "Ball lift cable from the ball accelerator motor, rearward inside ball_accelerator.box and out of its open rear end, then up the outside of the machine to the Nexgen box (registry parent ball_return.assembly); route is a gameplay_assumption."
+      "note": "Motor lead from the rear drum along the left side of the shared accelerator beam to the Nexgen enclosure. Routing and clips are gameplay assumptions."
     },
     "wiring.foul_optical_trigger_cable": {
       "origin": [
@@ -7862,7 +7862,7 @@
           0.0254
         ],
         "max": [
-          0.89959,
+          0.84128,
           17.28353,
           0.731
         ]
@@ -7881,19 +7881,19 @@
       "origin": [
         0.0,
         20.02253,
-        1.195
+        1.562
       ],
       "parent": "shark.pin_count_switch",
       "bounds": {
         "min": [
           -0.0052,
-          17.23853,
-          0.797
+          17.41152,
+          0.948
         ],
         "max": [
-          0.78828,
+          0.78128,
           20.02853,
-          1.854
+          1.893
         ]
       },
       "material": "wire_black",
@@ -7915,13 +7915,13 @@
       "parent": "table.stroke_limiter_solenoid",
       "bounds": {
         "min": [
-          -0.785,
-          19.25752,
-          1.18487
+          -0.755,
+          19.18752,
+          1.18428
         ],
         "max": [
-          -0.66915,
-          19.27752,
+          -0.66572,
+          19.27144,
           1.22
         ]
       },
@@ -7944,14 +7944,14 @@
       "parent": "sweep.motor",
       "bounds": {
         "min": [
-          -0.76028,
-          17.29252,
-          1.177
+          -0.78128,
+          17.41152,
+          0.85
         ],
         "max": [
-          0.075,
+          0.17,
           18.44353,
-          1.868
+          1.795
         ]
       },
       "material": "wire_black",
@@ -8002,14 +8002,14 @@
       "parent": "table.switch_a",
       "bounds": {
         "min": [
-          0.425,
-          17.21052,
-          0.769
+          0.33,
+          17.41152,
+          0.892
         ],
         "max": [
-          0.76028,
-          18.53353,
-          1.826
+          0.78128,
+          18.54953,
+          1.837
         ]
       },
       "material": "wire_black",
@@ -8031,14 +8031,14 @@
       "parent": "switch_cluster.switch_b",
       "bounds": {
         "min": [
-          0.425,
-          17.22452,
-          0.769
+          0.33,
+          17.41152,
+          0.85
         ],
         "max": [
-          0.77428,
+          0.78128,
           18.3965,
-          1.826
+          1.795
         ]
       },
       "material": "wire_black",
@@ -8060,14 +8060,14 @@
       "parent": "switch_cluster.switch_c",
       "bounds": {
         "min": [
-          0.425,
-          17.23853,
-          0.769
+          0.33,
+          17.41152,
+          0.864
         ],
         "max": [
-          0.78828,
+          0.78128,
           18.45353,
-          1.826
+          1.809
         ]
       },
       "material": "wire_black",
@@ -8089,14 +8089,14 @@
       "parent": "switch_cluster.assembly",
       "bounds": {
         "min": [
-          0.425,
-          17.25253,
-          0.811
+          0.33,
+          17.41152,
+          0.906
         ],
         "max": [
-          0.80228,
+          0.78128,
           18.52353,
-          1.868
+          1.851
         ]
       },
       "material": "wire_black",
@@ -8118,14 +8118,14 @@
       "parent": "switch_cluster.switch_d",
       "bounds": {
         "min": [
-          0.425,
-          17.25253,
-          0.769
+          0.33,
+          17.41152,
+          0.878
         ],
         "max": [
-          0.80228,
+          0.78128,
           18.51055,
-          1.826
+          1.823
         ]
       },
       "material": "wire_black",
@@ -8147,14 +8147,14 @@
       "parent": "sweep.switch_g",
       "bounds": {
         "min": [
-          -0.77428,
-          17.27852,
+          -0.78128,
+          17.41152,
           0.73
         ],
         "max": [
-          0.075,
+          0.17,
           17.59103,
-          1.84
+          1.781
         ]
       },
       "material": "wire_black",
@@ -8176,14 +8176,14 @@
       "parent": "tower.switch_oor",
       "bounds": {
         "min": [
-          0.425,
-          17.25253,
-          0.783
+          0.33,
+          17.41152,
+          0.92
         ],
         "max": [
-          0.82978,
+          0.80728,
           18.74953,
-          1.84
+          1.865
         ]
       },
       "material": "wire_black",
@@ -8205,14 +8205,14 @@
       "parent": "sweep.switch_sm",
       "bounds": {
         "min": [
-          0.425,
-          17.21052,
-          0.783
+          0.33,
+          17.41152,
+          0.836
         ],
         "max": [
-          0.76028,
+          0.78128,
           18.33103,
-          1.84
+          1.781
         ]
       },
       "material": "wire_black",
@@ -8263,14 +8263,14 @@
       "parent": "table.switch_ts1",
       "bounds": {
         "min": [
-          -0.82378,
-          17.29252,
+          -0.80728,
+          17.41152,
           0.72003
         ],
         "max": [
-          0.075,
+          0.17,
           19.33342,
-          1.854
+          1.823
         ]
       },
       "material": "wire_black",
@@ -8292,14 +8292,14 @@
       "parent": "tower.switch_ts2",
       "bounds": {
         "min": [
-          0.425,
-          17.22452,
-          0.797
+          0.33,
+          17.41152,
+          0.934
         ],
         "max": [
-          0.77428,
+          0.78128,
           18.81357,
-          1.854
+          1.879
         ]
       },
       "material": "wire_black",
@@ -8350,14 +8350,14 @@
       "parent": "table.motor",
       "bounds": {
         "min": [
-          -0.80228,
-          17.25052,
-          1.191
+          -0.78128,
+          17.41152,
+          0.864
         ],
         "max": [
-          0.075,
+          0.17,
           18.80353,
-          1.854
+          1.809
         ]
       },
       "material": "wire_black",
@@ -8374,19 +8374,19 @@
       "origin": [
         -0.23,
         20.34752,
-        1.5
+        1.72225
       ],
       "parent": "elevator.trouble_light",
       "bounds": {
         "min": [
-          -0.76028,
-          17.29252,
-          1.163
+          -0.78128,
+          17.41152,
+          0.892
         ],
         "max": [
-          0.075,
+          0.17,
           20.35353,
-          1.882
+          1.837
         ]
       },
       "material": "wire_black",
@@ -8404,7 +8404,7 @@
     "ball_accelerator.flat_belt": {
       "motion": "linear",
       "origin": [
-        0.9,
+        0.93,
         18.78753,
         0.03
       ],
@@ -8432,7 +8432,7 @@
     "ball_accelerator.front_pulley": {
       "motion": "rotary",
       "origin": [
-        0.9,
+        0.93,
         18.16752,
         0.03
       ],
@@ -8488,9 +8488,9 @@
     "ball_return.ball_door": {
       "motion": "rotary",
       "origin": [
-        0.83759,
+        0.83359,
         20.15752,
-        -0.15
+        -0.198
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -8501,7 +8501,7 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 20.0,
+        "max": 28.5,
         "unit": "deg"
       },
       "rest": "closed",
@@ -8511,12 +8511,12 @@
         "section": "Section 1 Operations, Ball Accelerator, Figure 1-5 Ball Door Assembly"
       },
       "geometry_source": "gameplay_assumption",
-      "note": "Positive swings the leaf into the accelerator (+X) about the vertical shaft. It opens only when the ball presses the button; the closing spring shuts it (OSM p.1-9). The angle is a gameplay_assumption. At 20 deg the leaf's band-side face is 137 mm from the box's -x wall at the door centre and its free edge is 38 mm short of the +x wall, so the 217 mm ball does not fit between the wall and the open leaf. The box is narrower than the width taken for the real one (ball_accelerator.box, departure 1) and the door's size, arm length and opening angle are figure estimates and assumptions, so this says nothing about the real machine (TODO(UNVERIFIED)). In this model a rigid ball cannot pass the door by collision alone; Track 3 has to carry it through on a path."
+      "note": "Positive swings the leaf into the accelerator (+X) about the vertical shaft. It opens only when the ball presses the button; the closing spring shuts it (OSM p.1-9). The angle is a gameplay_assumption. At 28 deg the leaf's band-side face is 202 mm from the box's -x wall at the door centre and its free edge is 21 mm short of the other wall. The ball turns forward around the open leaf, approaching the track along a curve. The other door must remain closed (OSM p.1-9)."
     },
     "ball_return.ball_door_solenoid": {
       "motion": "linear",
       "origin": [
-        0.81659,
+        0.81259,
         19.77752,
         0.39
       ],
@@ -8572,7 +8572,7 @@
     "ball_return.transport_band_drive_belt": {
       "motion": "linear",
       "origin": [
-        -0.736,
+        -0.743,
         19.90752,
         0.115
       ],
@@ -9652,7 +9652,7 @@
       "origin": [
         0.0,
         20.27852,
-        1.37
+        1.59225
       ],
       "via_pivot_empty": true,
       "axis": "-X",
@@ -9685,7 +9685,7 @@
       "origin": [
         0.0,
         20.27852,
-        1.37
+        1.59225
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -9696,7 +9696,7 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
       "rest": "home (distributor motor off)",
@@ -9715,7 +9715,7 @@
       "origin": [
         0.0,
         20.39803,
-        0.61085
+        0.72197
       ],
       "via_pivot_empty": false,
       "axis": "Y",
@@ -9773,7 +9773,7 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
       "rest": "home: shovels evenly spaced, none on a gear",
@@ -9783,9 +9783,9 @@
         "section": "Section 6: Error Code Description and Causes, code EJ (Elev Jam)"
       },
       "geometry_source": "gameplay_assumption",
-      "note": "Stands for each member's travel round the path elevator.chain: do not move this node. Advance every member by the same arc length; one pitch (0.254 m = 16 links, derived from the assumed 3556 mm chain and the 14 shovels of OSM p.1-10) restores the rest pose with the members renumbered. The shovels turn whenever the distributor motor runs; a shovel pulses the EC switch at least every 6 s or the machine stops with EJ (GS-TS p.6-12).",
+      "note": "Stands for each member's travel round the path elevator.chain: do not move this node. Advance every member by the same arc length. One pitch (0.28575 m = 18 links, gameplay_assumption) restores the rest pose with the members renumbered. The shovels turn whenever the distributor motor runs; a shovel pulses the EC switch at least every 6 s or the machine stops with EJ (GS-TS p.6-12).",
       "path": "elevator.chain",
-      "pitch_m": 0.254
+      "pitch_m": 0.28575
     },
     "elevator.shovel.01": {
       "motion": "linear",
@@ -9803,7 +9803,7 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
       "rest": "home (distributor motor off): s = 0.030 m",
@@ -9824,7 +9824,7 @@
       "origin": [
         0.0,
         20.22252,
-        0.05193
+        0.08368
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -9835,10 +9835,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 0.284 m",
+      "rest": "home (distributor motor off): s = 0.316 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -9847,7 +9847,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 0.284,
+      "path_rest_s_m": 0.31575,
       "path_rest_angle_deg": 0.0,
       "index": 2
     },
@@ -9856,7 +9856,7 @@
       "origin": [
         0.0,
         20.22252,
-        0.30593
+        0.36943
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -9867,10 +9867,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 0.538 m",
+      "rest": "home (distributor motor off): s = 0.602 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -9879,7 +9879,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 0.538,
+      "path_rest_s_m": 0.6015,
       "path_rest_angle_deg": 0.0,
       "index": 3
     },
@@ -9888,7 +9888,7 @@
       "origin": [
         0.0,
         20.22252,
-        0.55993
+        0.65518
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -9899,10 +9899,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 0.792 m",
+      "rest": "home (distributor motor off): s = 0.887 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -9911,7 +9911,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 0.792,
+      "path_rest_s_m": 0.88725,
       "path_rest_angle_deg": 0.0,
       "index": 4
     },
@@ -9920,7 +9920,7 @@
       "origin": [
         0.0,
         20.22252,
-        0.81393
+        0.94093
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -9931,10 +9931,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 1.046 m",
+      "rest": "home (distributor motor off): s = 1.173 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -9943,7 +9943,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 1.046,
+      "path_rest_s_m": 1.173,
       "path_rest_angle_deg": 0.0,
       "index": 5
     },
@@ -9952,7 +9952,7 @@
       "origin": [
         0.0,
         20.22252,
-        1.06793
+        1.22668
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -9963,10 +9963,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 1.300 m",
+      "rest": "home (distributor motor off): s = 1.459 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -9975,7 +9975,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 1.3,
+      "path_rest_s_m": 1.45875,
       "path_rest_angle_deg": 0.0,
       "index": 6
     },
@@ -9984,7 +9984,7 @@
       "origin": [
         0.0,
         20.22252,
-        1.32193
+        1.51243
       ],
       "via_pivot_empty": false,
       "axis": "Z",
@@ -9995,10 +9995,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 1.554 m",
+      "rest": "home (distributor motor off): s = 1.745 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -10007,7 +10007,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 1.554,
+      "path_rest_s_m": 1.7445,
       "path_rest_angle_deg": 0.0,
       "index": 7
     },
@@ -10016,7 +10016,7 @@
       "origin": [
         0.0,
         20.33452,
-        1.34
+        1.56225
       ],
       "via_pivot_empty": false,
       "axis": "-Z",
@@ -10027,10 +10027,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 1.808 m",
+      "rest": "home (distributor motor off): s = 2.030 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -10039,7 +10039,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 1.808,
+      "path_rest_s_m": 2.03025,
       "path_rest_angle_deg": -68.0,
       "index": 8
     },
@@ -10048,7 +10048,7 @@
       "origin": [
         0.0,
         20.33452,
-        1.086
+        1.2765
       ],
       "via_pivot_empty": false,
       "axis": "-Z",
@@ -10059,39 +10059,7 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
-        "unit": "m"
-      },
-      "rest": "home (distributor motor off): s = 2.062 m",
-      "motion_source": {
-        "doc_id": "GS-TS-47-902739-000",
-        "page": "6-12",
-        "section": "Section 6: Error Code Description and Causes, code EJ (Elev Jam)"
-      },
-      "geometry_source": "gameplay_assumption",
-      "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
-      "path": "elevator.chain",
-      "path_rest_s_m": 2.062,
-      "path_rest_angle_deg": 90.0,
-      "index": 9
-    },
-    "elevator.shovel.10": {
-      "motion": "linear",
-      "origin": [
-        0.0,
-        20.33452,
-        0.832
-      ],
-      "via_pivot_empty": false,
-      "axis": "-Z",
-      "axis_vector": [
-        -0.0,
-        -0.0,
-        -1.0
-      ],
-      "travel": {
-        "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
       "rest": "home (distributor motor off): s = 2.316 m",
@@ -10105,14 +10073,14 @@
       "path": "elevator.chain",
       "path_rest_s_m": 2.316,
       "path_rest_angle_deg": 90.0,
-      "index": 10
+      "index": 9
     },
-    "elevator.shovel.11": {
+    "elevator.shovel.10": {
       "motion": "linear",
       "origin": [
         0.0,
         20.33452,
-        0.578
+        0.99075
       ],
       "via_pivot_empty": false,
       "axis": "-Z",
@@ -10123,10 +10091,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 2.570 m",
+      "rest": "home (distributor motor off): s = 2.602 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -10135,7 +10103,39 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 2.57,
+      "path_rest_s_m": 2.60175,
+      "path_rest_angle_deg": 90.0,
+      "index": 10
+    },
+    "elevator.shovel.11": {
+      "motion": "linear",
+      "origin": [
+        0.0,
+        20.33452,
+        0.705
+      ],
+      "via_pivot_empty": false,
+      "axis": "-Z",
+      "axis_vector": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "travel": {
+        "min": 0.0,
+        "max": 4.0005,
+        "unit": "m"
+      },
+      "rest": "home (distributor motor off): s = 2.887 m",
+      "motion_source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes, code EJ (Elev Jam)"
+      },
+      "geometry_source": "gameplay_assumption",
+      "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
+      "path": "elevator.chain",
+      "path_rest_s_m": 2.8875,
       "path_rest_angle_deg": 90.0,
       "index": 11
     },
@@ -10144,7 +10144,7 @@
       "origin": [
         0.0,
         20.33452,
-        0.324
+        0.41925
       ],
       "via_pivot_empty": false,
       "axis": "-Z",
@@ -10155,10 +10155,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 2.824 m",
+      "rest": "home (distributor motor off): s = 3.173 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -10167,7 +10167,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 2.824,
+      "path_rest_s_m": 3.17325,
       "path_rest_angle_deg": 90.0,
       "index": 12
     },
@@ -10176,7 +10176,7 @@
       "origin": [
         0.0,
         20.33452,
-        0.07
+        0.1335
       ],
       "via_pivot_empty": false,
       "axis": "-Z",
@@ -10187,10 +10187,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 3.078 m",
+      "rest": "home (distributor motor off): s = 3.459 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -10199,7 +10199,7 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 3.078,
+      "path_rest_s_m": 3.459,
       "path_rest_angle_deg": 90.0,
       "index": 13
     },
@@ -10208,7 +10208,7 @@
       "origin": [
         0.0,
         20.33452,
-        -0.184
+        -0.15225
       ],
       "via_pivot_empty": false,
       "axis": "-Z",
@@ -10219,10 +10219,10 @@
       ],
       "travel": {
         "min": 0.0,
-        "max": 3.556,
+        "max": 4.0005,
         "unit": "m"
       },
-      "rest": "home (distributor motor off): s = 3.332 m",
+      "rest": "home (distributor motor off): s = 3.745 m",
       "motion_source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-12",
@@ -10231,8 +10231,8 @@
       "geometry_source": "gameplay_assumption",
       "note": "Follows the path elevator.chain (build record, paths): position = the path point at s = path_rest_s_m + advance; rotation about X = attitude(s) - path_rest_angle_deg. The axis here is only the direction of travel at rest. No action: the loop is driven by Track 3. That the front tips down at the shovel guide is stated (OSM p.1-10; p.5-16 Figure 5-17); level on the lifting run and hanging on the return run are figure readings (OSM p.1-11 Figure 1-6; p.1-12 Figure 1-7); the rest of the attitude rule is a gameplay_assumption (paths, attitude.key_basis).",
       "path": "elevator.chain",
-      "path_rest_s_m": 3.332,
-      "path_rest_angle_deg": 80.9508,
+      "path_rest_s_m": 3.74475,
+      "path_rest_angle_deg": 90.0,
       "index": 14
     },
     "shark.assembly": {
@@ -10240,7 +10240,7 @@
       "origin": [
         0.0,
         19.58253,
-        0.86
+        1.022
       ],
       "via_pivot_empty": true,
       "axis": "Z",
@@ -10268,7 +10268,7 @@
       "origin": [
         0.07,
         19.56753,
-        0.745
+        0.907
       ],
       "via_pivot_empty": false,
       "axis": "-X",
@@ -10296,7 +10296,7 @@
       "origin": [
         0.033,
         19.56753,
-        0.745
+        0.907
       ],
       "via_pivot_empty": false,
       "axis": "-X",
@@ -10538,8 +10538,8 @@
     "sweep.drive_belt": {
       "motion": "rotary",
       "origin": [
-        -0.85,
-        18.25752,
+        -0.80209,
+        18.26021,
         1.41
       ],
       "via_pivot_empty": false,
@@ -10595,8 +10595,8 @@
     "sweep.middle_pulley": {
       "motion": "rotary",
       "origin": [
-        -0.85,
-        18.25752,
+        -0.80209,
+        18.26021,
         1.41
       ],
       "via_pivot_empty": false,
@@ -13393,11 +13393,11 @@
         1.19
       ],
       "via_pivot_empty": false,
-      "axis": "-Z",
+      "axis": "Y",
       "axis_vector": [
-        -0.0,
-        -0.0,
-        -1.0
+        0.0,
+        1.0,
+        0.0
       ],
       "travel": {
         "min": 0.0,
@@ -13411,7 +13411,7 @@
         "section": "Section 6: Problem/Cause/Corrective Action, problems 19 and 20"
       },
       "geometry_source": "gameplay_assumption",
-      "note": "Plunger stroke is a gameplay_assumption."
+      "note": "Plunger stroke is a gameplay assumption. Direction from OSM Figure 2-18."
     },
     "table.swing_shaft": {
       "motion": "rotary",
@@ -13920,11 +13920,11 @@
         ],
         [
           8,
-          20.0
+          28.5
         ],
         [
           30,
-          20.0
+          28.5
         ],
         [
           40,
@@ -13937,7 +13937,7 @@
         "page": "1-9",
         "section": "Section 1 Operations, Ball Accelerator, Figure 1-5 Ball Door Assembly"
       },
-      "amplitude_source": "The 20 deg opening angle is a gameplay_assumption."
+      "amplitude_source": "The 28 deg opening angle is a gameplay_assumption."
     },
     "ball_return.ball_door_solenoid__lock": {
       "component_id": "ball_return.ball_door_solenoid",
@@ -24043,6 +24043,7 @@
   "dimensions_used": [
     "lane.foul_line_to_headpin",
     "lane.pin_spot_spacing",
+    "lane.partner_spacing",
     "lane.kickback_spacing",
     "lane.kickback_height",
     "lane.kickback_thickness",
@@ -24056,12 +24057,15 @@
     "pinsetter.junction_box_left_of_ball_return",
     "pin.height",
     "pinsetter.table_stud_default",
+    "pinsetter.gear_belt_length",
+    "pinsetter.gear_belt_width",
+    "pinsetter.gear_belt_height",
     "pinsetter.sweep_gutter_adapter_max_gap",
     "pin.max_diameter",
     "lane.tail_plank_thickness",
     "ball.diameter",
-    "lane.capping_width",
     "pinsetter.power_connection_height",
+    "lane.capping_width",
     "lane.masking_bottom_height",
     "lane.masking_back_to_headpin",
     "safety_controller.photosensor_max_spacing"
@@ -24115,7 +24119,7 @@
         "section": "Section 1 Operations, Distributor, Figure 1-8 (direction arrows)"
       },
       "pattern": "round_belt",
-      "note": "The recorded length and tiles are an outer lane belt's (four loops). The four inner lane belts (3.195 m, 32 tiles) and the four crossover belts (0.791 m, 8 tiles) share the material and each close on their own whole number of tiles, so their U scale differs by up to 1 per cent. U increases along each belt's own travel."
+      "note": "The recorded length and tiles are an outer lane belt's (four loops). The four inner lane belts (3.660 m, 37 tiles) and the four crossover belts (0.791 m, 8 tiles) share the material and each close on their own whole number of tiles, so their U scale differs by up to 1 per cent. U increases along each belt's own travel."
     },
     "scroll_distributor_motor_belt": {
       "node": "distributor.motor_belt",
@@ -24160,8 +24164,8 @@
       "node": "elevator.chain",
       "component_id": "elevator.chain",
       "kind": "scroll_loop",
-      "loop_length_m": 3.556,
-      "tiles": 112,
+      "loop_length_m": 4.0005,
+      "tiles": 126,
       "u_per_metre": 31.49606,
       "loops_in_mesh": 2,
       "travel": "front (lifting) run upward, over the drive shaft toward the rear, down the return run, forward under the lower gears",
@@ -24171,16 +24175,16 @@
         "section": "Section 1 Operations, Pin Elevator"
       },
       "pattern": "roller_chain",
-      "note": "One tile is two links. U is measured along the pitch line (the path elevator.chain), so u_per_metre times the shovels' advance keeps the chain in step with the shovel pins: one shovel pitch (254 mm) is 8 tiles. That the front run lifts is read from OSM p.1-10 (pin deflectors and centering wedges act as the shovels lift the pins; the pin rolls off onto the shark) with p.1-11 Figure 1-6 (those parts stand in the front opening) and p.1-14 Figure 1-9 (a pin and a pin shovel at the front face beside the shark): an inference, no arrow is printed."
+      "note": "One tile is two links. U is measured along the pitch line (the path elevator.chain), so u_per_metre times the shovels' advance keeps the chain in step with the shovel pins: one shovel pitch (286 mm) is 9 tiles. That the front run lifts is read from OSM p.1-10 (pin deflectors and centering wedges act as the shovels lift the pins; the pin rolls off onto the shark) with p.1-11 Figure 1-6 (those parts stand in the front opening) and p.1-14 Figure 1-9 (a pin and a pin shovel at the front face beside the shark): an inference, no arrow is printed."
     },
     "scroll_shark_belts": {
       "node": "shark.assembly__mesh_01",
       "component_id": "shark.assembly",
       "kind": "scroll_loop",
-      "loop_length_m": 0.9985,
-      "tiles": 10,
-      "u_per_metre": 10.01505,
-      "loops_in_mesh": 2,
+      "loop_length_m": 1.11869,
+      "tiles": 11,
+      "u_per_metre": 9.83293,
+      "loops_in_mesh": 4,
       "travel": "top runs toward the front (-Y), from the elevator to the distributor lanes",
       "travel_source": {
         "doc_id": "bb_osm_47_902735_000",
@@ -24188,15 +24192,15 @@
         "section": "Section 1 Operations, Distributor, Figure 1-8 (direction arrows)"
       },
       "pattern": "round_belt",
-      "note": "The shark's two round belts; they have no registry ID (shark.assembly__mesh_01)."
+      "note": "Two centre belts and two auxiliary cords on the same shafts (shark.assembly__mesh_01)."
     },
     "scroll_sweep_drive_belt": {
       "node": "sweep.drive_belt",
       "component_id": "sweep.drive_belt",
       "kind": "scroll_loop",
-      "loop_length_m": 0.90334,
+      "loop_length_m": 0.875,
       "tiles": 9,
-      "u_per_metre": 9.96302,
+      "u_per_metre": 10.28571,
       "loops_in_mesh": 1,
       "travel": "with its pulleys turning +X (clockwise seen from the left side), as sweep.middle_pulley's action",
       "travel_source": "gameplay_assumption",
@@ -24224,9 +24228,9 @@
       "node": "table.motor__mesh_02",
       "component_id": "table.motor",
       "kind": "scroll_loop",
-      "loop_length_m": 1.12838,
-      "tiles": 11,
-      "u_per_metre": 9.7485,
+      "loop_length_m": 0.875,
+      "tiles": 9,
+      "u_per_metre": 10.28571,
       "loops_in_mesh": 1,
       "travel": "U increases the way the belt runs when its pulleys turn +X; the table shaft turns both ways (see table.shaft), so Track 3 scrolls it either way",
       "travel_source": "gameplay_assumption",
@@ -24254,9 +24258,9 @@
       "node": "ball_return.transport_band_drive_belt",
       "component_id": "ball_return.transport_band_drive_belt",
       "kind": "scroll_loop",
-      "loop_length_m": 2.51185,
+      "loop_length_m": 2.51168,
       "tiles": 25,
-      "u_per_metre": 9.9528,
+      "u_per_metre": 9.95349,
       "loops_in_mesh": 1,
       "travel": "turns the band's rear roller -X, so the band's top run moves rearward",
       "travel_source": "gameplay_assumption",
@@ -24266,17 +24270,13 @@
   },
   "paths": {
     "elevator.chain": {
-      "length_m": 3.556,
+      "length_m": 4.0005,
       "source": {
         "doc_id": "bb_osm_47_902735_000",
         "page": "1-10",
         "section": "Section 1 Operations, Pin Elevator"
       },
-      "length_source": {
-        "doc_id": "bb_parts_47_902712_000",
-        "page": "8A",
-        "section": "Elevator Assembly - Square Frame Hole, Short Pit Machines Series 43 and Above, item 33 (3556 mm Long); choosing this variant is a gameplay_assumption"
-      },
+      "length_source": "gameplay_assumption",
       "geometry_source": "gameplay_assumption",
       "kind": "two_gear_loop",
       "plane": "YZ (Blender): every shovel pin axis is parallel to X; a shovel node stays at x = 0",
@@ -24288,7 +24288,7 @@
         "centre": [
           0.0,
           20.27852,
-          1.37
+          1.59225
         ],
         "pitch_radius_m": 0.056
       },
@@ -24313,43 +24313,44 @@
         "section": "Section 1 Operations, Pin Elevator"
       },
       "direction_note": "Rotation about -X. Read from OSM p.1-10 (deflectors and centering wedges act as the shovels lift the pins; the pin rolls off onto the shark) with p.1-11 Figure 1-6 (those parts stand in the front opening) and p.1-14 Figure 1-9 (a pin and a pin shovel at the front face beside the shark): an inference, no arrow is printed.",
+      "shark_support_z_m": 0.91,
       "lifting_run_setback_m": 0.115,
       "lifting_run_setback_note": "The lifting run stands this far behind the elevator front (Layout.elevator_y0): a gameplay_assumption, no figure gives it. A pin (121 mm) overhangs the 81 mm tray; this value keeps a pin carried on a level tray behind the elevator's front plane (by 7 mm with the pin against the tray's bead; 0.108 m would be touching), so a rising pin clears the rear ends of the shark's turn wedges (10 mm ahead of that plane) and the shark support bracket's cross bar. Departures it causes: OSM p.1-14 Figure 1-9 draws the carried pin overhanging the elevator's front face, and the tipped shovel's end stands further behind the wedges than Figure 5-17 draws (shovel_cam).",
       "segments": [
         {
           "name": "lifting_run",
           "s_from": 0.0,
-          "s_to": 1.60207,
+          "s_to": 1.82432,
           "y": 20.22252,
           "z_from": -0.23207,
-          "z_to": 1.37,
+          "z_to": 1.59225,
           "point": "(y, z_from + s)"
         },
         {
           "name": "top_gear",
-          "s_from": 1.60207,
-          "s_to": 1.778,
+          "s_from": 1.82432,
+          "s_to": 2.00025,
           "point": "a = (s - s_from) / r: (yc - r cos a, zc + r sin a) about upper_gear.centre"
         },
         {
           "name": "return_run",
-          "s_from": 1.778,
-          "s_to": 3.38007,
+          "s_from": 2.00025,
+          "s_to": 3.82457,
           "y": 20.33452,
-          "z_from": 1.37,
+          "z_from": 1.59225,
           "z_to": -0.23207,
           "point": "(y, z_from - (s - s_from))"
         },
         {
           "name": "lower_gear",
-          "s_from": 3.38007,
-          "s_to": 3.556,
+          "s_from": 3.82457,
+          "s_to": 4.0005,
           "point": "a = (s - s_from) / r: (yc + r cos a, zc - r sin a) about lower_gear.centre"
         }
       ],
       "shovels": 14,
-      "pitch_m": 0.254,
-      "links_per_pitch": 16,
+      "pitch_m": 0.28575,
+      "links_per_pitch": 18,
       "rest_phase_m": 0.03,
       "advance": "shovel k (1 to 14) is at s = path_rest_s_m + advance (mod length_m); advance = metres of chain travel from the rest pose, the same number that scrolls scroll_elevator_chains",
       "attitude": {
@@ -24362,47 +24363,47 @@
             0.0
           ],
           [
-            1.30869,
+            1.47069,
             0.0
           ],
           [
-            1.37669,
+            1.53869,
             35.0
           ],
           [
-            1.45669,
+            1.61869,
             0.0
           ],
           [
-            1.60207,
+            1.82432,
             0.0
           ],
           [
-            1.778,
+            2.00025,
             -50.0
           ],
           [
-            1.828,
+            2.05025,
             -80.0
           ],
           [
-            1.878,
+            2.10025,
             -80.0
           ],
           [
-            2.018,
+            2.24025,
             90.0
           ],
           [
-            3.32007,
+            3.76457,
             90.0
           ],
           [
-            3.43871,
+            3.88321,
             0.0
           ],
           [
-            3.556,
+            4.0005,
             0.0
           ]
         ],
@@ -24425,7 +24426,7 @@
         "source": "Stated: the front of the shovel tips downward at the shovel guide (OSM p.1-10; drawn on p.5-16 Figure 5-17). Figure readings: level on the lifting run (OSM p.1-11 Figure 1-6), hanging on the return run (OSM p.1-12 Figure 1-7). Every angle and every key position is a figure estimate or a gameplay_assumption, as key_basis says key by key."
       },
       "shovel_cam": {
-        "s_centre_line_m": 1.37669,
+        "s_centre_line_m": 1.53869,
         "tip_deg": 35.0,
         "end_above_wedge_m": 0.022,
         "end_behind_wedge_corner_m": 0.0572,
@@ -24433,25 +24434,25 @@
       },
       "ec_switch": {
         "component_id": "elevator.switch_ec",
-        "s_m": 2.189,
+        "s_m": 2.45887,
         "s_window_m": [
-          2.1757,
-          2.2023
+          2.44557,
+          2.47218
         ],
         "advance_window_mod_pitch_m": [
-          0.1137,
-          0.1403
+          0.12957,
+          0.15618
         ],
-        "note": "The curled tip of the switch's leaf is tangent to the path of the shovels' left Large Nylon Track Wheels on the return run (OSM p.2-5 Figure 2-3): a wheel touches it when its pin is at s_m. The leaf is static (no registry part), modelled where a passing wheel pushes it to. s_window_m is the stretch over which a leaf that springs 3 mm into the wheels' path would be touched: a gameplay_assumption for the length of the pulse. Every shovel passes once per loop, so the switch is actuated once per pitch of chain travel: about every 2.5 s (OSM p.1-10), which makes the chain speed about 0.102 m/s (derived from the assumed loop length)."
+        "note": "The curled tip of the switch's leaf is tangent to the path of the shovels' left Large Nylon Track Wheels on the return run (OSM p.2-5 Figure 2-3): a wheel touches it when its pin is at s_m. The leaf is static (no registry part), modelled where a passing wheel pushes it to. s_window_m is the stretch over which a leaf that springs 3 mm into the wheels' path would be touched: a gameplay_assumption for the length of the pulse. Every shovel passes once per loop, so the switch is actuated once per pitch of chain travel: about every 2.5 s (OSM p.1-10), which makes the chain speed about 0.114 m/s (derived from the assumed loop length)."
       },
       "ejector": {
         "s_m": 0.66843,
-        "advance_mod_pitch_m": 0.13043,
+        "advance_mod_pitch_m": 0.06693,
         "note": "Shaft position when the guide roller passes the ejector, which makes the shovel wiggle (OSM p.1-10). That the ejector acts on the guide roller is a figure reading (PARTS p.9A draws it on the same upright as the shovel guide). No amplitude is documented and none is in the attitude keys: a wiggle added here is a gameplay_assumption."
       },
       "band_handover": {
-        "s_from_m": 3.43871,
-        "s_to_m": 3.556,
+        "s_from_m": 3.88321,
+        "s_to_m": 4.0005,
         "tray_above_band_m": 0.0149,
         "chains_over_band_end": {
           "x_abs_from_m": 0.266,
@@ -24461,7 +24462,7 @@
         },
         "note": "No tray passes below a pin lying on the transport band: the Layout runs the band under the lifting run, and the lowest a level tray comes over it is tray_above_band_m (the centre section, under the lower gears). The documents show a curved lower pan guide under the lower gear (PARTS p.9A item 25) that this Layout leaves no room for. Getting a pin from the band onto a shovel is therefore not possible by geometry here: Track 3 has to place the pin on a tray while that tray's pin is between s_from_m (tray level again under the lower gears) and s_to_m (the foot of the lifting run: s = length_m, which is s = 0): a gameplay_assumption."
       },
-      "note": "The pitch line of both chains, which the shovel pins follow. Gear centres, radius and run positions are gameplay assumptions inside the Layout's envelope; the length is the short-pit chain (PARTS p.8A item 33: gameplay_assumption, see the module docstring)."
+      "note": "The pitch line of both chains, which the shovel pins follow. Gear centres, radius and run positions are gameplay assumptions. The extended loop keeps the lower pickup fixed and provides clearance above the cam for a level transfer from the shark to the distributor."
     }
   }
 }

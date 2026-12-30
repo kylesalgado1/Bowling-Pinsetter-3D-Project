@@ -488,6 +488,16 @@
       "metallic": 0.0,
       "roughness": 0.9
     },
+    "ball_mark": {
+      "base_color": [
+        0.82,
+        0.78,
+        0.68,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.35
+    },
     "floor_carpet": {
       "base_color": [
         0.12,

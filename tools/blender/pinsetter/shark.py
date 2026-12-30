@@ -28,19 +28,26 @@ from typing import Any
 
 from bslib.build import Geo
 from pinsetter.common import MOTIONS, OSM, SCROLL_PITCH, Ctx, Vec, doc, pivot, ref, solenoid_geo, switch_geo
+from pinsetter.layout import (DIST_REAR_GEAR_R, DIST_SHAFT_DZ, SHARK_AXLE_DROP, SHARK_BELT_DROP,
+                               SHARK_BELT_T, SHARK_HALF_X, SHARK_PULLEY_R as PULLEY_R)
 
-SHARK_HALF_X = 0.17     # side rails, half width (gameplay_assumption: they stand outside the wedge lobes, WEDGE_LOBE_X;
-                        # PARTS p.27J draws side plates close beside the belts, a figure reading)
 RAIL_T = 0.008          # side plate thickness (assumption)
-BELT_X = 0.035          # the two round belts, either side of the centre line (figure estimate)
-PULLEY_R = 0.03         # round-belt pulleys (assumption)
+# The outboard pair shares the drive and bridges the lateral step to the
+# distributor's innermost cords at 115 mm (simulation addition).
+BELT_XS = (-0.075, -0.035, 0.035, 0.075)
+DRIVE_GEAR_R = 0.034375 # 22 teeth opposite the 32-tooth rear gear (gameplay_assumption)
 FIN_LEN = 0.22          # shark fin guide length (figure estimate, Figure 1-9)
 FIN_T = 0.01            # fin plate thickness (assumption)
 FIN_REST_DEG = 12.0     # de-energised: fin tail held to the right (+X) by the return spring (assumption)
 FIN_FLIP_DEG = 24.0     # energised: the tail swings to the left of the centre line (assumption)
 
 # Pin turn wedges (OSM p.5-19 Figure 5-20, p.5-18 Figure 5-19, p.1-13 Figure 1-8). No size is printed.
-WEDGE_X_IN = 0.069      # inner (guide) face of the strip from the centre line (gameplay_assumption: a pin on the belts passes)
+WEDGE_X_IN = 0.069      # throat at the rear notch
+# Estimated clearance for the trailing crown as the fin steers the base onto
+# the outer cords. Keep the elevator end and the two prongs at their old width.
+WEDGE_JOIN_X = 0.110
+WEDGE_EXIT_X = 0.136
+WEDGE_FLARE_LENGTH = 0.08
 WEDGE_T = 0.022         # strip thickness (figure estimate, Figure 1-8 plan)
 WEDGE_WALL = 0.012      # wall thickness at the flare's top edge (gameplay_assumption)
 WEDGE_FIN_GAP = 0.05    # the strips' front ends stand this far behind the fin guide's tail (figure estimate, OSM p.1-14
@@ -109,20 +116,19 @@ def _turn_wedge(g: Geo, sx: float, y_front: float, y_rear: float, rod_y: float, 
         return pts if sx > 0 else [pts[1], pts[0], pts[3], pts[2]]
 
     y_notch = rod_y - SWITCH_ROD_GAP          # the tall peak's upper rear corner
-    y_join = y_notch - 0.08                   # front end of the tall part (figure estimate, Figure 5-20: ~1/4 of the wedge drawn there)
-    lobe_taper = 0.038                        # the lobe reaches less far out at its front end (figure estimate, Figure 1-8 plan)
+    y_join = y_notch - WEDGE_FLARE_LENGTH
     z_tall_front = z_ref + 0.005              # the tall part's top edge at its front end (figure estimate, Figure 5-20)
     z_top = z_ref + WEDGE_TOP_DZ              # strip top at the flare
     rise = math.tan(math.radians(WEDGE_RISE_DEG)) * (y_join - y_front)
     xi = WEDGE_X_IN
     # strip
-    _loft(g, [section(y_front, z_bottom, xi, z_top + rise, wall=WEDGE_T),
-              section(y_join, z_bottom, xi, z_top, wall=WEDGE_T)])
+    _loft(g, [section(y_front, z_bottom, WEDGE_EXIT_X, z_top + rise, WEDGE_EXIT_X, WEDGE_T),
+              section(y_join, z_bottom, WEDGE_JOIN_X, z_top, WEDGE_JOIN_X, WEDGE_T)])
     # tall part: leans out from the strip's foot line to the lobe; peak at the rear, top edge falling toward the front
     x_lobe_in = WEDGE_LOBE_X - WEDGE_WALL
     z_peak = z_ref + WEDGE_PEAK_DZ
     tall_rear = section(y_notch, z_bottom, x_lobe_in, z_peak)
-    _loft(g, [section(y_join - 0.002, z_bottom, x_lobe_in - lobe_taper, z_tall_front), tall_rear])
+    _loft(g, [section(y_join - 0.002, z_bottom, WEDGE_JOIN_X, z_tall_front, WEDGE_JOIN_X), tall_rear])
     # rear prong: starts on the tall part's rear face, cut at the notch height, and runs back to the upper rear corner
     slope = 0.25                              # top edge rise toward the rear (figure estimate, Figure 5-19 side view)
     z_notch = z_ref - slope * SWITCH_ROD_GAP
@@ -219,12 +225,18 @@ def build(ctx: Ctx) -> None:
     hx = SHARK_HALF_X
     y_front = H + 1.22            # just behind the distributor frame's rear end (L.dist_y1 = H + 1.20)
     y_rear = L.elevator_y0 - 0.01  # the turn wedges' upper rear corners, just ahead of the elevator
-    z_pulley = zc - 0.10          # round-belt pulley axes; belt tops at zc - 0.07 (figure estimate)
-    z_rail0, z_rail1 = zc - 0.14, zc - 0.02
-    y_pf, y_pr = y_front + 0.035, H + 1.66  # front and rear round-belt pulleys
+    z_pulley = zc - SHARK_AXLE_DROP
+    z_surface = zc - SHARK_BELT_DROP
+    z_rail0, z_rail1 = zc - 0.14, z_surface - 0.008
+    # Bring the smaller pulley forward between the distributor cords. Locate its shaft
+    # by the centreline gears, allowing 1.5 mm tip clearance (OSM p.5-19, Fig 5-20).
+    gear_spacing = DIST_REAR_GEAR_R + DRIVE_GEAR_R + 0.0015
+    gear_rise = z_pulley - (L.distributor_z + DIST_SHAFT_DZ)
+    y_pf = L.dist_rear_shaft_y + math.sqrt(gear_spacing**2 - gear_rise**2)
+    y_pr = H + 1.66
     y_hinge = y_front + 0.065               # fin guide hinge; the fin's tail reaches back to y_hinge + FIN_LEN
     z_wedge_ref = zc + WEDGE_REF_DZ         # wedge top edge under the pin count switch rod
-    pc_y = L.elevator_y0 - 0.085            # pin count switch body; its actuator rod hangs 4 mm behind
+    pc_y = L.pin_count_center[1]            # pin count switch body; its actuator rod hangs 4 mm behind
     rod_y = pc_y + 0.004
 
     # -- shark.assembly: the static shark body -------------------------------------------------
@@ -234,11 +246,16 @@ def build(ctx: Ctx) -> None:
         g.box_between((x - RAIL_T / 2, y_front, z_rail0), (x + RAIL_T / 2, y_rear - 0.02, z_rail1))  # side plate
         g.box_between((x - 0.015, y_front, z_rail0 - 0.015), (x + 0.015, y_rear - 0.02, z_rail0))   # bottom flange
     for y in (y_front + 0.01, H + 1.45, y_rear - 0.03):   # cross members under the belts
-        g.box_between((-hx, y - 0.01, z_rail0 - 0.015), (hx, y + 0.01, z_rail0 + 0.01))
-    for y in (y_pf, y_pr):                                 # pulley shafts and the round-belt pulleys
-        g.cylinder(0.008, 2 * hx, "X", (0.0, y, z_pulley), segments=12)
-        for sx in (-1.0, 1.0):
-            g.cylinder(PULLEY_R, 0.016, "X", (sx * BELT_X, y, z_pulley), segments=20)
+        g.box_between((-hx, y - 0.01, z_rail0 - 0.015), (hx, y + 0.01, z_rail0))
+    # The short nose shaft is carried inboard of the distributor's inner pulleys.
+    bearing_x = 0.055  # between the two pulleys on each side
+    for sx in (-1.0, 1.0):
+        g.box_between((sx * bearing_x - 0.005, y_pf - 0.012, z_rail0),
+                      (sx * bearing_x + 0.005, y_front + 0.020, z_pulley + 0.013))
+    for y, reach in ((y_pf, max(BELT_XS) + 0.012), (y_pr, hx)):
+        g.cylinder(0.008, 2 * reach, "X", (0.0, y, z_pulley), segments=12)
+        for x in BELT_XS:
+            g.cylinder(PULLEY_R, 0.016, "X", (x, y, z_pulley), segments=20)
     # Pin turn wedges, one either side of the centre line (OSM p.1-13 Figure 1-8). Their
     # upper rear corners are at y_rear (OSM p.5-19 Figure 5-20 item 2) and their strips end behind the
     # fin guide's tail (OSM p.1-14 Figure 1-9), so their length is what the Layout leaves between the
@@ -246,26 +263,30 @@ def build(ctx: Ctx) -> None:
     # (just above the belt tops) are gameplay assumptions.
     ya = y_hinge + FIN_LEN + WEDGE_FIN_GAP
     wedge_len = y_rear - ya
-    za = zc - 0.06
-    xf0, xf1 = WEDGE_X_IN - 0.01, WEDGE_X_IN + WEDGE_T + 0.01
+    za = z_surface + 0.004
+    # Leave the moving outer cord and its pulley free below the wedge.
+    xf0, xf1 = max(BELT_XS) + 0.010, WEDGE_X_IN + WEDGE_T + 0.01
     for sx in (-1.0, 1.0):
         _turn_wedge(g, sx, ya, y_rear, rod_y, za, z_wedge_ref)
-        g.box_between((min(sx * xf0, sx * xf1), ya, za - 0.012), (max(sx * xf0, sx * xf1), y_rear - 0.05, za))  # wedge foot
+        # Extend the foot outwards with the widened strip. Its inner edge
+        # stays outside the rollers underneath.
+        def foot(y: float, reach: float) -> list[Vec]:
+            lo, hi = sorted((sx * xf0, sx * reach))
+            return [(lo, y, za - 0.012), (hi, y, za - 0.012), (hi, y, za), (lo, y, za)]
+
+        notch = rod_y - SWITCH_ROD_GAP
+        _loft(g, [foot(ya, WEDGE_EXIT_X + WEDGE_T), foot(notch - WEDGE_FLARE_LENGTH, WEDGE_JOIN_X + WEDGE_T),
+                  foot(notch, xf1), foot(y_rear - 0.05, xf1)])
         for yt in (ya + 0.02, y_rear - 0.07):                                                             # ties to the rail
             g.box_between((min(sx * xf1, sx * hx), yt - 0.01, za - 0.012), (max(sx * xf1, sx * hx), yt + 0.01, za))
     sc = (0.07, y_front + 0.05, zc - 0.17)  # shark solenoid centre (see below)
-    # Fin hinge support: a bar from the left rail under the belts' lower runs, and the vertical hinge pin
-    # rising between the two belts to the fin's boss (hinge position is a gameplay_assumption).
-    hy0 = y_hinge
-    g.box_between((-hx, hy0 - 0.01, z_rail0 - 0.02), (0.012, hy0 + 0.01, z_rail0 + 0.002))
-    g.cylinder(0.005, (zc - 0.05) - (z_rail0 + 0.002), "Z", (0.0, hy0, ((zc - 0.05) + (z_rail0 + 0.002)) / 2), segments=12)
+    # The front cross member carries the hinge between the large pulleys.
+    # Its pin rises between the two central cords to the fin's boss.
+    g.box_between((-0.012, y_front, z_rail0 - 0.02), (0.012, y_hinge + 0.01, z_rail0 + 0.002))
+    g.cylinder(0.005, (zc - 0.05) - (z_rail0 + 0.002), "Z", (0.0, y_hinge, ((zc - 0.05) + (z_rail0 + 0.002)) / 2), segments=12)
     g.box_between((sc[0] - 0.03, sc[1] - 0.025, sc[2] - 0.03), (sc[0] + 0.03, sc[1] + 0.025, sc[2] - 0.022))  # its plate
     g.box_between((sc[0] + 0.024, y_front, sc[2] - 0.03), (sc[0] + 0.03, sc[1] + 0.006, z_rail0 - 0.015))  # hanger
-    # Shark drive gear on the front pulley shaft. In the machine it meshes with the rear distributor
-    # shaft gear with a 1-2 mm tooth gap (OSM p.5-19, Figure 5-20 items 8 and 9). In this build it does
-    # NOT reach that gear: the Layout's shark_center puts the round belts ~0.12 m below the distributor's
-    # rear shaft (distributor.py SHAFT_DZ), a cross-module layout issue. Side and size are gameplay assumptions.
-    g.gear(0.04, 0.014, 16, "X", (hx - 0.03, y_pf, z_pulley))
+    g.gear(DRIVE_GEAR_R, 0.014, 22, "X", (0.0, y_pf, z_pulley))
     asm = b.part("shark.assembly", g, (cx, cy, zc), ctx.obj("pinsetter.assembly"), "painted_steel",
                  collision="trimesh", source=R("shark.assembly"),
                  note="Static shark body: side rails, pin turn wedges, round-belt pulleys and the shark drive gear. "
@@ -291,14 +312,17 @@ def build(ctx: Ctx) -> None:
                       f"Figure estimates: strip thickness {WEDGE_T} m, lobe tip {WEDGE_LOBE_X} m from the centre line, "
                       "the lengths of the tall part and the prong, peak and strip top "
                       "relative to the top edge under the switch rod, the prong's slope. Gameplay assumptions: the inner "
-                      f"face {WEDGE_X_IN} m from the centre line, wall thickness, the height of that top edge above "
+                      f"face opens from {WEDGE_X_IN} m to {WEDGE_EXIT_X} m from the centre line for crown clearance. "
+                      "Other estimated sizes include wall thickness, the height of that top edge above "
                       "L.shark_center (layout: more of the strip stands above the round belts than drawn), the wedge's bottom level, its foot "
                       "and the ties to the side rails. PARTS p.27J (exploded view, a figure reading) draws each wedge "
                       "bolted through spacers to a side plate (p.26J R.H./L.H. Side Plate) that stands beside the belts; "
                       "here the wedges stand inside the wider side rails. The upper rear corner is "
                       "just ahead of the elevator front, not 135 mm from the elevator's rear plate (OSM p.5-19). "
-                      "The drive gear does not reach the rear distributor shaft gear in "
-                      "this build (round belts ~0.12 m below the rear shaft; Layout issue). Origin on L.shark_center. The moving part is the fin guide, on "
+                      "The central pair of round belts and two auxiliary cords run level with the distributor. "
+                      "The outboard cords support the turning pin on its way to either inner lane (gameplay assumption). "
+                      "The drive gear faces the rear shaft "
+                      "gear on the centre line. Origin on L.shark_center. The moving part is the fin guide, on "
                       "the carriage shark.assembly__pivot. Every other size and position is a gameplay_assumption from "
                       "figure estimates (OSM Figures 1-9, 5-20).")
     # Scroll UVs: the top runs carry pins forward from the elevator to the distributor lanes (OSM p.1-13
@@ -306,20 +330,20 @@ def build(ctx: Ctx) -> None:
     sb_len = Geo.loop_length((0.0, y_pf, z_pulley), (0.0, y_pr, z_pulley), PULLEY_R)
     sb_tiles = Geo.tiles_for(sb_len, SCROLL_PITCH["round_belt"])
     belts = Geo()
-    for sx in (-1.0, 1.0):
-        belts.loop_belt((sx * BELT_X, y_pf, z_pulley), (sx * BELT_X, y_pr, z_pulley), PULLEY_R, 0.012, 0.006, "X",
+    for x in BELT_XS:
+        belts.loop_belt((x, y_pf, z_pulley), (x, y_pr, z_pulley), PULLEY_R, 0.012, SHARK_BELT_T, "X",
                         tiles=sb_tiles)
     sbo = b.extra_mesh(asm, 1, belts, "scroll_shark_belts")
-    b.scroll_loop("scroll_shark_belts", sbo, length=sb_len, tiles=sb_tiles, loops=2,
+    b.scroll_loop("scroll_shark_belts", sbo, length=sb_len, tiles=sb_tiles, loops=len(BELT_XS),
                   travel="top runs toward the front (-Y), from the elevator to the distributor lanes",
                   travel_source=doc(OSM, "1-13", "Section 1 Operations, Distributor, Figure 1-8 (direction arrows)"),
-                  note="The shark's two round belts; they have no registry ID (shark.assembly__mesh_01).")
+                  note="Two centre belts and two auxiliary cords on the same shafts (shark.assembly__mesh_01).")
 
     # -- the fin guide hinge (carriage) and the fin ---------------------------------------------
-    # The fin stands between the two round belts. Its hinge is at its front (downstream) end and its
+    # The fin stands between the two central belts. Its hinge is at its front (downstream) end and its
     # tail points rearward at the incoming pins: with the tail held right (rest) a pin passes on its
     # left and goes to the left lanes; flipped left, pins pass on its right (OSM p.2-24).
-    hinge = (0.0, y_hinge, zc - 0.055)  # fin bottom clears the belt tops (zc - 0.064); behind the pulley shaft
+    hinge = (0.0, y_hinge, z_surface + 0.009)  # fin bottom clears the belt tops
     car = b.pivot_empty(asm, hinge)
     b.pivot(asm, pivot("rotary", "Z", 0.0, FIN_FLIP_DEG, "deg",
                        "de-energised: return spring holds the fin guide so pins go to the left lanes (OSM p.2-24)",
@@ -355,7 +379,11 @@ def build(ctx: Ctx) -> None:
                 "the shark pin guides. Shape is a gameplay_assumption.")
 
     # -- shark solenoid: under the belts below the fin guide (OSM Figures 1-9, 2-21) -------------
-    so = b.part("shark.solenoid", solenoid_geo(sc, "X", 0.022, 0.06), sc, asm, "solenoid_coil", collision="convex",
+    # The plunger meets the inboard linkage eye, clear of the new idler.
+    coil_length = 0.06
+    plunger = abs(LINK_X1 - LINK_EYE_R) - coil_length / 2
+    coil = solenoid_geo(sc, "-X", 0.022, coil_length, plunger)
+    so = b.part("shark.solenoid", coil, sc, asm, "solenoid_coil", collision="convex",
                 source=R("shark.solenoid"),
                 note="Shark solenoid below the green belts under the fin guide (OSM p.2-24, Figure 2-21 item 3). Its "
                      "plunger and link (shark.solenoid_linkage) pull the fin guide left. Placement is a figure estimate; "
@@ -367,16 +395,16 @@ def build(ctx: Ctx) -> None:
     _solenoid_linkage(ctx, asm, sc)
 
     # -- pin count switch: on the top of the elevator, centred over the shark entry ---------------
-    # It hangs from a bracket on the elevator front (elevator.py) under the drive frame's rear cross
-    # tube, centred between the pin guide wedges in plan (OSM p.5-18 Figure 5-19 top view). The actuator
+    # It hangs from a bracket on the elevator front (elevator.py),
+    # centred between the pin guide wedges in plan (OSM p.5-18 Figure 5-19 top view). The actuator
     # rod hangs straight down and ends above the wedges' tall peaks here; Figure 5-19 draws its tip
     # below their tops.
-    pc = (0.0, pc_y, zc + 0.28)
+    pc = L.pin_count_center
     sw = switch_geo(pc, "-Z", size=(0.03, 0.04, 0.06))
     sw.box_between((pc[0] - 0.012, pc[1] - 0.004, pc[2] - 0.045), (pc[0] + 0.012, pc[1] + 0.012, pc[2] - 0.035))  # clamp
     sw.rod((pc[0], rod_y, pc[2] - 0.04), (pc[0], rod_y, z_wedge_ref + 0.078), 0.0025)  # actuator rod
-    sw.box_between((pc[0] - 0.012, pc[1] - 0.02, pc[2] + 0.03), (pc[0] + 0.012, L.elevator_y0, pc[2] + 0.036))  # mount arm
-    b.part("shark.pin_count_switch", sw, pc, asm, "switch_body", collision="box",
+    sw.box_between((pc[0] - 0.012, pc[1] - 0.02, pc[2] + 0.03), (pc[0] + 0.012, pc[1] + 0.020, pc[2] + 0.036))  # mount arm
+    b.part("shark.pin_count_switch", sw, pc, asm, "switch_body", collision="trimesh",
            source=doc(OSM, "2-15", "Section 2 Pin Count Switch, Figure 2-13"),
            note="Mounted on the top of the elevator (OSM p.2-15; p.1-14) but parented to shark.assembly as the registry "
                 "requires. Actuator rod tip ~78 mm above the turn wedges' top edge below it and 20 mm behind the "

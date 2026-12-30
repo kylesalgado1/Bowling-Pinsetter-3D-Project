@@ -99,15 +99,15 @@ from mathutils import Matrix
 
 from bslib import registry as reg
 from bslib.build import Geo
-from pinsetter.common import MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx, Vec, doc, motor_geo, pivot, pulley_geo, ref
+from pinsetter.common import BAND_PULLEY_X, MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx, Vec, doc, motor_geo, motor_grille, pivot, pulley_geo, ref
+from pinsetter.layout import (DIST_BELT_D as BELT_D, DIST_PULLEY_R as PULLEY_R, DIST_REAR_GEAR_R,
+                               DIST_SHAFT_DZ as SHAFT_DZ, SHARK_HALF_X)
 from pinsetter.table import GRIPPER_Y, HOLDER_FRONT, HOLDER_HEAD, SHAFT_OFFSET, SHAFT_Z
 
 Plan = tuple[float, float]  # a point or direction in plan (x, y)
 
 # -- sizes (metres) -------------------------------------------------------------------------------
-PULLEY_R = 0.066        # 132 mm round belt pulley (PARTS 24J index 2, printed; not yet in dimensions.json)
 TBAND_PULLEY_R = 0.081  # 162 mm round belt pulley for 15 mm polycord (PARTS 24J index 22, printed)
-BELT_D = 0.012          # round belts are 12 mm in diameter when new (OSM p.8-7, printed)
 TBAND_BELT_D = 0.015    # transport band drive belt: 12 or 15 mm (OSM p.5-7); the 15 mm option is used
 SHAFT_R = 0.0125        # 25 mm distributor shafts (gameplay_assumption, from the 25 mm collar/retaining ring, PARTS 2J)
 # -- layout (figure estimates relative to L.distributor_z unless noted) ---------------------------
@@ -115,8 +115,6 @@ SIDE_X = 0.58           # side members' centre line. Figure estimate width ~1.05
                         # the table's swing shaft supports and TS1 lever -- gameplay_assumption
 SIDE_W = 0.03           # side member section (gameplay_assumption)
 CHORD_H = 0.03          # chord depth (gameplay_assumption)
-SHAFT_DZ = 0.10         # shaft axes above the frame bottom: belt top run ~0.17 above it (figure estimate,
-                        # scout belt plane 0.07 above the frame bottom, raised so the belt return runs clear the stations)
 STATION_DROP = 0.035    # pin station housings hang this far below the frame bottom: 33 mm above the closed
                         # grippers at home. OSM p.5-21 Figure 5-24 draws about 65 mm there (figure estimate); this
                         # frame bottom is only 68 mm above the grippers and the lanes run over four stations, so the
@@ -127,6 +125,7 @@ STATION_Y1 = 0.28       # ... to spot + 0.28: about the pin holder's length, as 
                         # (figure estimate)
 LANE_X = (0.14, 0.41)   # inner and outer lane centre lines (figure estimate, Safety p.8 plan, scout)
 BELT_GAP = 0.05         # the two round belts of one lane (gameplay_assumption)
+INNER_LOOP_M = 3.66     # four inner cords, OSM p.8-7 Figure 8-4
 RAIL_HALF_W = 0.0105    # half width of a belt rail (gameplay_assumption): 29 mm stay clear between a lane's two rails
 # -- pin stations ---------------------------------------------------------------------------------
 # OSM p.1-15 Figure 1-10 (perspective), p.5-21 Figures 5-23 and 5-24 (side views) and PARTS p.9J (exploded view)
@@ -254,8 +253,6 @@ TDRIVE_DY = 0.20        # transport band drive assembly: 0.20 behind (its V-belt
 TDRIVE_Z = 0.60         # ... at z 0.60 on the side frame's base rail (gameplay_assumption). The printed 1.54 m loop
                         # (OSM p.5-7) would put it ~0.54 m below the rear shaft, i.e. z ~0.40, below the base rail:
                         # the drawn loop is ~0.25 m short. Open issue (assets/README.md).
-VBELT_X = -0.725        # drive assembly's V-pulley plane; ball_return.transport_band_drive_belt runs from it down to the
-                        # band's V-pulley (gameplay_assumption, shared with ball_return.py DRIVE_ASM_X)
 # Scroll directions (Track 3 scrolls the loop materials; U increases along the travel).
 # OSM p.1-13 Figure 1-8 prints arrows: the two inner lanes run from the shark forward to the middle shaft,
 # the crossover lanes run forward and outward, and the two outer lanes run back toward the overflow chutes.
@@ -548,6 +545,9 @@ def build(ctx: Ctx) -> None:
     outer_xs = [bx for bx in belt_xs if abs(bx) > lane_mid]
     xo = SIDE_X + SIDE_W / 2              # outer face of the side members
     ym = yf + MID_SHAFT_DY                # middle shaft: the inner lanes' front end
+    # Both inner pairs pass over the rear shaft and turn beside the fin
+    # (OSM Figure 1-8). Subtract the two half wraps to get the straight runs.
+    yi = ym + (INNER_LOOP_M - math.tau * PULLEY_R) * 0.5
     z_sill = z_top - 0.016                # top of the rail supports: rails and guide strips stand on them
     z_split = zs + 0.03                   # lower plates (shaft carriers) end here, below the pins' path
     z_wall = z_top + WALL_DZ              # top of the long rails and the upper plates
@@ -572,6 +572,15 @@ def build(ctx: Ctx) -> None:
 
     # -- distributor.assembly: the static frame ---------------------------------------------------
     fr = Geo()
+    # A separate stub axle on each side leaves the space below the fin
+    # open for the linkage and for the return flights of the shark belts.
+    idlers = Geo()
+    inboard = min(abs(x) for x in inner_xs) - 0.016
+    for s in (-1.0, 1.0):
+        fr.cylinder(0.008, SHARK_HALF_X - inboard, "X", (s * (SHARK_HALF_X + inboard) / 2, yi, zs))
+        fr.cylinder(0.016, 0.012, "X", (s * SHARK_HALF_X, yi, zs))
+    for bx in inner_xs:
+        idlers.merge(pulley_geo((bx, yi, zs), PULLEY_R, 0.02))
     for s in (-1.0, 1.0):
         x0, x1 = s * SIDE_X - SIDE_W / 2, s * SIDE_X + SIDE_W / 2
         _bb(fr, (x0, ys0, zf), (x1, ys1, zf + CHORD_H))                          # bottom chord
@@ -737,10 +746,11 @@ def build(ctx: Ctx) -> None:
                       "57, 43).")
     # transport band drive assembly bracket, bolted to the left side frame's base rail (static, figure estimate)
     ty, tz = yr + TDRIVE_DY, TDRIVE_Z
-    br = Geo().box_between((-L.frame_x_in, ty - 0.05, L.frame_base_z), (-L.frame_x_in + 0.012, ty + 0.05, tz + 0.06))
-    br.box_between((-L.frame_x_in, ty - 0.02, tz - 0.02), (VBELT_X - 0.012, ty + 0.02, tz + 0.02))
-    br.cylinder(0.006, 0.08, "Z", (-L.frame_x_in + 0.02, ty + 0.035, tz + 0.06))  # tension adjusting screw (OSM Fig 5-5)
+    br = Geo().box_between((-L.frame_x_in, ty - 0.05, L.frame_base_z), (-L.frame_x_in + 0.004, ty + 0.05, tz + 0.06))
+    br.box_between((-L.frame_x_in, ty - 0.02, tz - 0.02), (BAND_PULLEY_X - 0.012, ty + 0.02, tz + 0.02))
+    br.cylinder(0.006, 0.08, "Z", (-L.frame_x_in, ty + 0.035, tz + 0.06))  # tension adjusting screw (OSM Fig 5-5)
     b.extra_mesh(asm, 1, br, "frame_steel")
+    b.extra_mesh(asm, 2, idlers, "plastic_white")
 
     # -- distributor.middle_shaft: the inner lanes' front shaft, with its five pulleys --------------
     # Sense of rotation. Positive about +X turns the top of a pulley toward the front (-Y). The inner lanes'
@@ -831,10 +841,10 @@ def build(ctx: Ctx) -> None:
 
     # -- distributor.motor (static) with the idler double pulley on the drive frame ----------------
     mx, my, mz = L.distributor_motor
-    mot = motor_geo((mx, my, mz), "X", MOTOR_R, MOTOR_LEN)  # shaft stub toward +X (inboard)
+    mot = motor_geo((mx, my, mz), MOTOR_R, MOTOR_LEN)  # shaft stub toward +X (inboard)
     mot.cylinder(0.009, MOTOR_PULLEY_X + 0.01 - (mx + MOTOR_LEN / 2), "X",
                  ((mx + MOTOR_LEN / 2 + MOTOR_PULLEY_X + 0.01) / 2, my, mz), segments=12)
-    mot.cylinder(0.035, 0.016, "X", (MOTOR_PULLEY_X, my, mz))                  # V-belt pulley
+    mot.cylinder(0.040, 0.016, "X", (MOTOR_PULLEY_X, my, mz))                  # V-belt pulley
     mot.box((0.05, 0.05, 0.035), (mx - 0.035, my, mz + MOTOR_R + 0.017))       # terminal box
     rail_x = -(L.frame_x_c - 0.18)  # the drive frame's left motor rail (frame.py)
     mot.box_between((rail_x - 0.025, my - 0.06, mz + MOTOR_R - 0.01), (rail_x, my, L.frame_top_z - 0.04))  # mount strap
@@ -844,9 +854,11 @@ def build(ctx: Ctx) -> None:
                         "distributor shaft through a double pulley system (OSM p.1-32). Shaft direction, mount strap and the "
                         "size are gameplay assumptions; the centre is L.distributor_motor.")
     iy = my + IDLER_DY
-    idl = Geo().cylinder(0.045, 0.05, "X", (IDLER_X, iy, IDLER_Z))
+    idl = Geo().cylinder(0.040, 0.020, "X", (MOTOR_PULLEY_X, iy, IDLER_Z))
+    idl.cylinder(0.045, 0.030, "X", (IDLER_X + 0.010, iy, IDLER_Z))
     idl.cylinder(0.008, 0.07, "X", (IDLER_X - 0.045, iy, IDLER_Z), segments=12)
     idl.box_between((rail_x - 0.01, iy - 0.03, IDLER_Z - 0.03), (rail_x, iy + 0.03, L.frame_top_z - 0.04))
+    idl.merge(motor_grille((mx - MOTOR_LEN / 2, my, mz), -1, MOTOR_R))
     b.extra_mesh(motor, 1, idl, "machined_steel")
 
     # -- distributor.motor_belt: motor -> idler (one V-belt), idler -> front shaft (two V-belts) ---
@@ -917,7 +929,7 @@ def build(ctx: Ctx) -> None:
 
     # -- distributor.rear_shaft: shaft, 132 mm lane pulleys, shark gear, 162 mm transport pulley ---
     rs = Geo().cylinder(SHAFT_R, REAR_SHAFT_X[1] - REAR_SHAFT_X[0], "X", ((REAR_SHAFT_X[0] + REAR_SHAFT_X[1]) / 2, yr, zs))
-    rs.gear(0.05, 0.02, 32, "X", (0.0, yr, zs))                           # rear distributor shaft gear (OSM Fig 5-20 item 9)
+    rs.gear(DIST_REAR_GEAR_R, 0.02, 32, "X", (0.0, yr, zs))                           # rear distributor shaft gear (OSM Fig 5-20 item 9)
     rsp = Geo().merge(pulley_geo((TBAND_X, yr, zs), TBAND_PULLEY_R, 0.03))  # transport band drive pulley (Fig 1-8 item 1)
     for bx in belt_xs:
         rsp.merge(pulley_geo((bx, yr, zs), PULLEY_R, 0.02))
@@ -936,20 +948,20 @@ def build(ctx: Ctx) -> None:
              source=M["distributor.rear_shaft"])
 
     # -- distributor.belt: four lanes (two round belts each) and two crossover lanes -------------
-    # Outer lanes run front shaft to rear shaft, inner lanes middle shaft to rear shaft, crossover belts around
+    # Outer lanes run front shaft to rear shaft, inner lanes middle shaft to shark idlers, crossover belts around
     # their own pulley pairs. Scroll UVs: U increases the way each belt's top run carries pins. Inner lanes:
     # forward (toward the middle shaft), Geo.loop_belt's default with c1 the front pulley. Outer lanes: rearward
     # (reverse). Crossover lanes: from the inner pair out to the outer pair.
     pitch = SCROLL_PITCH["round_belt"]
     lane_len = Geo.loop_length((0.0, yf, zs), (0.0, yr, zs), PULLEY_R)
     lane_tiles = Geo.tiles_for(lane_len, pitch)
-    inner_len = Geo.loop_length((0.0, ym, zs), (0.0, yr, zs), PULLEY_R)
+    inner_len = Geo.loop_length((0.0, ym, zs), (0.0, yi, zs), PULLEY_R)
     inner_tiles = Geo.tiles_for(inner_len, pitch)
     bg = Geo()
     for bx in outer_xs:
         bg.loop_belt((bx, yf, zs), (bx, yr, zs), PULLEY_R, BELT_D, BELT_D, "X", segments=12, tiles=lane_tiles, reverse=True)
     for bx in inner_xs:
-        bg.loop_belt((bx, ym, zs), (bx, yr, zs), PULLEY_R, BELT_D, BELT_D, "X", segments=12, tiles=inner_tiles)
+        bg.loop_belt((bx, ym, zs), (bx, yi, zs), PULLEY_R, BELT_D, BELT_D, "X", segments=12, tiles=inner_tiles)
     x_len = Geo.loop_length(xover[0][0], xover[0][1], PULLEY_R)
     x_tiles = Geo.tiles_for(x_len, pitch)
     for xa, xc in xover:
@@ -968,8 +980,8 @@ def build(ctx: Ctx) -> None:
                      "overflow chutes (OSM p.1-16). OSM p.8-7 Figure 8-4 prints the lengths: 3.93 m four times (drawn as "
                      f"the outer pairs; modelled {lane_len:.2f} m), 3.66 m four times (the inner pairs; modelled "
                      f"{inner_len:.2f} m) and 790 mm four times (the diagonal pairs; modelled {x_len * 1000:.0f} mm). The "
-                     "inner lanes are drawn here around the rear shaft's pulleys; Figure 1-8 draws them passing over the "
-                     "rear shaft to pulleys beside the shark (not modelled, so the inner loops are short). The two 1.39 m "
+                     "inner lanes pass over the rear shaft to idler pairs beside the shark (Figure 1-8). Their stub "
+                     "axles are a gameplay assumption. The two 1.39 m "
                      "belts and the 1.21 m belt of Figure 8-4 are not modelled. Lane positions, the middle shaft's place "
                      "and the crossover angle are figure estimates; the crossover belts' place within their channel is a "
                      "gameplay_assumption (distributor.assembly).")
@@ -1378,8 +1390,8 @@ def build(ctx: Ctx) -> None:
                       "distributor; the figures put it at the outboard (left) end of the rear shaft. The drive assembly sits "
                       "behind the pit curtain; its height and place are gameplay assumptions.")
     tp = Geo().merge(pulley_geo((TBAND_X, ty, tz), TBAND_PULLEY_R, 0.03))
-    tp.cylinder(VPULLEY_R, 0.016, "X", (VBELT_X, ty, tz))
-    tp.cylinder(0.01, abs(VBELT_X - TBAND_X) + 0.03, "X", ((VBELT_X + TBAND_X) / 2, ty, tz), segments=12)
+    tp.cylinder(VPULLEY_R, 0.016, "X", (BAND_PULLEY_X, ty, tz))
+    tp.cylinder(0.01, abs(BAND_PULLEY_X - TBAND_X) + 0.022, "X", ((BAND_PULLEY_X + TBAND_X) / 2, ty, tz), segments=12)
     b.extra_mesh(tdo, 1, tp, "machined_steel")
     b.pivot(tdo, pivot("linear", "Z", 0.0, 1.6, "m", "stopped", R("distributor.transport_drive"),
                        note="A loop and its pulleys: Track 3 scrolls the belt, no action. Travel is one 15 mm round-belt length "

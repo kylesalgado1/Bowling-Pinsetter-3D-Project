@@ -8,9 +8,8 @@ stands between the two pinsetters of the lane pair, beside the ball-return kickb
 (OSM p.2-26). The belt grips the ball against the ball track rods and sends it forward to the
 transition track and the return track. The accelerator hangs in the Ball Accelerator Box (PARTS
 p.4D item 1, drawn on p.5D), ``ball_accelerator.box``: a sheet metal box with the ball door opening in
-its side wall and an open front end. p.5D draws EJOT screws coming through the Ball Door Protector Plate
-into nut plates in the box wall; six of them, through the lane model's kickback, are what holds the box
-in this model, because the lane and environment models have no floor under it.
+each side wall and an open front end. p.5D draws EJOT screws coming through the Ball Door Protector Plate
+into nut plates in the box wall. Here they pass through the kickbacks.
 
 Hierarchy (registry). ``ball_return.assembly`` and ``ball_accelerator.assembly`` are static meshes.
 They carry the parts that have no registry ID: band side frames, rollers and support boards, cushion
@@ -28,14 +27,13 @@ drum that turns only with its loop). The ball door opens (MOTIONS), the cushion 
 (OSM p.1-6), and the locking solenoid forces the bolt down (OSM p.1-9).
 
 Departures from the documents, each explained where it is built: the box is narrower than the width
-taken for it and longer in proportion than PARTS p.5D draws it, its -x wall stands against the lane
-model's kickback and its +x wall has no door opening; its door opening is larger than drawn; the
-drive frame's mounts are 0.10-0.16 m higher on the walls than p.5D draws them, because the frame's
+taken for it and longer in proportion than PARTS p.5D draws it. Its two openings fit the simulated ball.
+The drive frame's mounts are 0.10-0.16 m higher on the walls than p.5D draws them, because the frame's
 height follows the Layout; the Ball Door Protector Plates (PARTS p.4D items 2, 3) are absent; what the
 Rear Ball Rod Assembly Mount w/Pin (item 13) stands on and what its pin enters are assumptions; the
 door leaf stands inside the box wall, not in the door opening where OSM p.5-11 Figure 5-12 draws it,
-and a ball does not fit between the wall and the open leaf; the ball track is 4 mm to +x of
-``L.accel_x``; one of the two locking units of OSM p.5-12 Figure 5-13 is modelled, and the toggle
+and opens inward along a curved ball path. The box, rollers, paired locking units and track are
+carried by the odd machine. Godot installs the other moving door and bolt on the even machine. The toggle
 links between its plunger and the bolt are replaced by a static plunger pin in a slotted fork on the
 bolt; the beam is solid; the drums are about 6 diameters apart; the sloped Accelerator Plate (PARTS
 p.9D item 34) is absent.
@@ -48,10 +46,13 @@ each one says which.
 from __future__ import annotations
 
 import math
+
 from typing import Sequence
 
+import bmesh
+
 from bslib.build import Geo
-from pinsetter.common import MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx, Vec, cable_geo, doc, pivot, ref
+from pinsetter.common import BAND_PULLEY_X, MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx, Vec, cable_geo, doc, pivot, ref
 
 # -- transport band ------------------------------------------------------------------------------
 # PARTS p.6B item 1 prints only 'Transport Band Belt (2450 mm x 1440 mm)'; taking 1440 mm as the width (it must fit
@@ -63,11 +64,8 @@ ROLLER_R = 0.045        # roller radius: gameplay_assumption (the loop must clea
 SIDE_X0, SIDE_X1 = 0.724, 0.732   # band side frame plates, |x| (figure estimate, OSM Fig 1-3; inside the kickbacks)
 # V-belt pulley on the rear roller end (OSM Fig 1-3 item 5, drawn for a right pinsetter). The side is a
 # gameplay_assumption: -x (outboard) matches distributor.py; OSM Fig 1-8 puts the T-band drive pulley at the pin-10 (+x) end.
-VPULLEY_X = -0.743      # gameplay_assumption; inside the frame tube at |x| 0.756
-# the transport band drive assembly that the V-belt comes down from (OSM p.5-7 Figure 5-5) is built by
-# distributor.py (distributor.transport_drive) at x VBELT_X, y rear shaft + TDRIVE_DY, z TDRIVE_Z; mirrored here.
-# The belt sits on the outboard half of that pulley (x -0.733..-0.725) so it passes outside the cushion board (|x| 0.725).
-DRIVE_ASM_X, DRIVE_ASM_DY, DRIVE_ASM_Z = -0.729, 0.20, 0.60   # gameplay_assumption (distributor.py VBELT_X, TDRIVE_DY, TDRIVE_Z)
+# Shared pitch plane and distributor.py TDRIVE_DY / TDRIVE_Z.
+DRIVE_ASM_DY, DRIVE_ASM_Z = 0.20, 0.60
 VPULLEY_R = 0.04        # gameplay_assumption; the same radius as distributor.py's V pulley
 DRIVE_BELT_W = 0.008    # gameplay_assumption
 LANE_PIT_FACE_T = 0.02  # gameplay_assumption copied from build_lane.py (pit front face under the tail plank); the band starts behind it
@@ -86,12 +84,13 @@ CUSH_PIVOT_Z = 0.70     # pillow-block axis near the frame top: figure estimate 
 CUSH_PIVOT_DY = 0.075   # pivot behind the cushion face: figure estimate, keeps the frame ahead of the elevator
 CUSH_SWING = 4.0        # deg rearward on impact: gameplay_assumption
 # -- ball door (OSM Figs 1-4, 1-5, 5-12) --------------------------------------------------------
-DOOR_R = 0.15           # door disc radius: figure estimate (Fig 1-4, ~0.30 m)
-DOOR_T = 0.015          # gameplay_assumption
-DOOR_Z_ABOVE_BAND = 0.17  # door centre above the band top: figure estimate (scout z -0.15)
-DOOR_FLAT = 0.135       # flat bottom of the disc below its centre (Fig 5-12): figure estimate
+DOOR_R = 0.126          # between ball-scale Fig 5-12 and schematic Fig 1-4, gameplay_assumption
+DOOR_T = 0.011          # gameplay_assumption
+DOOR_Z_ABOVE_BAND = 0.122  # near the ball centre line, OSM Fig 5-12 (gameplay_assumption)
+DOOR_FLAT = 0.116       # reference for the opening in the kickback and box (Fig 5-12)
+LEAF_FLAT = 0.103       # trim the leaf above the opposite track rod over the entire swing
 DOOR_ARM = 0.38         # vertical shaft behind the door centre: figure estimate (Fig 1-4 ~0.37 m, Fig 5-12 ~0.42 m)
-DOOR_OPEN = 20.0        # deg; the far edge then stays inside the accelerator: gameplay_assumption
+DOOR_OPEN = 28.5        # deg; the far edge then stays inside the accelerator: gameplay_assumption
 # -- ball door lock (OSM p.1-9 Figure 1-5, p.2-19 Figure 2-16, p.5-12 Figure 5-13) ----------------
 SOL_DY = 0.0            # the locking bolt hangs over the door centre: figure estimate (OSM p.1-8 Figure 1-4 item 8)
 LOCK_TOP = 0.47         # top of the Bracket (locking mechanism) and of the solenoid: figure estimate (Figure 5-13 draws the
@@ -160,12 +159,9 @@ BOX_REAR_BEHIND = 0.035 # rear end behind the drive frame's rear end: figure est
 BOX_FLANGE_GAP = 0.075  # half the clear width between the front flanges: figure estimate (p.5D, 0.57 of the width)
 BOX_FLANGE_Z = (-0.10, -0.04)   # lower end of a front flange at the wall and at its free edge: gameplay_assumption. p.5D draws
                         # the flanges ending 0.16-0.25 of the height above the bottom; the Layout's ball track is higher than that
-BOX_FOOT_W = 0.10       # out-turned foot flange: figure estimate (p.5D, ~0.4 of the width)
 BOX_TOP_FLANGE = 0.02   # in-turned wall flange that the top plate's screws go into: gameplay_assumption (not visible on p.5D)
 BOX_TOP_SCREWS = 7      # screw heads along each long edge of the top plate: figure estimate (p.5D)
-BOX_OPEN_R = 0.17       # ball door opening radius, 10 mm more than the lane kickback's opening so that the 0.30 m leaf
-                        # stands clear of it: gameplay_assumption. p.5D draws the opening about 1.0 box widths across
-                        # (radius 0.13 m at this width); this is 1.27 widths
+BOX_OPEN_R = 0.153      # radius of protector cutout, scaled from PARTS 5D, gameplay_assumption
 BOX_OPEN_SEG = 16       # strips across the opening
 # p.5D draws the opening extended to the rear by a rectangular cut at the door's centre height (the level of the door
 # arm in OSM p.5-11 Figure 5-12), from 0.84 to 1.36 opening radii behind the door centre and 0.58 radii above and
@@ -188,10 +184,17 @@ EJOT_R = 0.003          # screw shank radius: gameplay_assumption (the printed '
 # underneath) to a horizontal surface at the bottom of the box just inside the door wall, under the door opening.
 MOUNT13_LEDGE = 0.03    # in-turned ledge on the wall that it stands on: gameplay_assumption (the surface cannot be told from p.5D)
 MOUNT13_Y = (-0.04, 0.04)     # the mount's base, about the door centre station: figure estimate (p.5D: under the opening)
-# The gap between the lane's kickback and its mirror image about L.accel_x is 222.8 mm and the ball is 217 mm, so a wall
-# standing against the kickback would leave the ball 0.7 mm. The ball track is therefore moved toward +x, where the box
-# is as wide as the drawing makes it: gameplay_assumption (see the shared request about Layout.accel_x).
-TRACK_DX = 0.004        # ball track centre line to +x of L.accel_x: gameplay_assumption
+
+
+def _both_sides(source: Geo, center: float) -> Geo:
+    """Duplicate a static odd-side part around the shared axis, preserving face normals."""
+    mesh = source.bm
+    copied = bmesh.ops.duplicate(mesh, geom=list(mesh.verts) + list(mesh.edges) + list(mesh.faces))["geom"]
+    for part in copied:
+        if isinstance(part, bmesh.types.BMVert):
+            part.co.x = 2 * center - part.co.x
+    bmesh.ops.reverse_faces(mesh, faces=[f for f in copied if isinstance(f, bmesh.types.BMFace)])
+    return source
 
 
 def _disc_yz(g: Geo, x0: float, x1: float, yc: float, zc: float, r: float, flat: float, n: int = 32) -> Geo:
@@ -297,8 +300,8 @@ def build(ctx: Ctx) -> None:
     pit.box_between((-BAND_HALF + 0.01, c1[1] + ROLLER_R + 0.01, board_top - 0.025), (BAND_HALF - 0.01, y_mid - 0.005, board_top))
     pit.box_between((-BAND_HALF + 0.01, y_mid + 0.005, board_top - 0.025), (BAND_HALF - 0.01, c2[1] - ROLLER_R - 0.01, board_top))
     # "V" belt drive pulley on the outboard (-x) end of the rear roller (OSM Fig 1-3 item 5)
-    pit.cylinder(VPULLEY_R, 0.012, "X", (VPULLEY_X, c2[1], roll_z), segments=24)
-    pit.cylinder(0.01, abs(VPULLEY_X) - SIDE_X1 + 0.006, "X", ((VPULLEY_X - SIDE_X1) / 2, c2[1], roll_z), segments=12)
+    pit.cylinder(VPULLEY_R, 0.012, "X", (BAND_PULLEY_X, c2[1], roll_z), segments=24)
+    pit.cylinder(0.01, abs(BAND_PULLEY_X) - SIDE_X1 + 0.006, "X", ((BAND_PULLEY_X - SIDE_X1) / 2, c2[1], roll_z), segments=12)
 
     # ball cushion supports: pillow-block bearings near the frame top on both sides, fixed to the
     # side frames' rear posts, and the shock absorber on the ball-return side (OSM Fig 1-2 items 5-6)
@@ -309,18 +312,21 @@ def build(ctx: Ctx) -> None:
         pit.box_between((xa, py - 0.03, pz - 0.05), (xb, py + 0.03, pz + 0.03))
         xa, xb = sorted((sx * 0.75, sx * L.frame_x_in))
         pit.box_between((xa, py - 0.02, pz - 0.04), (xb, py + 0.02, pz + 0.02))  # plate to the frame post
-    shock = (0.64, py, pz + 0.13)
-    pit.cylinder(0.018, 0.14, "Z", shock, segments=16)
-    pit.box_between((0.63, py - 0.01, pz + 0.195), (L.frame_x_in, py + 0.01, pz + 0.215))
 
     br_asm = b.part("ball_return.assembly", pit, band_c, ctx.obj("pinsetter.assembly"), "painted_steel",
                     collision="trimesh",
                     source=doc(OSM, "1-5", "Section 1 Operations, Pinsetter Description, Ball Pit"),
                     note="Static ball pit structure: transport band side frames, front and rear rollers, support boards and "
-                         "the V-belt drive pulley (OSM p.1-7 Figure 1-3); cushion pillow blocks and shock absorber (OSM p.1-6 "
+                         "the V-belt drive pulley (OSM p.1-7 Figure 1-3); cushion pillow blocks and handed shock mount (mesh_01, OSM p.1-6 "
                          "Figure 1-2). The rollers turn with the band in the machine but have no registry ID, so they are not "
                          "animated. The rear board's taper at the ball door is not modelled. Origin: band top centre. Every size "
                          "and position is a figure estimate or gameplay_assumption.")
+    # Only the ball-return-side shock follows the handed cushion. The transport drive
+    # stays on the distributor's left on both machines.
+    shock = Geo().cylinder(0.018, 0.14, "Z", (0.64, py, pz + 0.13), segments=16)
+    shock.cylinder(0.021, 0.010, "Z", (0.64, py, pz + 0.065), segments=16)
+    shock.box_between((0.63, py - 0.01, pz + 0.195), (L.frame_x_in, py + 0.01, pz + 0.215))
+    b.extra_mesh(br_asm, 1, shock, "machined_steel")
 
     # Scroll UVs: the top run moves rearward (OSM p.1-7), against Geo.loop_belt's default with c1 the front roller.
     band_len = Geo.loop_length(c1, c2, ROLLER_R)
@@ -345,8 +351,8 @@ def build(ctx: Ctx) -> None:
     # transport band drive belt: the V-belt from the transport band drive assembly down to the V pulley
     # on the rear roller (OSM p.5-7 Figure 5-5 item 2; OSM Fig 1-3 item 5). The green round belt from the
     # rear distributor shaft to the drive assembly is part of distributor.transport_drive.
-    top = (DRIVE_ASM_X, L.dist_rear_shaft_y + DRIVE_ASM_DY, DRIVE_ASM_Z)
-    low = (VPULLEY_X, c2[1], roll_z)
+    top = (BAND_PULLEY_X, L.dist_rear_shaft_y + DRIVE_ASM_DY, DRIVE_ASM_Z)
+    low = (BAND_PULLEY_X, c2[1], roll_z)
     # Scroll UVs: the V-belt turns the band's rear roller -X (band top rearward, OSM p.1-7): reverse of
     # Geo.loop_belt's default. How the drive assembly gets that sense from the rear shaft is not shown (distributor.py).
     db_loop = 2 * math.dist(low, top) + 2 * math.pi * VPULLEY_R
@@ -422,7 +428,7 @@ def build(ctx: Ctx) -> None:
     xs, ys = x_door1 + 0.03, yd + DOOR_ARM                  # ball door shaft (vertical)
     y_ar = ys + 0.045                                       # rear end of the accelerator frame
     y_fb = y_rd - 0.16                                      # Front Bracket station (OSM Fig 1-4: just ahead of the rear drum)
-    xt = ax + TRACK_DX                                      # centre line of the ball track
+    xt = ax                                                 # centre line of the ball track
     lk_y = yd + SOL_DY                                      # the ball door's locking unit
     rim_z = zdoor + math.sqrt(DOOR_R ** 2 - SOL_DY ** 2)    # the leaf's rim under the locking bolt
     lever_top = rim_z + LEVER_PROUD
@@ -431,7 +437,7 @@ def build(ctx: Ctx) -> None:
     bolt_x1 = bolt_x0 + BOLT_BAR[0]
     # The box (ball_accelerator.box, built after the assembly that is its registry parent): wall planes and extent
     bw0 = kb + kb_t + BOX_GAP                               # outer face of the -x wall, against the lane's kickback
-    bw1 = kb + b.dim("lane.capping_width")                  # outer face of the +x wall, under the capping's +x edge
+    bw1 = 2 * ax - bw0                                      # same clearance at the even kickback
     wi0, wi1 = bw0 + BOX_T, bw1 - BOX_T                     # the walls' inner faces
     box_y0, box_y1 = y_fb - BOX_FRONT_AHEAD, y_ar + BOX_REAR_BEHIND
     box_top = L.frame_base_z - BOX_TOP_BELOW_FRAME
@@ -447,16 +453,14 @@ def build(ctx: Ctx) -> None:
 
     def wall_screw(s: float, y: float, z: float, grip_t: float) -> None:
         """A screw through the box wall on side ``s`` (-1 or +1) and a part ``grip_t`` thick on the wall's inner face:
-        shank, and washer and locknut inside. The button head outside is on the +x wall only: the -x wall's outer
-        face lies against the lane model's kickback."""
+        shank, and washer and locknut inside. No outer head: each wall stands flush
+        against its own kickback."""
         w_in, w_out = (wi0, bw0) if s < 0 else (wi1, bw1)
         x_nut = w_in - s * grip_t
         xa, xb = sorted((w_out, x_nut - s * 0.008))
         ag.cylinder(0.004, xb - xa, "X", ((xa + xb) / 2, y, z), segments=8)
         ag.cylinder(0.009, 0.0015, "X", (x_nut - s * 0.00075, y, z), segments=12)
         ag.cylinder(0.007, 0.006, "X", (x_nut - s * 0.0045, y, z), segments=6)
-        if s > 0:
-            ag.cylinder(0.008, 0.004, "X", (w_out + 0.002, y, z), segments=12)
 
     # Bottom Accelerator Plate (PARTS 9D item 23): a long shallow tray with upturned side flanges and rear end. It lies
     # on the box's front cross channel (ball_accelerator.box) and is bolted to it through the channel's two holes
@@ -500,7 +504,7 @@ def build(ctx: Ctx) -> None:
     # here than drawn because the Layout's band top is about 0.1 m above the plate.
     lower_run = zd - DRUM_R - FLAT_BELT_T
     ball_on_rods = math.sqrt((ball_d / 2 + ROD_R) ** 2 - ROD_X[1] ** 2) + ball_d / 2  # rod centre to ball top
-    grip = lower_run + 0.016 - ball_on_rods  # rod centre where the belt squeezes the ball ~16 mm (gameplay_assumption)
+    grip = lower_run - ball_on_rods  # tangent to both rods and belt at nominal ball diameter. No rigid-body overlap.
     profile = [(y_af, -0.30), (y_fd + 0.20, grip), (L.H + 0.70, grip), (y_rd + 0.05, -0.33),
                (yd - DOOR_R, -0.32), (yd + DOOR_R + 0.03, -0.31)]
 
@@ -645,7 +649,7 @@ def build(ctx: Ctx) -> None:
     # Bracket (locking mechanism) (PARTS 9D item 22; OSM Fig 1-4 item 8, p.5-12): a U bracket on the beam above the
     # door, as wide as the beam, with two slotted uprights. OSM p.5-12 Figure 5-13 draws a locking bolt/solenoid
     # assembly outboard of each upright, each held by two hex head screws through the slots: one unit for each lane's
-    # ball door. This lane's unit is the one on the -x upright; the other lane's unit is not modelled. Static here:
+    # ball door. This lane's unit is the one on the -x upright; the paired unit is reflected across the beam. Static here:
     # the unit's frame plate against the upright, its two screws, the guide the locking bolt slides in and the
     # solenoid (the assembly's second mesh). The locking bolt is ball_return.ball_door_solenoid.
     lk0, lk1 = lk_y - 0.0325, lk_y + 0.0325
@@ -658,32 +662,34 @@ def build(ctx: Ctx) -> None:
         # webs round the slots
         for za, zb in ((RAIL_Z1 + LOCK_T, slots[0][0]), (slots[0][1], slots[1][0]), (slots[1][1], LOCK_TOP)):
             ag.box_between((xa, lk_y - slot_half, za), (xa + LOCK_T, lk_y + slot_half, zb))
+    locks = Geo()
     plate_x0 = bx0 - 0.004
     guide_z0, guide_z1 = slots[0][0], slots[0][0] + 0.03
     half_bar = BOLT_BAR[1] / 2
-    ag.box_between((plate_x0, lk_y - 0.03, slots[0][0]), (bx0, lk_y + 0.03, LOCK_TOP))                  # frame plate
+    locks.box_between((plate_x0, lk_y - 0.03, slots[0][0]), (bx0, lk_y + 0.03, LOCK_TOP))                  # frame plate
     for zz in LOCK_SCREW_Z:                                                                             # hex head screws
-        ag.cylinder(0.003, bx0 + LOCK_T + 0.006 - plate_x0, "X", ((plate_x0 + bx0 + LOCK_T + 0.006) / 2, lk_y, zz), segments=8)
-        ag.cylinder(0.006, 0.004, "X", (bx0 + LOCK_T + 0.002, lk_y, zz), segments=6)
-    ag.box_between((bolt_x1, lk_y - half_bar - 0.004, guide_z0), (plate_x0, lk_y + half_bar + 0.004, guide_z1))  # guide block
+        locks.cylinder(0.003, bx0 + LOCK_T + 0.006 - plate_x0, "X", ((plate_x0 + bx0 + LOCK_T + 0.006) / 2, lk_y, zz), segments=8)
+        locks.cylinder(0.006, 0.004, "X", (bx0 + LOCK_T + 0.002, lk_y, zz), segments=6)
+    locks.box_between((bolt_x1, lk_y - half_bar - 0.004, guide_z0), (plate_x0, lk_y + half_bar + 0.004, guide_z1))  # guide block
     for sy in (-1.0, 1.0):                                                                              # and its keeper
         ya, yb = sorted((lk_y + sy * half_bar, lk_y + sy * (half_bar + 0.004)))
-        ag.box_between((bolt_x0 - 0.002, ya, guide_z0), (bolt_x1, yb, guide_z1))
-    ag.box_between((bolt_x0 - 0.002, lk_y - half_bar, guide_z0), (bolt_x0, lk_y + half_bar, guide_z1))
+        locks.box_between((bolt_x0 - 0.002, ya, guide_z0), (bolt_x1, yb, guide_z1))
+    locks.box_between((bolt_x0 - 0.002, lk_y - half_bar, guide_z0), (bolt_x0, lk_y + half_bar, guide_z1))
     coil_lo = (plate_x0 - COIL_SIZE[0], lk_y - COIL_SIZE[1] / 2, LOCK_TOP - COIL_SIZE[2])
     coil_hi = (plate_x0, lk_y + COIL_SIZE[1] / 2, LOCK_TOP)
     # the solenoid's plunger, hanging out of the solenoid's underside, and its cross pin, which sits in the slots of
     # the fork on the locking bolt (see PLUNGER_R: a static stand-in for the toggle links)
     plunger_x = (coil_lo[0] + coil_hi[0]) / 2
-    ag.cylinder(PLUNGER_R, coil_lo[2] - (LINK_PIN_Z - PLUNGER_R), "Z", (plunger_x, lk_y, (coil_lo[2] + LINK_PIN_Z - PLUNGER_R) / 2),
+    locks.cylinder(PLUNGER_R, coil_lo[2] - (LINK_PIN_Z - PLUNGER_R), "Z", (plunger_x, lk_y, (coil_lo[2] + LINK_PIN_Z - PLUNGER_R) / 2),
                 segments=12)
-    ag.cylinder(LINK_PIN_R, 2 * FORK_Y[1] + 0.004, "Y", (plunger_x, lk_y, LINK_PIN_Z), segments=12)
+    locks.cylinder(LINK_PIN_R, 2 * FORK_Y[1] + 0.004, "Y", (plunger_x, lk_y, LINK_PIN_Z), segments=12)
     # ball door shaft brackets above and below the shaft (OSM Fig 5-12 item 2 PLASTIC FRAMING, item 3 SHAFT), fixed
     # to the box's -x wall. PARTS p.5D draws an EJOT Screw, an Axle Wedge and a Locknut (items 7, 8, 18) at the rear
     # edge of the Ball Door Protector Plate, taken to be the shaft's holder; the plate is not modelled, so fixing the
     # framing to the wall is a gameplay_assumption.
     for zz in (zdoor - 0.225, zdoor + 0.205):
-        ag.box_between((wi0, ys - 0.015, zz), (xs + 0.035, ys + 0.035, zz + 0.02))
+        locks.box_between((wi0, ys - 0.015, zz), (xs + 0.035, ys + 0.035, zz + 0.02))
+    ag.merge(_both_sides(locks, ax))
     acc = b.part("ball_accelerator.assembly", ag, (ax, (y_fd + y_rd) / 2, zd), br_asm, "frame_steel",
                  collision="trimesh",
                  source=doc(OSM, "1-8", "Section 1 Operations, Ball Accelerator, Figure 1-4"),
@@ -736,7 +742,7 @@ def build(ctx: Ctx) -> None:
                       "cannot be read from the figures (TODO(UNVERIFIED)), so they are replaced by a plunger rod "
                       "under the solenoid whose cross pin sits in the slots of a fork on the bolt "
                       "(gameplay_assumption); the plunger is static here and does not show the real plunger's "
-                      "travel. Not modelled: the other lane's assembly on the +x upright. "
+                      "travel. The opposite lock and guide are reflected across the shared axis. "
                       "Bottom Accelerator Plate as a shallow tray with side "
                       "flanges and an upturned rear end (PARTS p.9D item 23; OSM p.1-8 Figure 1-4). It lies on the "
                       "cross channel at the bottom of the box's front end and is bolted to it by two bolts through "
@@ -762,13 +768,13 @@ def build(ctx: Ctx) -> None:
                       "position along the beam is a figure estimate taken from those drawings by eye; plate thicknesses, "
                       "the cheek spacing, the bottom plate's width, the rod spacing, the rods' heights, the fastener "
                       "sizes and the solid beam section are gameplay_assumptions. "
-                      f"The ball track's centre line is {TRACK_DX * 1000:.0f} mm to +x of Layout accel_x, so that the ball "
+                      "The ball track, rear drum and front pulley share the pair axis, so that the ball "
                       "clears the box's -x wall (gameplay_assumption). Not "
                       "modelled: the sloped Accelerator Plate under the door (PARTS p.9D item 34; OSM p.1-8 Figure 1-4), "
                       "and the rods lying on the plate at their ends (OSM p.1-8 Figure 1-4). The "
                       "Layout puts the band top and the transition track about 0.1 m above the plate, so the rods stay "
                       "at that height and their Spacers are taller than PARTS p.9D draws them.")
-    b.extra_mesh(acc, 1, Geo().box_between(coil_lo, coil_hi), "solenoid_coil")
+    b.extra_mesh(acc, 1, _both_sides(Geo().box_between(coil_lo, coil_hi), ax), "solenoid_coil")
 
     # rear drum with the built-in three-phase motor (OSM p.1-8, p.2-26)
     rd = (ax, y_rd, zd)
@@ -893,20 +899,20 @@ def build(ctx: Ctx) -> None:
            note="Two parallel rods on stands from the front end of the accelerator's ball track toward the return track, "
                 "under the capping (GS-TS p.6-13: the capping is removed to retrieve a ball that fell off it). Placing it at the "
                 "front end follows from its name. Position is a figure estimate; the stands are a gameplay_assumption. "
-                f"The rods are in line with the accelerator's ball track, {TRACK_DX * 1000:.0f} mm to +x of Layout accel_x. "
+                "The rods are in line with the accelerator track at the pair centre. "
                 "Collision is the rods only, so a ball rolls on it.")
 
     # ============================================================================================
     # Ball door and its locking solenoid (OSM p.1-9 Figure 1-5, p.5-11 Figure 5-12, p.5-12)
     # ============================================================================================
     dg = Geo()
-    _disc_yz(dg, x_door0, x_door1, yd, zdoor, DOOR_R, DOOR_FLAT)
+    _disc_yz(dg, x_door0, x_door1, yd, zdoor, DOOR_R, LEAF_FLAT)
     dg.box_between((x_door0, lk_y - 0.015, rim_z - 0.02), (x_door1, lk_y + 0.015, lever_top))          # door lever
     dg.box_between((x_door1, yd + 0.08, zdoor - 0.02), (x_door1 + 0.02, ys - 0.01, zdoor + 0.02))      # door arm
     dg.box_between((x_door1, ys - 0.02, zdoor - 0.025), (xs + 0.012, ys + 0.012, zdoor + 0.025))        # arm hub
     dg.cylinder(0.012, 0.42, "Z", (xs, ys, zdoor), segments=16)                                          # door shaft
     door = b.part("ball_return.ball_door", dg, (xs, ys, zdoor), br_asm, "painted_steel", collision="convex",
-                  collision_geo=_disc_yz(Geo(), x_door0, x_door1, yd, zdoor, DOOR_R, DOOR_FLAT),
+                  collision_geo=_disc_yz(Geo(), x_door0, x_door1, yd, zdoor, DOOR_R, LEAF_FLAT),
                   source=doc(OSM, "1-9", "Section 1 Operations, Figure 1-5 Ball Door Assembly"),
                   note="Door leaf with a flat bottom, its lever and its arm on the vertical ball door shaft behind it (OSM "
                        "p.1-8 Figure 1-4, p.5-11 Figure 5-12). Origin on the shaft. Departure: OSM p.5-11 Figure 5-12 "
@@ -914,18 +920,16 @@ def build(ctx: Ctx) -> None:
                        "inside the -x wall of ball_accelerator.box, behind the wall's door opening and the lane "
                        "kickback's, because the shaft and the locking bolt are inside the box and the lane model's "
                        "kickback is solid around its opening. The button (mesh_01) is near the top of the leaf's band "
-                       "side (OSM p.1-9 Figure 1-5 item 4); it is a fixed block and its place on the leaf is a figure "
-                       f"estimate. It is {(DOOR_Z_ABOVE_BAND + 0.085) * 1000:.0f} mm above the band, higher than the top of a "
-                       f"{ball_d * 1000:.0f} mm ball standing on the band, so a ball cannot touch it: Figure 5-12 draws the "
-                       "door about as tall as the ball, smaller than the leaf modelled from Figure 1-4 "
-                       "(TODO(UNVERIFIED): the door's size against the ball). The lever on top of the leaf, under the "
+                       "side (OSM p.1-9 Figure 1-5 item 4). Leaf, button and arm dimensions are simulation "
+                       "estimates constrained by the ball clearance in OSM Fig 5-12. The lever on top, under the "
                        "locking bolt (OSM p.1-9 "
                        "Figure 1-5 item 5; p.5-12 Figure 5-13 KEY LEVER), is fixed to the leaf in its lowered position, "
                        f"{LEVER_CLEAR * 1000:.0f} mm under the resting bolt: OSM p.5-12 has the key lever lower and clear "
                        "the bolt by 2-4 mm when the ball presses the door key. The key's own motion is not modelled, so "
                        "open_close shows a door that a ball has unlatched; with the solenoid's lock action played the "
                        "bolt stands in the lever's way. Lever size is a gameplay_assumption.")
-    btn = Geo().box_between((x_door0 - 0.004, yd - 0.03, zdoor + 0.085), (x_door0, yd + 0.03, zdoor + 0.115))
+    # A key actuator stands far enough proud to touch the upper part of the sphere.
+    btn = Geo().box_between((x_door0 - 0.019, yd - 0.03, zdoor + 0.042), (x_door0, yd + 0.03, zdoor + 0.075))
     b.extra_mesh(door, 1, btn, "plastic_black")  # the button at the top of the door (OSM p.1-9)
     # How far the open leaf stands from the box walls (for the note: the modelled box is narrower than the real one)
     swing = math.radians(DOOR_OPEN)
@@ -938,11 +942,8 @@ def build(ctx: Ctx) -> None:
                              "ball presses the button; the closing spring shuts it (OSM p.1-9). The angle is a "
                              f"gameplay_assumption. At {DOOR_OPEN:.0f} deg the leaf's band-side face is {open_gap * 1000:.0f} mm "
                              f"from the box's -x wall at the door centre and its free edge is {(wi1 - edge_x) * 1000:.0f} mm "
-                             f"short of the +x wall, so the {ball_d * 1000:.0f} mm ball does not fit between the wall and the "
-                             "open leaf. The box is narrower than the width taken for the real one (ball_accelerator.box, "
-                             "departure 1) and the door's size, arm length and opening angle are figure estimates and "
-                             "assumptions, so this says nothing about the real machine (TODO(UNVERIFIED)). In this model a "
-                             "rigid ball cannot pass the door by collision alone; Track 3 has to carry it through on a path."))
+                             f"short of the other wall. The ball turns forward around the open leaf, approaching "
+                             "the track along a curve. The other door must remain closed (OSM p.1-9)."))
     b.action(door, "open_close", "rotation_euler", 2, [(1, 0.0), (8, DOOR_OPEN), (30, DOOR_OPEN), (40, 0.0)],
              description="The ball presses the button and pushes the door open into the accelerator, then the closing spring "
                          "shuts it (OSM p.1-9).",
@@ -1015,13 +1016,12 @@ def build(ctx: Ctx) -> None:
         g.box_between((bw0, stations[-1], floor), (wi0, box_y1, wall_top))                     # and behind it
         g.box_between((bw0, yd + BOX_TONGUE_Y, zdoor + BOX_TONGUE_Z[0]),                       # tongue in the cut's rear edge
                       (wi0, yd + BOX_NOTCH_Y[1], zdoor + BOX_TONGUE_Z[1]))
+        _both_sides(g, ax)
         cy0, cy1 = box_y0 + BOX_CHAN_Y[0], box_y0 + BOX_CHAN_Y[1]                              # front cross channel: an
         g.box_between((wi0, cy0, tray_z0 - BOX_T), (wi1, cy1, tray_z0))                        # inverted U on the floor
         for ya in (cy0, cy1 - BOX_T):
             g.box_between((wi0, ya, floor), (wi1, ya + BOX_T, tray_z0 - BOX_T))
         g.box_between((wi0, m13_y0 - 0.01, tray_z0 - BOX_T), (m13_x1, ear_y1 + 0.01, tray_z0))  # ledge under mount 13
-        g.box_between((wi1, box_y0, floor), (bw1, box_y1, wall_top))                           # +x wall
-        g.box_between((bw1, box_y0, floor), (bw1 + BOX_FOOT_W, box_y1, floor + BOX_T))         # its out-turned foot flange
         for xa, xb in ((wi0, wi0 + BOX_TOP_FLANGE), (wi1 - BOX_TOP_FLANGE, wi1)):              # in-turned top flanges
             g.box_between((xa, box_y0, wall_top - BOX_T), (xb, box_y1, wall_top))
         g.box_between((bw0, box_y0, wall_top), (bw1, box_y1, box_top))                         # top plate
@@ -1037,12 +1037,14 @@ def build(ctx: Ctx) -> None:
         for k in range(BOX_TOP_SCREWS):
             yy = box_y0 + 0.03 + k * (box_y1 - box_y0 - 0.06) / (BOX_TOP_SCREWS - 1)
             bg.cylinder(0.006, 0.003, "Z", (x, yy, box_top + 0.0015), segments=10)
+    fixings = Geo()
     ejot_x0 = kb - 0.003                                     # screw heads on the kickback's pit face (the Protector Plate
     for dy, dz in EJOT_AT:                                   # they clamp there is not modelled)
         yy, zz = yd + dy, zdoor + dz
-        bg.box_between((wi0, yy - EJOT_NUT[1] / 2, zz - EJOT_NUT[2] / 2), (wi0 + EJOT_NUT[0], yy + EJOT_NUT[1] / 2, zz + EJOT_NUT[2] / 2))
-        bg.cylinder(EJOT_R, wi0 + EJOT_NUT[0] + 0.004 - kb, "X", ((kb + wi0 + EJOT_NUT[0] + 0.004) / 2, yy, zz), segments=8)
-        bg.cylinder(0.007, 0.003, "X", (ejot_x0 + 0.0015, yy, zz), segments=12)
+        fixings.box_between((wi0, yy - EJOT_NUT[1] / 2, zz - EJOT_NUT[2] / 2), (wi0 + EJOT_NUT[0], yy + EJOT_NUT[1] / 2, zz + EJOT_NUT[2] / 2))
+        fixings.cylinder(EJOT_R, wi0 + EJOT_NUT[0] + 0.004 - kb, "X", ((kb + wi0 + EJOT_NUT[0] + 0.004) / 2, yy, zz), segments=8)
+        fixings.cylinder(0.007, 0.003, "X", (ejot_x0 + 0.0015, yy, zz), segments=12)
+    bg.merge(_both_sides(fixings, ax))
     b.part("ball_accelerator.box", bg, ((bw0 + bw1) / 2, (box_y0 + box_y1) / 2, floor), acc, "painted_steel",
            collision="trimesh", collision_geo=box_panels(),
            source=doc(PARTS, "5D", "GS-X/CPO Accelerator Box Assembly, item 1 Ball Accelerator Box (complete)"),
@@ -1056,29 +1058,12 @@ def build(ctx: Ctx) -> None:
                 "ball door opening low in the wall that faces the viewer, toward the rear, extended to the rear "
                 "by a rectangular cut at the door centre's height (the level of the door arm in OSM p.5-11 Figure "
                 "5-12) with a tongue left in the middle of the cut's rear edge. Origin: the middle "
-                "of its footprint at floor level. The drawing prints no size, so every size is a figure estimate scaled "
-                "from one known dimension, the width: the box is taken to be as wide as the lane capping "
-                f"({bw1 - kb:.4f} m, dimensions.json lane.capping_width, 10 1/2 in; that the two are equal is a "
-                "gameplay_assumption). With the width as 1 the drawing gives a height of about 3.5 to 3.7, a door "
-                "opening about 1.0 to 1.1 across with its centre 0.9 above the bottom, front flanges of 0.22 each "
-                "and foot flanges of 0.4. Departures. (1) The lane model's solid kickback stands where the box's -x "
-                f"wall would be, so that wall stands {BOX_GAP * 1000:.1f} mm off the kickback's outer face and the box is "
-                f"{bw1 - bw0:.3f} m wide; that wall's foot flange, which would lie under the kickback, is left out. The "
-                "+x wall stands under the capping's +x edge and has its foot flange, which would lie under the "
-                "neighbouring lane's kickback if that lane were modelled. (2) The box is "
-                f"{box_top - floor:.3f} m tall, so that its top stays under the side "
-                "frame's base tube on the kickback. (3) It is "
-                f"{box_y1 - box_y0:.2f} m long (the drawn length is about 3.0 widths, 0.8 m), because the modelled "
-                "drive frame, laid out from OSM p.1-8 Figure 1-4, has its Front Bracket and Rear Bracket further "
-                "apart than this drawing has the two mounts; the front end is placed ahead of the Front Bracket and "
-                "the rear end behind the Rear Bracket in the drawn proportion. (4) The front flanges end higher "
-                "above the bottom than drawn, above the ball on the Layout's ball track. (5) PARTS p.4D lists a "
-                "L.H. and a R.H. Ball Door Protector Plate (items 2, 3), one for each lane's door, so the box is "
-                "taken to have a door opening in each side wall; the +x wall is closed here because the other lane's "
-                f"door, which would shut it, is not modelled. (6) The door opening is {2 * BOX_OPEN_R:.2f} m across, "
-                f"{2 * BOX_OPEN_R / (bw1 - kb):.2f} widths, larger than drawn, so that the modelled {2 * DOOR_R:.2f} m "
-                "leaf stands clear of it; the cut and its tongue are placed in the drawn proportion to the drawn "
-                "opening. The front cross channel is an inverted U (the drawn section is not readable); the "
+                "of its footprint at floor level. Box width is set by the pitch and the two kickbacks "
+                f"with {BOX_GAP * 1000:.1f} mm clearance on each side. Size {bw1 - bw0:.3f} x "
+                f"{box_y1 - box_y0:.3f} x {box_top - floor:.3f} m. Its top fits under the base rails. "
+                "Both walls have door openings facing their own kickbacks (PARTS p.4D items 2 and 3, "
+                "left and right Ball Door Protector Plates). The outward foot flanges are omitted to clear "
+                "the kickbacks. The front channel is an inverted U (assumed). The "
                 "Bottom Accelerator Plate lies on it. What holds the box. p.5D draws EJOT Plastic Fastener Screws "
                 "with washers (PARTS p.4D items 5, 6) coming through the holes of the Ball Door Protector Plate "
                 "into EJOT Nut Plates (item 4) that sit in rectangular holes of the box wall. Six of them are "

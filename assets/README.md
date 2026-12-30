@@ -1,5 +1,7 @@
 # Track 2 assets
 
+See [GS-X machinery geometry](../docs/GS_ASSET_NOTES.md) for the current pair, drive, harness and ball-door layout. The dated clash reviews below document earlier builds.
+
 Every GLB in `assets/models/` is generated from a Python builder in `tools/blender/`. The `.blend`
 files in `assets/blender/` are build outputs too: never edit them by hand and rebuild over them.
 Change the builder instead. The rules come from `docs/ASSET_CONTRACT.md`; this file records how
@@ -8,18 +10,22 @@ Track 2 meets them and what it had to decide.
 ## Commands
 
 ```bash
-tools/blender/build_all.sh                 # rebuild, export and validate every asset, regenerate DIMENSIONS.md
-tools/blender/build_all.sh pinsetter lane  # only these manifest assets
-.venv/bin/python -m unittest discover -s tools/blender/tests -v   # pipeline proof, asset checks, Godot round trip
+tools/blender/build_all.sh
+tools/blender/build_all.sh pinsetter lane
+.venv/bin/python -m unittest discover -s tools/blender/tests -v
 blender --background --factory-startup --python tools/blender/clash_check.py -- \
-    --glb assets/models/lane.glb assets/models/pinsetter.glb assets/models/environment.glb   # review list of intersecting parts
-blender --background --factory-startup --python tools/blender/clash_check.py -- \
-    --blend assets/blender/pinsetter.blend --glb assets/models/lane.glb \
-    --play sweep_once lower_guard --frames 10,20,30,40,50,60 --where   # new clashes while these actions play
+    --glb assets/models/lane.glb assets/models/pinsetter.glb assets/models/environment.glb
 blender --background --factory-startup --python tools/blender/clash_check.py -- \
     --blend assets/blender/pinsetter.blend --glb assets/models/lane.glb \
-    --hold lower_guard --play sweep_once --where   # one group posed at its end while the next plays
+    --play sweep_once lower_guard --frames 10,20,30,40,50,60 --where
+blender --background --factory-startup --python tools/blender/clash_check.py -- \
+    --blend assets/blender/pinsetter.blend --glb assets/models/lane.glb \
+    --hold lower_guard --play sweep_once --where
 ```
+
+In this order they rebuild, export and validate every asset and write DIMENSIONS.md again, do the same for two assets of the manifest,
+test the pipeline, the assets and the round trip through Godot, list the parts that intersect, show new clashes while two actions play,
+and hold one group at the end of its movement while the next one plays.
 
 `build_all.sh` needs Blender 5.3 on `PATH` (or `BLENDER=/path/to/blender`) and the repo venv. The
 Godot round-trip test uses the pinned Godot 4.7.2 from `docs/ENVIRONMENT.md` and is skipped if it is
@@ -131,17 +137,17 @@ or `gameplay_assumption`. Each material carries a small generated pattern textur
 | `scroll_distributor_motor_belt` | `distributor.motor_belt` | 0.758 | assumption |
 | `scroll_distributor_v_belts` | `distributor.motor_belt__mesh_01` (two belts) | 1.216 | assumption |
 | `scroll_distributor_transport_drive` | `distributor.transport_drive` | 1.289 | assumption, `TODO(UNVERIFIED)` |
-| `scroll_shark_belts` | `shark.assembly__mesh_01` (two belts) | 0.999 | OSM p.1-13 |
-| `scroll_elevator_chains` | `elevator.chain` (two chains) | 3.556 | OSM p.1-10 (front run lifts: inferred with Figures 1-6 and 1-9) |
-| `scroll_sweep_drive_belt` | `sweep.drive_belt` | 0.903 | assumption |
+| `scroll_shark_belts` | `shark.assembly__mesh_01` (four belts) | 1.119 | OSM p.1-13 |
+| `scroll_elevator_chains` | `elevator.chain` (two chains) | 4.0005 | OSM p.1-10 (front run lifts: inferred with Figures 1-6 and 1-9) |
+| `scroll_sweep_drive_belt` | `sweep.drive_belt` | 0.875 | PARTS p.10G item 1 |
 | `scroll_sweep_drive_chain` | `sweep.motor__mesh_03` | 1.656 | OSM p.1-29 |
-| `scroll_table_drive_belt` | `table.motor__mesh_02` | 1.128 | assumption (the table shaft turns both ways) |
+| `scroll_table_drive_belt` | `table.motor__mesh_02` | 0.875 | PARTS p.10G item 1 |
 
 The loop lengths are those of the modelled loops, which differ from the real belts where the pulley
 positions are assumptions; each record's `note` says so. A mesh that holds several belts records
 `loops_in_mesh`. `distributor.belt` holds belts of three lengths under one material: four outer
 lane belts (4.095 m, 41 tiles, the recorded figures), four inner lane belts that end at the middle
-shaft (3.195 m, 32 tiles) and four crossover belts (0.791 m, 8 tiles). Each closes on its own whole
+shaft (3.660 m, 37 tiles) and four crossover belts (0.791 m, 8 tiles). Each closes on its own whole
 number of tiles, so one offset rate moves them all with no seam and their surface speeds agree to
 about 1 %. Each belt's U increases along its own direction of travel (inner lanes forward, outer
 lanes rearward, crossovers forward and outward); this was measured on the top run of all twelve
@@ -244,7 +250,7 @@ which. The new materials are `led_red`, `led_yellow`, `led_green`, `button_blue`
   from behind with the rear guard off. It is static.
 - `elevator.rear_guard` (`elevator.py`, `_rear_guard`): the guard removed in step 2 of "Clearing
   an Elevator Jam" (OM p.38) and re-installed in step 5; OM p.12 item 3; parts 36N item 7 and 4N
-  item 7. It is one steel sheet over the whole rear of the elevator (x ±0.3435, z -0.28 to 1.50),
+  item 7. One guard combines an upper mesh and lower sheet (parts 5N) over the rear of the elevator (x ±0.3435, z -0.28 to 1.73),
   with return flanges, six quick-lock heads (parts 36N items 8, 9, 11) and two handles. It replaces the frame's old static
   rear top sheet, so removing it opens the return run, the drive shaft and the top bracket. Pivot:
   linear `+Y` (toward the mechanic), 0 to 0.10 m. Extras: `removable`, `detach_after_m` 0.10,
@@ -255,24 +261,22 @@ which. The new materials are `led_red`, `led_yellow`, `led_green`, `button_blue`
   with its face to the rear. Its control column holds the main power rotary switch, the three LEDs
   (green, yellow, red, left to right as seen from behind), the e-stop on a yellow disc, the blue
   restart button and the hold-to-run cover. Cable glands are on top and five connectors are below.
-  It stands on two arms from the elevator's ball-return rear post (x 0.46 to 0.74, z 0.25 to 0.75),
-  below the rear control box so it does not cover that box's face. OM p.12 draws it on rear
-  guarding, which this build does not have.
+  Two brackets attach the cabinet to the outer side frame of the odd lane, clear of both red
+  feed plates and the return ladder. The leads run up to the tray over the motor bank. This
+  mount is a gameplay assumption. OM p.12 shows rear guarding, which this build omits.
   - The photosensor restart button sits in a small box under the rear control box (OM p.16 item 14).
   - The safety photosensor's sender and receiver (`__mesh_01`) are on the masking unit's back face
-    at both ends of this lane's masking, 1.76 m apart (OM p.7 allows up to 7 m).
+    across the pair, approximately 3.38 m apart (OM p.7 allows up to 7 m).
   - Switches, buttons and LEDs are not movable in the registry, so they have no pivots. Godot
     shows presses and LED states itself (an emissive override; each LED has its own material).
   - Deferred: `safety_controller.rear_door_interlock` and `safety_controller.masking_unit_interlock`.
     No asset models the rear doors or the masking unit's guard frame, so those switches would float.
-- Track 3: `center_building.gd` copies `pinsetter.glb` to the neighbour lanes. Those copies should
-  free `safety_controller_assembly`, because a lane pair has one controller and the beam spans the
-  pair.
+- `MachinePairAssembly` retains one safety controller and one set of photosensors per pair.
 
 Checked: one shovel swept round the whole chain loop at 4 mm steps does not touch the top bracket,
 the rear guard or any controller part. The linkage at full travel and the guard at 0.02 m and
 0.10 m of travel touch nothing. The fin flip adds no clashes. At rest the only new contacts are
-mounts: the controller arms on the elevator post and the photosensor brackets on the masking unit.
+the controller brackets on the side frame, the leads at the cable glands and the photosensor brackets on the masking unit.
 
 ### Articulated parts
 
@@ -285,12 +289,13 @@ ten `table.pinholder_switch.NN`; the second arm of each spotting tong is a `__mi
 Elevator (`elevator.py`):
 
 - `elevator.chain` holds the two chains and the scroll material. `elevator.shovel.01` to `.14`
-  ride the chain, 0.254 m apart on a 3.556 m loop (the short-pit chain, PARTS p.8A item 33).
-  Drive them with one number, the chain travel since rest: shovel k is at
-  `s = path_rest_s_m + advance` (mod 3.556), its rotation about X is `attitude(s) -
+  ride the extended chain, 0.28575 m apart on a 4.0005 m loop. Its 252 links use the 5/8 inch
+  pitch from PARTS p.8A item 33. The longer loop is a gameplay assumption.
+  Chain travel since rest positions shovel k at
+  `s = path_rest_s_m + advance` (mod 4.0005). Its rotation about X is `attitude(s) -
   path_rest_angle_deg`, and the chain's U offset is `advance * u_per_metre`.
   `paths["elevator.chain"]` holds the segments, the attitude keys, and the places of the shovel
-  cam, the EC switch (pulse while a shovel's s is in [2.1757, 2.2023]) and the ejector.
+  cam, the EC switch (pulse while a shovel's s is in [2.44557, 2.47218]) and the ejector.
 - `elevator.assembly__pivot` only marks the drive shaft; it carries nothing. Do not rotate it.
 - No tray passes below a pin lying on the transport band (the lowest is 14.9 mm above the band
   top), so the pick-up must be scripted while a tray's s is in `band_handover`'s window.
@@ -397,13 +402,11 @@ Distributor (`distributor.py`):
 
 Ball return (`ball_return.py`):
 
-- `ball_accelerator.box` is static; the accelerator frame hangs in it and six EJOT screws hold it
-  through the kickback (PARTS p.4D/5D).
-- `ball_return.ball_door_solenoid` is the locking bolt, on `ball_accelerator.assembly`: linear -Z,
-  0 to 0.01 m. `ball_return.ball_door` turns 0 to 20 degrees about +Z into the accelerator (OSM
-  p.1-9). The interlock (door held while the bolt is down) is logic, not physics.
-- A rigid 217 mm ball cannot pass the door at 20 degrees: carry the ball on a path from the band,
-  over the sill, onto the rods at x 0.904 (Open issues).
+- `ball_accelerator.box` has opposing openings with common track rods on the pair axis at x 0.930.
+- `ball_return.ball_door_solenoid` is the locking bolt. Its linear travel is 0 to 0.01 m along −Z.
+  `ball_return.ball_door` swings 28.5° inward. The opposite gate must remain closed.
+- The Blender paired-entry regression checks that the ball clears both leaves and the turn
+  into the shared track. The runtime interlock and guided ball path are simulated.
 
 ### Table stack-up
 
@@ -435,8 +438,13 @@ What changed in the build:
   (0.23 from OSM Figure 5-31 scaled by its 140 mm arrow, 0.27 to 0.28 from Figures 1-12 and 1-14
   scaled by the drawn pin). The old value made the frame a pin tall, which the tray does not need.
   The distributor frame bottom therefore moved from 1.04 to 0.835 (the OSM Safety p.8 side view
-  scales to 0.86), and the shark, the pin stations and the distributor drive moved with it. The
-  elevator top no longer follows the distributor: it is 1.50 (figure 1.49 to 1.54).
+  scales to 0.86), and the pin stations and the distributor drive moved with it.
+  The elevator top is at 1.72225 m. The two extra links per shovel raise the upper shaft by
+  222.25 mm and leave the lower shaft at the pickup. The shark and its release cam sit
+  162 mm higher so both sets of green belts carry pins at 1.013 m.
+  The inner distributor cords now continue over the rear shaft to two idler pairs beside the fin
+  (OSM Figures 1-8 and 8-4). Two auxiliary cords at ±75 mm share the shark shafts. These extra
+  cords and the wider side rails are simulation choices to support the pin during the turn.
 - `table.rack` is now the tray, the eight supports, swing shafts No.1 to 3, the table tubes and
   their ties. Holders, tongs, tong inserts, detector plates, the TS1 lever, the latch, the spring
   and the table harness were rebuilt to this arrangement in `tools/blender/pinsetter/table.py`.
@@ -517,15 +525,9 @@ object's note cites page and figure and marks every size as a figure estimate or
   the front yoke's levers were reshaped to fit. The frame hangs in `ball_accelerator.box` (PARTS
   p.4D/5D) by the Front Accelerator Mount Brackets with pins on the Front Supports and the Rear
   Bracket and Mount Bracket screwed to the walls; the Bottom Accelerator Plate is bolted to the
-  box's front cross channel and pinned by the Rear Ball Rod Assembly Mount; the box is held by six
-  EJOT screws through the kickback and stands on the pit floor. The locking bolt has a fork round
-  the cross pin of a static plunger. Departures: the box is narrower and longer than drawn, its
-  door opening larger, its +x wall closed; the protector plates are absent; the mounts sit 0.10 to
-  0.16 m higher on the walls than drawn; the lock's toggle is replaced by the pin in a slotted
-  fork; one locking unit where OSM p.5-12 Figure 5-13 draws two; a solid beam where PARTS p.9D
-  draws a hollow section; the drums are about 6 drum diameters apart against 8 to 9 in Figure 1-4;
-  the ball track is 4 mm to +x of `Layout.accel_x`; the sloped Accelerator Plate under the door
-  (PARTS p.9D item 34) is absent.
+  box's front cross channel and pinned by the Rear Ball Rod Assembly Mount. The shared box
+  carries both lock assemblies. The protector plates, toggle links and sloped Accelerator Plate
+  are simplified or omitted. Drum spacing, the solid centre beam and wall mounts are approximations.
 
 One finding changes an earlier assumption and is not resolved: the front distributor shaft now
 carries only the outer lanes, whose top runs travel rearward (OSM Figure 1-8 arrows), yet
@@ -533,7 +535,7 @@ carries only the outer lanes, whose top runs travel rearward (OSM Figure 1-8 arr
 +X (top toward the front). The sense of the front shaft, the rear shaft and the drive belts is
 `TODO(UNVERIFIED)`.
 
-### Clash review (last run)
+### Historical clash review
 
 At rest, lane + pinsetter + environment: 198 intersecting pairs by owning component on 2026-12-11
 (144 before the articulated parts; three are the GS-X mounts, see GS-X parts above). Nearly all are intended contacts: cables bundled in the trunk and entering their
@@ -653,17 +655,12 @@ another module), or a choice between documented readings. Track 2 has not made t
    raise the distributor so the station underside is about 65 mm above the closed gripper (33 mm
    now, OSM Figure 5-24 estimate), and to settle `table.py`'s pin axis offset (0.07 m used; 0.02 to
    0.03 m in the PARTS p.5F plan).
-3. Ball door (ball return). A rigid 217 mm ball cannot pass the 0.30 m door opened 20 degrees: it
-   stops about 72 mm short of the track, with 222.8 mm between the kickback faces. Widen the
-   channel by about 75 mm (capping width, kickback pair and `Layout.accel_x` together), make the
-   door the size OSM Figure 5-12 draws (about the ball's height), or keep carrying the ball on a
-   path.
+3. Ball-door clearance was resolved in the paired build. See the Blender paired-entry probe.
 4. Band to shovel (elevator). No tray passes below a pin lying on the transport band (the lowest
    is 14.9 mm above it). End the band ahead of the lifting run (`band_y1`, leaving room for the
    curved lower pan guide, PARTS p.8A item 25) or lower the chain loop.
-5. Pin count switch (`shark.py`). Its body and mount arm stand where a pin rolls from the tipped
-   tray to the turn wedges. Raise them and lengthen the actuator rod (Figure 1-9 draws the switch
-   high, with a long actuator).
+5. The pin count switch arm now sits high on its bracket with a long rod as in OSM Figure 1-9.
+   The static rod still relies on simulated switch state.
 6. Sweep release. The release's body and chain should hang behind the wagon leg from a pivot
    bearing at the table shaft (OSM Figures 1-24, 1-27, 1-28, 2-17), and the cranks should point
    forward at home (Figure 1-26). The sweep arms at home, the distributor's front hanger and
@@ -748,11 +745,10 @@ Track 2 kept the registry as it is, apart from the `table.ts1_actuator_arm` entr
 - `table.pin_detect_switch` and `table.pinholder_switch.NN` are the same switch: each holder has one
   switch, worked by its gripper and by its detector plate (OSM p.2-10 Figure 2-8). It is built as an
   alias. `distributor.guide_tab` is not found in the OSM or the parts catalog.
-- Mechanism gaps the blockout shows: the shark drive gear does not mesh with the rear distributor
-  shaft gear; the transport band's rear roller (`band_y1`, H + 1.95) sits under the elevator
-  footprint (item 4 above), and whether this lane has a standard or short pit is not decided (the
-  elevator uses the short-pit chain, `pinsetter.elevator_chain_loop_length` is the standard one and
-  is unused). The transport band drive assembly sits on the side frame's base rail at z 0.60, which
+- The shark drive gear now faces the rear distributor shaft gear on the centre line. Tooth engagement
+  between these two gears is unmodelled. The transport band's rear roller (`band_y1`, H + 1.95)
+  sits under the elevator footprint (item 4 above). The extended loop is specific to this layout.
+  The standard `pinsetter.elevator_chain_loop_length` is unused. The transport band drive assembly sits on the side frame's base rail at z 0.60, which
   leaves its round belt about 0.25 m shorter than the printed 1.54 m (OSM p.5-7). Where the belt
   reverses direction between the rear shaft and the band roller is `TODO(UNVERIFIED)`.
 - `sweep.shaft`: the OSM uses "sweep shaft" for the pendulum (Fig 1-25 item 2), but p.1-29 also
@@ -824,9 +820,9 @@ still:
   board reaches the pit edge, the accelerator's front drum sits behind the capping, the Nexgen box
   is at the scout height clear of the raised sweep board, the cushion and ball door sit 0.07 m ahead
   of the figure so the cushion can swing back clear of the elevator, and the elevator uses the
-  short-pit chain length. The table numbers listed under Table stack-up as not settled need a real
+  extended chain length. The table numbers listed under Table stack-up as not settled need a real
   machine or a dimensioned drawing;
 - move the printed values the modules hold as constants into `dimensions.json`: the 22 +- 2 mm
-  shovel to turn wedge (OSM p.5-16), the 3556 mm short-pit chain (PARTS p.8A item 33), the 85 mm
+  shovel to turn wedge (OSM p.5-16), the 5/8 inch chain pitch (PARTS p.8A item 33), the 85 mm
   attenuator stop gap (OSM p.5-42), the 7 +- 2 mm release lever to gripper gap (OSM p.5-21) and the
   790 mm crossover belt (OSM p.8-7).

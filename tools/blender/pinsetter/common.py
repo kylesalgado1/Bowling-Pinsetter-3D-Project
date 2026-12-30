@@ -37,7 +37,7 @@ from typing import Any, Sequence
 
 import bpy
 
-from bslib.build import AssetBuilder, Geo, Pivot
+from bslib.build import AssetBuilder, Geo, Pivot, axis_vector
 from bslib.lanegeo import LaneFrame
 
 Vec = tuple[float, float, float]
@@ -49,6 +49,9 @@ PREINST = "bb_preinst_10_095400_041"
 # GS-X Pinsetter with Advanced (CE) Guarding Operation Manual 47-902005-GBR (August 2019): printed page N is PDF page N.
 OM = "bb_om_47_902005_gbr"
 ASSUMED = "gameplay_assumption"
+# One pitch plane shared by the distributor jackshaft and rear pit roller.
+BAND_PULLEY_X = -0.743
+
 # The machine series the pinsetter is built as (a build config value). Kyle's decision (2026-12-11): GS-X/CPO,
 # to be confirmed on the machine's model plate. It selects which parts catalog assembly a part is cited to where the
 # catalog lists the series apart (PARTS 47-902712-000 p.6F-9F: "GS-10 - GS-98" and "GS-X/CPO" Setting Table Swing
@@ -168,24 +171,106 @@ def actuator_geo(base: Vec, direction: Vec, length: float = 0.035, radius: float
     return g
 
 
-def solenoid_geo(center: Vec, axis: str = "Z", radius: float = 0.018, length: float = 0.05) -> Geo:
+def solenoid_geo(center: Vec, axis: str = "Z", radius: float = 0.018, length: float = 0.05,
+                 plunger: float = 0.016) -> Geo:
     """A solenoid: coil can, frame plate and plunger stub along ``axis``."""
-    g = Geo().cylinder(radius, length, axis, center)
-    ax = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[axis.lstrip("-")]
-    tip = tuple(center[i] + ax[i] * (length / 2 + 0.008) for i in range(3))
-    g.cylinder(radius * 0.3, 0.016, axis, tip, segments=12)
+    ax = axis_vector(axis)
+    g = Geo().cylinder(radius, length, ax, center)
+    tip = tuple(center[i] + ax[i] * (length + plunger) / 2 for i in range(3))
+    g.cylinder(radius * 0.3, plunger, ax, tip, segments=12)
     return g
 
 
-def motor_geo(center: Vec, axis: str, radius: float, length: float) -> Geo:
-    """An electric motor: housing, end bell, shaft stub and terminal box on top."""
-    ax = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[axis]
-    g = Geo().cylinder(radius, length, axis, center, segments=32)
-    bell = tuple(center[i] + ax[i] * (length / 2 + 0.01) for i in range(3))
-    g.cylinder(radius * 0.8, 0.02, axis, bell, segments=32)
-    shaft = tuple(center[i] + ax[i] * (length / 2 + 0.045) for i in range(3))
-    g.cylinder(0.009, 0.05, axis, shaft, segments=12)
+def motor_housing(center: Vec, radius: float, length: float) -> Geo:
+    """Ribbed stator with cast end flanges, within the motor's original envelope."""
+    x, y, z = center
+    g = Geo().cylinder(radius - 0.006, length - 0.020, "X", center, segments=32)
+    for sign in (-1, 1):
+        g.cylinder(radius, 0.010, "X", (x + sign * (length - 0.010) / 2, y, z), segments=32)
+    # A cooling fin's cross-section in prism's local (-Z, Y) plane.
+    for i in range(24):
+        angle = i * math.tau / 24
+        outline = [(r * math.cos(angle + a), r * math.sin(angle + a))
+                   for r, a in ((radius - 0.007, -0.034), (radius, -0.021),
+                                (radius, 0.021), (radius - 0.007, 0.034))]
+        g.prism(outline, length - 0.022, "X", center)
     return g
+
+
+def motor_grille(face: Vec, direction: int, radius: float) -> Geo:
+    """Concentric fan guard and four retaining screws on the non-drive end."""
+    x, y, z = face
+    g = Geo()
+    for ratio in (0.24, 0.39, 0.54, 0.69, 0.84):
+        r = radius * ratio
+        g.ring(r - 0.002, r, 0.002, "X", (x + direction * 0.001, y, z))
+    for i in range(4):
+        angle = i * math.pi / 2 + math.pi / 4
+        dy, dz = radius * math.cos(angle), radius * math.sin(angle)
+        g.rod((x + direction * 0.002, y + dy * 0.22, z + dz * 0.22),
+              (x + direction * 0.002, y + dy * 0.92, z + dz * 0.92), 0.002, 6)
+        g.cylinder(0.004, 0.004, "X", (x + direction * 0.002, y + dy * 0.9, z + dz * 0.9), segments=6)
+    return g
+
+
+def motor_geo(center: Vec, radius: float, length: float) -> Geo:
+    """Distribution and table drives face inboard along +X. Sweep drive faces out."""
+    x, y, z = center
+    g = motor_housing(center, radius, length)
+    g.cylinder(radius * 0.8, 0.02, "X", (x + length / 2 + 0.01, y, z), segments=32)
+    g.cylinder(0.009, 0.05, "X", (x + length / 2 + 0.045, y, z), segments=12)
+    return g
+
+
+@dataclass(frozen=True)
+class GearDrive:
+    """Table and sweep V-belt assembly (PARTS 10G/11G). Pulley radii are estimates."""
+    length: float
+    width: float
+    depth: float
+    motor_radius: float = 0.030
+    gear_radius: float = 0.080
+
+    @classmethod
+    def from_dimensions(cls, ctx: Ctx) -> "GearDrive":
+        return cls(*(ctx.b.dim("pinsetter.gear_belt_" + d) for d in ("length", "width", "height")))
+
+    def driven(self, driver: Vec, z: float) -> Vec:
+        """Solve two external tangents and both arcs for shaft separation at the target belt length."""
+        r, big = self.motor_radius, self.gear_radius
+        delta = big - r
+        lo, hi = r + big, self.length / 2
+        for _ in range(40):
+            c = (lo + hi) / 2
+            tangent = math.sqrt(c * c - delta * delta)
+            length = 2 * tangent + math.pi * (r + big) + 2 * delta * math.asin(delta / c)
+            if length < self.length:
+                lo = c
+            else:
+                hi = c
+        x, y, motor_z = driver
+        return (x, y - math.sqrt(hi ** 2 - (motor_z - z) ** 2), z)
+
+    def belt(self, driver: Vec, driven: Vec, tiles: int) -> Geo:
+        return Geo().loop_belt(driver, driven, self.motor_radius, self.width, self.depth, "X",
+                               segments=24, tiles=tiles, radius2=self.gear_radius, inner_width=self.width * 0.6)
+
+    def pulley(self, center: Vec, *, driven: bool) -> Geo:
+        """Four open spokes on the driven pulley (PARTS 11G), solid hub at the motor."""
+        x, y, z = center
+        r = self.gear_radius if driven else self.motor_radius
+        g = Geo()
+        if driven:
+            g.ring(r - 0.007, r, self.width, "X", center, segments=48)
+            g.cylinder(0.018, self.width, "X", center)
+            g.box((self.width * 0.75, 2 * r - 0.010, 0.012), center)
+            g.box((self.width * 0.75, 0.012, 2 * r - 0.010), center)
+        else:
+            g.cylinder(r, self.width, "X", center, segments=32)
+        for sign in (-1, 1):
+            g.ring(r - 0.006, r + self.depth, 0.0007, "X",
+                   (x + sign * (self.width + 0.0007) / 2, y, z), segments=48)
+        return g
 
 
 def pulley_geo(center: Vec, radius: float, width: float, axis: str = "X") -> Geo:

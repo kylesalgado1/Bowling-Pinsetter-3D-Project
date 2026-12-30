@@ -650,6 +650,19 @@
       "source": "gameplay_assumption",
       "note": "Drawn as dark inserts, not real holes."
     },
+    "lane.partner_spacing": {
+      "value": 1.86,
+      "unit": "m",
+      "display": "Odd to even centre spacing within one lane pair",
+      "applies_to": [
+        "lane.pit",
+        "lane.capping",
+        "lane.ball_rack",
+        "ball_accelerator.assembly"
+      ],
+      "source": "gameplay_assumption",
+      "note": "Half this dimension locates the common return axis. Fitted to the OSM Safety p.8 plan, kickback clearances, and a 217 mm ball passing one open door with its partner closed. Not a printed installation dimension."
+    },
     "lane.capping_width": {
       "value": 0.2667,
       "unit": "m",
@@ -826,6 +839,51 @@
         "page": "5-27",
         "section": "Section 5 Adjustments, Table Height Adjustment - Raised Position Measurement, Figure 5-31"
       }
+    },
+    "pinsetter.gear_belt_length": {
+      "value": 0.875,
+      "unit": "m",
+      "display": "875 mm length of part 11-053901-000",
+      "applies_to": [
+        "table.motor",
+        "sweep.drive_belt"
+      ],
+      "source": {
+        "source_id": "bb_parts_47_902712_000",
+        "page": "10G",
+        "section": "Table Gear, Sweep Gear and Pulley Drive Assembly, item 1"
+      },
+      "note": "V-belt dimensions printed together. Treating the nominal length as the inner loop is a simulation assumption."
+    },
+    "pinsetter.gear_belt_width": {
+      "value": 0.01,
+      "unit": "m",
+      "display": "10 mm width of part 11-053901-000",
+      "applies_to": [
+        "table.motor",
+        "sweep.drive_belt"
+      ],
+      "source": {
+        "source_id": "bb_parts_47_902712_000",
+        "page": "10G",
+        "section": "Table Gear, Sweep Gear and Pulley Drive Assembly, item 1"
+      },
+      "note": "V-belt dimensions printed together. Treating the nominal length as the inner loop is a simulation assumption."
+    },
+    "pinsetter.gear_belt_height": {
+      "value": 0.006,
+      "unit": "m",
+      "display": "6 mm height of part 11-053901-000",
+      "applies_to": [
+        "table.motor",
+        "sweep.drive_belt"
+      ],
+      "source": {
+        "source_id": "bb_parts_47_902712_000",
+        "page": "10G",
+        "section": "Table Gear, Sweep Gear and Pulley Drive Assembly, item 1"
+      },
+      "note": "V-belt dimensions printed together. Treating the nominal length as the inner loop is a simulation assumption."
     },
     "pinsetter.table_crank_arm_length": {
       "value": 0.282,

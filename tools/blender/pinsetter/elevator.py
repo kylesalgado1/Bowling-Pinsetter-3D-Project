@@ -37,10 +37,9 @@ What the documents say, and where:
   34; p.9A draws one gear with one bolt); that no shaft crosses the bottom is a figure reading of p.9A.
   The drive shaft crosses the top (OSM Figure 1-6 item 1; PARTS p.8A item 8). A bearing plate with a
   tensioning screw sits on each side of the top (OSM p.5-49 text and Figure 5-60; PARTS p.8A items 2, 7).
-* The chain loop is the short-pit chain, 3556 mm with shovel pins (PARTS p.8A item 33). That variant
-  choice is a gameplay_assumption: the Layout's elevator height fits it, while assets/dimensions.json
-  records the 4318 mm chain of the Elevator Drive/Lift Assembly (PARTS p.4A item 33), which would not fit.
-  3556 mm is 224 links of 5/8 inch, so 14 shovels are 16 links (254 mm) apart: derived arithmetic.
+* For the taller elevator the chain follows the 5/8 inch pitch (PARTS p.8A item 33). Eighteen links per
+  shovel, 252 links overall and the additional headroom are gameplay assumptions. The lower bearings
+  stay in the original position relative to the pit while the cam follows the raised wedges.
 
 What they do not say (gameplay_assumption, marked on every record): the shovel's attitude round the top
 gear, when the tray drops to hang on the return run and how it comes level again round the lower gears;
@@ -86,7 +85,7 @@ Departures, all in the records:
 * The pin count switch (shark.py) hangs from an angle bracket ahead of the elevator. Figure 1-9 draws
   that bracket from the elevator's top forward and down; here it has a foot on the top cover, crosses
   over the drive frame's rear cross tube and comes down in front of it, so nothing of it stands in the
-  front opening. The switch's own mount arm (shark.py) still reaches back to the elevator's front plane.
+  front opening. Its short mount arm ends above the body so only the lever reaches a rolling pin.
 * OSM p.5-19 (text and Figure 5-20; the NOTE on p.5-16 repeats it) prints 135 mm +- 3 between the upper
   rear corner of each pin turn wedge and "the rear plate of the elevator". Figure 5-20 draws the
   elevator end of that dimension close behind the shark; which elevator part that plate is could not be
@@ -106,6 +105,7 @@ from dataclasses import dataclass
 from bslib.build import UV_NAME, Geo
 from pinsetter.common import ASSUMED, MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx, Vec, doc, pivot, ref, switch_geo
 from pinsetter.frame import TUBE as FRAME_TUBE
+from pinsetter.layout import CHAIN_LINK, CHAIN_LOOP, LINKS_PER_SHOVEL, SHARK_HALF_X, SHOVELS
 
 POST = 0.04               # frame tube (assumption)
 RUN_SETBACK = 0.115       # lifting run behind the elevator front (Layout.elevator_y0): gameplay_assumption, no figure gives
@@ -118,12 +118,9 @@ CHAIN_X = 0.272           # the two chains, |x|: outboard of the track wheels (f
                           # chain pins fit into the shaft ends, OSM p.8-17). The value is an assumption inside the frame.
 CHAIN_W = 0.012           # chain strip width along X (assumption)
 CHAIN_T = 0.010           # chain strip thickness, centred on the pitch line (assumption)
-CHAIN_LINK = 0.015875     # 5/8 inch (PARTS p.8A item 33 '5/8" Chain w/Shovel Pins')
-CHAIN_LOOP = 3.556        # gameplay_assumption: the short-pit chain of PARTS p.8A item 33 (see the docstring)
 CHAIN_PIN_R = 0.004       # the chain's long shovel pin (OSM p.8-17): assumption, inside the chain strip's thickness
 SPROCKET_TIP_R = SPROCKET_R - CHAIN_T / 2  # tooth tips end at the chain strip's inner face, 1 mm below the shovel pins: the
                           # sprockets are static mesh, so a tooth on the pitch line would stand in a moving pin's way
-SHOVELS = 14              # OSM p.1-10
 SHOVEL_PHASE = 0.03       # arc length of shovel 01 above the start of the lifting run at rest (assumption)
 
 SHOVEL_HALF_X = 0.225     # tray half width (figure estimate, Figure 1-6: a shovel spans nearly the inner frame)
@@ -163,8 +160,6 @@ SHOVEL_ABOVE_WEDGE = 0.022  # printed: OSM p.5-16 step 1, Figure 5-17 (22 mm +- 
 SHARK_WEDGE_CORNER_DZ = 0.15775  # top of the turn wedges at their upper rear corner, above Layout.shark_center: where Figure
                           # 5-17 seats the template (shark.py: WEDGE_REF_DZ + slope 0.25 x 0.071 m back from the switch rod)
 SHARK_WEDGE_REAR_DY = -0.010  # that corner from Layout.elevator_y0 (shark.py y_rear)
-PIN_COUNT_ARM_DY = -0.105  # front end of the pin count switch's mount arm from Layout.elevator_y0 (shark.py pc_y - 0.02)
-PIN_COUNT_ARM_TOP_DZ = 0.316  # top face of that arm above Layout.shark_center (shark.py pc z 0.28 + 0.036)
 PIN_COUNT_ARM_HALF_X = 0.012  # half width of that arm (shark.py)
 
 SWITCH_BRACKET_X = (-0.024, -0.010)  # foot and arm of the pin count switch's angle bracket: left of the switch cable, which
@@ -510,12 +505,14 @@ def build(ctx: Ctx) -> None:
     # elevator support bracket for the shark (OSM p.5-19 Figure 5-20 item 7; PARTS p.8A item 75 Elevator Z
     # Bracket, which PARTS p.26J item 7 lists with the shark, 321 mm long), and lateral ties from the top
     # housing to the drive frame's rear posts (gameplay_assumption), all ahead of the elevator front
-    zc = L.shark_center[2]
-    g.box_between((-hx, y0 - 0.02, zc - 0.177), (hx, y0, zc - 0.157))  # 2 mm under the shark's lowest part
+    support_z = L.shark_center[2] - 0.167
+    g.box_between((-hx, y0 - 0.02, support_z - 0.010), (hx, y0, support_z + 0.010))  # 2 mm under the shark's lowest part
     for sx in (-1.0, 1.0):
-        g.box_between((sx * 0.17 - 0.015, y0 - 0.14, zc - 0.177), (sx * 0.17 + 0.015, y0 - 0.02, zc - 0.157))
+        x = sx * SHARK_HALF_X
+        g.box_between((x - 0.015, y0 - 0.14, support_z - 0.010), (x + 0.015, y0 - 0.02, support_z + 0.010))
         xa, xb = sorted((sx * hx, sx * L.frame_x_c))  # ends on the rear face of the frame's rear post
-        g.box_between((xa, y0 - 0.03, zt - 0.17), (xb, y0, zt - 0.15))
+        tie_top = min(zt - 0.15, L.frame_top_z - FRAME_TUBE)
+        g.box_between((xa, y0 - 0.03, tie_top - 0.02), (xb, y0, tie_top))
     # Angle bracket for the pin count switch (OSM p.1-14 Figure 1-9 draws an angle bracket from the elevator's top
     # forward and down to the switch). A foot on the top cover, an arm forward over the drive frame's rear cross
     # tube (frame.py) and a leg down in front of that tube onto the front end of the switch's mount arm (shark.py).
@@ -523,10 +520,10 @@ def build(ctx: Ctx) -> None:
     # left of the centre line beside the switch's cable (wiring.py, which rises on the centre line), are assumptions.
     bx0, bx1 = SWITCH_BRACKET_X
     z_arm = max(zt, L.frame_top_z) + SWITCH_BRACKET_OVER
-    y_leg, y_foot = y0 + PIN_COUNT_ARM_DY, y0 + 0.034
+    y_leg, y_foot = L.pin_count_center[1] - 0.020, y0 + 0.034
     g.box_between((bx0, y0 + 0.004, zt), (bx1, y_foot, z_arm))
     g.box_between((bx0, y_leg, z_arm), (bx1, y_foot, z_arm + SWITCH_BRACKET_T))
-    g.box_between((bx0, y_leg, zc + PIN_COUNT_ARM_TOP_DZ), (PIN_COUNT_ARM_HALF_X, y_leg + SWITCH_BRACKET_T, z_arm + SWITCH_BRACKET_T))
+    g.box_between((bx0, y_leg, L.pin_count_center[2] + 0.036), (PIN_COUNT_ARM_HALF_X, y_leg + SWITCH_BRACKET_T, z_arm + SWITCH_BRACKET_T))
     if y_leg + SWITCH_BRACKET_T > L.y_rear - FRAME_TUBE:
         raise ValueError("the pin count switch bracket's leg does not pass in front of the frame's rear cross tube")
     asm = b.part("elevator.assembly", g, (0.0, yc_frame, zb), ctx.obj("pinsetter.assembly"), "painted_steel",
@@ -595,7 +592,7 @@ def build(ctx: Ctx) -> None:
                         "2-3), 5/8 inch pitch with long shovel pins (PARTS p.8A item 33; OSM p.8-17). Modelled as two "
                         f"strips centred on the pitch line at x = +-{CHAIN_X}, outboard of the shovels' track wheels (figure "
                         "reading, Figure 2-3: the roller is drawn in front of the chain; the value is an assumption), "
-                        f"{CHAIN_LOOP * 1000:.0f} mm = {round(links)} links round (the short-pit chain: gameplay_assumption). "
+                        f"{CHAIN_LOOP * 1000:.1f} mm = {round(links)} links round (extended lift, gameplay_assumption). "
                         "Origin on the drive shaft axis. Links are not modelled: the scroll material shows the travel. The "
                         "long shovel pins are meshed with each shovel node, because they follow its path point. Trimesh "
                         "collision: a hull would fill the elevator.")
@@ -641,8 +638,7 @@ def build(ctx: Ctx) -> None:
     b.path("elevator.chain",
            length_m=CHAIN_LOOP,
            source=osm_elev,
-           length_source=doc(PARTS, "8A", "Elevator Assembly - Square Frame Hole, Short Pit Machines Series 43 and Above, "
-                                          "item 33 (3556 mm Long); choosing this variant is a gameplay_assumption"),
+           length_source=ASSUMED,
            geometry_source=ASSUMED,
            kind="two_gear_loop",
            plane="YZ (Blender): every shovel pin axis is parallel to X; a shovel node stays at x = 0",
@@ -658,6 +654,7 @@ def build(ctx: Ctx) -> None:
                           "lift the pins; the pin rolls off onto the shark) with p.1-11 Figure 1-6 (those parts stand in "
                           "the front opening) and p.1-14 Figure 1-9 (a pin and a pin shovel at the front face beside the "
                           "shark): an inference, no arrow is printed.",
+           shark_support_z_m=round(support_z, 5),
            lifting_run_setback_m=RUN_SETBACK,
            lifting_run_setback_note="The lifting run stands this far behind the elevator front (Layout.elevator_y0): a "
                                     "gameplay_assumption, no figure gives it. A pin (121 mm) overhangs the 81 mm tray; "
@@ -749,8 +746,8 @@ def build(ctx: Ctx) -> None:
                                   "(tray level again under the lower gears) and s_to_m (the foot of the lifting run: "
                                   "s = length_m, which is s = 0): a gameplay_assumption."},
            note="The pitch line of both chains, which the shovel pins follow. Gear centres, radius and run positions are "
-                "gameplay assumptions inside the Layout's envelope; the length is the short-pit chain (PARTS p.8A item 33: "
-                "gameplay_assumption, see the module docstring).")
+                "gameplay assumptions. The extended loop keeps the lower pickup fixed and provides clearance "
+                "above the cam for a level transfer from the shark to the distributor.")
 
     # -- elevator.shovel: the group; elevator.shovel.01 to .14: one node per shovel -----------------
     ids = [f"elevator.shovel.{k + 1:02d}" for k in range(SHOVELS)]
@@ -760,8 +757,8 @@ def build(ctx: Ctx) -> None:
     b.pivot(group, pivot("linear", "Z", 0.0, CHAIN_LOOP, "m", "home: shovels evenly spaced, none on a gear",
                          M["elevator.shovel"],
                          note="Stands for each member's travel round the path elevator.chain: do not move this node. Advance "
-                              f"every member by the same arc length; one pitch ({pitch:.3f} m = 16 links, derived from the "
-                              "assumed 3556 mm chain and the 14 shovels of OSM p.1-10) restores the rest pose with the members "
+                              f"every member by the same arc length. One pitch ({pitch:.5f} m = {LINKS_PER_SHOVEL} links, "
+                              "gameplay_assumption) restores the rest pose with the members "
                               "renumbered. The shovels turn whenever the distributor motor runs; a shovel pulses the EC switch "
                               "at least every 6 s or the machine stops with EJ (GS-TS p.6-12).",
                          path="elevator.chain", pitch_m=round(pitch, 5)))
@@ -930,21 +927,41 @@ def _rear_guard(ctx: Ctx, asm: object) -> None:
     ya, yb = y1 + GUARD_GAP, y1 + GUARD_GAP + GUARD_T             # the sheet
     xo = hx + GUARD_GAP + GUARD_T                                 # outer face of the side flanges
     z0, z1 = zb + GUARD_BOTTOM_DZ, zt + GUARD_GAP + GUARD_T
-    g = Geo()
-    g.box_between((-xo, ya, z0), (xo, yb, z1))                                       # rear sheet
+    g, trim, grips = Geo(), Geo(), Geo()
+    # PARTS 5N items 6-7 show a mesh upper guard over a separate lower
+    # panel. Keep the simulation's single detachable unit and collision
+    # envelope, with a real wire opening to see the return run through.
+    wx, wz0, wz1 = 0.259, 1.095, z1 - 0.075
+    g.box_between((-xo, ya, z0), (xo, yb, wz0))
+    g.box_between((-xo, ya, wz1), (xo, yb, z1))
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * wx, sx * xo))
+        g.box_between((xa, ya, wz0), (xb, yb, wz1))
+        trim.box((0.018, 0.006, wz1 - wz0), (sx * (wx + 0.009), yb + 0.003, (wz0 + wz1) / 2))
+        trim.box((0.012, 0.005, wz0 - z0 - 0.10), (sx * (wx + 0.009), yb + 0.0025, (wz0 + z0) / 2))
+    for z in (wz0 - 0.009, wz1 + 0.009):
+        trim.box((wx * 2 + 0.036, 0.006, 0.018), (0, yb + 0.003, z))
+    for i in range(-13, 14):
+        grips.box((0.003, 0.002, wz1 - wz0 + 0.004), (i * wx / 14, yb + 0.002, (wz0 + wz1) / 2))
+    for i in range(1, 18):
+        grips.box((2 * wx + 0.006, 0.002, 0.003), (0, yb + 0.004, wz0 + i * (wz1 - wz0) / 18))
     for sx in (-1.0, 1.0):                                                           # side return flanges
         xa, xb = sorted((sx * (hx + GUARD_GAP), sx * xo))
         g.box_between((xa, y1 - GUARD_FLANGE, z0), (xb, yb, z1))
     g.box_between((-xo, y1 - GUARD_FLANGE, zt + GUARD_GAP), (xo, yb, z1))           # top return flange
     fasteners = [(sx * px, z) for sx in (-1.0, 1.0) for z in (z0 + 0.06, (z0 + z1) / 2, z1 - 0.06)]
     for x, z in fasteners:                                                           # quick-lock fastener heads
-        g.cylinder(0.009, 0.005, "Y", (x, yb + 0.0025, z), segments=16)
-        g.box_between((x - 0.0015, yb + 0.005, z - 0.006), (x + 0.0015, yb + 0.0065, z + 0.006))
+        trim.cylinder(0.013, 0.002, "Y", (x, yb + 0.001, z), segments=16)
+        trim.cylinder(0.009, 0.005, "Y", (x, yb + 0.0045, z), segments=16)
+        grips.box((0.003, 0.001, 0.012), (x, yb + 0.0075, z))
     handles = []
     for sx in (-1.0, 1.0):                                                           # two handles
         x = sx * GUARD_HANDLE_X
         zl, zh = GUARD_HANDLE_Z
         g.polyline_tube([(x, yb, zl), (x, yb + 0.035, zl), (x, yb + 0.035, zh), (x, yb, zh)], 0.006, 10)
+        grips.cylinder(0.010, zh - zl - 0.01, "Z", (x, yb + 0.035, (zh + zl) / 2), segments=12)
+        for z in (zl, zh):
+            trim.cylinder(0.015, 0.005, "Y", (x, yb + 0.0025, z), segments=12)
         handles.append([round(x, 4), round(yb + 0.035, 5), round((zl + zh) / 2, 4)])
     origin = (0.0, ya, (z0 + z1) / 2)
     gd = b.part("elevator.rear_guard", g, origin, asm, "guard_steel", collision="box",
@@ -952,12 +969,15 @@ def _rear_guard(ctx: Ctx, asm: object) -> None:
                 note="The guard on the back of the elevator assembly, removed at step 2 and re-installed at step 5 of 'Clearing "
                      "an Elevator Jam' (GS-X OM p.38); OM p.12 item 3 'Elevator Guard' (Advanced (CE) guards); parts 36N item 7 "
                      "'Elevator Guard', 4N item 7 'Elevator Rear Guard Assembly'. Not interlocked: no page says so (OM p.12 and "
-                     "p.28 name the rear doors, the masking unit and the photo sensors). One sheet over the whole rear, from "
+                     "p.28 name the rear doors, the masking unit and the photo sensors). One removable panel combining "
+                     "a mesh upper and sheet lower section (adapted from PARTS 5N items 6, 7), from "
                      f"{GUARD_BOTTOM_DZ:.2f} m above the elevator foot to the top cover, with side and top return flanges round "
                      "the rear posts, six quick-lock fasteners on the posts (parts 36N items 8, 9 and 11: Quick Lock Assembly, Retainer, Pan Head) and two handles. It "
                      "replaces the static rear top sheet the frame had, so with it removed the return run, the drive shaft and "
                      "elevator.top_bracket are open to view and reach from behind. Sizes, fasteners and handles are "
                      "gameplay_assumption. A separate body (its own convex collider) so Godot can lift it off and put it back.")
+    b.extra_mesh(gd, 1, trim, "machined_steel")
+    b.extra_mesh(gd, 2, grips, "plastic_black")
     b.pivot(gd, pivot("linear", "Y", 0.0, GUARD_LIFT_OFF, "m",
                       "installed on the rear posts (registry: connection_status 'connected'); OM p.38 step 5 'Re-install all guards'",
                       ref(ctx, "elevator.rear_guard", "38"),

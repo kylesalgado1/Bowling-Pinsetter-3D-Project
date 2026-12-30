@@ -192,11 +192,11 @@ def main() -> None:
     #   pocket on the lane side of the division (-X) kickback (tools/blender/pinsetter/ball_detector.py,
     #   Layout.photocell_y / photocell_z; OSM p.3-32 and p.5-3 Figure 5-1).
     from pinsetter.ball_detector import kickback_openings
-    from pinsetter.ball_return import DOOR_R, DOOR_FLAT, DOOR_Z_ABOVE_BAND
+    from pinsetter.ball_return import BOX_OPEN_R, DOOR_FLAT, DOOR_Z_ABOVE_BAND
     from pinsetter.layout import Layout
     PL = Layout.from_dimensions(b._dimensions)
     door_zc = PL.band_z + DOOR_Z_ABOVE_BAND
-    door = (PL.ball_door_y - DOOR_R - 0.01, PL.ball_door_y + DOOR_R + 0.01, door_zc - DOOR_FLAT - 0.01, door_zc + DOOR_R + 0.01)
+    door = (PL.ball_door_y - BOX_OPEN_R, PL.ball_door_y + BOX_OPEN_R, door_zc - DOOR_FLAT - 0.01, door_zc + BOX_OPEN_R)
     det = kickback_openings(PL, kb_t)
     for key in ("pinsetter.photocell_above_capping", "lane.capping_top_height"):
         b.use_dimension(key)
@@ -206,12 +206,10 @@ def main() -> None:
     # ball-return kickback: both openings go right through
     kickback(pit, kb, kb + kb_t, y0, back, floor, kb_h, [(*det.photocell, None), (*door, None)])
     pit.box_between((-kb, f.pit_edge_y + tail, floor - 0.05), (kb, back, floor))  # pit floor slab
-    # the same floor outboard of the ball-return kickback, under the ball return channel: the ball accelerator box, the
-    # bottom accelerator plate's feet and the transition track's stands stand on it (tools/blender/pinsetter/
-    # ball_return.py), from the transition track's front end to the pit's back and to just past the box's outer
-    # flange (x 1.13). Its height is the pinsetter-area floor's (17 in below the lane, 10-095400-041 p.26-27); that
-    # it reaches under the ball return, and how far, is a gameplay_assumption.
-    pit.box_between((kb + kb_t, PL.transition_y - 0.05, floor - 0.05), (PL.accel_x + 0.24, back, floor))
+    # One half-bay of support slab per pit. Reflect the even pit and the edges meet on the
+    # shared accelerator axis, with neither a gap nor doubled collision surfaces.
+    b.use_dimension("lane.partner_spacing")
+    pit.box_between((kb + kb_t, PL.transition_y - 0.05, floor - 0.05), (PL.accel_x, back, floor))
     pit.box_between((-kb, f.pit_edge_y + tail, floor), (kb, f.pit_edge_y + tail + 0.02, -0.20))  # pit front face under the tail plank
     pit_obj = b.part("lane.pit", pit, (0.0, f.pit_edge_y, floor), root, "kickback_panel", collision="trimesh",
                      source=cite("42", "Kickbacks items 1-3; Pit (p.43-45)"),
@@ -225,8 +223,9 @@ def main() -> None:
     cap_top = b.dim("lane.capping_top_height")
     cap_t = b.dim("lane.capping_thickness")
     cap_end = f.headpin_y - kb_lead
-    capping = b.part("lane.capping", Geo().box_between((kb, 0.0, cap_top - cap_t), (kb + cap_w, cap_end, cap_top)),
-                     (kb + cap_w / 2, cap_end, cap_top), root, "capping", collision="box",
+    rx = PL.accel_x
+    capping = b.part("lane.capping", Geo().box_between((rx - cap_w / 2, 0.0, cap_top - cap_t), (rx + cap_w / 2, cap_end, cap_top)),
+                     (rx, cap_end, cap_top), root, "capping", collision="box",
                      source={"doc_id": GS_TS, "page": "6-13", "section": "Section 6: Problem/Cause/Corrective Action"},
                      note="Origin: the pit end of the capping, top centre. Width from the GS layout's 10 1/2 in ball return basis.")
     b.pivot(capping, Pivot("linear", "Z", 0.0, 0.30, "m", "installed",
@@ -237,7 +236,7 @@ def main() -> None:
     m_bot, m_top = b.dim("lane.masking_bottom_height"), b.dim("lane.masking_top_height")
     m_t = b.dim("lane.masking_thickness")
     m_back = f.headpin_y - b.dim("lane.masking_back_to_headpin")
-    b.part("lane.masking_unit", Geo().box_between((-kb - kb_t, m_back - m_t, m_bot), (kb + cap_w, m_back, m_top)),
+    b.part("lane.masking_unit", Geo().box_between((-kb - kb_t, m_back - m_t, m_bot), (kb + kb_t, m_back, m_top)),
            (0.0, m_back, m_bot), root, "masking_panel", collision="box",
            source=cite("27", "Base Guarding without Safety Controller - Masking Wall (side view)", "bb_preinst_10_095400_041"),
            note="Bottom height is sourced; depth position, top height and thickness are gameplay_assumption.")
@@ -254,7 +253,6 @@ def main() -> None:
     # Ball rack (ball return hood) on the approach, over the ball return line to the right.
     r_len, r_h = b.dim("lane.ball_rack_length"), b.dim("lane.ball_rack_height")
     r_front = -b.dim("lane.ball_rack_front_from_foul_line")
-    rx = kb + cap_w / 2
     rack = Geo()
     rack.box_between((rx - 0.20, r_front - r_len, -0.0), (rx + 0.20, r_front, 0.30))                       # base
     for side in (-1.0, 1.0):                                                                            # two ball rails

@@ -78,7 +78,7 @@ import bmesh
 from mathutils import Matrix
 
 from bslib.build import Geo
-from pinsetter.common import MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx, Vec, doc, pivot, pulley_geo, ref, switch_geo
+from pinsetter.common import MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx, GearDrive, Vec, doc, motor_grille, motor_housing, pivot, ref, switch_geo
 
 YZ = tuple[float, float]
 
@@ -727,12 +727,16 @@ def build(ctx: Ctx) -> None:
     # -- motor, drive and the static drive hardware --------------------------------------------------
     mc = L.sweep_motor
     mr, ml = 0.06, 0.18
-    mg = Geo().cylinder(mr, ml, "X", mc, segments=32)
+    mg = motor_housing(mc, mr, ml)
     mg.cylinder(mr * 0.8, 0.02, "X", (mc[0] - ml / 2 - 0.01, mc[1], mc[2]), segments=32)
     mg.box((0.06, 0.05, 0.035), (mc[0] + 0.02, mc[1], mc[2] + mr + 0.015))            # terminal box
-    mp_x = -0.85  # V-belt plane outboard of the left frame, where the middle pulley can be gripped (figure estimate)
-    mg.cylinder(0.008, mc[0] - ml / 2 - mp_x + 0.01, "X", ((mc[0] - ml / 2 + mp_x - 0.01) / 2, mc[1], mc[2]), segments=12)
-    mg.merge(pulley_geo((mp_x, mc[1], mc[2]), 0.03, 0.02, "X"))                          # motor pulley
+    # Locate both wheels in the same plane. The rim sits 11.7 mm outboard of
+    # the frame on both machines, clear of the narrow accelerator walkway.
+    drive = GearDrive.from_dimensions(ctx)
+    mp_x = -(L.frame_x_c + 0.026)
+    driver = (mp_x, mc[1], mc[2])
+    mg.cylinder(0.008, mc[0] - ml / 2 - mp_x + 0.005, "X", ((mc[0] - ml / 2 + mp_x - 0.005) / 2, mc[1], mc[2]), segments=12)
+    mg.merge(drive.pulley(driver, driven=False))
     motor = b.part("sweep.motor", mg, mc, asm, "motor_housing", collision="convex", source=R("sweep.motor"),
                    note="1/4 HP sweep motor with internal brake, the centre motor of the three on the left drive frame "
                         "(OSM p.1-32, Drive Frame; Figure 1-29 p.1-33). Place is L.sweep_motor (figure estimate). Its extra "
@@ -740,13 +744,13 @@ def build(ctx: Ctx) -> None:
                         "bearings, the gear box's output sprocket and the drive chain to the chain wheel on "
                         "sweep.drive_shaft.")
     brk = (mc[0] + ml / 2 + 0.0125, mc[1], mc[2])
-    b.part("sweep.motor_brake", Geo().cylinder(0.05, 0.025, "X", brk, segments=24), brk, motor, "motor_housing",
+    brake = b.part("sweep.motor_brake", Geo().cylinder(0.05, 0.025, "X", brk, segments=24), brk, motor, "motor_housing",
            collision="convex", source=R("sweep.motor_brake"),
            note="The motor's internal brake (it stops the sweep at the forward position, GS-TS p.6-11), shown as the end "
                 "cap opposite the drive end: its place is a gameplay_assumption.")
 
-    mp: Vec = (mp_x, H - 0.04, 1.41)   # middle (sweep) pulley on the gear train's pinion shaft (figure estimate, OSM Fig 4-3 via the scout)
-    mp_r = 0.08
+    b.extra_mesh(brake, 1, motor_grille((brk[0] + 0.0125, brk[1], brk[2]), 1, 0.05), "machined_steel")
+    mp = drive.driven(driver, 1.41)
     gb_x = (-0.735, -0.69)             # sweep gear box inside the left frame (gameplay_assumption)
     out_c: YZ = (H - 0.62, 1.22)       # gear box output sprocket, forward of the arms' swing (gameplay_assumption)
     st = Geo()  # painted brackets and housings
@@ -856,7 +860,7 @@ def build(ctx: Ctx) -> None:
                                   "rotation of its own; do not drive it separately.",
                              rigid_with="sweep.drive_shaft", driven_by="sweep.drive_shaft"))
 
-    mpg = pulley_geo(mp, mp_r, 0.025, "X")
+    mpg = drive.pulley(mp, driven=True)
     mpg.cylinder(0.012, gb_x[0] - mp_x, "X", ((mp_x + gb_x[0]) / 2, mp[1], mp[2]), segments=12)              # pinion shaft
     mpul = b.part("sweep.middle_pulley", mpg, mp, asm, "machined_steel", collision="convex", source=R("sweep.middle_pulley"),
                   note="Large V-belt pulley of the sweep gear train, outboard of the left frame (place and size are "
@@ -866,11 +870,11 @@ def build(ctx: Ctx) -> None:
     b.action(mpul, "turn_by_hand", "rotation_euler", 0, [(1.0, 0.0), (61.0, 360.0)],
              description="Turned by hand to move the sweep manually (to fully forward, GS-TS p.6-17).",
              source=M["sweep.middle_pulley"])
-    belt = Geo()
-    sb_len, sb_tiles = _loop_tube(belt, mp_x, [((mp[1], mp[2]), mp_r + 0.004), ((mc[1], mc[2]), 0.034)], 0.0045, "round_belt")
+    sb_len = drive.length
+    sb_tiles = Geo.tiles_for(sb_len, SCROLL_PITCH["round_belt"])
+    belt = drive.belt(driver, mp, sb_tiles)
     bel = b.part("sweep.drive_belt", belt, mp, asm, "scroll_sweep_drive_belt", collision="convex", source=R("sweep.drive_belt"),
-                 note="V-belt from the motor pulley to the middle pulley (path from the two pulleys; sizes are gameplay "
-                      "assumptions).")
+                 note="Motor to middle pulley, 10 x 6 x 875 mm (PARTS 10G/11G, item 1). Estimated radii, solved centres.")
     b.pivot(bel, pivot("rotary", "X", 0.0, 360.0, "deg", "home", R("sweep.drive_belt"),
                        note="A loop: it circulates with the pulleys. No action (a rigid rotation would be faked); Track 3 "
                             "scrolls it."))

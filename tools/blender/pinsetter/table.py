@@ -88,7 +88,7 @@ from mathutils.geometry import delaunay_2d_cdt
 
 from bslib.build import Geo, Pivot
 from pinsetter.common import (MACHINE_SERIES, MACHINE_SERIES_CHOICES, MOTIONS, OSM, PARTS, SCROLL_PITCH, Ctx,
-                              actuator_geo, doc, motor_geo, pivot, ref, solenoid_geo, switch_geo)
+                              GearDrive, actuator_geo, doc, motor_geo, motor_grille, pivot, ref, solenoid_geo, switch_geo)
 
 if TYPE_CHECKING:
     from pinsetter.layout import Layout
@@ -1150,24 +1150,36 @@ def build(ctx: Ctx) -> None:
 
     # -- drive, fixed to the frame: motor, gears, shaft with cranks, chains, spring --------------
     mc = (L.motor_x, L.table_motor_y, L.motor_z)
-    mot = b.part("table.motor", motor_geo(mc, "X", 0.075, 0.20), mc, asm, "motor_housing", collision="convex",
+    mot = b.part("table.motor", motor_geo(mc, 0.075, 0.20), mc, asm, "motor_housing", collision="convex",
                  source=doc(OSM, "1-33", "Section 1 Operations, Figure 1-29 Drive Frame Assemblies, item 4"),
                  note="1/2 hp with brake, rear left of the drive frame (OSM Figure 1-29).")
     bc = (mc[0] - 0.115, mc[1], mc[2])
-    b.part("table.motor_brake", Geo().cylinder(0.065, 0.03, "X", bc), bc, mot, "motor_housing", collision="convex",
+    brake = b.part("table.motor_brake", Geo().cylinder(0.065, 0.03, "X", bc), bc, mot, "motor_housing", collision="convex",
            source=R("table.motor_brake"))
+    b.extra_mesh(brake, 1, motor_grille((bc[0] - 0.015, bc[1], bc[2]), -1, 0.065), "machined_steel")
     tb = (mc[0], mc[1], mc[2] + 0.085)
     b.part("table.motor_terminal_block", Geo().box((0.07, 0.06, 0.04), tb), tb, mot, "connector", collision="box",
            source=R("table.motor_terminal_block"), note="Reverse two hot leads here to reverse the motor (p.6-11).")
     gc2 = (-L.frame_x_in + 0.06, L.table_shaft_y, L.table_shaft_z - 0.05)  # left drive frame, figure estimate
     gear_c = (gc2[0] + 0.05, gc2[1], gc2[2])
-    # Rotary meshes hold only what turns: the reducer housing and the (static) drive belt go on the motor.
-    housing = Geo().box((0.08, 0.20, 0.22), gc2)
+    # The motor shaft and reducer pinion are parallel. Keep the V-belt in
+    # their shared groove plane, clear of the table shaft and sweep drive.
+    drive = GearDrive.from_dimensions(ctx)
+    tb_c1 = (mc[0] + 0.15, mc[1], mc[2])
+    tb_c2 = drive.driven(tb_c1, gear_c[2] + 0.03)
+    housing = Geo().box_between((gc2[0] - 0.04, gc2[1] - 0.10, gc2[2] - 0.11),
+                                (gc2[0] + 0.04, tb_c2[1] + 0.044, gc2[2] + 0.11))
+    # Feet bolt to the left longitudinal frame member.
+    for dy in (-0.042, 0.042):
+        housing.box((0.18, 0.028, 0.052), (mc[0], mc[1] + dy, L.frame_top_z + 0.026))
     b.extra_mesh(mot, 1, housing, "motor_housing")
-    tb_c1, tb_c2 = (mc[0] + 0.15, mc[1], mc[2]), (gear_c[0], gear_c[1], gear_c[2] + 0.03)
-    tb_len = Geo.loop_length(tb_c1, tb_c2, 0.04)
+    tb_len = drive.length
     tb_tiles = Geo.tiles_for(tb_len, SCROLL_PITCH["round_belt"])
-    tbo = b.extra_mesh(mot, 2, Geo().loop_belt(tb_c1, tb_c2, 0.04, 0.02, 0.006, "X", tiles=tb_tiles), "scroll_table_drive_belt")
+    tbo = b.extra_mesh(mot, 2, drive.belt(tb_c1, tb_c2, tb_tiles), "scroll_table_drive_belt")
+    sheaves = drive.pulley(tb_c2, driven=True)
+    sheaves.merge(drive.pulley(tb_c1, driven=False))
+    sheaves.rod((gc2[0] + 0.04, tb_c2[1], tb_c2[2]), (tb_c2[0] + 0.012, tb_c2[1], tb_c2[2]), 0.012)
+    b.extra_mesh(mot, 3, sheaves, "machined_steel")
     b.scroll_loop("scroll_table_drive_belt", tbo, length=tb_len, tiles=tb_tiles,
                   travel="U increases the way the belt runs when its pulleys turn +X; the table shaft turns both ways "
                          "(see table.shaft), so Track 3 scrolls it either way",
@@ -1256,15 +1268,34 @@ def build(ctx: Ctx) -> None:
              description="Switch A opens as the table leaves home and closes again when it returns.",
              source=M["table.switch_a_home"])
 
-    # -- stroke limiter (frame side, right guide) -----------------------------------------------
+    # -- stroke limiter (frame side, left guide) -----------------------------------------------
     slc = (-L.tower_x - 0.02, L.tower_y + 0.01 - 0.07, 1.09)  # frame-mounted beside the left table tube
     slg = Geo().box_between((slc[0] - 0.015, slc[1] - 0.06, slc[2] - 0.02), (slc[0] + 0.015, slc[1] + 0.02, slc[2] + 0.02))
     slg.cylinder(0.01, 0.04, "X", slc)
     sl = b.part("table.stroke_limiter", slg, slc, asm, "machined_steel", collision="box", source=R("table.stroke_limiter"),
                 note="Sets long or short stroke (pin detection height); place and shape are gameplay assumptions.")
     b.pivot(sl, pivot("rotary", "X", 0.0, 25.0, "deg", "long stroke position", M["table.stroke"]))
+    # The coil lies horizontally on the left, with a short offset rod to
+    # the plate and a hydraulic buffer below it (OSM 1-34, 2-21). The folded
+    # carrier supports the solenoid independently of the moving arm.
     ssc = (slc[0] + 0.05, L.H + 0.97, 1.19)
-    sls = b.part("table.stroke_limiter_solenoid", solenoid_geo(ssc, "Z", 0.016, 0.045), ssc, sl, "solenoid_coil",
-                 collision="convex", source=R("table.stroke_limiter_solenoid"))
-    b.pivot(sls, pivot("linear", "-Z", 0.0, 0.008, "m", "de-energised", M["table.stroke"],
-                       note="Plunger stroke is a gameplay_assumption."))
+    support = Geo().box_between((-L.frame_x_in, ssc[1] - 0.040, ssc[2] - 0.022),
+                                (ssc[0] + 0.026, ssc[1] + 0.040, ssc[2] - 0.016))
+    support.box_between((-L.frame_x_in, ssc[1] - 0.040, ssc[2] - 0.022),
+                        (-L.frame_x_in + 0.008, ssc[1] + 0.040, L.frame_top_z - 0.145))
+    support.box_between((-L.frame_x_in, slc[1] - 0.047, slc[2] - 0.102),
+                        (slc[0] + 0.012, slc[1] - 0.018, slc[2] - 0.095))
+    support.cylinder(0.012, 0.048, "Z", (slc[0], slc[1] - 0.032, slc[2] - 0.071))
+    support.cylinder(0.006, 0.027, "Z", (slc[0], slc[1] - 0.032, slc[2] - 0.0335))
+    b.extra_mesh(mot, 4, support, "painted_steel")
+    solenoid = solenoid_geo(ssc, "Y", 0.016, 0.045)
+    solenoid.rod((ssc[0], ssc[1] - 0.0225, ssc[2]), (ssc[0], ssc[1] - 0.045, ssc[2]), 0.006)
+    sls = b.part("table.stroke_limiter_solenoid", solenoid, ssc, sl, "solenoid_coil",
+                 collision="convex", source=doc(OSM, "2-21", "Figure 2-18 Stroke Limiter Solenoid"),
+                 note="Coil high on the left side. Rigid linkage (mesh_01), buffer and bracket are figure estimates.")
+    rod = Geo().polyline_tube([(ssc[0], ssc[1] - 0.045, ssc[2]), (ssc[0], ssc[1] - 0.10, ssc[2]),
+                               (slc[0] - 0.014, ssc[1] - 0.22, slc[2] + 0.014),
+                               (slc[0] - 0.014, slc[1], slc[2] + 0.014)], 0.004)
+    b.extra_mesh(sls, 1, rod, "machined_steel")
+    b.pivot(sls, pivot("linear", "Y", 0.0, 0.008, "m", "de-energised", M["table.stroke"],
+                       note="Plunger stroke is a gameplay assumption. Direction from OSM Figure 2-18."))

@@ -10,7 +10,8 @@ and RUN/STOP toggle, and the incoming power (drop cord, L15-20 connection, P14 p
 * Power (PREINST 10-095400-041 p.26, GS Pinsetter Power Outlet Information, Detail A): a customer
   drop cord from a ceiling junction box 30 in left of the ball-return centre line
   (``L.junction_box``) down to an L15-20R / L15-20P connection 40 in above the lane surface, then the
-  Brunswick adapter cable into P14 (AC power-in) on the Nexgen box (OSM p.3-5 Figure 3-3 item 14).
+  pair's Safety Power Controller (OM p.15 items 9-10) and its output to P14 (AC power-in) on the
+  Nexgen box (OSM p.3-5 Figure 3-3 item 14).
 
 The bowler's reset button, the manager's remote and the house breaker live in the environment asset.
 Nothing here is movable in the registry: no pivots, no actions (Godot owns switch state).
@@ -23,7 +24,6 @@ from pinsetter.common import OSM, PREINST, Ctx, doc, ref
 from pinsetter.nexgen import nexgen_box, p14_point
 
 # Lane surface to the L15-20R / L15-20P joint: 40 in (1016 mm), printed in PREINST p.26 Detail A.
-# Not yet a key in assets/dimensions.json (requested); the value is the printed one.
 LABEL_H = 0.004  # capital height of the lettering on the rear control box (figure estimate)
 REAR_BOX = (0.05, 0.09, 0.17)  # rear control box x (depth), y, z: gameplay_assumption, Figure 2-5 proportions
 
@@ -59,7 +59,8 @@ def build(ctx: Ctx) -> None:
     reset = Geo().cylinder(0.014, 0.003, "X", (xb + 0.0015, cy, cz), segments=24)
     reset.cylinder(0.011, 0.008, "X", (xb + 0.004, cy, cz), segments=24)
     b.extra_mesh(box, 1, reset, "button_grey")
-    stub = Geo().polyline_tube([(cx, cy, cz + dz / 2), (cx, cy, cz + dz / 2 + 0.05), (cx - 0.03, cy, cz + dz / 2 + 0.09)], 0.005, 8)
+    stub = Geo().polyline_tube([(cx, cy, cz + dz / 2), (cx, cy, cz + dz / 2 + 0.05),
+                               (cx - 0.03, cy, cz + dz / 2 + 0.09), (ex, cy, cz + dz / 2 + 0.09)], 0.005, 8)
     stub.cylinder(0.008, 0.012, "Z", (cx, cy, cz + dz / 2 + 0.006), segments=12)
     b.extra_mesh(box, 2, stub, "wire_black")
     # Lettering on the control face, as OSM Figure 2-5 prints it on the box: SET to the right of the top
@@ -126,14 +127,33 @@ def build(ctx: Ctx) -> None:
     cord.polyline_tube([(jx, jy, jb_bottom), (jx, jy, jb_bottom - 0.30), (jx, (jy + py) / 2, 1.8), (jx, py, 1.25),
                         (jx, py, plug_z + plug_half)], 0.008, 8)
     p_end = px - 0.066
-    cord.polyline_tube([(jx, py, plug_z - plug_half), (jx, py, plug_z - plug_half - 0.08),
-                        (nb.x0 - 0.06, py, pz + 0.25), (p_end - 0.02, pyy, pz + 0.08), (p_end - 0.02, pyy, pz),
-                        (p_end, pyy, pz)], 0.007, 8)
+    # The CE controller has separate supply and output glands (OM p.15,
+    # items 9 and 10). Rise from the side cabinet and follow the tray
+    # above the motor bank, leaving the rear openings clear.
+    sx, sy, sz = L.safety_controller_center
+    stub_z = sz + L.safety_controller_size[2] / 2 + 0.082
+    for i in range(2):
+        x = sx + (0.020 if i == 0 else -0.050)
+        trunk = -L.frame_x_c + 0.035 - i * 0.022
+        high = L.frame_top_z + 0.402 + i * 0.022
+        front = L.y_front + 0.020 - i * 0.025
+        # Keep the two risers on opposite sides of the trouble-light lead until above it.
+        riser = -L.frame_x_c + (0.025 if i == 0 else -0.050)
+        path = [(x, sy, stub_z), (x, sy, stub_z + 0.04),
+                (riser, sy - 0.045, stub_z + 0.10), (riser, L.y_rear + 0.05, high - 0.06),
+                (trunk, L.y_rear - 0.01, high), (trunk, front + 0.04, high), (trunk + 0.04, front, high)]
+        if i == 0:
+            path += [(0.042, front, high), (0.008, py, 1.74), (0.008, py, plug_z - 0.10),
+                     (jx - 0.10, py, plug_z - 0.16), (jx, py, plug_z - 0.13), (jx, py, plug_z - plug_half)]
+        else:
+            path += [(-0.04, front, high), (-0.080, pyy, high - 0.06),
+                     (-0.080, pyy, pz + 0.045), (p_end - 0.040, pyy, pz), (p_end, pyy, pz)]
+        cord.polyline_tube(path, 0.008, 8)
     main = b.part("power.main_cable", cord, (jx, py, plug_z), frame, "wire_black", collision=None,
                   source=doc(PREINST, "26", "GS Pinsetter Power Outlet Information, Detail A and side view"),
                   note="Customer drop cord (type S, 3 or 4 conductor + ground, 12 gauge) from the ceiling junction box 30 in left "
-                       "of the ball-return centre line down to the L15-20 connection, then the Brunswick adapter cable into P14 of "
-                       "the Nexgen box (PREINST p.26). The junction box (mesh_01) is customer equipment at Layout.junction_box "
+                       "of the ball-return centre line down to the L15-20 connection (PREINST p.26), then via the Safety Power "
+                       "Controller (OM p.15 items 9, 10) to P14 of the Nexgen. The junction box (mesh_01) is at Layout.junction_box "
                        "(ceiling height is a gameplay_assumption). The cord hangs 0.06 m in front of the Nexgen box, so its origin "
                        "(the L15-20 joint) is ~0.15 m ahead of the scout point at the box. Routes are gameplay assumptions. "
                        "Non-collidable (asset_manifest).")

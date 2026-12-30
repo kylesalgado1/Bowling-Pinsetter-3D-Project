@@ -11,15 +11,14 @@ page N).
   photosensor). p.17 names the colours of the restart button (blue) and the LEDs.
 * p.12 Figure 'Advanced (CE) Guard Packages' draws the controller (item 1) at the back of the machines, beside
   the mechanic's remote display (item 2), on the rear guarding. This build has no rear guarding or rear doors:
-  the box stands on stand-off arms from the elevator's ball-return rear post (``Layout.safety_controller_center``),
-  its face to the rear where the mechanic stands. Figure reading and gameplay_assumption.
+  the cabinet mounts to the outer side frame of the odd machine (``Layout.safety_controller_center``),
+  with its face toward the mechanic's walkway. The mount is a gameplay_assumption.
 * p.16 item 14: the photosensor restart button is "typically located on the back of the odd lane pinsetter, under
   the Nexgen display". This is the odd lane; taking the rear control box (OSM p.2-7) as that display is an
   inference. It is a separate small box under the rear control box, wired to the controller (registry parent).
 * p.15 item 6, p.17 ("the photosensor located on the masking unit"), p.16 items 17-18 ("at the front of the
   pinsetters") and p.7 (sender to receiver at most 7 m): the sender and the receiver are on the back face of the
-  masking unit (lane.glb), one at each end of this lane's masking. On a real lane pair the beam spans the pair;
-  only this lane exists in the assets (gameplay_assumption).
+  two masking panels (lane.glb), at the outer edges of the pair (mount geometry assumed).
 * Deferred: ``safety_controller.rear_door_interlock`` (on the interlocked rear access doors, OM p.12 item 6, p.16
   item 15) and ``safety_controller.masking_unit_interlock`` (on the masking unit's guard frame, OM p.12 item 12):
   no asset models the rear doors or the masking unit's frame and lift, so a switch would float. The core reads
@@ -37,7 +36,6 @@ from pinsetter.common import OM, Ctx, Vec, doc
 FIG15 = "Safety Power Controller, Figure 'Safety Power Controller'"
 WALL = 0.002          # sheet thickness of the enclosure door (assumption)
 COL_DX = 0.075        # the control column's centre from the box's left edge as seen from behind (+X edge): p.15 figure
-ARM = (0.03, 0.024)   # stand-off arms: height (z), depth (y)
 RESTART_BOX = (0.045, 0.05, 0.06)  # photosensor restart button box (x, y, z): assumption
 SENSOR = (0.035, 0.03, 0.10)       # photosensor housing (x, y, z): assumption
 SENSOR_Z = 0.07       # sensor centre above the masking unit's bottom edge (assumption)
@@ -83,12 +81,12 @@ def build(ctx: Ctx) -> None:
     for dx in (COL_DX - 0.018, COL_DX + 0.018):
         for dz in (0.027, 0.053):
             g.cylinder(0.0025, 0.002, "Y", _face_point(c, size, dx, z0 + dz, 0.003), segments=8)
-    # stand-off arms to the elevator's ball-return rear post (assumption: OM p.12 mounts it on rear guarding)
-    post_x = L.elevator_half_x
-    arm_y = (L.elevator_y1 - 0.014 - ARM[1], L.elevator_y1 - 0.014)
+    # Two short brackets between the rear upright of the side frame and the cabinet back.
+    post_x = -L.frame_x_c
     for z in (z0 + 0.06, z1 - 0.06):
-        g.box_between((post_x, arm_y[0], z - ARM[0] / 2), (x0, arm_y[1], z + ARM[0] / 2))
-        g.box_between((post_x, arm_y[0] - 0.006, z - ARM[0] / 2), (post_x + 0.004, arm_y[1], z + ARM[0] / 2))  # foot on the post
+        g.box((0.04, 0.006, 0.072), (post_x, L.y_rear + 0.003, z))
+        g.box_between((post_x - 0.015, L.y_rear + 0.006, z - 0.015), (post_x + 0.015, y0 - 0.006, z + 0.015))
+        g.box((0.12, 0.006, 0.05), (post_x, y0 - 0.003, z))
     body = Geo().box_between((x0, y0, z0), (x1, y1, z1))   # collider: the enclosure only, so face controls stay pickable
     asm = b.part("safety_controller.assembly", g, c, None, "controller_case", collision="convex", collision_geo=body,
                  source=doc(OM, "15", FIG15),
@@ -98,10 +96,9 @@ def build(ctx: Ctx) -> None:
                       "The lettering MAIN POWER and RESTART (mesh_01, mesh_02) is gameplay_assumption, not the figure's text. "
                       "Contactors, power supply and control module (items 11-13) are inside the closed door and not modelled. "
                       "OM p.12 draws it at the back of the machines beside the mechanic's remote display, on rear guarding this "
-                      "build does not have, so it stands on two stand-off arms from the elevator's ball-return rear post, its "
+                      "build does not have, so two brackets secure it to the odd machine's outer side frame, its "
                       "face to the rear (Layout.safety_controller_center: figure reading and gameplay_assumption). It is a "
-                      "registry root homed in pinsetter.glb: a copy of that GLB used as an even lane carries a controller "
-                      "its pair does not have.")
+                      "registry root. Godot retains only the odd carrier and its pair-wide sensor set.")
 
     # -- controls on the face (OM p.15 figure order, top to bottom in one column) ---------------------------------
     sw_z = z1 - 0.15
@@ -191,7 +188,7 @@ def build(ctx: Ctx) -> None:
     m_back = f.headpin_y - b.dim("lane.masking_back_to_headpin")
     kb = f.kickback_half_spacing
     x_send = -kb - b.dim("lane.kickback_thickness") + 0.03          # the masking unit's -X end (build_lane.py)
-    x_recv = kb + b.dim("lane.capping_width") - 0.03                # its +X end
+    x_recv = 2 * L.accel_x - x_send                                # outer end of the even masking unit
     spacing = x_recv - x_send
     max_spacing = b.dim("safety_controller.photosensor_max_spacing")
     if spacing > max_spacing:
@@ -218,8 +215,8 @@ def build(ctx: Ctx) -> None:
                 note="The safety photo sensor: sender (this mesh, origin on its lens) and receiver (mesh_01), at the front of "
                      "the pinsetters (OM p.16 items 17, 18), on the masking unit (p.15 item 6, p.17), at most 7 m apart (p.7; "
                      f"here {spacing:.2f} m). Mounted on the masking unit's back face (lane.masking_unit, lane.glb) near its "
-                     "bottom edge, one at each end of this lane's masking, lenses facing each other across the lane; on a real "
-                     "lane pair the beam spans both lanes, and only this lane exists in the assets (gameplay_assumption). The "
+                     "bottom edge. The sender spans the pair to a receiver on the even lane. Both mounts are part of "
+                     "the common assembly, instantiated once per pair (gameplay_assumption). The "
                      "beam is the line between the two lenses. They do not follow the masking unit if Godot lifts it. One "
                      "trimesh collider holds both housings. Housing sizes and heights: gameplay_assumption.")
     b.extra_mesh(ps, 1, recv, "sensor")

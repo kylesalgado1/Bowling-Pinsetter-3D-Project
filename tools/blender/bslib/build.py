@@ -142,10 +142,12 @@ class Geo:
         return max(1, round(length / pitch))
 
     def loop_belt(self, c1: Vec, c2: Vec, radius: float, width: float, thickness: float,
-                  axis: str = "X", segments: int = 16, *, tiles: int | None = None, reverse: bool = False) -> "Geo":
+                  axis: str = "X", segments: int = 16, *, tiles: int | None = None, reverse: bool = False,
+                  radius2: float | None = None, inner_width: float | None = None) -> "Geo":
         """A closed belt (or chain) around two pulleys whose shafts run along ``axis``.
 
-        c1 and c2 are the pulley centres; the belt wraps both at ``radius`` (to its inner face).
+        c1 and c2 are pulley centres. Radii are to the belt's inner face. By default both are equal.
+        Supply a narrower inner width to draw a V-belt.
 
         UVs for scrolling: U runs along the loop, V across it (0 to 1 over the width, on the outer and
         the inner face alike; the two edges sample V = 0 and V = 1). With ``tiles`` U goes from 0 to
@@ -161,33 +163,28 @@ class Geo:
             raise ValueError("belt pulleys coincide")
         u = span.normalized()
         n = a.cross(u).normalized()  # perpendicular to the belt run, in the belt plane
+        r2 = radius if radius2 is None else radius2
+        angle = math.acos((radius - r2) / span.length)
+        # Each straight section is tangent to *both* wheels. The smaller pulley
+        # wraps less than 180 degrees. Retain exact arc lengths for the UVs.
         path: list[Vector] = []
-        for i in range(segments + 1):
-            t = math.pi / 2 + math.pi * i / segments
-            path.append(p1 + u * (radius * math.cos(t)) + n * (radius * math.sin(t)))
-        for i in range(segments + 1):
-            t = -math.pi / 2 + math.pi * i / segments
-            path.append(p2 + u * (radius * math.cos(t)) + n * (radius * math.sin(t)))
-        centre = (p1 + p2) / 2
         rings = []
-        for p in path:
-            radial = (p - centre)
-            radial -= a * radial.dot(a)
-            outward = (p - (p1 if (p - p1).dot(u) < span.length / 2 else p2))
-            outward -= a * outward.dot(a)
-            outward = outward.normalized() if outward.length > 1e-9 else radial.normalized()
-            inner, outer = p, p + outward * thickness
-            hw = a * (width / 2)
-            rings.append([self.bm.verts.new(inner - hw), self.bm.verts.new(outer - hw),
-                          self.bm.verts.new(outer + hw), self.bm.verts.new(inner + hw)])
-        count = len(rings)
-        # distance along the loop at every ring; the arcs use the exact arc length, not the chord
-        arc = math.pi * radius / segments
         dist = [0.0]
-        for i in range(1, count + 1):
-            step = (path[i % count] - path[i - 1]).length
-            on_arc = (i <= segments) or (segments + 1 < i <= 2 * segments + 1)
-            dist.append(dist[-1] + (arc if on_arc else step))
+        hw = a * (width / 2)
+        iw = hw if inner_width is None else a * (inner_width / 2)
+        for point, r, start, arc in ((p1, radius, angle, math.tau - 2 * angle), (p2, r2, -angle, 2 * angle)):
+            for i in range(segments + 1):
+                t = start + arc * i / segments
+                radial = u * math.cos(t) + n * math.sin(t)
+                inner = point + radial * r
+                outer = inner + radial * thickness
+                rings.append([self.bm.verts.new(inner - iw), self.bm.verts.new(outer - hw),
+                              self.bm.verts.new(outer + hw), self.bm.verts.new(inner + iw)])
+                if path:
+                    dist.append(dist[-1] + (r * arc / segments if i else (inner - path[-1]).length))
+                path.append(inner)
+        dist.append(dist[-1] + (path[0] - path[-1]).length)
+        count = len(rings)
         total = dist[-1]
         scale = (tiles / total) if tiles else 1.0
         uv = self._uv()

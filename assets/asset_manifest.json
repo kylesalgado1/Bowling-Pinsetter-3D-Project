@@ -5,7 +5,7 @@
     "component_roots: every registry component lives in exactly one GLB, the one its root ancestor (parent_id null) maps to.",
     "props: pins, balls and environment items are not registry components (the registry notes say pins move through the machine). Their objects use these names, which contain no dot and so can never be mistaken for a component ID. A prop node carries extras prop_id instead of component_id.",
     "non_collidable: components that get no __col child. Every other component with a mesh must have exactly one.",
-    "safety_controller.assembly (the GS-X Safety Power Controller, one per lane pair: Operation Manual 47-902005-GBR p.12, p.15) is homed in pinsetter.glb, mounted at the rear of this (odd) lane's machine, so a copy of pinsetter.glb used as an even lane's scenery carries a second controller that its lane pair does not have (gameplay_assumption, 2026-12-11)."
+    "safety_controller.assembly (the GS-X Safety Power Controller, one per lane pair: Operation Manual 47-902005-GBR p.12, p.15) is homed in pinsetter.glb, mounted at the rear of this (odd) lane's machine, and retained once per pair in the assembled scene. MachinePairAssembly mounts the even lane components on their proper side and discards the duplicate equipment."
   ],
   "component_roots": {
     "lane.assembly": "lane",

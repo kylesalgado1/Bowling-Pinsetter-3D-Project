@@ -4,7 +4,7 @@ GS-TS Section 6 names each of these wires or cables (registry doc_refs) and wher
 ("switch B to Nexgen controller", "H.V. PCB to table motor and brake"), but no document draws their
 route. Every route here is a gameplay_assumption: a cable leaves its part, runs out past the side frame
 on its side of the machine, climbs to a trunk above the frame top (clear of the motors, the switch
-cluster and the tower) and runs forward to the Nexgen box at the front, entering its side face.
+cluster and the tower) and runs forward to a terminal mounted behind the pair's Nexgen controller.
 
 A cable whose part moves (on the table carriage, a swing shaft, the ball door) cannot be a rigid
 mesh all the way to the box without faking its motion, so it is modelled as the short pigtail that
@@ -20,16 +20,22 @@ import bpy
 from bslib.build import Geo
 
 from pinsetter.common import Ctx, Vec, ref
-from pinsetter.frame import TUBE as FRAME_TUBE
+from pinsetter.frame import TERMINAL_DY, TERMINAL_HALF, TERMINAL_Z, TUBE as FRAME_TUBE
 from pinsetter.nexgen import nexgen_box
 from pinsetter.table import SHAFT_Z, TAPER_Y, WALL_H, bar, shaft_rows, tray_half_width
 
 RADIUS = 0.006
 
 
-def TRUNK_Z(L: object) -> float:
-    """Trunk height: above the frame top rails and the motors and tower sprocket on them (gameplay_assumption)."""
-    return L.frame_top_z + 0.30  # type: ignore[attr-defined]
+SIGNAL_HEIGHT = 0.255   # relative to the frame top
+SIGNAL_PITCH = 0.014
+# Each side uses a single vertical stack. Upper sockets take the
+# innermost drop. Lower sockets wrap the outside of the bend.
+LEFT_STACK = ("switch_g", "sweep_motor", "table_motor", "switch_ts1", "trouble_light_cable")
+RIGHT_STACK = ("switch_sm", "switch_b", "switch_c", "switch_d", "switch_a", "switch_cluster_cable",
+               "switch_oor", "switch_ts2", "pin_count_switch")
+SOCKET = {f"wiring.{name}": i for stack in (LEFT_STACK, RIGHT_STACK) for i, name in enumerate(stack)}
+
 
 # wiring id -> registry parent (the part the cable starts at)
 CABLES: tuple[str, ...] = (
@@ -47,7 +53,7 @@ CABLES: tuple[str, ...] = (
 # parts around it through the part's own motion (checked with clash_check.py --play).
 PIGTAIL_DIR: dict[str, tuple[float, float, float]] = {
     "wiring.switch_st": (0.0, 0.0, 1.0),                 # up out of the tray, between the main rack and the harness
-    "wiring.stroke_limiter_solenoid": (-1.0, 0.0, 0.0),  # outboard of the left tower, clear of the distributor
+    "wiring.stroke_limiter_solenoid": (-0.70, -0.70, 0.0),  # outboard of the left tower, clear of the distributor
     "wiring.ball_door_cable": (0.0, 0.0, 1.0),           # up, clear of the accelerator frame as the door swings
 }
 
@@ -67,14 +73,8 @@ def _moves(ctx: Ctx, obj: bpy.types.Object) -> bool:
     return False
 
 
-def _max_y(ctx: Ctx, obj: bpy.types.Object) -> float:
-    """Rearmost world y of ``obj``'s own mesh. Objects keep identity rotation and scale (ASSET_CONTRACT), and
-    matrix_world is not up to date during the build, so world = the summed locations + the mesh coordinates."""
-    return ctx.b.world_location(obj).y + max(v.co.y for v in obj.data.vertices)
-
-
 def _min_y(ctx: Ctx, obj: bpy.types.Object) -> float:
-    """Frontmost world y of ``obj``'s own mesh (see ``_max_y``)."""
+    """World y at the front face before Blender updates the world matrix."""
     return ctx.b.world_location(obj).y + min(v.co.y for v in obj.data.vertices)
 
 
@@ -89,8 +89,7 @@ def _parent_of(ctx: Ctx, cid: str) -> bpy.types.Object:
 
 def _trunk_route(ctx: Ctx, start: Vec, side: float, slot: int, drop_x: float | None = None,
                  outside: bool = False) -> list[Vec]:
-    """Route a cable from ``start`` to the Nexgen box: out of the machine on ``side`` (+1 right, -1 left),
-    along the trunk above the frame top, forward, and into the box's side face.
+    """Route a cable from ``start`` along the top trunk to the Nexgen harness on each frame.
 
     A part inside the frame rises straight up to the trunk first, so the cable stays clear of the
     turning table crank (radius ~0.3 m about the table shaft) and of the side frame tubes; a part
@@ -98,27 +97,27 @@ def _trunk_route(ctx: Ctx, start: Vec, side: float, slot: int, drop_x: float | N
     forces the second route for a part inside the frame with something above it (the distributor over
     switch TS1). ``slot`` spreads the cables across the bundle so they do not share one centre line."""
     L = ctx.L
-    bx = nexgen_box(L)
-    ox = side * ((slot % 4) - 1.5) * 0.014
-    oz = (slot // 4 % 5) * 0.014
-    tz = TRUNK_Z(L) + oz
-    x_trunk = side * L.frame_x_c + ox
-    face_x = bx.x1 if side > 0 else bx.x0
-    by = bx.cy + ox - (0.04 if side > 0 else 0.0)  # right: forward of the AS cable, which enters at the centre
-    # into the side face: near the top on the left; on the right below the connectors and their lettering
-    # (nexgen.py, z0 + 0.20 and up) and above the foul cable (z0 + 0.05)
-    bz = bx.z1 - 0.10 - oz if side < 0 else bx.z0 + 0.10 + oz
+    level = slot * SIGNAL_PITCH
+    tz = L.frame_top_z + SIGNAL_HEIGHT + level
+    x_trunk = side * L.frame_x_c
+    face_x = L.nexgen_center[0] + TERMINAL_HALF * side
+    rows = len(RIGHT_STACK if side > 0 else LEFT_STACK)
+    bend_x = face_x + side * (0.030 + (rows - 1 - slot) * SIGNAL_PITCH)
+    by = L.y_front + TERMINAL_DY
+    bz = TERMINAL_Z + 0.022 + level
     x, y, z = start
     inside = not outside and abs(x) < L.frame_x_in and z > L.frame_base_z
     if inside:
         if abs(y - L.table_shaft_y) < 0.05 and z < L.table_shaft_z:  # under the table shaft (switch A): step behind it
-            pts: list[Vec] = [start, (x, y + 0.08, z), (x, y + 0.08, tz), (x_trunk, y + 0.08, tz)]
+            pts: list[Vec] = [start, (x, y + 0.096, z), (x, y + 0.096, tz), (x_trunk, y + 0.096, tz)]
         else:
             pts = [start, (x, y, tz), (x_trunk, y, tz)]
     else:
-        x_out = side * (L.frame_x_out + 0.015) + ox if drop_x is None else drop_x
+        x_out = side * (L.frame_x_c + FRAME_TUBE / 2 + RADIUS) if drop_x is None else drop_x
         pts = [start, (x, y, z + 0.03), (x_out, y, z + 0.03), (x_out, y, tz), (x_trunk, y, tz)]
-    pts += [(x_trunk, by, tz), (face_x + side * 0.04, by, tz), (face_x + side * 0.04, by, bz), (face_x, by, bz)]
+    pts += [(x_trunk, by + 0.025, tz), (x_trunk - side * 0.025, by, tz),
+            (bend_x + side * 0.018, by, tz), (bend_x, by, tz - 0.018),
+            (bend_x, by, bz + 0.012), (bend_x - side * 0.012, by, bz), (face_x, by, bz)]
     out: list[Vec] = []
     for q in pts:  # drop zero-length segments
         if not out or sum((a - c) ** 2 for a, c in zip(q, out[-1])) > 1e-8:
@@ -129,7 +128,7 @@ def _trunk_route(ctx: Ctx, start: Vec, side: float, slot: int, drop_x: float | N
 def build(ctx: Ctx) -> None:
     b, L = ctx.b, ctx.L
 
-    for slot, cid in enumerate(CABLES):
+    for cid in CABLES:
         parent_id = b.registry[cid]["parent_id"]
         if not ctx.has(parent_id):
             b.defer(cid, f"its part {parent_id} is not in this partial build")
@@ -143,9 +142,10 @@ def build(ctx: Ctx) -> None:
             # (behind the masking unit) toward the foul line sensors; the run to the foul line belongs to the
             # lane installation
             bx = nexgen_box(L)
-            cx = L.f.kickback_half_spacing + 0.13          # over the capping, which runs to H - 0.381
+            cx = L.frame_x_c + FRAME_TUBE / 2             # front drop on the frame, just beside the capping
             cz = b.dim("lane.capping_top_height") + RADIUS  # lying on the capping top
-            pts = [(bx.x1, bx.cy, bx.z0 + 0.05), (cx, bx.cy, bx.z0 + 0.05), (cx, bx.cy, cz), (cx, bx.cy - 0.8, cz)]
+            pts = [(bx.x1, bx.cy, bx.z0 + 0.05), (cx, bx.cy, bx.z0 + 0.05),
+                   (cx, bx.cy, cz + 0.04), (cx + 0.04, bx.cy, cz), (cx + 0.04, bx.cy - 0.8, cz)]
             start = pts[0]
             note = ("Foul and optical trigger cable leaving the Nexgen box down onto the ball-return capping and forward "
                     "along it toward the foul line; route is a gameplay_assumption.")
@@ -163,22 +163,23 @@ def build(ctx: Ctx) -> None:
                          "ball_accelerator.assembly is a registry proposal (assets/README.md, Contract proposals).")
             moving = True
         elif cid == "wiring.ball_lift_cable":
-            # the ball lift (ball accelerator) motor is at the rear of the accelerator under the ball-return side,
-            # inside ball_accelerator.box: the cable runs rearward inside the box and leaves through the box's open
-            # rear end before it turns out past the side frame (straight out it would pass through the box's +x wall)
-            start = (L.accel_x + 0.12, L.accel_y1, L.accel_z)
-            x, y, z = start
-            y_out = (_max_y(ctx, ctx.obj("ball_accelerator.box")) if ctx.has("ball_accelerator.box") else y) + 0.03
-            pts = [start, (x, y, z + 0.03), (x, y_out, z + 0.03)]
-            pts += _trunk_route(ctx, (x, y_out, z), 1.0, slot, drop_x=L.accel_x + 0.16)[2:]
-            note = ("Ball lift cable from the ball accelerator motor, rearward inside ball_accelerator.box and out of its "
-                    "open rear end, then up the outside of the machine to the Nexgen box (registry parent "
-                    "ball_return.assembly); route is a gameplay_assumption.")
+            # Follow the beam below the shared plate instead of climbing through the
+            # platform. Keep this feed separate from the AS lead on the beam's other side.
+            bx = nexgen_box(L)
+            start = (L.accel_x - 0.098, L.accel_y1, L.accel_z)
+            beam_x = L.accel_x - 0.030
+            ex = L.frame_x_in - 0.014
+            pts = [start, (start[0] - 0.012, start[1], start[2]),
+                   (start[0] - 0.012, start[1], 0.30), (beam_x, start[1], 0.30),
+                   (beam_x, L.y_front + 0.08, 0.30), (ex, bx.cy - 0.026, 0.30),
+                   (ex, bx.cy - 0.026, bx.z0 + 0.18), (bx.x1, bx.cy - 0.026, bx.z0 + 0.18)]
+            note = ("Motor lead from the rear drum along the left side of the shared accelerator beam to "
+                    "the Nexgen enclosure. Routing and clips are gameplay assumptions.")
             moving = False
         elif cid == "wiring.switch_ts1":
             # switch TS1 is fixed to the frame under the distributor (table.switch_ts1, parent table.assembly), so
             # straight up it would pass through distributor.assembly: out past the left side frame first, then up
-            pts = _trunk_route(ctx, start, -1.0, slot, drop_x=-(L.frame_x_out + 0.03), outside=True)
+            pts = _trunk_route(ctx, start, -1.0, SOCKET[cid], outside=True)
             note = ("Cable from switch TS1 out past the left side frame, up outside it and along a trunk above the frame "
                     "top to the Nexgen box (it would pass through the distributor straight up); the route is a "
                     "gameplay_assumption.")
@@ -194,7 +195,7 @@ def build(ctx: Ctx) -> None:
             x_slot = L.frame_x_c - FRAME_TUBE / 2 - RADIUS - 0.002
             y_past = (L.y_front + L.y_rear) / 2 + FRAME_TUBE / 2 + RADIUS + 0.005
             pts = [start, (x, y_gap, z), (x_slot, y_gap, z)]
-            pts += _trunk_route(ctx, (x_slot, y_past, z - 0.03), 1.0, slot, outside=True)[1:]
+            pts += _trunk_route(ctx, (x_slot, y_past, z - 0.03), 1.0, SOCKET[cid], outside=True)[1:]
             note = ("Cable from the OOR switch out between the guide beam's front flange and the OOR cam, past the lift "
                     "chain and behind the side frame's middle post, out through the open side of the beam's channel, "
                     "up outside the right side frame and along a trunk above the frame top to the Nexgen box; the route "
@@ -202,7 +203,7 @@ def build(ctx: Ctx) -> None:
             moving = False
         else:
             side = 1.0 if start[0] >= -0.05 else -1.0
-            pts = _trunk_route(ctx, start, side, slot)
+            pts = _trunk_route(ctx, start, side, SOCKET[cid])
             note = ("Cable from its part out past the side frame, along a trunk above the frame top to the Nexgen box; "
                     "the route is a gameplay_assumption.")
             moving = False
@@ -210,7 +211,28 @@ def build(ctx: Ctx) -> None:
         end = pts[-1]
         if moving:
             g.box((0.03, 0.02, 0.02), end)  # connector
-        b.part(cid, g, start, parent, "wire_black", collision=None, source=ref(ctx, cid), note=note)
+        wire = b.part(cid, g, start, parent, "wire_black", collision=None, source=ref(ctx, cid), note=note)
+        if cid in SOCKET:
+            # Moulded strain relief at the side of the loom terminal.
+            dx = 0.0075 if end[0] > L.nexgen_center[0] else -0.0075
+            gland = Geo().cylinder(0.0068, 0.015, "X", (end[0] + dx, end[1], end[2]), segments=8)
+            b.extra_mesh(wire, 1, gland, "brass")
+        if cid in ("wiring.trouble_light_cable", "wiring.pin_count_switch"):
+            # The longest run on each side owns the shared folded channel. Keep
+            # this non-collidable, independent of the load-bearing frame datum.
+            side = 1 if cid == "wiring.pin_count_switch" else -1
+            x = side * L.frame_x_c
+            bottom = L.frame_top_z + SIGNAL_HEIGHT - RADIUS
+            top = bottom + SOCKET[cid] * SIGNAL_PITCH + 2 * RADIUS
+            front, back = L.y_front + 0.12, L.y_rear - 0.02
+            tray = Geo().box_between((x - 0.016, front, bottom - 0.004), (x + 0.016, back, bottom))
+            for fraction in (0.0, 0.22, 0.47, 0.68, 0.86, 1.0):
+                y = front + (back - front) * fraction
+                tray.box_between((x - 0.010, y - 0.013, L.frame_top_z), (x + 0.010, y + 0.013, bottom - 0.004))
+                for dx in (-0.010, 0.010):
+                    tray.box_between((x + dx - 0.002, y - 0.008, bottom), (x + dx + 0.002, y + 0.008, top))
+                tray.box((0.024, 0.016, 0.003), (x, y, top + 0.0015))
+            b.extra_mesh(wire, 2, tray, "bracket_grey")
 
     # -- table harness: cable channel along the right side of the table, riding the carriage ------
     cid = "wiring.table_harness"

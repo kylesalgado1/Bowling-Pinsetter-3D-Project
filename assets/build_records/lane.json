@@ -50,19 +50,19 @@
     },
     "lane.ball_rack": {
       "origin": [
-        0.89694,
+        0.93,
         -3.4,
         0.0
       ],
       "parent": "lane.assembly",
       "bounds": {
         "min": [
-          0.67694,
+          0.71,
           -4.8,
           0.0
         ],
         "max": [
-          1.11694,
+          1.15,
           -3.4,
           0.78
         ]
@@ -74,19 +74,19 @@
     },
     "lane.capping": {
       "origin": [
-        0.89694,
+        0.93,
         17.91652,
         0.0254
       ],
       "parent": "lane.assembly",
       "bounds": {
         "min": [
-          0.76359,
+          0.79665,
           0.0,
           -0.0046
         ],
         "max": [
-          1.03029,
+          1.06335,
           17.91652,
           0.0254
         ]
@@ -222,7 +222,7 @@
           0.5588
         ],
         "max": [
-          1.03029,
+          0.78859,
           16.34753,
           2.4
         ]
@@ -302,7 +302,7 @@
           -0.4818
         ],
         "max": [
-          1.14,
+          0.93,
           20.46589,
           0.5207
         ]
@@ -349,7 +349,7 @@
     "lane.capping": {
       "motion": "linear",
       "origin": [
-        0.89694,
+        0.93,
         17.91652,
         0.0254
       ],
@@ -411,6 +411,7 @@
     "lane.pit_to_cushion_min",
     "pinsetter.photocell_above_capping",
     "lane.capping_top_height",
+    "lane.partner_spacing",
     "lane.gs_pit_curtain_distance",
     "lane.capping_width",
     "lane.capping_thickness",

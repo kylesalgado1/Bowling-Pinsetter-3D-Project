@@ -24,10 +24,31 @@ from bslib.lanegeo import LaneFrame, lane_frame
 
 Vec = tuple[float, float, float]
 
+# Shared belt tangents. The two shafts have different pulley radii and cord sections.
+DIST_SHAFT_DZ = 0.10          # shaft axis above the distributor frame (figure estimate)
+DIST_PULLEY_R = 0.066         # PARTS 24J index 2
+DIST_BELT_D = 0.012           # OSM p.8-7
+DIST_REAR_GEAR_R = 0.05       # model estimate
+SHARK_AXLE_DROP = 0.10        # measured down from the assembly origin (gameplay_assumption)
+SHARK_PULLEY_R = 0.03
+SHARK_BELT_T = 0.006
+SHARK_BELT_DROP = SHARK_AXLE_DROP - SHARK_PULLEY_R - SHARK_BELT_T
+SHARK_HALF_X = 0.195         # rail centres outside the new inner lane idlers and their flanges
+
+# Keep both sprockets on the same 5/8 inch pitch (PARTS p.8A item 33).
+# The taller simulation uses two more links between each pair of shovels.
+CHAIN_LINK = 0.015875
+SHOVELS = 14                  # OSM p.1-10
+LINKS_PER_SHOVEL = 18         # gameplay_assumption
+CHAIN_LOOP = SHOVELS * LINKS_PER_SHOVEL * CHAIN_LINK
+# Added chain is shared equally between the ascending and descending runs.
+ELEVATOR_EXTENSION = (CHAIN_LOOP - 3.556) / 2
+
 # Dimension keys this layout reads (recorded as used by the pinsetter asset).
 DIMENSION_KEYS = (
     "lane.foul_line_to_headpin",
     "lane.pin_spot_spacing",
+    "lane.partner_spacing",
     "lane.kickback_spacing",
     "lane.kickback_height",
     "lane.kickback_thickness",
@@ -87,13 +108,13 @@ class Layout:
     elevator_y1: float       # elevator rear, H + 2.10
     elevator_half_x: float   # 0.34
     elevator_bottom_z: float  # stands on the pit floor
-    elevator_top_z: float    # 1.50 (figure estimate: 1.49-1.54 in the OSM Safety p.8 side view)
+    elevator_top_z: float    # extended above the original 1.50 m envelope to keep the pickup fixed
     # -- pit, ball path -----------------------------------------------------------------------------
     band_y0: float           # transport band front roller, ~H + 0.90
     band_y1: float           # rear roller, ~H + 1.95
     band_z: float            # band top, ~-0.32
     cushion_y: float         # ball cushion, H + 1.63 (scout 1.70, moved so it can swing back clear of the elevator); >= 25 in from the lane end incl. tail plank (USBC p.44)
-    accel_x: float           # ball accelerator under the ball-return kickback, x 0.90
+    accel_x: float           # centre of the paired doors, drums, track, capping and ball rack
     accel_y0: float          # front pulley; scout H - 0.59, behind the lane capping here
     accel_y1: float          # rear drum (motor), H + 1.11
     accel_z: float           # 0.03
@@ -106,7 +127,7 @@ class Layout:
     photocell_z: float       # 25 mm above the capping (OSM p.3-32, printed)
     photocell_y: float       # on the kickbacks ahead of the head pin (assumption)
     junction_box: Vec        # ceiling box 30 in left of the ball-return centre line (PREINST p.26)
-    safety_controller_center: Vec  # GS-X Safety Power Controller box, beside the elevator's ball-return rear post, face to the rear (OM p.12 figure item 1, figure reading; gameplay_assumption)
+    safety_controller_center: Vec  # GS-X Safety Power Controller on the odd machine's outer side frame, facing the rear walkway (gameplay_assumption)
     safety_controller_size: Vec    # 0.28 x 0.14 x 0.50 (x, y, z): proportions of OM p.15 Figure 'Safety Power Controller' (no size printed: gameplay_assumption)
     photosensor_restart_center: Vec  # photosensor restart button under the rear control box (OM p.16 item 14: 'back of the odd lane pinsetter, under the Nexgen display'; inference that the display is the rear control box)
     # -- motors on the left drive frame (OSM p.1-33 Figure 1-29; p.2-25/2-26) --------------------------
@@ -119,6 +140,11 @@ class Layout:
     def frame_x_c(self) -> float:
         """Centre line of the side frame tubes, |x| (on top of the kickbacks)."""
         return (self.frame_x_in + self.frame_x_out) / 2
+
+    @property
+    def pin_count_center(self) -> Vec:
+        """Centre above the shark entry, with the arm high on the elevator bracket (OSM Fig 1-9)."""
+        return (0.0, self.elevator_y0 - 0.085, self.shark_center[2] + 0.485)
 
     @property
     def table_center_y(self) -> float:
@@ -158,6 +184,7 @@ class Layout:
 
         H = f.headpin_y
         kb = f.kickback_half_spacing
+        pair_axis = v("lane.partner_spacing") / 2
         home = 0.44
         # Table bottom to the top of the swing shaft supports. Figure estimates: 0.23 (OSM p.5-27 Figure 5-31,
         # scaled by its printed 140 mm arrow) to 0.27-0.28 (OSM p.1-17 Figure 1-12, p.1-18 Figure 1-14, scaled by
@@ -166,6 +193,7 @@ class Layout:
         # distributor frame bottom at 0.835, against 0.86 scaled from the OSM Safety p.8 side view.
         frame_h = 0.255
         dist_z = home + frame_h + v("pinsetter.table_raised_to_distributor")
+        belt_top = dist_z + DIST_SHAFT_DZ + DIST_PULLEY_R + DIST_BELT_D
         tail = v("lane.tail_plank_thickness")
         # scout H + 1.70, moved 0.07 forward (with the ball door) so the cushion can swing back clear of the elevator
         cushion = max(H + 1.63, f.pit_edge_y + tail + v("lane.pit_to_cushion_min"))
@@ -203,17 +231,17 @@ class Layout:
             dist_y1=H + 1.20,
             dist_rear_shaft_y=H + 1.12,
             dist_front_shaft_y=H - 0.72,
-            shark_center=(0.0, H + 1.49, dist_z + 0.08),
+            shark_center=(0.0, H + 1.49, belt_top + SHARK_BELT_DROP),
             elevator_y0=H + 1.81,
             elevator_y1=H + 2.10,
             elevator_half_x=0.34,
             elevator_bottom_z=-v("lane.floor_to_lane_surface") + 0.01,
-            elevator_top_z=1.50,
+            elevator_top_z=1.50 + ELEVATOR_EXTENSION,
             band_y0=H + 0.90,
             band_y1=H + 1.95,
             band_z=-0.32,
             cushion_y=cushion,
-            accel_x=0.90,
+            accel_x=pair_axis,
             accel_y0=H - 0.13,  # scout H-0.59, moved behind the capping end (H-0.38) and the photocell so the yoke clears them
             accel_y1=H + 1.11,
             accel_z=0.03,
@@ -224,12 +252,11 @@ class Layout:
             rear_box_center=(0.42, H + 1.95, 1.20),
             photocell_z=v("lane.capping_top_height") + v("pinsetter.photocell_above_capping"),
             photocell_y=f.deck_start_y + 0.08,
-            junction_box=(kb + v("lane.capping_width") / 2 - v("pinsetter.junction_box_left_of_ball_return"), H - 1.40, 3.0),
-            # rear face 10 mm behind the elevator's rear plane, clear of the rear elevator guard (x <= 0.344) and below the
-            # rear control box and the photosensor restart button (z >= 0.995), so it does not stand in front of their faces;
-            # face centre about 0.93 m above the mechanic's floor. Stand-off arms reach the elevator's ball-return rear post
-            # (OM p.12 draws the controller on rear guarding beside the mechanic's remote display; this build has none)
-            safety_controller_center=(0.60, H + 2.10 + 0.01 - 0.07, 0.50),
+            junction_box=(pair_axis - v("pinsetter.junction_box_left_of_ball_return"), H - 1.40, 4.45 - 0.03),  # underside of CenterBuilding ceiling
+            # Set the cabinet centreline just inside the outer face of the side post.
+            # The two standoffs keep the case clear of the drive and leave both red deflectors,
+            # the ball-return ladder and the rear stop switches clear from the grating.
+            safety_controller_center=(-0.795, H + 1.925, 1.00),
             safety_controller_size=(0.28, 0.14, 0.50),
             photosensor_restart_center=(0.42, H + 1.95, 1.025),
             distributor_motor=(-0.65, H - 0.80, 1.15),
