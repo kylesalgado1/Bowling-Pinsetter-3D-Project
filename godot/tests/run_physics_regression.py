@@ -12,7 +12,8 @@ controllers, the player's path, and the shape, mass, friction and mask of every 
 
 The recordings guard against changes made after 2026-12-30. On that day the pit, the ball door, the grippers,
 the count arm, the elevator and the hand were changed for the last seven failing game tests, as allowed
-(docs/reports/GAME_SUITE_REPAIR.md), and all four were made anew. ``*_early`` load the next rack into the
+(docs/reports/GAME_SUITE_REPAIR.md), and all four were made anew. The two service rounds were made once more later that
+day, because pins of a swept rack had opened a ball door in them. That is fixed. ``*_early`` load the next rack into the
 table early, as the machines did before the redesign.
 
 ``before_pit/`` keeps the four recordings from before that. They come from 2026-12-25, when the ball got a

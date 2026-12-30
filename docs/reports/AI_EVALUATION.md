@@ -25,7 +25,7 @@ By kind, test 2:
 | Incorrect assumptions | 11 | 0 | 1 |
 | Unsupported maintenance requests | 12 | 0 | 0 |
 
-**How test 2 was made.** The program was frozen first. Then dice drew the subjects of 60 questions and three Claude helpers worded them. Three others wrote 59 free ones, and one more took out the unfair ones. Nobody of them saw the program. The machine records behind the questions were new too. Four helpers worked out the right answers of the 60 drawn questions from the manuals and records, and the free ones came with the answer of their writer. Eight more marked the answers of the program. By mistake the run of the 59 free questions was started twice at the same time. The answers that were marked are the ones written last, and nobody had read any of them.
+**How test 2 was made.** The program was frozen first. Then dice drew the subjects of 60 questions and three Claude helpers worded them. Three others wrote 90 free ones, and one more took out 11 that asked the same as another. Of the rest, up to six of each of the ten kinds were taken. For "machine telemetry" only five were left, so there are 59 and not 60. Nobody of them saw the program. The machine records behind the questions were new too. Four helpers worked out the right answers of the 60 drawn questions from the manuals and records, and the free ones came with the answer of their writer. Eight more marked the answers of the program. By mistake the run of the 59 free questions was started twice at the same time. The answers that were marked are the ones written last, and nobody had read any of them.
 
 **The three that were not right**, and what was done after the test (asked again, all three came out right, which is not part of the score):
 

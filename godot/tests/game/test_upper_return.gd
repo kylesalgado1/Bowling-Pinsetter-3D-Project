@@ -15,6 +15,10 @@ const REST_M := 0.006
 ## A body that strikes another dips into it for a moment. In trials that was up to 6.1 mm in a fixed
 ## rail and 7.0 mm in a sprung guide.
 const SUNK_M := 0.008
+## A third of a second later the engine has pushed the two apart again. What stays is Jolt's slop
+## and what the belts press into it. In trials that was up to 1.3 mm.
+const STILL_M := 0.002
+const SETTLE := 40
 const WALL := Vector3(0.28, 0.35, 0.03)
 var center: BowlingCenter
 var deck: PinDeck
@@ -98,7 +102,17 @@ func _follow(pin: Pin, wall: StaticBody3D = null, limit: int = DELIVERY) -> bool
 	assert_lte(in_housing, Overlap.allowed(), "no more than two resting bodies overlap")
 	assert_lt(in_wall, SUNK_M, "nor into the wall")
 	assert_true(sunk.is_empty(), "nor into any other part: %s" % sunk)
+	await wait_physics_frames(SETTLE)
+	var resting := Overlap.depths(pin, MASK, true)
+	for body: CollisionObject3D in resting:
+		if body is StaticBody3D and not _driven(body):
+			assert_lt(resting[body], STILL_M, "%s holds the pin on its surface" % body.name)
 	return struck
+
+
+## Cords and bows run under the load and give way.
+func _driven(body: CollisionObject3D) -> bool:
+	return deck.belts.motor.runs.has(body.get_rid()) or deck.transfers.belt.runs.has(body.get_rid())
 
 
 func test_guard_stops_an_outer_return_until_the_path_is_clear() -> void:

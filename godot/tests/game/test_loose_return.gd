@@ -174,16 +174,27 @@ func test_offline_pits_keep_the_closed_door_and_resume_a_queue_after_reset() -> 
 	assert_true(lane.deliveries.is_empty())
 
 
-func test_a_pin_on_the_button_opens_the_door_only_while_its_machine_runs(running: Variant = use_parameters([true, false])) -> void:
+## The lock holds the door for a few seconds after a ball (OSM 1-9). Only a pin that comes in that time
+## and meets a lock that does not work opens it. A swept rack comes later, or without any ball.
+func test_a_pin_on_the_button_opens_the_door_only_past_a_failed_lock(case: Array = use_parameters([
+		# ball detected, lock works, machine runs, door opens
+		[true, false, true, true], [true, true, true, false], [false, true, true, false],
+		[false, false, true, false], [true, false, false, false]])) -> void:
+	var running: bool = case[2]
 	var channel := feed.channels[0]
 	var deck := lane.machine_view(1).deck
 	for number: int in [1, 2]:
 		lane.machine_view(number).deck.reset_all(0)
+	if not case[1]:
+		assert_eq(lane.machine(1).service.apply(LaneSimulation.ServiceCircuit.DOOR, "open_coil"), "")
 	if not running:
 		_operate(1, OperatorControls.STOP_RUN)
 		await wait_physics_frames(120)
+	if case[0]:
+		channel.detect(0)
+		await wait_physics_frames(6)
 	# The pin points at the door and drops with its head on the button, as one that falls off the
-	# deck can. No ball has passed the detector, so the solenoid does not hold the bolt.
+	# deck can.
 	var pin := deck.pins[0]
 	var axis := Basis(Vector3.BACK, -PI * 0.5)
 	var middle := Vector3(channel.axis_x - PairReturn.PANEL_FACE_M - Pin.HEIGHT_M * 0.5 - 0.004, -0.04, channel.head_z - 1.48)
@@ -196,7 +207,7 @@ func test_a_pin_on_the_button_opens_the_door_only_while_its_machine_runs(running
 		struck = struck or channel._pin_on_button(0)
 		opened = opened or channel.active_side == 0
 	assert_true(struck, "the pin hits the button")
-	assert_eq(opened, running)
+	assert_eq(opened, case[3])
 
 
 func test_a_door_let_go_by_a_pin_shuts_unless_the_pin_lies_in_it(inside: Variant = use_parameters([true, false])) -> void:

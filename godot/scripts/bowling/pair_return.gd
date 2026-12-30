@@ -336,10 +336,11 @@ func key_pressed(side: int, ball: BowlingBall) -> bool:
 	return at.distance_to(at.clamp(button.position, button.end)) <= BowlingBall.RADIUS_M + KEY_TOUCH_M
 
 
-## The button gives way to anything that presses it. A pin on the band lies below it, but a pin that
-## falls off the deck can hit it. For that reason the solenoid holds the bolt down in the first
-## seconds after a ball (OSM 1-9). With a failed lock such a pin lets its own door go. The spring
-## shuts the panel again when no pin is left at the opening.
+## A pin on the band lies below the button, but a pin that a ball knocks off the deck can hit it. For
+## that reason the solenoid holds the bolt down in the first seconds after a ball (OSM 1-9). With a
+## failed lock such a pin lets its own door go. The spring shuts the panel again when no pin is left
+## at the opening. Outside those seconds a pin does not open the door: the manual names no other case,
+## and a rack that the sweep pushes in piles up as high as the button here (gameplay_assumption).
 func _pins_at_buttons(delta: float) -> void:
 	if _pin_opened:
 		_pin_gone_s = 0.0 if _pin_at_opening(active_side) else _pin_gone_s + delta
@@ -349,7 +350,7 @@ func _pins_at_buttons(delta: float) -> void:
 	if active_side != -1 or manual or not _occupants.is_empty():
 		return
 	for side: int in 2:
-		if _bolt_y[side] - bolts[side].position.y > KEY_CLEARANCE or not _pin_on_button(side):
+		if not lock_demand(side) or _bolt_y[side] - bolts[side].position.y > KEY_CLEARANCE or not _pin_on_button(side):
 			continue
 		# While the band stands still the door stays shut. A pin would lie in it until the machine
 		# runs again and keep the other lane's ball out (a simulation choice).
