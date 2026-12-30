@@ -22,7 +22,7 @@ from backend.providers.offline import OfflineFallbackProvider
 from backend.retrieval.chunks import CONTEXT_CHUNK_ID, FACTS_DOC_ID, Chunk
 from backend.retrieval.fact_chunks import _fact_chunk, fact_chunk_id, fact_chunks, unspecified_chunk_id
 from backend.schemas.models import AssistantContext, AssistantQuery, AssistantResponse
-from backend.tests.support import (DATA_DIR, GS_DOC_ID, OM_DOC_ID, OSM_DOC_ID, expected_pdf_page, make_context,
+from backend.tests.support import (DATA_DIR, GS_DOC_ID, OM_DOC_ID, OSM_DOC_ID, expected_pdf_page, local_client, make_context,
                                    offline_settings, registry, store)
 
 KYLE_NOTE = "supplied by Kyle 2026-12-11; page not yet located"
@@ -397,7 +397,7 @@ class FaultFactsRouteTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.client = TestClient(create_app(settings=offline_settings(), store=store()))
+        cls.client = local_client(create_app(settings=offline_settings(), store=store()))
 
     def test_grouped_by_source_tag(self) -> None:
         body = self.client.get("/fault_facts/EJ").json()

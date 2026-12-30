@@ -62,6 +62,11 @@ def classify(question: str) -> list[str]:
     return [name for name, pattern in INTENT_PATTERNS if re.search(pattern, lowered)]
 
 
+# "The switch", and the one behind the error: "Show me the affected sensor".
+SWITCH_WORDS = re.compile(r"\b(?:switch|sensor|contact)\b", re.IGNORECASE)
+AFFECTED_WORDS = re.compile(r"\b(?:affected|faulty|failed|tripped|triggered|responsible|involved)\b", re.IGNORECASE)
+
+
 class OfflineFallbackProvider(Provider):
     name = "offline_fallback"
 
@@ -71,23 +76,28 @@ class OfflineFallbackProvider(Provider):
     # ------------------------------------------------------------ helpers
 
     def _code_switch(self, policy: AssistancePolicy) -> str | None:
-        """The switch whose reading drives the displayed code (TS1 for J1)."""
+        """The switch whose reading drives the displayed code (TS1 for J1), else the one its title names (EC for EJ)."""
         code = self._primary_code(policy)
         info = self.registry.error_codes.get(code) if code else None
-        if info is not None and info.sensor_conditions:
+        if info is None:
+            return None
+        if info.sensor_conditions:
             return info.sensor_conditions[0].component_id
-        return None
+        return next((cid for cid in self.registry.components_in_text(info.title) if self.registry.switch_id_for(cid) is not None), None)
 
     def _target_component(self, prompt: ProviderPrompt, policy: AssistancePolicy, intents: Sequence[str]) -> str | None:
         mentioned = self.registry.components_in_text(prompt.question)
         if mentioned:
             return mentioned[0]
         camera = prompt.context.camera_target
-        if re.search(r"\bswitch\b", prompt.question.lower()):
+        if SWITCH_WORDS.search(prompt.question):
             # "the switch": the camera's switch if it is on one, else the displayed code's switch.
+            # "the affected switch" is always that of the code.
+            code_switch = self._code_switch(policy)
+            if code_switch is not None and AFFECTED_WORDS.search(prompt.question):
+                return code_switch
             if camera is not None and self.registry.switch_id_for(camera) is not None:
                 return camera
-            code_switch = self._code_switch(policy)
             if code_switch is not None:
                 return code_switch
         if camera is not None:
@@ -152,6 +162,10 @@ class OfflineFallbackProvider(Provider):
         if chunk is None or info is None:
             return
         answer.say(f"Code {code} ({info.extended_code}): {info.title}.", [chunk.chunk_id])
+        if "01" <= code <= "10" or "50" <= code <= "59":
+            # A context snapshot may come from either timing profile.
+            manual = "allows 90 seconds for loading" if code <= "10" else "checks the detector at the rack sample"
+            answer.say(f"Training allows 40 seconds without confirmation. Manual timing {manual}.", [CONTEXT_CHUNK_ID])
         facts = [c for c in chunks.values() if c.kind == "fault_fact" and code in c.codes]
         if facts:
             # Source-tagged facts (data/documentation/fault_facts.json): manual, then field
@@ -441,7 +455,7 @@ class OfflineFallbackProvider(Provider):
                 if not self._problem(result, chunks, policy, prompt.question):
                     # Only a part the question refers to ("the TS1 switch", "a switch").
                     refers = bool(self.registry.components_in_text(prompt.question)) or bool(
-                        re.search(r"\bswitch\b", prompt.question.lower())
+                        SWITCH_WORDS.search(prompt.question)
                     )
                     self._about(result, chunks, policy, target if refers else None)
             elif intent == "about":

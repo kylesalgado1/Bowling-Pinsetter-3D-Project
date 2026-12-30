@@ -17,11 +17,18 @@ from backend.providers.base import Provider, ProviderError, ProviderPrompt, Prov
 
 logger = logging.getLogger("bowlingsim.backend.providers.gemini")
 
-# Upper bound on one answer, so a runaway model cannot flood the side panel. On Gemini 2.5
-# models thinking tokens may count against this limit, so it is generous: a normal answer
+# Upper bound on one answer, so a runaway model cannot flood the side panel. Thinking tokens
+# may count against this limit, so it is generous: a normal answer
 # (at most 6 short statements plus commands) needs a few hundred tokens. A truncated answer is
 # malformed JSON and falls back to the offline provider. gameplay_assumption.
 GEMINI_MAX_OUTPUT_TOKENS = 4096
+
+
+def thinking_for(model: str) -> Any:
+    """Little thinking, so that an answer starts soon. Only Gemini 3 and later have levels."""
+    from google.genai import types
+
+    return types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW) if model.startswith("gemini-3") else None
 
 
 class GeminiProvider(Provider):
@@ -31,6 +38,7 @@ class GeminiProvider(Provider):
         self._api_key: str | None = settings.gemini_api_key
         self.model: str = settings.gemini_model
         self.timeout_s: float = settings.provider_timeout_s
+        self._base_url: str | None = settings.gemini_base_url
         self._client: Any = None
 
     def __repr__(self) -> str:
@@ -51,6 +59,7 @@ class GeminiProvider(Provider):
                 http_options = types.HttpOptions(
                     timeout=int(self.timeout_s * 1000),
                     retry_options=types.HttpRetryOptions(attempts=1),
+                    base_url=self._base_url,
                 )
                 self._client = genai.Client(api_key=self._api_key, http_options=http_options)
             except Exception as exc:  # SDK configuration errors have no common base class.
@@ -64,7 +73,8 @@ class GeminiProvider(Provider):
         config = types.GenerateContentConfig(
             system_instruction=prompt.system_instruction,
             response_mime_type="application/json",
-            temperature=0.2,
+            # Google advises against temperature, top_p and top_k from Gemini 3.5 on.
+            thinking_config=thinking_for(self.model),
             max_output_tokens=GEMINI_MAX_OUTPUT_TOKENS,
         )
         response = client.models.generate_content(model=self.model, contents=prompt.user_prompt, config=config)

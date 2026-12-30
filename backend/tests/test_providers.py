@@ -15,7 +15,7 @@ from unittest import mock
 from backend.assistant.citations import MAX_STATEMENTS
 from backend.assistant import validation
 from backend.assistant.service import AssistantService
-from backend.config import DEFAULT_PROVIDER_TIMEOUT_S, Settings, parse_env_file
+from backend.config import DEFAULT_EMBEDDING_MODEL, DEFAULT_GEMINI_MODEL, DEFAULT_PROVIDER_TIMEOUT_S, Settings, parse_env_file
 from backend.providers.base import Provider, ProviderError, ProviderPrompt, ProviderTimeoutError
 from backend.providers.factory import make_provider
 from backend.providers.gemini import GEMINI_MAX_OUTPUT_TOKENS, GeminiProvider
@@ -235,7 +235,9 @@ class GeminiProviderTest(unittest.TestCase):
         class FakeModels:
             def generate_content(self, *, model: str, contents: str, config: Any) -> Any:
                 sent.update(model=model, contents=contents, mime=config.response_mime_type,
-                            system=config.system_instruction, max_tokens=config.max_output_tokens)
+                            system=config.system_instruction, max_tokens=config.max_output_tokens,
+                            thinking=config.thinking_config.thinking_level.value,
+                            sampling=(config.temperature, config.top_p, config.top_k))
                 return type("R", (), {"text": json.dumps(
                     {"statements": [{"text": "J1 is the TS1 jam.", "chunk_ids": ["code:J1"]}], "commands": []})})()
 
@@ -251,7 +253,9 @@ class GeminiProviderTest(unittest.TestCase):
         self.assertEqual(response.message, "J1 is the TS1 jam.")
         self.assertEqual(sent["mime"], "application/json")
         self.assertEqual(sent["max_tokens"], GEMINI_MAX_OUTPUT_TOKENS)
-        self.assertEqual(sent["model"], "gemini-2.5-flash")
+        self.assertEqual(sent["model"], DEFAULT_GEMINI_MODEL)
+        self.assertEqual(sent["thinking"], "LOW")
+        self.assertEqual(sent["sampling"], (None, None, None), "Google removed these for current models")
         self.assertIn("SOURCES:", sent["contents"])
         self.assertIn("not supported by available documentation", sent["system"])
 
@@ -272,7 +276,7 @@ class FactoryAndSettingsTest(unittest.TestCase):
         s = Settings.from_env(environ={}, env_file=None)
         self.assertEqual(s.provider, "offline")
         self.assertIsNone(s.gemini_api_key)
-        self.assertEqual(s.gemini_model, "gemini-2.5-flash")
+        self.assertEqual((s.gemini_model, s.embedding_model, s.gemini_base_url), (DEFAULT_GEMINI_MODEL, DEFAULT_EMBEDDING_MODEL, None))
         self.assertEqual(s.provider_timeout_s, 8.0)
         self.assertEqual(s.index_path, REPO_ROOT / "data" / "documentation" / "gs_chunks.sqlite")
         s = Settings.from_env(environ={"GEMINI_API_KEY": "k"}, env_file=None)

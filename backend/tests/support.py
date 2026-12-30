@@ -11,6 +11,9 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
 from backend.config import DEFAULT_DATA_DIR, DEFAULT_DOCS_DIR, Settings
 from backend.diagnostics.registry import DataRegistry
 from backend.retrieval.build_index import build_index
@@ -54,6 +57,11 @@ atexit.register(shutil.rmtree, _TMP_ROOT, True)
 
 def temp_dir() -> Path:
     return Path(tempfile.mkdtemp(dir=_TMP_ROOT))
+
+
+def local_client(app: FastAPI) -> TestClient:
+    """A caller on this computer. Starlette's own default is a caller called "testclient", whom the service does not know."""
+    return TestClient(app, base_url="http://127.0.0.1:8765", client=("127.0.0.1", 50000))
 
 
 @cache

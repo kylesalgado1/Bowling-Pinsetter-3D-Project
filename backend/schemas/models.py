@@ -286,12 +286,50 @@ class IndexHealth(StrictModel):
     skipped_pages: list[PageLabel]
 
 
+class DatabaseHealth(StrictModel):
+    """Absent from /health when no database is configured."""
+
+    up: bool
+    problem: str | None = None
+
+
+class TelemetryHealth(StrictModel):
+    """Absent from /health until the first batch arrives."""
+
+    age_s: float
+    stale: bool
+    queued: int
+    written: int
+    dropped: int
+    refused: int
+    last_write_ms: float
+
+
+class LibraryHealth(StrictModel):
+    """The manuals that can be searched. Absent from /health while the database is away."""
+
+    manuals: int
+    passages: int
+    vector_space: str
+
+
+class ChatHealth(StrictModel):
+    """Who writes the answers of /api/v1/chat: claude, gemini, local, or records when no language model is connected."""
+
+    provider: str
+    model: str | None = None
+
+
 class HealthResponse(StrictModel):
     status: Literal["ok", "degraded"]
     provider: str
     model: str | None = None
     index: IndexHealth
     documents: list[DocId]
+    database: DatabaseHealth | None = None
+    library: LibraryHealth | None = None
+    telemetry: TelemetryHealth | None = None
+    chat: ChatHealth | None = None
 
 
 # --------------------------------------------------------------------------

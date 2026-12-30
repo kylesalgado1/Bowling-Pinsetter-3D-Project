@@ -71,6 +71,11 @@ class CodesInQuestionsTest(unittest.TestCase):
                 self.assertTrue(message.startswith(start), message)
                 self.assertNotIn("J1", message)
 
+    def test_pin_timeouts_explain_the_game_interval(self) -> None:
+        for code in ("09", "50", "59"):
+            with self.subTest(code=code):
+                self.assertIn("40 seconds", ask(f"What does code {code} mean?").message)
+
     def test_unknown_code_is_not_answered_with_the_displayed_code(self) -> None:
         response = ask("What does code 99 mean?")
         self.assertNotIn("J1", response.message)
@@ -110,6 +115,16 @@ class SwitchReferencesTest(unittest.TestCase):
         # A camera already on a switch is "the switch".
         response = ask("Show me the switch", camera_target="table.switch_a")
         self.assertIn({"type": "focus_camera", "component_id": "table.switch_a"}, commands(response))
+
+    def test_the_affected_sensor_is_that_of_the_code(self) -> None:
+        # The example of Milestone 11, also while the camera is on another switch.
+        for question in ("Can you show me where the affected sensor is?", "Show me the affected switch", "Where is the sensor that failed?"):
+            for camera in (None, "table.switch_a"):
+                with self.subTest(question, camera=camera):
+                    self.assertIn({"type": "highlight", "component_ids": ["table.switch_ts1"], "role": "selected"}, commands(ask(question, camera_target=camera)))
+        # A rule without a contact of its own names one in its title.
+        response = ask("Can you show me where the affected sensor is?", displayed_code="EJ", suspected_causes=[], repair_progress=[])
+        self.assertIn({"type": "highlight", "component_ids": ["elevator.switch_ec"], "role": "selected"}, commands(response))
 
 
 class NormalOperationTest(unittest.TestCase):

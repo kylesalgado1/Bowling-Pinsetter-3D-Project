@@ -1,0 +1,65 @@
+# PostgreSQL with pgvector and the FastAPI backend of BowlingSim2027.
+#
+#   .venv/bin/python -m backend.db.setup_env      # writes .env with random local passwords, once
+#   docker compose up -d database                 # the database only, for a backend run from the venv
+#   docker compose --profile backend up -d        # the database and the backend
+#
+# Both ports listen on this computer only. The passwords and the key for Claude or Gemini come from .env, which git
+# ignores. The game itself needs neither service.
+name: bowlingsim2027
+
+services:
+  database:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bowlingsim
+      POSTGRES_USER: bowlingsim
+      POSTGRES_PASSWORD: ${BOWLINGSIM_DB_PASSWORD:?run python3 -m backend.db.setup_env first}
+    ports:
+      - "127.0.0.1:${BOWLINGSIM_DB_PORT:-5434}:5432"
+    volumes:
+      # PostgreSQL 18 images keep their data in a folder named after the version below this one.
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bowlingsim -d bowlingsim"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    profiles: [backend]
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      BOWLINGSIM_DATABASE_URL: postgresql://bowlingsim:${BOWLINGSIM_DB_PASSWORD:?run python3 -m backend.db.setup_env first}@database:5432/bowlingsim
+      # A model that Ollama serves on this computer is somewhere else when seen from a container.
+      BOWLINGSIM_LOCAL_MODEL_URL: ${BOWLINGSIM_LOCAL_MODEL_URL:-http://host.docker.internal:11434}
+      # Every caller of the port below seems to come from the gateway of this network, so that network
+      # counts as this computer. The port must therefore never listen on anything but 127.0.0.1.
+      BOWLINGSIM_TRUSTED_NETWORKS: ${BOWLINGSIM_SUBNET:-172.29.87.0/24}
+      BOWLINGSIM_DATA_DIR: /srv/data
+      BOWLINGSIM_INDEX_PATH: /tmp/gs_chunks.sqlite
+    ports:
+      - "127.0.0.1:${BOWLINGSIM_PORT:-8765}:8765"
+    volumes:
+      - ./data:/srv/data:ro
+      - ./docs:/srv/docs:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${BOWLINGSIM_SUBNET:-172.29.87.0/24}
+
+volumes:
+  database:

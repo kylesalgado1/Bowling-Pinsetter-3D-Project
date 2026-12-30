@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import subprocess
@@ -11,9 +12,9 @@ import unittest
 from fastapi.testclient import TestClient
 
 from backend.api.app import create_app
-from backend.config import Settings
+from backend.config import DEFAULT_GEMINI_MODEL, Settings
 from backend.providers.base import Provider, ProviderError, ProviderPrompt
-from backend.tests.support import ALL_DOC_IDS, GS_DOC_ID, REPO_ROOT, make_context, offline_settings, query, store, temp_dir
+from backend.tests.support import ALL_DOC_IDS, GS_DOC_ID, REPO_ROOT, local_client, make_context, offline_settings, query, store, temp_dir
 from backend.tests.test_schemas import response_validator
 
 
@@ -44,7 +45,8 @@ class ApiTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.client = TestClient(create_app(settings=offline_settings(), store=store()))
+        # Many questions in one breath, which the default pace would slow down.
+        cls.client = local_client(create_app(settings=dataclasses.replace(offline_settings(), chats_per_minute=6000), store=store()))
 
     def test_health_in_offline_mode(self) -> None:
         response = self.client.get("/health")
@@ -94,7 +96,7 @@ class ApiTest(unittest.TestCase):
                                           headers={"content-type": "application/json"}).status_code, 422)
 
     def test_provider_outage_is_reported(self) -> None:
-        client = TestClient(create_app(settings=offline_settings(), provider=OutageProvider(), store=store()))
+        client = local_client(create_app(settings=offline_settings(), provider=OutageProvider(), store=store()))
         body = client.post("/assistant/query", json=query("What does J1 mean?")).json()
         self.assertEqual(body["provider"], "offline_fallback")
         self.assertIn("J1", body["message"])
@@ -103,8 +105,8 @@ class ApiTest(unittest.TestCase):
         bad_types: list[object] = [[], {"a": 1}]
         for bad in bad_types:
             with self.subTest(type=bad):
-                client = TestClient(create_app(settings=offline_settings(), provider=UnhashableTypeProvider(bad),
-                                               store=store()))
+                client = local_client(create_app(settings=offline_settings(), provider=UnhashableTypeProvider(bad),
+                                                 store=store()))
                 response = client.post("/assistant/query", json=query("What does J1 mean?"))
                 self.assertEqual(response.status_code, 200, response.text)
                 body = response.json()
@@ -114,13 +116,13 @@ class ApiTest(unittest.TestCase):
 
     def test_gemini_health_reports_model_without_calling_it(self) -> None:
         settings = Settings(gemini_api_key="test-key", provider="gemini", index_path=store().path)
-        body = TestClient(create_app(settings=settings, store=store())).get("/health").json()
+        body = local_client(create_app(settings=settings, store=store())).get("/health").json()
         self.assertEqual(body["provider"], "gemini")
-        self.assertEqual(body["model"], "gemini-2.5-flash")
+        self.assertEqual(body["model"], DEFAULT_GEMINI_MODEL)
 
     def test_index_is_built_lazily_when_missing(self) -> None:
         index_path = temp_dir() / "lazy" / "gs_chunks.sqlite"
-        client = TestClient(create_app(settings=offline_settings(index_path)))
+        client = local_client(create_app(settings=offline_settings(index_path)))
         self.assertFalse(index_path.exists())
         body = client.get("/health").json()
         self.assertTrue(index_path.exists())

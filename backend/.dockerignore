@@ -1,0 +1,8 @@
+# Only what the running service needs goes into the image.
+**/__pycache__
+tests
+evaluation
+README.md
+Dockerfile
+.dockerignore
+.env*
