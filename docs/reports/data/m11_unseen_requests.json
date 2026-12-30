@@ -1,0 +1,1208 @@
+{
+ "about": "Requests to see something, written by qwen3:30b on this computer and run once each on 2026-12-24 without a language model, before any rule was changed for them. shown: the right thing appeared at once. as a button: it was offered under the answer. nothing: neither. nothing ordered: the message asks for nothing to be shown, and nothing was. Both sets are spent: the rules were read against them afterwards, so they can measure nothing any more.",
+ "first_set": {
+  "valid": "Judged by the author after the run by one rule: does the text ask for the thing it was written for? In doubt yes.",
+  "with_the_model": "The same requests and the same rules again, with qwen3:30b reading what the rules do not understand. Development data: this reader was built after the first run, and the same model wrote the requests.",
+  "requests": [
+   {
+    "kind": "highlight_component",
+    "text": "Lane 1 sweep assembly needs marking",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Can you mark the spotting tong solenoid on lane 1?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Where is the setting table guide tower?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Ball door solenoid location please?",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Show me setting table on lane 4",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Shark switch assembly where?",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Mechanic's rear control box location",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Sweep release assembly on lane 1",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Mark pin holder switch 8 in 3D view",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Where is pin detect switch located?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Lane 3: show elevator switch EC",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Can you show me switch D on lane 4?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Switch C needs to be marked in 3D",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Mark switch G in lane 2",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Where's sweep motor switch SM?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Lane 1: pin holder switch 5 location",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Show me the error code display for lane 1.",
+    "valid": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Please show the switch behind lane 1's error.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Can you show me what's causing the error on lane 1?",
+    "valid": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Where is the sensor that's causing lane 1's error?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Lane 1 error, show me the switch or sensor.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Show me the sensor that's behind the lane 1 error.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Show the error display, lane 1.",
+    "valid": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "What's the error code on lane 1's display?",
+    "valid": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Open the info card for stroke limiter solenoid",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Please open the info card for the belt drive motor to distributor shafts",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "nothing"
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Lane 1 needs the info card for table motor",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Can you open info card for out of range switch OOR?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_component_information",
+    "text": "info card for pin holder switch 9",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_component_information",
+    "text": "open for switch d",
+    "valid": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Lane 1, info card for sweep assembly",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_component_information",
+    "text": "shark solenoid info card please",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Open the panel for lane 1.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Can you open lane 1's panel, please?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "I need to see what's happening on lane 1 right now. Open its panel.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Lane 1's panel needs to be opened.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Could you open the panel for lane 1? It's showing an error.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Please open the panel showing lane 1's current status.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Open the panel for lane 1. The error code is on display.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Can you open lane 1's panel? It's not working.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Can you open the panel to show past stops and error codes for lane 1?",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Open the panel for lane 1 to check error codes.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Lane 1 is stuck. Open the panel for error codes.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Please open the panel showing past stops and error codes for lane 1.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "I need the panel with past stops and error codes for lane 1.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Can you open the panel for lane 1 to check past stops and error codes?",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Open the panel showing past stops and error codes for lane 1.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "I'm having trouble with lane 1. Open the panel to show error codes.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Open manual for accel motor on lane 1",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Lane 1 has accel motor error, need manual page",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "nothing"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Manual for pin detect switch on lane 1",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Where is the pin detect switch manual page?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Sweep assembly manual please",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Need sweep release assembly manual for lane 1",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Can you show me belt drive manual page?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "GS-Series manual for lane 1",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Lane 1 masking unit interlock switch open",
+    "valid": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Switch A open, please",
+    "valid": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Safety photo sensors sender and receiver closed?",
+    "valid": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Pin detect switch closed",
+    "valid": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "OOR switch closed",
+    "valid": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Pin holder switch 8 open",
+    "valid": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Switch C close?",
+    "valid": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Pin holder switch 7 closed",
+    "valid": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Lane 1's cycle, please.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Show me lane 2's last cycle.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Can you pull up lane 3's process?",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "What happened on lane 4 during its cycle?",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "as a button"
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Display the cycle for lane 1.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "I need to see lane 1's activity timeline.",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Can you show me what lane 3 did?",
+    "valid": true,
+    "first_run": "nothing",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Please, show lane 4's cycle.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Highlight all parts for lane 1 in 3D view",
+    "valid": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Can you highlight all parts for lane 1 in the 3D view?",
+    "valid": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Show me all parts for lane 1 in 3D",
+    "valid": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "All parts for lane 1 in 3D view, please.",
+    "valid": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Show the 3D view with all parts for lane 1",
+    "valid": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Could you show all parts of the pinsetter in the 3D view?",
+    "valid": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Can you show all parts in 3D view?",
+    "valid": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Please show all parts in 3D view.",
+    "valid": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Remove all marks and labels from the 3D view.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Can you clear the 3D view of all marks and labels?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Turn off all marks and labels on the 3D view now.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Lane 3, clear all marks and labels from the 3D view immediately.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Could you please remove all labels and marks from the 3D view?",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Please remove all 3D view marks and labels.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Lane 2, turn off all marks and labels on the 3D display right away.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Hey, clear the 3D view of all marks and labels fast.",
+    "valid": true,
+    "first_run": "shown",
+    "with_the_model": "shown"
+   },
+   {
+    "kind": "none",
+    "text": "What's wrong with lane 1's pin holder switch 6?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   },
+   {
+    "kind": "none",
+    "text": "Lane 1 jam switch TS1 error, how to fix?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   },
+   {
+    "kind": "none",
+    "text": "Switch A on lane 1 not working, check?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   },
+   {
+    "kind": "none",
+    "text": "Lane 1 switch G issue, need help?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   },
+   {
+    "kind": "none",
+    "text": "Pin count switch lane 1 problem?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   },
+   {
+    "kind": "none",
+    "text": "Transport band lane 1 not moving, what now?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   },
+   {
+    "kind": "none",
+    "text": "Pin detect switch on lane 1 stuck?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   },
+   {
+    "kind": "none",
+    "text": "Lane 1 pin holder solenoid 4 not firing, help?",
+    "valid": true,
+    "first_run": "nothing ordered",
+    "with_the_model": "nothing ordered"
+   }
+  ]
+ },
+ "second_set": {
+  "valid": "A second pass of qwen3:30b named what each text asks for without knowing what it was written for. Only the texts where both agreed were kept, so this set cannot judge how well that model reads requests.",
+  "requests": [
+   {
+    "kind": "highlight_component",
+    "text": "Pin holder solenoid 2 location? Lane 2",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Can you show me where the transport band is? I'm not sure which part it is on the machine.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Where's the ball door solenoid located? Can you point it out in the hall for me?",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Where is sweep drive belt on machine? Simulator point out in hall.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_component",
+    "text": "where is the acc belt",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_component",
+    "text": "where is shark on lane 1",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Can you please point out where the Nexgen Controller (Nexgen box) is located on the machine? It's supposed to be near lane 1 in the hall.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_component",
+    "text": "Could you show me where the Pin holder solenoid 1 is on the machine? The simulator doesn't specify a lane.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Switch G, where is it on the machine? Simulator should point it out in hall.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Pin holder switch 5, where is it? Simulator should point to lane 3.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Pin holder sw3, lane 4",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Switch C not find. Simulator point hall. Lane 2.",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "ST switch location? Lane 2",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Pin holder switch 4 not found. Simulator point out in hall.",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Pin holder switch 9 not found. Simulator point out near lane 3.",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "highlight_sensor",
+    "text": "Switch 'B' is not identified by name in the simulator. Please point it out in the hall. It is located near lane 3.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "error detail lane 1",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "L1 error, show sensor",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "Lane 1 error, show switch",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "show lane 1 error",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "show error",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "error lane 1, show sensor on machine",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "lanes 1 error, show sensor",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "affected_sensor",
+    "text": "lane 1 error, show switch",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Check the parts record for pin holder switch 4: part type, assembly it belongs to, part number. No manual needed.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "What is the part type, assembly, and part number for pin holder switch 7? Do not provide the manual.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "ball return parts record show kind assembly number",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "sweep release solenoid parts record show kind assembly number",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Could you please pull up the parts record for Ball detector? I need to see what kind of part it is, which assembly it belongs to, and its part number. I don't need the manual.",
+    "first_run": "nothing",
+    "something_else_too": true
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Can you show me the parts record for Pin holder switch 10? I'm looking for the part type, assembly it's in, and the part number. No manual needed.",
+    "first_run": "nothing",
+    "something_else_too": true
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Pin holder solenoid 5 parts record please. What part, assembly, number.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_component_information",
+    "text": "Solenoid 4 pin holder parts record. Part type, assembly, number.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Display lane 4's switch and motor statuses on screen for real-time monitoring.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Show switch and motor activity for lane 2 on the display immediately.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Show lane 4 switch and motor status",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Display lane 3 motor and switch activity",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Display lane 2 switch and motor activity on screen for immediate monitoring.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Monitor lane 1 switch and motor status in real-time via screen display.",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "Display lane 2 switch and motor activity on screen",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_lane_dashboard",
+    "text": "watch lane 4 switches and motors now",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Please show me the error history for lane 1 on the screen.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Please display the error history for lane 2 on the screen.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Please display the error history for lane 1 on the screen.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Check lane 3 error history.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Show lane 4 error history",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_fault_history",
+    "text": "Please show me the error history for lane 4 on the screen.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Distributor belts manual pg",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Can I check the manual for the sweep release solenoid page? It doesn't specify a lane.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Manual page about belt drive motor to distributor shafts no lane",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Manual page pin holder solenoid 7 no lane",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "I need to look up error code EJ in the manual; it doesn't specify a lane.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Can you please send me the manual page for Pin holder switch 8? I need to read it myself.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Could you share the manual section for error code 01? I want to look it up myself.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "open_manual_reference",
+    "text": "Manual page for pin holder solenoid 10",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "show switch a open close history for lane 2",
+    "first_run": "nothing",
+    "something_else_too": true
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "show rear door interlock switch open close history for lane 2",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Show switch B open/close history",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Show sweep motor SM open/close history for lane 1",
+    "first_run": "nothing",
+    "something_else_too": true
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Can you display the history for Pin Holder Switch 3 on Lane 2? I need to see when it was opened or closed recently.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Pin holder switch 8, please draw on screen when opened closed last while",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Switch D, please draw on screen when opened closed last while",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_sensor_timeline",
+    "text": "Please display the on/off history for Pin holder switch 2 on lane 4.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Show lane 2's last cycle step by step on screen.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Show lane 2 last cycle step by step",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Show lane 4 last cycle step by step",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Show lane 1 step by step last cycle",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Display lane 3 step by step last cycle",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Display the step-by-step sequence of lane 3's last cycle on the screen.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Show the step-by-step actions of lane 2's most recent cycle on the screen.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_cycle_timeline",
+    "text": "Can you display lane 2's last cycle step-by-step?",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Check all parts for error on machine",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Lane 1 error - check all parts on machine",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Please show me all parts on the machine that could cause an error in any lane.",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Please show me all parts on lane 1 that could cause an error.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "Lane 1 stop error, show all parts on machine that cause error",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "stop error, show all parts on machine that cause error",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "lane1 error, check all parts",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "show_diagnostic_overlay",
+    "text": "error, check all parts",
+    "first_run": "as a button",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Remove all colored parts and name tags from the picture, they're cluttering the workspace.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Clear colored parts and name tags off the screen; they're in the way.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "remove all colour parts and name tags from picture",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "take off all colour parts and name tags from picture",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "clean up all coloured parts and tags",
+    "first_run": "nothing",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Remove all colored parts and name tags from the image. They're still cluttering up the workspace.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Clear the image of colored parts and name tags left over from earlier work.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "clear_highlights",
+    "text": "Please remove all colored parts and name tags that are still present from previous setups; they are all over the picture.",
+    "first_run": "shown",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "Can you explain what the Pin holder switch 6 on lane 3 is for and how it works, without opening anything or drawing anything? Please use clear, complete sentences.",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "Could you explain what the Photocell is for and how it functions, without opening anything or drawing anything? Please use clear, complete sentences.",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "Can you explain what the pin holder switch 8 does without opening anything? I just need it in words.",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "Could you clarify the function of the shark solenoid without any diagrams or opening it? Just words please.",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "Can you explain the Table motor function for lane 1 in simple terms without opening anything or using diagrams? I need to understand how it works.",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "Could you provide a written explanation of the Pin holder solenoid 6 operation without opening or drawing anything? Please describe it in words.",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "Can you explain the function of the Nexgen Controller for lane 4 in simple terms without any diagrams or physical references?",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   },
+   {
+    "kind": "none",
+    "text": "I need a clear explanation of how the Accelerator motor operates for lane 4 using only written description.",
+    "first_run": "nothing ordered",
+    "something_else_too": false
+   }
+  ]
+ }
+}

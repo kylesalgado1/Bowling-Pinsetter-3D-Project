@@ -7,9 +7,14 @@ Pinned toolchain and the commands that build and test the project (SPEC §3, §2
 | Godot | **4.7.2-stable** (official build `ed1daf0bf`) | `~/.cache/bowlingsim2027/godot-4.7.2/` (outside the repo) |
 | GUT | **9.7.1** (the GUT release for Godot 4.7) | `~/.cache/bowlingsim2027/gut-9.7.1/`; the core test runner downloads it and checks its sha256 |
 | Python | 3.15 (3.12+ works) | `.venv/` |
+| Rust + Cargo | 1.94 minimum, tested with 1.96.1 | [Native controller setup and verification](NATIVE_CONTROLLER.md). The macOS universal export requires both Apple Rust targets. |
 | Backend packages | pinned in `backend/requirements.txt` | `.venv/` |
 
 Godot 4.8 came out on 2026-12-10. The project has not been tested with 4.8, and GUT 9.7.x targets 4.7. Upgrade both together.
+
+## Native toolchain
+
+The default installation builds the [Rust controller](NATIVE_CONTROLLER.md) and the [C++20 mechanics](NATIVE_PHYSICS_ROADMAP.md). Use Rust 1.94 or newer with Cargo, CMake 3.20 or newer, Python 3 and a compiler with C++20 support. The macOS build uses Apple Clang, codesign and lipo. Install the two Rust macOS targets for the universal export. The first build needs HTTPS access to the locked dependencies. The [installer](../native/physics/install.sh) verifies the SHA-256 digest of the pinned godot-cpp archive before extraction and configures the 4.7 API. It caches bindings under `~/.cache/bowlingsim2027` and keeps compiled objects under `native/target`.
 
 ## Install Godot 4.7.2 (macOS)
 ```bash
@@ -44,6 +49,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt -r backen
 ```
 
 ## Tests
+All parts with one table at the end. The two long ones, `game` and `integration`, run when they are named (`tests/run_all.py all` runs everything, in about half an hour). [DEPLOYMENT.md](DEPLOYMENT.md#tests) lists the parts:
+```bash
+tests/run_all.py
+```
 Contract (Track 0):
 ```bash
 .venv/bin/python -m unittest discover -s tests/contract -t . -v
@@ -56,9 +65,17 @@ Backend (Track 1). No network or API key needed:
 ```bash
 .venv/bin/python -m unittest discover -s backend/tests -t . -v
 ```
-Game, GDScript, headless GUT (Track 3). Runs in `godot/` itself (it calls `godot/tools/setup.sh` first) and starts the backend from the repo venv on a free localhost port with the offline provider, so the assistant is tested with the backend on and off. `BOWLINGSIM_NO_BACKEND=1` skips the backend-on tests (they are reported as pending, never passed):
+Game, GDScript, headless GUT (Track 3). Runs in `godot/` itself (it calls `godot/tools/setup.sh` first) and starts the backend from the repo venv on a free localhost port with the offline provider, so the assistant is tested with the backend on and off. `BOWLINGSIM_NO_BACKEND=1` skips the backend-on tests (they are reported as pending, never passed). All scripts in one process, about two hours:
 ```bash
 godot/tests/run_tests.sh
+```
+The same tests with one process for each script, several at a time, about 17 minutes on an M5 Pro. This is the one to go by, because no script can disturb the next. It needs `godot/tools/setup.sh` to have run once:
+```bash
+.venv/bin/python godot/tests/run_regression.py --out after.json
+```
+The recorded scenarios, played again and compared bit for bit with the recordings in `godot/tests/baseline/`. They only repeat exactly on the kind of processor and the build of Godot that made them (Apple silicon, Godot 4.7.2). The head of the script says how to make a set for another computer:
+```bash
+godot/tests/run_physics_regression.py
 ```
 The macOS app (universal, ad-hoc signed, written to `godot/build/BowlingSim2027.app`; needs the export template above):
 ```bash
@@ -79,4 +96,4 @@ Run the API on localhost:
 ```bash
 .venv/bin/python -m uvicorn backend.api.app:app --port 8765
 ```
-Secrets come from `.env` at the repo root (gitignored). See `backend/.env.example`. Without `GEMINI_API_KEY`, the deterministic offline provider answers.
+Secrets come from `.env` at the repo root (gitignored). See `backend/.env.example`. Without `ANTHROPIC_API_KEY` or `GEMINI_API_KEY`, no language model writes: the matching records and pages are shown.

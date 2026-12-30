@@ -1,0 +1,1704 @@
+{
+ "about": "64 unseen questions about the history, invented by qwen3:30b and run once on 2026-12-23 with qwen3:30b on this computer. right_query: one of the 13 queries that can answer the question ran, with the right lane, code, part and period. verdict: the whole answer, read by the author of the service next to the made-up month, not blind.",
+ "right_queries": 56,
+ "right_queries_without_model": 44,
+ "verdicts": {
+  "partly": 17,
+  "right": 31,
+  "wrong": 16
+ },
+ "queries_against_a_separate_calculation": {
+  "runs": 520,
+  "right": 520,
+  "ms": {
+   "median": 1.43,
+   "p95": 3.79,
+   "max": 17.6
+  },
+  "slowest_tool_p95": [
+   12.99,
+   "component_usage"
+  ]
+ },
+ "questions": [
+  {
+   "id": "k01",
+   "ask": "What is the error code for the pinsetter that stopped after the second cycle?",
+   "expect": {
+    "tool": "faults|fault_counts",
+    "lane_id": 0,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "faults(open_only=False, limit=10)",
+    "fault_counts()",
+    "recurring_faults()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "partly",
+   "why": "tells the last codes of lane 4, not that a second cycle cannot be told apart",
+   "answer": [
+    "The pinsetter on lane 4 is running with a blank display and no trouble light, but it has closed contacts for Jam switch TS1 and switch A.",
+    "Lane 4 has had 4 stops with error code BA (Ball accelerator) and 3 stops with error code J1 (Jam switch TS1), with the last stop being 21 minutes ago.",
+    "Lane 4 has not had any stops with error code 70 or 75 recently, and the most recent stop was with error code J1 (Jam switch TS1)."
+   ],
+   "ms": [
+    7541.3,
+    9285.0
+   ]
+  },
+  {
+   "id": "k02",
+   "ask": "What was the last action before the pinsetter on lane 3 failed?",
+   "expect": {
+    "tool": "before_stop",
+    "lane_id": 3,
+    "period": "any"
+   },
+   "ran": [
+    "before_stop(lane_id=3, seconds=12.0, limit=60)",
+    "faults(lane_id=3, open_only=False, limit=1)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "the direct answer was refused; what is left tells the code, not the last action before it",
+   "answer": [
+    "The machine state changed to 'Stopped by the CPU' at the time of the stop, with error code 70 (Switch A expected but not found)."
+   ],
+   "ms": [
+    2079.0,
+    2232.9
+   ]
+  },
+  {
+   "id": "k03",
+   "ask": "Which pinsetter had the longest cycle time today?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "today"
+   },
+   "ran": [
+    "cycle_times(since=12-23 00:00)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Lane 2 has the longest average cycle time today, at 10.03 seconds."
+   ],
+   "ms": [
+    1281.6,
+    1434.5
+   ]
+  },
+  {
+   "id": "k04",
+   "ask": "What switch was opened to stop the pinsetter on lane 2?",
+   "expect": {
+    "tool": "before_stop|contact_history|contact_activity",
+    "lane_id": 2,
+    "period": "any"
+   },
+   "ran": [
+    "contact_history(lane_id=2, limit=40)",
+    "contact_activity(lane_id=2, limit=40)",
+    "faults(lane_id=2, open_only=False, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "says that an opening switch caused the stop",
+   "answer": [
+    "The recorded history shows that lane 2 stopped with error code 01 (Pin loading time out) at 2026-12-23 15:29:18, 41 seconds ago.",
+    "The last switch change before the stop was switch EC (Elevator switch \"EC\") opening at 2026-12-23 15:29:14, 46 seconds ago.",
+    "The switch EC (Elevator switch \"EC\") was opened, which caused the pinsetter to stop with error code 01."
+   ],
+   "ms": [
+    3545.9,
+    5344.0
+   ]
+  },
+  {
+   "id": "k05",
+   "ask": "How many times was the pinsetter on lane 1 restarted today?",
+   "expect": {
+    "tool": "events|maintenance|reliability|fault_counts",
+    "lane_id": 1,
+    "period": "today"
+   },
+   "ran": [
+    "maintenance(lane_id=1, since=12-23 00:00, limit=10)",
+    "events(lane_id=1, since=12-23 00:00, limit=20)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "the direct answer was refused; what is left points at it and makes no sense alone",
+   "answer": [
+    "There was also a restart test at 15:19:14 that passed, but it was not counted in the previous statement because it was part of the same error code sequence as the 15:24:30 test.",
+    "The restart test at 15:18:22 failed, so it is not counted as a successful restart."
+   ],
+   "ms": [
+    4060.0,
+    4812.9
+   ]
+  },
+  {
+   "id": "k06",
+   "ask": "What motor started when the pinsetter on lane 4 began working again?",
+   "expect": {
+    "tool": "component_usage|events",
+    "lane_id": 4,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "component_usage(lane_id=4)"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "partly",
+   "why": "tells how often the drives ran, not which one started first",
+   "answer": [
+    "The Sweep assembly drive started 1348 times and ran 47.8 minutes; last started 2026-12-23 15:29:54 (6 s ago), last stopped 2026-12-23 15:29:55 (4 s ago).",
+    "The Setting table drive started 674 times and ran 45.1 minutes; last started 2026-12-23 15:29:50 (10 s ago), last stopped 2026-12-23 15:29:53 (6 s ago)."
+   ],
+   "ms": [
+    2052.7,
+    3402.2
+   ]
+  },
+  {
+   "id": "k07",
+   "ask": "Which lane's pinsetter had a repair step involving a new part?",
+   "expect": {
+    "tool": "maintenance",
+    "lane_id": 0,
+    "period": "any"
+   },
+   "ran": [],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "says that nothing is recorded, although replaced switches are",
+   "answer": [
+    "The evidence does not specify which lane's pinsetter had a repair step involving a new part."
+   ],
+   "ms": [
+    715.1,
+    871.2
+   ]
+  },
+  {
+   "id": "k08",
+   "ask": "What is the result of the restart test for the pinsetter on lane 4?",
+   "expect": {
+    "tool": "maintenance|events|faults",
+    "lane_id": 4,
+    "period": "any"
+   },
+   "ran": [
+    "maintenance(lane_id=4, limit=10)",
+    "events(lane_id=4, limit=20)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The restart test for error code J1 (Jam switch TS1) on lane 4 passed at 2026-12-23 15:10:30.",
+    "The restart test for error code BA (Ball accelerator) on lane 4 passed at 2026-12-23 15:05:25.",
+    "The restart test for error code BA (Ball accelerator) on lane 4 passed at 2026-12-23 14:54:28.",
+    "The restart test for error code BA (Ball accelerator) on lane 4 passed at 2026-12-23 14:51:58."
+   ],
+   "ms": [
+    2582.3,
+    5077.5
+   ]
+  },
+  {
+   "id": "k09",
+   "ask": "Why was the pinsetter on lane 1 stopped at 14:30 with error code J1?",
+   "expect": {
+    "tool": "faults|before_stop|events",
+    "lane_id": 1,
+    "period": "2026-12-23T14:25..2026-12-23T14:35",
+    "loose": true
+   },
+   "ran": [
+    "faults(lane_id=1, since=12-23 14:25, until=12-23 14:35, code=J1, open_only=False, limit=3)",
+    "before_stop(lane_id=1, code=J1, since=12-23 14:25, until=12-23 14:35, seconds=12.0, limit=60)",
+    "fault_counts(code=J1)"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The recorded history shows no stop with error code J1 on lane 1 around 14:30.",
+    "The number of stops with code J1 on lane 1 is 32, with the last one at 2026-12-23 15:23:34.",
+    "The live readings show the pinsetter is running with a blank display, not isolated, and has been in service 100% of the time this session."
+   ],
+   "ms": [
+    950.7,
+    3115.5
+   ]
+  },
+  {
+   "id": "k10",
+   "ask": "What did the assistant do after the pinsetter on lane 2 showed error code 75 at 15:05?",
+   "expect": {
+    "tool": "maintenance|events",
+    "lane_id": 2,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "maintenance(lane_id=2, since=12-23 15:00, until=12-23 15:10, code=75, limit=10)",
+    "faults(lane_id=2, since=12-23 15:00, until=12-23 15:10, code=75, open_only=False, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "calls a stop at 15:07 earlier than 15:05",
+   "answer": [
+    "The recorded history also shows that the error code 75 occurred twice before, at 15:01:09 and 15:07:28, with the same repair and restart process."
+   ],
+   "ms": [
+    2514.4,
+    3261.4
+   ]
+  },
+  {
+   "id": "k11",
+   "ask": "When did the pinsetter on lane 3 start moving after the repair of error code EJ?",
+   "expect": {
+    "tool": "maintenance|events|faults",
+    "lane_id": 3,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "events(lane_id=3, limit=20)",
+    "maintenance(lane_id=3, code=EJ, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "the restart test is right, but the lane ran again at 15:28:42, not at 15:29:10",
+   "answer": [
+    "The pinsetter on lane 3 started moving again at 2026-12-23 15:28:38 (82 seconds ago) after the restart test passed for error code EJ.",
+    "The restart test for error code EJ passed at 2026-12-23 15:28:38, and the state changed to 'Running' at 2026-12-23 15:29:10."
+   ],
+   "ms": [
+    2787.5,
+    4021.1
+   ]
+  },
+  {
+   "id": "k12",
+   "ask": "What was the duration of the machine cycle for lane 4 before the error EL was triggered?",
+   "expect": {
+    "tool": "cycle_times|before_stop|faults",
+    "lane_id": 4,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "cycle_times(lane_id=4)",
+    "faults(lane_id=4, code=EL, open_only=False, limit=1)",
+    "before_stop(lane_id=4, code=EL, seconds=12.0, limit=60)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Lane 4 had 655 completed cycles with an average of 8.45 seconds, median 8.46 seconds, and longest 10.25 seconds.",
+    "There were 19 cycles cut short by a stop on lane 4.",
+    "No stop with error code EL is recorded on lane 4."
+   ],
+   "ms": [
+    1607.5,
+    3113.1
+   ]
+  },
+  {
+   "id": "k13",
+   "ask": "How long did it take for the motor on lane 1 to start after the restart test?",
+   "expect": {
+    "tool": "component_usage|maintenance|events",
+    "lane_id": 1,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "component_usage(lane_id=1)",
+    "maintenance(lane_id=1, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "measures to the latest start of the drive, 78 s, instead of the first one after the test, 6 s",
+   "answer": [
+    "The restart test for error code 75 passed at 2026-12-23 15:28:25, and the Sweep assembly drive started at 2026-12-23 15:29:43."
+   ],
+   "ms": [
+    2369.4,
+    2522.8
+   ]
+  },
+  {
+   "id": "k14",
+   "ask": "What was the result of the restart test on lane 2 after the repair of error code BA?",
+   "expect": {
+    "tool": "maintenance|events",
+    "lane_id": 2,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "maintenance(lane_id=2, code=BA, limit=10)",
+    "events(lane_id=2, limit=20)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The recorded history shows no restart test was performed after the repair of error code BA on lane 2."
+   ],
+   "ms": [
+    1751.6,
+    1905.5
+   ]
+  },
+  {
+   "id": "k15",
+   "ask": "What error code was displayed on lane 3 when the pinsetter stopped at 16:20?",
+   "expect": {
+    "tool": "faults|events|fault_counts",
+    "lane_id": 3,
+    "period": "2026-12-22T16:15..2026-12-22T16:25"
+   },
+   "ran": [
+    "faults(lane_id=3, since=12-23 16:15, until=12-23 16:25, open_only=False, limit=10)",
+    "history_span()"
+   ],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "No stop with an error code is recorded on lane 3 around 16:20."
+   ],
+   "ms": [
+    1217.0,
+    1366.4
+   ]
+  },
+  {
+   "id": "k16",
+   "ask": "Why was the pinsetter on lane 4 not working after the switch closed at 17:15?",
+   "expect": {
+    "tool": "faults|before_stop|events|contact_history",
+    "lane_id": 4,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "faults(lane_id=4, since=12-23 17:10, until=12-23 17:20, open_only=False, limit=10)",
+    "recurring_faults(lane_id=4, since=12-23 17:10, until=12-23 17:20)",
+    "contact_activity(lane_id=4, limit=40)",
+    "before_stop(lane_id=4, since=12-23 17:10, until=12-23 17:20, seconds=12.0, limit=60)"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "says that the last stop was not recorded",
+   "answer": [
+    "The pinsetter on lane 4 was not isolated and displayed a blank screen, with 0 completed cycles and 100% in service time.",
+    "No stop with an error code was recorded on lane 4 around 17:15, and the recorded history shows no stop at that time.",
+    "The jam switch TS1 was open at the time of the last change, and the elevator switch EC was closed, but the last stop was not recorded."
+   ],
+   "ms": [
+    1939.7,
+    4011.8
+   ]
+  },
+  {
+   "id": "k17",
+   "ask": "What was the error code displayed on lane 3 after the first cycle of the machine?",
+   "expect": {
+    "tool": "faults|fault_counts",
+    "lane_id": 3,
+    "period": "any"
+   },
+   "ran": [
+    "faults(lane_id=3, open_only=False, limit=10)",
+    "events(lane_id=3, limit=20)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "claims that code 70 followed the first cycle",
+   "answer": [
+    "The most recent stop before the current time was error code 70, which occurred at 2026-12-23 15:29:37.",
+    "The error code 70 (Switch A expected but not found) was displayed on lane 3 after the first cycle of the machine that caused a stop."
+   ],
+   "ms": [
+    3775.3,
+    4652.6
+   ]
+  },
+  {
+   "id": "k18",
+   "ask": "How long did the cycle take on lane 2 following the repair of the motor?",
+   "expect": {
+    "tool": "cycle_times|maintenance",
+    "lane_id": 2,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "cycle_times(lane_id=2)",
+    "maintenance(lane_id=2, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "averages only, without saying that the one cycle after the repair is not singled out",
+   "answer": [
+    "Lane 2 had 446 completed cycles with an average of 9.90 seconds, a median of 9.87 seconds, and a longest cycle of 11.78 seconds.",
+    "The most recent restart test for error code 01 (Pin loading time out) passed 8 seconds ago.",
+    "The most recent restart test for error code 75 (Switch G expected but not found) passed 13 minutes ago."
+   ],
+   "ms": [
+    1896.4,
+    3154.3
+   ]
+  },
+  {
+   "id": "k19",
+   "ask": "Which lane's pinsetter had a switch close at 14:30 hours?",
+   "expect": {
+    "tool": "contact_history|events",
+    "lane_id": 0,
+    "period": "2026-12-23T14:25..2026-12-23T14:35"
+   },
+   "ran": [
+    "contact_history(lane_id=2, limit=40)"
+   ],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "looked at one lane only and fell back to its records",
+   "answer": [
+    "The manuals that are loaded say nothing about this. Searched: Brunswick GS-Series Service Manual — Section 6: Troubleshooting, Operations & Service Manual, GS-Series Pinsetter with Base/Fixed Guarding, GS-Series Pinsetter Service Parts Catalog and GS-X Pinsetter with Advanced (CE) Guarding Operation Manual.",
+    "Changes of a contact on lane 2. 2026-12-23 15:29:20 (40 s ago): switch ST (Spotting tong switch \"ST\") closed.\n2026-12-23 15:29:14 (46 s ago): switch EC (Elevator switch \"EC\") opened.\n2026-12-23 15:29:14 (46 s ago): switch A (Switch \"A\") closed.\n2026-12-23 15:29:02 (58 s ago): switch G (Switch \"G\") closed.\n2026-12-23 15:29:00 (59 s ago): switch A (Switch \"A\") opened.\n2026-12-23 15:28:56 (64 s ago): switch SM (Sweep motor switch \"SM\") opened.\n2026-12-23 15:28:49 (71 s ago): switch G (Switch \"G\") opened.\n2026-12-23 15:28:41 (79 s ago): switch EC (Elevator switch \"EC\") closed.\n2026-12-23 15:28:39 (81 s ago): switch ST (Spotting tong switch \"ST\") opened. […]"
+   ],
+   "ms": [
+    1904.9,
+    1905.0
+   ]
+  },
+  {
+   "id": "k20",
+   "ask": "At what time did the pinsetter on lane 1 complete its last cycle before the shutdown?",
+   "expect": {
+    "tool": "before_stop|events|cycle_times",
+    "lane_id": 1,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "last_known_state(lane_id=1)",
+    "cycle_times(lane_id=1)",
+    "faults(lane_id=1, open_only=False, limit=1)",
+    "before_stop(lane_id=1, seconds=12.0, limit=60)",
+    "cycle_times()",
+    "history_span(lane_id=1)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "tells the last state and the last stop, not the last cycle",
+   "answer": [
+    "The last recorded state on lane 1 was 'Waiting for a ball' at 2026-12-23 15:29:46.",
+    "The pinsetter stopped at 2026-12-23 15:27:23 with error code 75."
+   ],
+   "ms": [
+    1979.1,
+    3374.5
+   ]
+  },
+  {
+   "id": "k21",
+   "ask": "What was the result of the restart test conducted on lane 4 at 10:15 AM?",
+   "expect": {
+    "tool": "maintenance|events|faults",
+    "lane_id": 4,
+    "period": "2026-12-23T10:10..2026-12-23T10:20"
+   },
+   "ran": [
+    "maintenance(lane_id=4, since=12-23 10:10, until=12-23 10:20, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "No restart test was recorded on lane 4 around 10:15."
+   ],
+   "ms": [
+    1246.0,
+    1412.2
+   ]
+  },
+  {
+   "id": "k22",
+   "ask": "Did any lane's machine cycle exceed 30 seconds in the morning?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "right about the 30 seconds, silent about the morning",
+   "answer": [
+    "Lane 2 has the longest average cycle time at 9.90 seconds.",
+    "The longest cycle time recorded was 11.78 seconds on lane 2."
+   ],
+   "ms": [
+    1301.2,
+    2440.5
+   ]
+  },
+  {
+   "id": "k23",
+   "ask": "What repair step was performed on lane 3's pinsetter at 15:00 hours?",
+   "expect": {
+    "tool": "maintenance|events",
+    "lane_id": 3,
+    "period": "2026-12-23T14:55..2026-12-23T15:05"
+   },
+   "ran": [
+    "maintenance(lane_id=3, limit=10)",
+    "reliability()",
+    "history_span()"
+   ],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "gives the step of 15:00:10 but the clock time was never read; right by chance and with the next step left out",
+   "answer": [
+    "The repair step performed on lane 3's pinsetter at 15:00 hours was adjusting the Angle '1' adjustment for error code J2 (Jam switch TS2 (tower)).",
+    "The repair step involved correcting the Angle '1' adjustment by positioning the table so the drive chain meets the crank arm center line, loosening the cam, setting the middle of the magnet at the peak of the switch actuator arm, and retightening, as per Figures 5-28 and 5-29."
+   ],
+   "ms": [
+    2224.1,
+    3473.6
+   ]
+  },
+  {
+   "id": "k24",
+   "ask": "How many times did the motor on lane 2 start during the 8:00 AM to 10:00 AM period?",
+   "expect": {
+    "tool": "component_usage",
+    "lane_id": 2,
+    "period": "2026-12-23T08:00..2026-12-23T10:00",
+    "loose": true
+   },
+   "ran": [
+    "component_usage(lane_id=2)",
+    "history_span()"
+   ],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "counts all sessions instead of 8 to 10 AM",
+   "answer": [
+    "The recorded history shows that the Sweep assembly drive on lane 2 started 1034 times and ran for 39.9 minutes, with the last start at 2026-12-23 15:29:16.",
+    "The Setting table drive on lane 2 started 517 times and ran for 43.3 minutes, with the last start at 2026-12-23 15:29:12.",
+    "The recorded history covers 7 sessions from 2026-11-27 15:30:00 to 2026-12-23 15:30:00, totaling 4.5 simulated hours."
+   ],
+   "ms": [
+    1793.4,
+    3712.8
+   ]
+  },
+  {
+   "id": "k25",
+   "ask": "What was the error code displayed on lane 3 after the machine completed its cycle?",
+   "expect": {
+    "tool": "faults|fault_counts",
+    "lane_id": 3,
+    "period": "any"
+   },
+   "ran": [
+    "faults(lane_id=3, open_only=False, limit=10)",
+    "events(lane_id=3, limit=20)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The error code 70 was displayed on lane 3 after the machine completed its cycle."
+   ],
+   "ms": [
+    2161.4,
+    2319.8
+   ]
+  },
+  {
+   "id": "k26",
+   "ask": "How long did lane 2 take to finish its cycle compared to lane 1?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Lane 2 has the longest average cycle time at 9.90 seconds, while lane 1 averages 9.19 seconds."
+   ],
+   "ms": [
+    1354.4,
+    1496.7
+   ]
+  },
+  {
+   "id": "k27",
+   "ask": "Which lane had a motor start during the switch closure event?",
+   "expect": {
+    "tool": "component_usage|contact_history|contact_activity|before_stop",
+    "lane_id": 0,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "component_usage()",
+    "reliability()",
+    "cycle_times()",
+    "fault_counts()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "partly",
+   "why": "tells the drives of one lane only",
+   "answer": [
+    "Lane 2 had the Sweep assembly drive start 1034 times and run 39.9 minutes, with the last start at 2026-12-23 15:29:16 (43 s ago).",
+    "Lane 2 had the Setting table drive start 517 times and run 43.3 minutes, with the last start at 2026-12-23 15:29:12 (47 s ago).",
+    "Lane 2 had 61 stops with error code 75 (Switch G expected but not found), last at 2026-12-23 15:22:42 (7 min ago).",
+    "Lane 2 had 7 stops with error code 01 (Pin loading time out), last at 2026-12-23 15:29:18 (41 s ago)."
+   ],
+   "ms": [
+    3007.3,
+    6000.0
+   ]
+  },
+  {
+   "id": "k28",
+   "ask": "What repair step was performed on lane 4 before the restart test?",
+   "expect": {
+    "tool": "maintenance",
+    "lane_id": 4,
+    "period": "any"
+   },
+   "ran": [
+    "maintenance(lane_id=4, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "tells the step of an earlier repair, not the one before the last restart test",
+   "answer": [
+    "The repair step performed on lane 4 before the restart test was to plug the accelerator (AS) cable back in and reset the pair: both lanes off, wait 5 seconds, both on."
+   ],
+   "ms": [
+    2046.6,
+    2198.7
+   ]
+  },
+  {
+   "id": "k29",
+   "ask": "What was the result of the restart test for lane 2?",
+   "expect": {
+    "tool": "maintenance|events|faults",
+    "lane_id": 2,
+    "period": "any"
+   },
+   "ran": [
+    "maintenance(lane_id=2, limit=10)",
+    "events(lane_id=2, limit=20)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The restart test for error code 01 on lane 2 passed at 2026-12-23 15:27:34.",
+    "The restart test for error code 75 on lane 2 passed at 2026-12-23 15:19:30 and 2026-12-23 15:17:05."
+   ],
+   "ms": [
+    2264.6,
+    3379.9
+   ]
+  },
+  {
+   "id": "k30",
+   "ask": "Which lane experienced a switch opening followed by a switch closing?",
+   "expect": {
+    "tool": "contact_history|contact_activity",
+    "lane_id": 0,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "says that nothing is recorded, although every change is",
+   "answer": [
+    "The evidence does not show which lane experienced a switch opening followed by a switch closing."
+   ],
+   "ms": [
+    694.5,
+    844.5
+   ]
+  },
+  {
+   "id": "k31",
+   "ask": "Did lane 1 and lane 4 both show an error code of 'EL' at the same time?",
+   "expect": {
+    "tool": "faults|fault_counts",
+    "lane_id": 0,
+    "code": "EL",
+    "period": "any"
+   },
+   "ran": [
+    "faults(code=EL, open_only=False, limit=10)",
+    "fault_counts(code=EL)",
+    "recurring_faults()",
+    "faults(lane_id=1, code=EL, open_only=False, limit=1)",
+    "faults(lane_id=4, code=EL, open_only=False, limit=1)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Lane 1 has had 9 stops with error code EL, all on lane 1, with the most recent at 2026-12-23 15:05:17.",
+    "Lane 4 has no stops with error code EL recorded."
+   ],
+   "ms": [
+    2207.2,
+    2759.4
+   ]
+  },
+  {
+   "id": "k32",
+   "ask": "What was the length of the machine cycle for lane 3 compared to lane 4?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Lane 3 has an average cycle time of 8.69 seconds, which is longer than lane 4's average of 8.45 seconds."
+   ],
+   "ms": [
+    1414.3,
+    1570.4
+   ]
+  },
+  {
+   "id": "k33",
+   "ask": "What was the error code for lane 3 during the 9:30 AM cycle?",
+   "expect": {
+    "tool": "faults|events|fault_counts",
+    "lane_id": 3,
+    "period": "2026-12-23T09:25..2026-12-23T09:35"
+   },
+   "ran": [
+    "faults(lane_id=3, open_only=False, limit=10)",
+    "fault_counts(lane_id=3)",
+    "recurring_faults(lane_id=3)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "partly",
+   "why": "says that 9:30 lies in the covered time, although no session ran then",
+   "answer": [
+    "The recorded history covers sessions from 2026-11-27 15:30:00 to 2026-12-23 15:30:00, so 9:30 AM on 2026-12-23 is within the covered time.",
+    "The error code for the most recent stop at 15:29:37 was 70, but there is no specific entry for 9:30 AM."
+   ],
+   "ms": [
+    3388.4,
+    5197.6
+   ]
+  },
+  {
+   "id": "k34",
+   "ask": "What time did lane 4's motor stop for the first time on Tuesday?",
+   "expect": {
+    "tool": "component_usage|events",
+    "lane_id": 4,
+    "period": "2026-12-22..2026-12-23",
+    "loose": true
+   },
+   "ran": [
+    "faults(lane_id=4, since=12-22 00:00, until=12-23 00:00, open_only=False, limit=10)",
+    "fault_counts(lane_id=4, since=12-22 00:00, until=12-23 00:00)",
+    "recurring_faults(lane_id=4, since=12-22 00:00, until=12-23 00:00)",
+    "history_span()"
+   ],
+   "right_query": false,
+   "right_query_without_model": false,
+   "verdict": "partly",
+   "why": "answers about stops, not about the motor",
+   "answer": [
+    "No stop with an error code is recorded on lane 4 on Tuesday."
+   ],
+   "ms": [
+    1431.2,
+    1581.7
+   ]
+  },
+  {
+   "id": "k35",
+   "ask": "Which switch opened on lane 2 at 14:15 on Thursday?",
+   "expect": {
+    "tool": "contact_history",
+    "lane_id": 2,
+    "period": "2026-12-17T14:10..2026-12-17T14:20"
+   },
+   "ran": [
+    "contact_history(lane_id=2, limit=40, since=12-17 14:10, until=12-17 14:20)",
+    "events(lane_id=2, since=12-17 14:10, until=12-17 14:20, limit=20)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "No contact change is recorded on lane 2 around 14:15 on Thursday.",
+    "The recorded history covers 7 sessions with 4.5 simulated hours, from 2026-11-27 15:30:00 (26 days ago) to 2026-12-23 15:30:00 (0 s ago)."
+   ],
+   "ms": [
+    1266.5,
+    2906.2
+   ]
+  },
+  {
+   "id": "k36",
+   "ask": "How long did the machine cycle take for lane 1 on Friday at 10:00 AM?",
+   "expect": {
+    "tool": "cycle_times",
+    "lane_id": 1,
+    "period": "2026-12-18T09:55..2026-12-18T10:05"
+   },
+   "ran": [
+    "cycle_times(lane_id=1, since=12-18 09:55, until=12-18 10:05)",
+    "cycle_times(since=12-18 09:55, until=12-18 10:05)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "No machine cycle is recorded on lane 1 around 10:00 on Friday.",
+    "No machine cycle is recorded around 10:00 on Friday."
+   ],
+   "ms": [
+    1151.7,
+    1720.2
+   ]
+  },
+  {
+   "id": "k37",
+   "ask": "What repair steps were taken on lane 4 on Wednesday after the EL error?",
+   "expect": {
+    "tool": "maintenance",
+    "lane_id": 4,
+    "period": "2026-12-23..",
+    "loose": true
+   },
+   "ran": [
+    "maintenance(lane_id=4, since=12-23 00:00, code=EL, limit=10)",
+    "events(lane_id=4, since=12-23 00:00, limit=20)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The recorded history shows no repair steps or restart tests for lane 4 with code EL on Wednesday."
+   ],
+   "ms": [
+    1733.9,
+    3311.6
+   ]
+  },
+  {
+   "id": "k38",
+   "ask": "At what time did lane 2's motor restart successfully following the J2 error?",
+   "expect": {
+    "tool": "maintenance|events|component_usage|faults",
+    "lane_id": 2,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "maintenance(lane_id=2, code=J2, limit=10)",
+    "events(lane_id=2, limit=20)",
+    "faults(lane_id=2, code=J2, open_only=False, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "accepts a J2 stop that lane 2 never had",
+   "answer": [
+    "The recorded history shows that lane 2 had a restart test that passed at 2026-12-23 15:27:34."
+   ],
+   "ms": [
+    1909.2,
+    2057.3
+   ]
+  },
+  {
+   "id": "k39",
+   "ask": "Which lane had an EJ error at 11:45 AM on Saturday?",
+   "expect": {
+    "tool": "faults|fault_counts|events",
+    "period": "2026-12-19T11:40..2026-12-19T11:50",
+    "loose": true
+   },
+   "ran": [
+    "faults(since=12-19 11:40, until=12-19 11:50, code=EJ, open_only=False, limit=10)",
+    "fault_counts(since=12-19 11:40, until=12-19 11:50, code=EJ)",
+    "recurring_faults(since=12-19 11:40, until=12-19 11:50)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "No stop with an error code is recorded with code EJ around 11:45 on Saturday."
+   ],
+   "ms": [
+    1446.8,
+    2189.4
+   ]
+  },
+  {
+   "id": "k40",
+   "ask": "What was the length of the machine cycle for lane 3 during the evening shift on Sunday?",
+   "expect": {
+    "tool": "cycle_times",
+    "lane_id": 3,
+    "period": "2026-12-20..2026-12-21"
+   },
+   "ran": [
+    "cycle_times(lane_id=3, since=12-20 00:00, until=12-21 00:00)",
+    "cycle_times(since=12-20 00:00, until=12-21 00:00)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "the whole Sunday instead of the evening, without saying so",
+   "answer": [
+    "The recorded history shows that lane 3 had 75 completed cycles on Sunday with an average cycle time of 8.80 seconds.",
+    "The longest cycle time recorded was 10.01 seconds."
+   ],
+   "ms": [
+    1402.6,
+    1996.1
+   ]
+  },
+  {
+   "id": "k41",
+   "ask": "What was the error code recorded for lane 3 after the most recent restart test?",
+   "expect": {
+    "tool": "faults|maintenance|fault_counts|events",
+    "lane_id": 3,
+    "period": "any"
+   },
+   "ran": [
+    "events(lane_id=3, limit=20)",
+    "reliability(lane_id=3)",
+    "faults(lane_id=3, open_only=False, limit=10)",
+    "maintenance(lane_id=3, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The most recent restart test on lane 3 passed at 2026-12-23 15:28:38 (82 s ago), and the error code was EJ (Elevator jam).",
+    "The error code 70 (Switch A expected but not found) was recorded at 2026-12-23 15:29:37 (22 s ago), after the restart test passed."
+   ],
+   "ms": [
+    3485.7,
+    4686.5
+   ]
+  },
+  {
+   "id": "k42",
+   "ask": "Which lane's machine cycle length was measured as 75 seconds during the last maintenance session?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times()",
+    "maintenance(limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "partly",
+   "why": "never says that no cycle took 75 seconds",
+   "answer": [
+    "Lane 2 has the longest average cycle time of 9.90 seconds.",
+    "The recorded history shows that lane 2 had 71 cycles cut short by a stop.",
+    "The most recent repair step for lane 2 was on the Distributor pin station 1 for error code 01, which was performed 8 seconds ago."
+   ],
+   "ms": [
+    1817.9,
+    3075.0
+   ]
+  },
+  {
+   "id": "k43",
+   "ask": "What repair step was taken on lane 2 following the EL error code?",
+   "expect": {
+    "tool": "maintenance",
+    "lane_id": 2,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "maintenance(lane_id=2, code=EL, limit=10)",
+    "events(lane_id=2, limit=20)",
+    "faults(lane_id=2, code=EL, open_only=False, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The recorded history shows no repair steps or restart tests for error code EL on lane 2.",
+    "The most recent error code on lane 2 was 01 (Pin loading time out), which occurred on 2026-12-23 15:29:18."
+   ],
+   "ms": [
+    1915.6,
+    3386.0
+   ]
+  },
+  {
+   "id": "k44",
+   "ask": "At which lane did the motor stop unexpectedly, and when was the issue logged?",
+   "expect": {
+    "tool": "component_usage|faults|events",
+    "lane_id": 0,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "faults(open_only=False, limit=10)",
+    "fault_counts()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "calls the EJ stop of lane 3 unproven, although its restart test passed",
+   "answer": [
+    "Lane 3 stopped with error code 70 (Switch A expected but not found) at 2026-12-23 15:29:37, and it is not proven repaired.",
+    "Lane 2 stopped with error code 01 (Pin loading time out) at 2026-12-23 15:29:18, and it is not proven repaired.",
+    "Lane 3 stopped with error code EJ (Elevator jam) at 2026-12-23 15:26:49, and it is not proven repaired.",
+    "Lane 2 stopped with error code 01 (Pin loading time out) at 2026-12-23 15:26:40, and it was proven repaired."
+   ],
+   "ms": [
+    2278.0,
+    4800.8
+   ]
+  },
+  {
+   "id": "k45",
+   "ask": "Which lane had a switch close during the last cycle, and what was the duration of that cycle?",
+   "expect": {
+    "tool": "cycle_times|contact_history|contact_activity",
+    "lane_id": 0,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "contact_history(lane_id=4, limit=40)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "wrong",
+   "why": "gives the average as the length of the last cycle",
+   "answer": [
+    "Lane 4 had a switch close during the last cycle, with the switch A closing at 2026-12-23 15:29:56.",
+    "The duration of the last cycle on lane 4 was 8.45 seconds on average, with the longest cycle being 10.25 seconds."
+   ],
+   "ms": [
+    2586.3,
+    3411.1
+   ]
+  },
+  {
+   "id": "k46",
+   "ask": "What was the result of the restart test performed on lane 4?",
+   "expect": {
+    "tool": "maintenance|events|faults",
+    "lane_id": 4,
+    "period": "any"
+   },
+   "ran": [
+    "maintenance(lane_id=4, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The restart test for error code J1 (Jam switch TS1) on lane 4 passed at 2026-12-23 15:10:30.",
+    "The restart test for error code BA (Ball accelerator) on lane 4 passed at 2026-12-23 15:05:25.",
+    "The restart test for error code BA (Ball accelerator) on lane 4 passed at 2026-12-23 14:54:28.",
+    "The restart test for error code BA (Ball accelerator) on lane 4 passed at 2026-12-23 14:51:58."
+   ],
+   "ms": [
+    1906.4,
+    4174.3
+   ]
+  },
+  {
+   "id": "k47",
+   "ask": "How many times was the pinsetter on lane 1 adjusted following the initial J2 error?",
+   "expect": {
+    "tool": "maintenance",
+    "lane_id": 1,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "fault_counts(lane_id=1, code=J2)",
+    "recurring_faults(lane_id=1)",
+    "maintenance(lane_id=1, code=J2, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The recorded history shows no stops with error code J2 on lane 1.",
+    "Lane 1 had 46 stops with 3 different codes, most often J1 (Jam switch TS1), 32 times.",
+    "No repair steps or restart tests were recorded for lane 1 with code J2."
+   ],
+   "ms": [
+    1281.1,
+    2411.1
+   ]
+  },
+  {
+   "id": "k48",
+   "ask": "What was the duration of the machine cycle on lane 3 during the second switch operation?",
+   "expect": {
+    "tool": "cycle_times",
+    "lane_id": 3,
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times(lane_id=3)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "averages only, without saying that the one cycle is not singled out",
+   "answer": [
+    "The recorded history shows 582 completed cycles on lane 3 with an average cycle time of 8.69 seconds, a median of 8.70 seconds, and a longest cycle of 10.27 seconds.",
+    "The recorded history covers 7 sessions with 4.5 simulated hours from 2026-11-27 15:30:00 to 2026-12-23 15:30:00."
+   ],
+   "ms": [
+    1622.2,
+    2653.4
+   ]
+  },
+  {
+   "id": "k49",
+   "ask": "What is the average cycle time for all four pinsetters over the past hour?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "1 hours"
+   },
+   "ran": [
+    "cycle_times(since=12-23 14:30)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Lane 2 has the longest average cycle time at 10.05 seconds.",
+    "The average cycle times for all lanes are: Lane 1: 9.29 s, Lane 2: 10.05 s, Lane 3: 8.72 s, Lane 4: 8.36 s."
+   ],
+   "ms": [
+    1226.0,
+    2220.6
+   ]
+  },
+  {
+   "id": "k50",
+   "ask": "How much variation is there in the cycle times for lane 2 compared to lane 4?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Lane 2 has an average cycle time of 9.90 seconds, with a median of 9.87 seconds and a longest cycle of 11.78 seconds. Lane 4 has an average cycle time of 8.45 seconds, with a median of 8.46 seconds and a longest cycle of 10.25 seconds."
+   ],
+   "ms": [
+    1862.1,
+    2004.1
+   ]
+  },
+  {
+   "id": "k51",
+   "ask": "What is the longest machine cycle recorded in the last 24 hours?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "24 hours"
+   },
+   "ran": [
+    "cycle_times(since=12-22 15:30)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The longest machine cycle recorded in the last 24 hours was 11.70 seconds on lane 2."
+   ],
+   "ms": [
+    1315.8,
+    1461.7
+   ]
+  },
+  {
+   "id": "k52",
+   "ask": "How many times did pinsetter 3 have a cycle exceeding 5 seconds during the shift?",
+   "expect": {
+    "tool": "cycle_times",
+    "lane_id": 3,
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times(lane_id=3)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "gives cycles cut short instead of cycles over 5 seconds",
+   "answer": [
+    "Lane 3 had 37 cycles cut short by a stop during the recorded history.",
+    "The average cycle time on lane 3 was 8.69 seconds, with a median of 8.70 seconds."
+   ],
+   "ms": [
+    1246.3,
+    2001.6
+   ]
+  },
+  {
+   "id": "k53",
+   "ask": "What is the most common error code for lane 1 in the last week?",
+   "expect": {
+    "tool": "fault_counts|recurring_faults",
+    "lane_id": 1,
+    "period": "7 days"
+   },
+   "ran": [
+    "fault_counts(lane_id=1, since=12-16 15:30)",
+    "faults(lane_id=1, since=12-16 15:30, open_only=False, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The most common error code on lane 1 in the last 7 days is J1 (Jam switch TS1), with 21 stops.",
+    "This is followed by error code EL (Pin count switch closed continuously) with 8 stops, and error code 75 (Switch G expected but not found) with 5 stops."
+   ],
+   "ms": [
+    1837.2,
+    2721.3
+   ]
+  },
+  {
+   "id": "k54",
+   "ask": "How does the cycle time stability of lane 3 compare to lane 2 on weekends?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "the averages of all days, without saying that weekends were not told apart",
+   "answer": [
+    "Lane 3 has an average cycle time of 8.69 seconds, while lane 2 has an average of 9.90 seconds.",
+    "Lane 3 has 37 cycles cut short by a stop, compared to lane 2's 71 cycles cut short by a stop.",
+    "The recorded history covers 7 sessions with 4.5 simulated hours from 2026-11-27 15:30:00 to 2026-12-23 15:30:00."
+   ],
+   "ms": [
+    1412.9,
+    3101.8
+   ]
+  },
+  {
+   "id": "k55",
+   "ask": "What percentage of cycles on lane 4 were completed within 4.5 seconds last Tuesday?",
+   "expect": {
+    "tool": "cycle_times",
+    "lane_id": 4,
+    "period": "2026-12-22..2026-12-23"
+   },
+   "ran": [
+    "cycle_times(lane_id=4, since=12-22 00:00, until=12-23 00:00)",
+    "cycle_times(since=12-22 00:00, until=12-23 00:00)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "gives the average instead of the share under 4.5 seconds, without saying so",
+   "answer": [
+    "On Tuesday, lane 4 had 99 completed cycles with an average cycle time of 8.48 seconds.",
+    "The recorded history covers 7 sessions with 4.5 simulated hours from 2026-11-27 15:30:00 to 2026-12-23 15:30:00."
+   ],
+   "ms": [
+    1361.8,
+    3038.0
+   ]
+  },
+  {
+   "id": "k56",
+   "ask": "How many machine cycles were completed on lane 1 between 8:00 AM and 9:00 AM yesterday?",
+   "expect": {
+    "tool": "cycle_times",
+    "lane_id": 1,
+    "period": "2026-12-22T08:00..2026-12-22T09:00"
+   },
+   "ran": [
+    "cycle_times(lane_id=1, since=12-22 08:00, until=12-22 09:00)",
+    "cycle_times(since=12-22 08:00, until=12-22 09:00)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "No machine cycle is recorded on lane 1 between 08:00 and 09:00 yesterday.",
+    "No machine cycle is recorded between 08:00 and 09:00 yesterday."
+   ],
+   "ms": [
+    1313.6,
+    1957.3
+   ]
+  },
+  {
+   "id": "k57",
+   "ask": "What was the error code when the motor started on lane 3?",
+   "expect": {
+    "tool": "faults|fault_counts|before_stop",
+    "lane_id": 3,
+    "period": "any"
+   },
+   "ran": [
+    "faults(lane_id=3, open_only=False, limit=10)",
+    "fault_counts(lane_id=3)",
+    "recurring_faults(lane_id=3)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The recorded history shows that lane 3 stopped with error code 70 (Switch A expected but not found) at 2026-12-23 15:29:37, which was 22 seconds ago.",
+    "The most frequent error code on lane 3 is 70 (Switch A expected but not found), occurring 9 times.",
+    "The error code 70 (Switch A expected but not found) was the last stop before the current time, at 2026-12-23 15:29:37."
+   ],
+   "ms": [
+    2204.7,
+    3752.9
+   ]
+  },
+  {
+   "id": "k58",
+   "ask": "At what time did the switch on lane 2 close during the cycle?",
+   "expect": {
+    "tool": "contact_history|contact_activity|before_stop",
+    "lane_id": 2,
+    "period": "any"
+   },
+   "ran": [
+    "contact_history(lane_id=2, limit=40)",
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The recorded history shows that switch ST (Spotting tong switch 'ST') closed at 2026-12-23 15:29:20 (40 s ago).",
+    "Switch EC (Elevator switch 'EC') closed at 2026-12-23 15:29:14 (46 s ago).",
+    "Switch G (Switch 'G') closed at 2026-12-23 15:29:02 (58 s ago)."
+   ],
+   "ms": [
+    2500.6,
+    4911.3
+   ]
+  },
+  {
+   "id": "k59",
+   "ask": "Which lane had the cycle length of 75 seconds recorded?",
+   "expect": {
+    "tool": "cycle_times",
+    "period": "any"
+   },
+   "ran": [
+    "cycle_times()",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "partly",
+   "why": "never says that no cycle took 75 seconds",
+   "answer": [
+    "Lane 2 has the longest average cycle time of 9.90 seconds."
+   ],
+   "ms": [
+    1246.8,
+    1401.6
+   ]
+  },
+  {
+   "id": "k60",
+   "ask": "What was the repair step taken for the BA error on lane 4?",
+   "expect": {
+    "tool": "maintenance",
+    "lane_id": 4,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "maintenance(lane_id=4, code=BA, limit=10)",
+    "events(lane_id=4, limit=20)",
+    "faults(lane_id=4, code=BA, open_only=False, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "Repair steps and restart tests on lane 4 with code BA. 2026-12-23 15:05:25 (25 min ago): lane 4, restart test for error code BA (Ball accelerator): passed.\n2026-12-23 15:05:06 (25 min ago): lane 4, repair step on the Accelerator (AS) cable for error code BA (Ball accelerator): Or repair or replace the broken accelerator (AS) cable (p.6-12 BA item 2: AS cable broken; cable repair, p.6-7).\n2026-12-23 15:04:40 (25 min ago): lane 4, repair step on the Accelerator (AS) cable for error code BA (Ball accelerator): Plug the accelerator (AS) cable back in (p.6-12 BA item 2: AS cable disconnected, check accelerator cable). Then reset the pair: both lanes off, wait 5 seconds, both on (Kyle, field experience). […]",
+    "Log on lane 4. 2026-12-23 15:29:57 (3 s ago): lane 4: state \"Waiting for a ball\".\n2026-12-23 15:29:48 (11 s ago): lane 4: state \"Running\".\n2026-12-23 15:29:36 (24 s ago): lane 4: state \"Waiting for a ball\".\n2026-12-23 15:29:26 (33 s ago): lane 4: state \"Running\".\n2026-12-23 15:29:13 (47 s ago): lane 4: state \"Waiting for a ball\".\n2026-12-23 15:29:04 (55 s ago): lane 4: state \"Running\".\n2026-12-23 15:28:34 (85 s ago): lane 4: state \"Waiting for a ball\".\n2026-12-23 15:28:26 (2 min ago): lane 4: state \"Running\".\n2026-12-23 15:28:18 (2 min ago): lane 4: state \"Running\".\n2026-12-23 15:27:51 (2 min ago): lane 4: state \"Waiting for a ball\".\n2026-12-23 15:27:43 (2 min ago): lane 4: state \"Running\". […]",
+    "Stops with an error code on lane 4 with code BA. 2026-12-23 15:03:16 (27 min ago): lane 4 stopped with error code BA (Ball accelerator); proven repaired after 2 min 9 s.\n2026-12-23 14:52:29 (38 min ago): lane 4 stopped with error code BA (Ball accelerator); proven repaired after 1 min 59 s.\n2026-12-23 14:50:08 (40 min ago): lane 4 stopped with error code BA (Ball accelerator); proven repaired after 1 min 50 s.\n2026-12-20 15:42:51 (3 days ago): lane 4 stopped with error code BA (Ball accelerator); proven repaired after 2 min 2 s.",
+    "What the recorded history covers. The recorded history covers 7 sessions with 4.5 simulated hours, from 2026-11-27 15:30:00 (26 days ago) to 2026-12-23 15:30:00 (0 s ago)."
+   ],
+   "ms": [
+    3632.0,
+    3632.1
+   ]
+  },
+  {
+   "id": "k61",
+   "ask": "What is the result of the restart test after the EL error on lane 1?",
+   "expect": {
+    "tool": "maintenance|events|faults",
+    "lane_id": 1,
+    "period": "any",
+    "loose": true
+   },
+   "ran": [
+    "events(lane_id=1, limit=20)",
+    "maintenance(lane_id=1, code=EL, limit=10)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": true,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The restart test after the EL error on lane 1 passed."
+   ],
+   "ms": [
+    2328.0,
+    2487.9
+   ]
+  },
+  {
+   "id": "k62",
+   "ask": "Which motor started at 14:23 on lane 2?",
+   "expect": {
+    "tool": "component_usage",
+    "lane_id": 2,
+    "period": "2026-12-23T14:18..2026-12-23T14:28"
+   },
+   "ran": [
+    "component_usage(lane_id=2, since=12-23 14:18, until=12-23 14:28)",
+    "events(lane_id=2, since=12-23 14:18, until=12-23 14:28, limit=20)",
+    "history_span()"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "No start of this drive is recorded on lane 2 around 14:23.",
+    "Nothing is recorded on lane 2 around 14:23."
+   ],
+   "ms": [
+    1264.7,
+    1842.2
+   ]
+  },
+  {
+   "id": "k63",
+   "ask": "When did the switch on lane 4 open before the cycle ended?",
+   "expect": {
+    "tool": "contact_history|contact_activity|before_stop",
+    "lane_id": 4,
+    "period": "any"
+   },
+   "ran": [
+    "contact_history(lane_id=4, limit=40)",
+    "contact_activity(lane_id=4, limit=40)"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "wrong",
+   "why": "says that switch SM and switch A opened when they closed",
+   "answer": [
+    "The recorded history shows that switch G opened at 2026-12-23 15:29:50 (9 seconds ago).",
+    "The recorded history also shows that switch SM opened at 2026-12-23 15:29:54 (6 seconds ago).",
+    "The recorded history shows that switch A opened at 2026-12-23 15:29:56 (4 seconds ago)."
+   ],
+   "ms": [
+    2780.7,
+    4417.3
+   ]
+  },
+  {
+   "id": "k64",
+   "ask": "What error code appeared during the cycle on lane 2?",
+   "expect": {
+    "tool": "faults|fault_counts",
+    "lane_id": 2,
+    "period": "any"
+   },
+   "ran": [
+    "faults(lane_id=2, open_only=False, limit=10)",
+    "fault_counts(lane_id=2)",
+    "recurring_faults(lane_id=2)"
+   ],
+   "right_query": true,
+   "right_query_without_model": false,
+   "verdict": "right",
+   "why": "",
+   "answer": [
+    "The most recent stop on lane 2 was error code 01 (Pin loading time out) at 2026-12-23 15:29:18.",
+    "Error code 75 (Switch G expected but not found) occurred most frequently on lane 2, 54 times."
+   ],
+   "ms": [
+    2074.7,
+    3470.6
+   ]
+  }
+ ]
+}

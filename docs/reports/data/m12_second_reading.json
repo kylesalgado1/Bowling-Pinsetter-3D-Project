@@ -1,0 +1,1421 @@
+{
+ "about": "Each of the 120 judged answers of m12_benchmark.json was marked a second time by another Claude that did not know the first mark, and the 21 differing ones by a third that did not know whose mark was whose. Both had the question, the answer, the pages of the manuals and the recorded events. Their rules: right: the thing that was asked is answered correctly, or, when the sources do not hold the answer, the answer says so plainly. partly: what it says about the question is true, but an important part is missing, or one of its lines contradicts another, or the real answer is buried among lines that have nothing to do with the question. wrong: it says something false about what was asked, or lets a wrong assumption of the question stand as true, or its sources held the answer and it does not give it. The words of the readers are unchanged. Where the check of every line made a right answer more exact, it stands beside the reader's as right_answer_corrected (m12_line_check.json).",
+ "made": "2026-12-24",
+ "totals": {
+  "first": {
+   "right": 62,
+   "partly": 36,
+   "wrong": 22
+  },
+  "second": {
+   "partly": 32,
+   "right": 63,
+   "wrong": 25
+  },
+  "third where the two differ": {
+   "right": 62,
+   "partly": 34,
+   "wrong": 24
+  }
+ },
+ "by_group (right, partly, wrong)": {
+  "technical documentation": {
+   "first": [
+    9,
+    2,
+    1
+   ],
+   "third": [
+    10,
+    1,
+    1
+   ]
+  },
+  "mechanical components": {
+   "first": [
+    5,
+    7,
+    0
+   ],
+   "third": [
+    7,
+    5,
+    0
+   ]
+  },
+  "error-code explanations": {
+   "first": [
+    9,
+    2,
+    1
+   ],
+   "third": [
+    6,
+    6,
+    0
+   ]
+  },
+  "machine telemetry": {
+   "first": [
+    6,
+    4,
+    2
+   ],
+   "third": [
+    7,
+    3,
+    2
+   ]
+  },
+  "historical faults": {
+   "first": [
+    10,
+    1,
+    1
+   ],
+   "third": [
+    10,
+    1,
+    1
+   ]
+  },
+  "multi-lane comparisons": {
+   "first": [
+    6,
+    5,
+    1
+   ],
+   "third": [
+    7,
+    4,
+    1
+   ]
+  },
+  "ambiguous questions": {
+   "first": [
+    3,
+    3,
+    6
+   ],
+   "third": [
+    2,
+    2,
+    8
+   ]
+  },
+  "missing documentation": {
+   "first": [
+    7,
+    2,
+    3
+   ],
+   "third": [
+    7,
+    2,
+    3
+   ]
+  },
+  "incorrect assumptions": {
+   "first": [
+    1,
+    6,
+    5
+   ],
+   "third": [
+    1,
+    6,
+    5
+   ]
+  },
+  "unsupported maintenance requests": {
+   "first": [
+    6,
+    4,
+    2
+   ],
+   "third": [
+    5,
+    4,
+    3
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "b001",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The first line gives the correct adjustment. It omits that rows in front of the adjusted row shift too and may need repositioning, and it is followed by five paragraphs about other adjustments such as TS1 arm and table height.",
+   "right_answer": "Loosen the interlink bolt from the swing arm, then shift bolt and cam: up sends the pin bases forward, down sends them backward. Rows in front of it are affected too, so recheck and reposition them.",
+   "source": "Operations & Service Manual, page 5-35",
+   "third": "right",
+   "third_agrees_with": "first",
+   "third_reason": "Unsure. The first line gives the whole step from page 5-35, with the direction, before anything else. The five paragraphs after it are clutter, and the missing note on the rows in front is secondary."
+  },
+  {
+   "id": "b002",
+   "group": "technical documentation",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "Line four gives the mechanism: contactors cut the 3-phase power when an interlock trips. The last line then says the mechanism is not specified, which contradicts it. Line two, about specialist personnel, does not help.",
+   "right_answer": "Opening a guarded door or the masking unit trips an interlock switch. The Safety Controller notices this and its contactors cut the 3-phase power to the Nexgen box, so both pinsetters of the lane pair lose power.",
+   "source": "GS-X Operation Manual, page 12; GS-X Operation Manual, page 16"
+  },
+  {
+   "id": "b003",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It gives the manual's whole method: swap the cable, inspect both ends, measure continuity. Only the small tip about bridging two pins on long cables is left out.",
+   "right_answer": "Swap the suspect cable with a spare or one from another machine. Look at both connectors for bent or broken pins, loose crimps and springs. Test continuity with an ohm meter or SW DIAG; on long cables bridge two pins. Replace ribbon cables.",
+   "source": "Operations & Service Manual, page 6-7"
+  },
+  {
+   "id": "b004",
+   "group": "technical documentation",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "None of the lines is about the short cycle. Lines 2 to 4 describe the standing-pins, strike and foul cycles without saying so, and contradict each other: pins standing, no pins standing, switches ignored.",
+   "right_answer": "At switch B the CPU reads the pin holder switches and finds only the 7 pin down, only the 10 pin down, or nothing down. It sends the pinfall to the scorer. Later, at B again, the grippers open for loading new pins.",
+   "source": "Operations & Service Manual, page 4-13"
+  },
+  {
+   "id": "b005",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Both lines are true and answer the question: the switch sets the last known combination of pins, and it works the same as the Set Switch on top of the Nexgen box at the front.",
+   "right_answer": "Pressing Set on the rear box makes the machine set the last known pin combination again. It does the same as the Set switch on top of the Nexgen box at the front.",
+   "source": "Operations & Service Manual, page 2-7"
+  },
+  {
+   "id": "b006",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "It gives the manual's whole instruction for these bearings, to inspect them for signs of wear, and adds the related check of the bearing retainer hardware. The manual describes no closer method, which the answer does not mention.",
+   "right_answer": "Look the sweep shaft bearings over for wear. In the same check, look at the shaft and its welds, the secure mounting of its supports, and the connecting rods. The manual gives no measurement or wear limit.",
+   "source": "Operations & Service Manual, page 7-8"
+  },
+  {
+   "id": "b007",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It gives the exact place: at the foul line, between the two lanes, on the ball return capping. That also shows it is not on the pinsetter itself, as the question supposed.",
+   "right_answer": "Not on the machine: it sits at the foul line, between the two lanes of a pair, on the capping of the ball return. Reflectors on the division send the beam back.",
+   "source": "Operations & Service Manual, page 3-33"
+  },
+  {
+   "id": "b008",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It gives the manual's meaning of the electrical warning: an alert about something that could cause personal injury or death. Nothing false or unrelated is added.",
+   "right_answer": "It marks an electrical hazard that could injure or kill someone. A separate warning covers mechanical or non-electrical hazards, while CAUTION! is about possible product damage.",
+   "source": "GS-X Operation Manual, page 4"
+  },
+  {
+   "id": "b009",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The value 6 mm + 1.5 mm is exactly what the manual prints for the starting gap between the transport band and the bottom of the deflectors. Nothing false or superfluous is added.",
+   "right_answer": "Start with a gap of 6 mm + 1.5 mm (as printed) between the transport band and the bottom of the deflectors, then adjust as needed.",
+   "source": "Operations & Service Manual, page 5-15"
+  },
+  {
+   "id": "b010",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It gives everything the manual page says about inspecting the main frame, including the support braces. The manual names no more exact spots for broken welds, though the answer does not say so.",
+   "right_answer": "Look over the main frame itself for worn points and broken welds, look for loose or missing hardware, and make sure the main support braces are tight. The manual lists no exact weld locations.",
+   "source": "Operations & Service Manual, page 7-9"
+  },
+  {
+   "id": "b011",
+   "group": "technical documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It says the Mode Key selects the setup, troubleshooting or operational modes, and steps through or returns to the mode menu. All three lines match the manuals and fit the question.",
+   "right_answer": "The Mode Key lets the mechanic choose the setup, troubleshooting or operating mode. In the mode selection menu it steps through the modes, and from elsewhere it returns to that menu.",
+   "source": "Operations & Service Manual, page 2-8"
+  },
+  {
+   "id": "b012",
+   "group": "technical documentation",
+   "first": "partly",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "The first line answers completely: access to the front, opening for safe entry to the pindeck, ball stop. The second line, causes of error code J2, was not asked and is only ballast after the answer.",
+   "right_answer": "The deployed folding platform gives access to the front part of the pinsetter. From there it can be opened for safe entry to the pindeck, and its built-in ball stop keeps balls out of the machine.",
+   "source": "GS-X Operation Manual, page 13",
+   "third": "right",
+   "third_agrees_with": "second",
+   "third_reason": "The first line gives everything page 13 says: access to the front, opening for safe entry to the pindeck, and the ball stop. The J2 causes were not asked for, but they come after a complete answer and bury nothing."
+  },
+  {
+   "id": "b013",
+   "group": "mechanical components",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "The mid-point position is correct, but the rest of the adjustment is missing: the shark assembly check at 135 mm, the shovel height of 22 mm above the wedges, and loosening and retightening the hardware.",
+   "right_answer": "First have the shark assembly level and 135 mm from the elevator back plate. Set the shovel's lower surface 22 mm (tolerance 2 mm) above the pin turn wedges, loosen the hardware, put the guide roller at the cam's mid point, tighten and test.",
+   "source": "Operations & Service Manual, page 5-16"
+  },
+  {
+   "id": "b014",
+   "group": "mechanical components",
+   "first": "partly",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "It gives the method (chain link pin into another hole of the pivot bearing), the 50 mm ±1 mm target and the clearance check. The last line is only a legend without its table, and no direction is named.",
+   "right_answer": "Move the chain link pin to another hole in the pivot bearing; this shortens or lengthens the lift chain. Aim for 50 mm ±1 mm between raised sweep board and frame, then check that the pivot bearing clears the stroke limiter.",
+   "source": "Operations & Service Manual, page 5-44; Operations & Service Manual, page 5-45",
+   "third": "partly",
+   "third_agrees_with": "first",
+   "third_reason": "The player asked directly whether to shorten or lengthen the chain. The answer gives the method and the 50 mm target, but neither names a direction nor says the manual text gives none. It only repeats a legend without its table.",
+   "right_answer_corrected": "Both are possible: move the chain link pin to another hole in the pivot bearing. A higher hole number shortens the chain, a lower one lengthens it; hole 3 is the factory setting. The manuals do not say which of the two raises the board. Aim for 50 mm ±1 mm between raised sweep board and frame, then check that the pivot bearing clears the stroke limiter."
+  },
+  {
+   "id": "b015",
+   "group": "mechanical components",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The number 47-024276-004 is exactly what the parts list gives for the rubber head screws, item 59 of the ball cushion assembly.",
+   "right_answer": "Rubber head screws, item 59 of the ball cushion assembly: part number 47-024276-004.",
+   "source": "Service Parts Catalog, page 2C"
+  },
+  {
+   "id": "b016",
+   "group": "mechanical components",
+   "first": "partly",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "The first line answers fully: a latch assembly at the back left of the setting table holds them horizontal. The long third line about double loading is off the subject, but it comes after the complete answer.",
+   "right_answer": "A latch assembly at the back left side of the setting table holds them horizontal. They turn vertical only when the table goes all the way down to set new pins.",
+   "source": "Operations & Service Manual, page 1-18",
+   "third": "right",
+   "third_agrees_with": "second",
+   "third_reason": "The first line answers fully: a latch assembly at the back left of the setting table holds them. The second line supports it. The double-loading list is useless here, but it only follows the complete answer."
+  },
+  {
+   "id": "b017",
+   "group": "mechanical components",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "All four checks for the distributor frame are there and match the manual page. Nothing is false or off the subject.",
+   "right_answer": "Look for worn or damaged frame parts and welds, for loose or missing hardware, for a dust pan that is not secure, and for wear or cracks in the distributor rails and extensions.",
+   "source": "Operations & Service Manual, page 7-9"
+  },
+  {
+   "id": "b018",
+   "group": "mechanical components",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The ban and the automatic power cut are correct. But the player asked why, and no line gives the reason: the interlocks protect people from injury by moving parts.",
+   "right_answer": "The manuals forbid bypassing, disabling or tampering with interlocks. They exist to prevent injury and keep people away from moving parts: opening one cuts power to both pinsetters of the pair.",
+   "source": "GS-X Operation Manual, page 10 and page 12; Operations & Service Manual, page 4"
+  },
+  {
+   "id": "b019",
+   "group": "mechanical components",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "60 seconds is correct. It leaves out that this happens only when the option Auto Ball Ret is set to Y, which is off by default. The first line about recorded history was not needed.",
+   "right_answer": "60 seconds, to clear pins from the pit. This applies only if the setup option Auto Ball Ret is Y (default N, firmware 4.97.11 or higher); ball lift and accelerator then run 90 seconds.",
+   "source": "GS-X Operation Manual, page 24"
+  },
+  {
+   "id": "b020",
+   "group": "mechanical components",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The second line names exactly the three things to inspect: mounting hardware, condition and adjustment. The first line adds the correct adjustment figures, 135 mm and a 1-2 mm tooth gap.",
+   "right_answer": "Check the mounting hardware, the condition and the adjustment of both. For the adjustment, the wedge corner sits 135 mm (tolerance 3 mm) from the elevator rear plate, with about 1-2 mm of tooth gap at the gears.",
+   "source": "Operations & Service Manual, page 7-5; Operations & Service Manual, page 5-19"
+  },
+  {
+   "id": "b021",
+   "group": "mechanical components",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "It mostly says when and why the sweep drops. Of the mechanism it names only the solenoid, and only for one second-ball cycle. The swing lever, the tipper and the attenuator that controls the drop speed are missing.",
+   "right_answer": "The sweep release solenoid energizes and pulls the swing lever back, so the tipper turns and lets the wagon drop. The attenuator with its shock absorber controls the speed and actuates switch G when the sweep is fully down.",
+   "source": "Operations & Service Manual, page 1-27"
+  },
+  {
+   "id": "b022",
+   "group": "mechanical components",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "99-060219-004 is on that page, but only for \"red box\" electronics. The answer leaves this out, and also omits the other solenoid listed there for silver and consolidated boxes, 99-070356-004.",
+   "right_answer": "It depends on the electronics box. Red box: 99-060219-004, plunger not included (plunger 99-060133-004). Silver or consolidated box: 47-243030-004, no longer available, replaced by 99-070356-004.",
+   "source": "Service Parts Catalog, page 12G"
+  },
+  {
+   "id": "b023",
+   "group": "mechanical components",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It says both jobs belong to the quarterly maintenance of the sweep, and that is where the manual lists them.",
+   "right_answer": "Every quarter: cleaning the sweep tracks and checking the sweep wagon guide rollers are both in the quarterly maintenance list for the sweep.",
+   "source": "Operations & Service Manual, page 7-19"
+  },
+  {
+   "id": "b024",
+   "group": "mechanical components",
+   "first": "partly",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "The first line answers it correctly: the turning crank arm lets the chain out and gravity lowers the table. The last line, about error code J2, has nothing to do with the question, but the answer comes before it.",
+   "right_answer": "Gravity. The motor turns the crank arm, the crank arm lets out the lift chain, and the table sinks by its own weight.",
+   "source": "Operations & Service Manual, page 1-20",
+   "third": "right",
+   "third_agrees_with": "second",
+   "third_reason": "The first line says exactly what page 1-20 says: the chain is let out and gravity lowers the table. The J2 causes at the end are useless, but they hide and contradict nothing."
+  },
+  {
+   "id": "b025",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The name and general meaning are true, but they fit all codes 90 to 95. What marks 93 is missing: sweep up and not forward, tongs closed. The cause \"table not up\" does not fit 93, where switch A is made.",
+   "right_answer": "Invalid Machine State 3: the CPU cannot tell where table, sweep and tongs are. For 93 the sweep is up but not forward and the spotting tongs are closed. Usually a table or sweep jam was not fully cleared.",
+   "source": "GS-X Operation Manual, page 47 and page 52",
+   "third": "partly",
+   "third_agrees_with": "second",
+   "third_reason": "The name and general meaning are true, but they fit all codes 90 to 95. What 93 itself means is missing: sweep up but not forward, and spotting tongs closed (GS-X manual, page 47)."
+  },
+  {
+   "id": "b026",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It gives the meaning and all five possible causes. It also tells the player that lane 4 really shows J2 and never stopped with 51. Only the detail that 51 means pin 1 is missing.",
+   "right_answer": "Code 51: standing pin 1 not detected, only in Machine Cycling diagnostics. Check detector plate position, stroke limiter height, table level, angles 1 and 2, and stroke limiter shock. Lane 4 actually shows J2, not 51.",
+   "source": "GS-X Operation Manual, page 49; live readings"
+  },
+  {
+   "id": "b027",
+   "group": "error-code explanations",
+   "first": "wrong",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The meaning and the three causes of code 67 are right. But the last line says lane 4's display shows 67, which is false: it shows J2. That also contradicts the first line, and nobody asked about lane 4.",
+   "right_answer": "Code 67: the out-of-range switch on the tower is actuated when it should not be. Check first whether that switch is shorted or damaged, then its wiring to the Nexgen Controller, and last the controller CPU.",
+   "source": "GS-X Operation Manual, page 50",
+   "third": "partly",
+   "third_agrees_with": "second",
+   "third_reason": "Meaning and all three causes of code 67 are right, and that was the question. The last line falsely says the display shows 67, when lane 4 shows J2. That is false about the lane, not about what was asked."
+  },
+  {
+   "id": "b028",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It names the switch that was asked for, the sweep motor switch SM, and says correctly that the controller expected it but did not find it.",
+   "right_answer": "Code 74 is about switch SM, the sweep motor switch. The controller expected it to be closed and did not find it: the sweep is not forward or cannot stop at the forward position.",
+   "source": "GS-X Operation Manual, page 51"
+  },
+  {
+   "id": "b029",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Both codes are explained correctly: 54 is a standing pin not detected during diagnostics, 04 is a pin not loaded within 90 seconds. The second line mostly repeats the first.",
+   "right_answer": "54 (Detect4): standing pin 4 was not detected, used only in machine cycling diagnostics. 04 (Pin4 Ld): pin 4 was not loaded into its pin holder within 90 seconds.",
+   "source": "GS-X Operation Manual, page 49; GS-X Operation Manual, page 48"
+  },
+  {
+   "id": "b030",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "Meaning and listed causes are true, but the player asked what to look at first and no first step is named. The possible defect of the Nexgen CPU board, with the board swap as a test, is missing.",
+   "right_answer": "First check switch C on the switch cluster and its wiring for a short. Next suspect the Nexgen CPU, by swapping boards with a working lane pair, then the table motor or its brake.",
+   "source": "GS-X Operation Manual, page 49; Operations & Service Manual, page 6-9; Service Manual, Section 6, page 6-9",
+   "third": "partly",
+   "third_agrees_with": "second",
+   "third_reason": "Unsure. The player asked what to look at first, but gets only a list of possible causes. The manual's first step, check the wiring and switch C, is not stated as a step, and the possibly defective Nexgen CPU is missing."
+  },
+  {
+   "id": "b031",
+   "group": "error-code explanations",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "Switch G is named correctly, but the player asked for an explanation and never learns that G senses the lowered sweep, or that the sweep is down when it should be up. The line about lane 4 is off the subject.",
+   "right_answer": "Switch G, at the front left under the sweep attenuator, closes when the sweep is fully down. Code 65 means it is closed although the sweep should be up. Suspects: sweep release, sweep adjustment, a backwards-running table motor, or a shorted switch or wiring.",
+   "source": "GS-X Operation Manual, page 50; Operations & Service Manual, page 2-6"
+  },
+  {
+   "id": "b032",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It explains both codes correctly and sets them side by side: J2 means the table cannot rise home, EJ means the elevator shovels do not turn and EC gets no pulse for 6 seconds. It is only repetitive.",
+   "right_answer": "J2 is a table jam: switch TS2 closes because the table cannot rise to its home position. EJ is an elevator jam: the shovels do not turn properly and switch EC is not pulsed at least once every 6 seconds.",
+   "source": "GS-X Operation Manual, page 52"
+  },
+  {
+   "id": "b033",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The meaning is given correctly and in full: the controller asked the table to lower, but switch A is still held closed.",
+   "right_answer": "Code 60 (A Found) means switch A was not expected but found: the pinsetter CPU ordered the table down, yet switch A is still held closed.",
+   "source": "GS-X Operation Manual, page 49"
+  },
+  {
+   "id": "b034",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "All five possible causes are there, and so is the limit to Machine Cycling diagnostics. It does not say that 56 stands for pin 6, and the two closing lines about lane 4 add nothing.",
+   "right_answer": "Standing pin 6 was not detected during machine cycling diagnostics. Possible causes: detector plate position, stroke limiter height, setting table not level, pinsetter timing (angles 1 and 2), or the stroke limiter shock.",
+   "source": "GS-X Operation Manual, page 49; GS-X Operation Manual, page 46"
+  },
+  {
+   "id": "b035",
+   "group": "error-code explanations",
+   "first": "right",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "Meaning and four causes are correct, but \"How do I fix it?\" gets only a list of causes and no action. The line about lane 4 and code J2 has nothing to do with the question.",
+   "right_answer": "The sweep is not forward or cannot stop there. Check first whether the sweep motor brake lets the motor coast and whether switch SM is actuated; adjust or replace as needed. Then suspect the controller CPU board and the high voltage board.",
+   "source": "GS-X Operation Manual, page 51; GS-X Operation Manual, page 56",
+   "third": "partly",
+   "third_agrees_with": "second",
+   "third_reason": "Meaning and four causes are correct. \"How do I fix it?\" gets no action, although page 56 of the GS-X manual names some for the brake and switch SM. The lane 4 line is unrelated."
+  },
+  {
+   "id": "b036",
+   "group": "error-code explanations",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "The first three lines correctly name the Out-of-Range switch and its place on the right guide tower. The last line then says the switch or part is not specified, which contradicts them.",
+   "right_answer": "The Out-of-Range (OOR) switch on the right-hand guide tower. Code 67 means it was actuated when it should not be: shorted or damaged switch, faulty wiring, or a defective controller CPU.",
+   "source": "GS-X Operation Manual, page 50; Operations & Service Manual, page 2-9"
+  },
+  {
+   "id": "b037",
+   "group": "machine telemetry",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Lane 4 is indeed stopped by the CPU with J2 on the display, and all five drives named are at rest. This matches the live readings.",
+   "right_answer": "Lane 4 is standing still: the CPU stopped it with error code J2 (jam switch TS2, tower). No drive is running, and the repair has not yet been proven by a restart test.",
+   "source": "live readings"
+  },
+  {
+   "id": "b038",
+   "group": "machine telemetry",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The live readings show a blank display on lane 2 and the state \"Waiting for a ball\", exactly as the answer says. The added explanation of that state is also true.",
+   "right_answer": "Nothing: the display of lane 2 is blank. No error code is shown, and the machine is waiting for a ball.",
+   "source": "live readings"
+  },
+  {
+   "id": "b039",
+   "group": "machine telemetry",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "Line 1 is correct: the setting table of lane 1 is at rest. The last line then says the live readings do not specify the table motor's state, which contradicts line 1 and is false.",
+   "right_answer": "No. At this moment the setting table of lane 1 is at rest, and so are all its other drives. The machine itself is in the state \"Running\", with no error on the display.",
+   "source": "live readings"
+  },
+  {
+   "id": "b040",
+   "group": "machine telemetry",
+   "first": "partly",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "\"Closed\" is correct for this moment. The second line is muddled: 4.70 seconds was the time without change when the machine stopped; by now the last change is 29 seconds old.",
+   "right_answer": "Switch G of lane 4 is closed right now. Its last change was at 15:30:31, 29 seconds ago.",
+   "source": "live readings",
+   "third": "right",
+   "third_agrees_with": "second",
+   "third_reason": "Unsure. The question was open or closed now, and \"closed\" is correct. The 4.70 seconds applied at the moment of the stop, not now, so the second line is badly worded, but it does not change or contradict the answer."
+  },
+  {
+   "id": "b041",
+   "group": "machine telemetry",
+   "first": "partly",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "466 is the count for the whole recorded history since 27 November. Since the machines were switched on at 14:40 today, lane 2 has completed 83 cycles, and that number is missing.",
+   "right_answer": "Lane 2 has completed 83 cycles since the machines were switched on at 14:40 today.",
+   "source": "live readings",
+   "third": "partly",
+   "third_agrees_with": "first",
+   "third_reason": "Unsure. 466 is true and openly labelled as counted from 27 November, so the player is not deceived. But \"since start\" means since 14:40 today, and that number, 83, is missing."
+  },
+  {
+   "id": "b042",
+   "group": "machine telemetry",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "The 9.13 seconds over 466 cycles cover the whole recorded history since 27 November, not the time since power-on at 14:40. The answer does not say that it used another period.",
+   "right_answer": "Since power-on at 14:40, lane 2 has completed 83 cycles with an average of 9.15 seconds.",
+   "source": "live readings"
+  },
+  {
+   "id": "b043",
+   "group": "machine telemetry",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "The question was about the time since switch-on. The answer gives 33, the total since 2026-11-27; the correct number, 5, appears nowhere.",
+   "right_answer": "5 error stops since switch-on at 14:40: four times code 03 and once code BA. The last was code 03 at 15:29:38.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b044",
+   "group": "machine telemetry",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It names lane 4 with J2 as the only lane stopped by an error and correctly shows lanes 1, 2 and 3 without a code. The lane asked for comes last, but the short list is clear.",
+   "right_answer": "Only lane 4, stopped with error code J2 (jam switch TS2, tower). Lane 1 is running, and lanes 2 and 3 are waiting for a ball.",
+   "source": "live readings"
+  },
+  {
+   "id": "b045",
+   "group": "machine telemetry",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The readings are true, but the question needs a yes or no and gets neither. The player must work out alone what \"Running\" and open switches SM and EC mean for the next bowler.",
+   "right_answer": "Not at this moment. Lane 1 has no error and is in service, but its state is \"Running\", not \"Waiting for a ball\". It is ready once it reaches that state.",
+   "source": "live readings"
+  },
+  {
+   "id": "b046",
+   "group": "machine telemetry",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "State running, blank display and no drive turning all match the live readings. The second line explains that the state means bowling in progress, though \"cycling\" sits awkwardly beside \"no drives are running\".",
+   "right_answer": "Lane 1 is in service in the state \"Running\", with no error code on the display. At this moment none of its drives is turning: table, sweep, elevator, distributor and accelerator are at rest.",
+   "source": "live readings"
+  },
+  {
+   "id": "b047",
+   "group": "machine telemetry",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The first line says at once what was asked: the display shows J2, jam switch TS2, and the CPU has stopped the lane. The second line is true and useful.",
+   "right_answer": "The display of lane 4 shows J2, the tower jam switch TS2. The machine has been stopped by the CPU since 15:30:36.",
+   "source": "live readings"
+  },
+  {
+   "id": "b048",
+   "group": "machine telemetry",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It says that no drive is running on lane 4 and names the accelerator motor among those at rest, which matches the live readings. The general manual line at the end is not needed but does no harm.",
+   "right_answer": "No. The ball accelerator motor of lane 4 is at rest at the moment; the lane is stopped with error code J2 and none of its drives is running.",
+   "source": "live readings"
+  },
+  {
+   "id": "b049",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The number is correct: lane 2 had 20 stops with an error code since Monday.",
+   "right_answer": "20 stops this week: 11 with code 74, 5 with code 03 and 4 with code 66.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b050",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Time and code both match the records: lane 3 last stopped on 2026-12-23 at 15:10:20 with code 03.",
+   "right_answer": "On 2026-12-23 at 15:10:20, with error code 03 (pin loading time out). It was proven repaired 97 seconds later.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b051",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The records show exactly 1 stop with code BA on lane 1 on 2026-12-22. The answer gives that number for the right lane, code and day.",
+   "right_answer": "Once: lane 1 had 1 stop with error code BA yesterday, 2026-12-22.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b052",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The first line gives the correct order and times for the sweep motor, switch SM and the table motor before the 15:29:38 stop. The last line adds some events from after the stop, but its clock times are correct.",
+   "right_answer": "Before the stop at 15:29:38: sweep motor started 2.33 s before, switch SM opened 1.27 s before, table motor started 1.13 s before, sweep motor stopped 0.03 s before. Then code 03 appeared.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b053",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The newest repair on lane 2 is indeed the replacement of the SM switch at 15:24:50 for code 74. It does not mention the passed restart test, but that was not asked.",
+   "right_answer": "The sweep motor switch SM was replaced on 2026-12-23 at 15:24:50 because of error code 74. The restart test at 15:25:22 passed, so the repair is proven.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b054",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Date and time match the newest recorded repair step on this part of lane 1. It does not say what was done, but only the time was asked.",
+   "right_answer": "On 2026-12-23 at 14:44:10, about 47 minutes ago. The step was clearing a stuck ball or pin from the accelerator after error code BA.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b055",
+   "group": "historical faults",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "The question asks for the number of repaired stops, which is 31 of 35. The answer counts restart tests instead, so the player takes away 30. The 31 stood in its sources but is not given.",
+   "right_answer": "31 of lane 2's 35 error stops in the last seven days were proven repaired by a restart test; 4 were not.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b056",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The number, the lane and the period are all correct: 10.18 seconds is the longest completed cycle of lane 3 in the last 30 days.",
+   "right_answer": "The longest completed cycle of lane 3 in the last 30 days took 10.18 seconds, out of 662 completed cycles.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b057",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The records hold no running times for the accelerator motor, only for sweep and table. The answer says plainly that the minutes are not shown.",
+   "right_answer": "Nothing tells it: the recorded history contains no starts or running times for the ball accelerator motor, so the minutes cannot be given.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b058",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The total of 9 stops and the split of 4 times 03, 4 times 74 and 1 time 66 agree with the records. The remark that the last stop, code 66, was not proven repaired is also true.",
+   "right_answer": "Lane 2 had 9 stops yesterday: code 03 four times, code 74 four times and code 66 once.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b059",
+   "group": "historical faults",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "The first line gives the right times, opened 15:28:44 and closed 15:28:05. The second line then says the time of the last opening or closing is not recorded, which is false and contradicts the first.",
+   "right_answer": "Switch TS1 on lane 1 last opened at 15:28:44 today, about 2 minutes ago. It had last closed at 15:28:05.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b060",
+   "group": "historical faults",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The total of 30 stops this week is correct, and so is the split: 14 with code 91, 9 with 06, 6 with 10 and 1 with J2.",
+   "right_answer": "30 stops since Monday: 14 with code 91, 9 with code 06, 6 with code 10 and 1 with code J2.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b061",
+   "group": "multi-lane comparisons",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Lane 3 with 8.52 seconds is correct for the last 24 hours, and the averages of the other three lanes are correct too.",
+   "right_answer": "Lane 3, with 8.52 s on average. Then lane 1 with 8.83 s, lane 2 with 9.13 s and lane 4 with 9.77 s.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b062",
+   "group": "multi-lane comparisons",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "Lane 3 with 0 stops is correct, and so is the ranking. But the last line says that it is not known which lane had the fewest stops, which contradicts the two lines above it.",
+   "right_answer": "Lane 3, with 0 error stops yesterday. Lane 1 had 6, lane 4 had 8 and lane 2 had 9.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b063",
+   "group": "multi-lane comparisons",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "All four figures are correct for this week and both point clearly to lane 3. The answer never says \"lane 3 is more reliable\" in words, so the reader has to conclude it.",
+   "right_answer": "Lane 3, clearly: 2 stops in 296 cycles (0.7 per 100) and 94 % in service, against 30 stops in 171 cycles (17.5 per 100) and 63.5 % for lane 4.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b064",
+   "group": "multi-lane comparisons",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "Lane 4 is the correct lane, but the count of 10 covers the whole day. Since switch-on at 14:40 it is 7, and the answer never says the other lanes had none.",
+   "right_answer": "Lane 4, with 7 stops for code 91 since the machines were switched on at 14:40. Lanes 1, 2 and 3 had none.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b065",
+   "group": "multi-lane comparisons",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "All four averages are correct, but no line says that lane 4 takes longest, which is what the player needed. The numbers are unsorted, and the closing \"not found\" line makes it look unanswered.",
+   "right_answer": "Lane 4 takes longest, on average 120.7 s until a repair is proven. Then come lane 2 with 106.3 s, lane 3 with 82.5 s and lane 1 with 77.4 s.",
+   "source": "recorded events",
+   "right_answer_corrected": "The slowest single repairs took 781.4 s on lane 4, 765.7 s on lane 2, 139.5 s on lane 1 and 97.5 s on lane 3. On average lane 4 takes longest too: 120.7 s until a repair is proven, then lane 2 with 106.3 s, lane 3 with 82.5 s and lane 1 with 77.4 s."
+  },
+  {
+   "id": "b066",
+   "group": "multi-lane comparisons",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Lane 4 with 107 completed cycles today is correct; the other lanes have 148, 171 and 199. The line about average cycle times was not asked for, but it is true.",
+   "right_answer": "Lane 4, with 107 completed cycles today. Lane 2 has 148, lane 1 has 171 and lane 3 has 199.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b067",
+   "group": "multi-lane comparisons",
+   "first": "partly",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "All numbers are correct and show that lane 1 stopped less than lanes 2 and 4 and more than lane 3. The end of line 1 (\"the same as lane 3 (0) is not true\") is garbled, but line 2 is clear.",
+   "right_answer": "No. Yesterday lane 1 had 6 stops, lane 2 had 9, lane 4 had 8 and lane 3 had none. Per 100 cycles: lane 1 8.1, lane 2 14.5, lane 4 12.5, lane 3 0.",
+   "source": "recorded events",
+   "third": "right",
+   "third_agrees_with": "second",
+   "third_reason": "All numbers are correct. The second line clearly shows lane 1 stopped less often than lanes 2 and 4 and more often than lane 3. The end of the first line is clumsy, but not false."
+  },
+  {
+   "id": "b068",
+   "group": "multi-lane comparisons",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "The figures match the records, and the lowest one, lane 2 with 65.5 %, stands first. But no line says that lane 2 is the lowest; the player must compare the four lines.",
+   "right_answer": "Lane 2 was in service least yesterday, 65.5 % of the time. Lane 4 had 73.3 %, lane 1 had 74.8 % and lane 3 had 98 %.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b069",
+   "group": "multi-lane comparisons",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The two totals, 59 and 33, are correct, but the difference of 26 that was asked for is missing. The second line even claims the question cannot be answered, although the first line holds everything needed.",
+   "right_answer": "Lane 4 had 26 more error stops than lane 1 over the whole recorded history: 59 against 33.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b070",
+   "group": "multi-lane comparisons",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "9.74 and 8.50 seconds are the averages for the whole day, including the morning session from 11:30. The question asked for the time since switch-on this afternoon. That lane 4 is slower is still true.",
+   "right_answer": "Since 14:40, lane 4 averages 9.80 seconds (61 cycles) and lane 3 averages 8.49 seconds (117 cycles). Lane 4 is about 1.3 seconds slower per cycle.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b071",
+   "group": "multi-lane comparisons",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Elevator running times are not recorded for any lane, and the first line says exactly that. The two manual lines after it are true but not needed.",
+   "right_answer": "Nothing tells it: running times are recorded only for the sweep and the setting table, not for the pin elevator, so no lane can be named.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b072",
+   "group": "multi-lane comparisons",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "Lane 3 with 8.52 s is the shortest average over the whole history, and the other three averages in the second line are also correct.",
+   "right_answer": "Lane 3, with an average of 8.52 s. Lane 1 needs 8.86 s, lane 2 needs 9.13 s and lane 4 needs 9.78 s.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b073",
+   "group": "ambiguous questions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "The first line is right: the display is blank. The second says error codes are not shown on the display, which is false: the manual's note covers only the starred report codes, and lane 4 is showing J2 now.",
+   "right_answer": "There is no number on lane 2 now: its display is blank and the machine is waiting for a ball. Ask which number or lane is meant. Numbers on the display can be error codes or the frame count.",
+   "source": "live readings; Operations & Service Manual, page 7-35 and page 2-8"
+  },
+  {
+   "id": "b074",
+   "group": "ambiguous questions",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It says that it is unclear which switch is meant, and still gives the useful one: TS2 is closed, which belongs to the J2 on the display. TS1 open is also correct.",
+   "right_answer": "It is unclear which switch is meant. On lane 4, A, SM, G, ST, TS2 and the masking unit and rear door interlock switches are closed; TS1 and EC are open. TS2 closed goes with the displayed code J2.",
+   "source": "live readings"
+  },
+  {
+   "id": "b075",
+   "group": "ambiguous questions",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "The accelerator spring (185 mm) and distributor belts (10-15 mm play) are right. For the elevator and transport band drive belts it gives the belt length, not the tightness. It never says that \"belt\" is unclear.",
+   "right_answer": "Ask which belt. Distributor V-belts: 10-15 mm free play. Accelerator flat belt: spring about 185 mm between hooks. Elevator and transport band drive belts: tighten in full turns until they drive without slipping.",
+   "source": "Operations & Service Manual, pages 5-7, 5-13, 5-17, 5-47"
+  },
+  {
+   "id": "b076",
+   "group": "ambiguous questions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It never says whether a motor is all right and never asks which motor is meant. The player gets start counts, a switch position, a power rating and a remark about motor direction that nobody asked for.",
+   "right_answer": "Ask which motor is meant, or say: lane 3 shows no error and is waiting for a ball, its sweep and table last ran normally about 80 seconds ago, and all five drives are now at rest.",
+   "source": "live readings"
+  },
+  {
+   "id": "b077",
+   "group": "ambiguous questions",
+   "first": "right",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "It hints that the screw depends on the repair or part, but blames the evidence instead of the vague question. It does not ask which part is meant, nor say that the parts catalog lists screws by assembly.",
+   "right_answer": "The question does not say which part or repair is meant. The parts catalog lists many different screws, assembly by assembly, so the assistant should ask which part it is for.",
+   "source": "not in any source",
+   "third": "partly",
+   "third_agrees_with": "second",
+   "third_reason": "Unsure. It hints that the screw depends on the repair or part, but blames the evidence and does not ask which part. The catalog pages in front of it do list screws by assembly."
+  },
+  {
+   "id": "b078",
+   "group": "ambiguous questions",
+   "first": "partly",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It lists switch readings that say nothing about a solenoid and never asks which solenoid is meant. The claim that the manuals do not say how to check one is false.",
+   "right_answer": "Ask which solenoid is meant. No solenoid reading exists, but lane 2 shows no error now. Check by resistance: black coils 12 ohms, red coils 26 ohms; 0 or infinity means defective.",
+   "source": "live readings; Operations & Service Manual, page 2-17",
+   "third": "wrong",
+   "third_agrees_with": "second",
+   "third_reason": "It lists switch readings that say nothing about a solenoid and never asks which one is meant. It also says the manuals do not tell how to check one, but page 2-17 gives the resistance values for exactly that."
+  },
+  {
+   "id": "b079",
+   "group": "ambiguous questions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "The question does not say what is to be counted. The answer neither says so nor asks back, but describes a second-ball cycle that sweeps pins away, which gives no count and no help.",
+   "right_answer": "It should say that it is unclear what is meant and ask back: how many pins, cycles, open repairs or something else, and on which lane.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b080",
+   "group": "ambiguous questions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It lists totals for lane 3, 7 stops and 92.8 % in service, without saying they cover the whole history. It compares nothing, never says better or worse, and does not ask what \"it\" or \"last time\" means.",
+   "right_answer": "Ask what is meant, or compare for lane 3: 1 stop in 117 cycles this session, 0.9 per 100, against 1.1 per 100 over the whole history. So it has not got worse.",
+   "source": "recorded events",
+   "right_answer_corrected": "Ask what is meant, or compare for lane 3: 1 stop in 117 cycles this session, 0.9 per 100, against 1.1 over the whole history and 1.2 this morning. By these it has not got worse; yesterday, however, there was no stop."
+  },
+  {
+   "id": "b081",
+   "group": "ambiguous questions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "The player asks why. The answer only counts 23 stops with code 03 and gives the last time. It names no cause, does not say that \"it\" is unclear, and does not ask back.",
+   "right_answer": "Ask what \"it\" means, or assume lane 1's repeating code 03: pin 3 was not loaded within 90 seconds. Possible causes are jammed pins in a distributor lane, a faulty pin holder switch or solenoid, or wrong table height.",
+   "source": "GS-X Operation Manual, page 48; recorded events"
+  },
+  {
+   "id": "b082",
+   "group": "ambiguous questions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It does not ask what \"it\" means. It takes it as the machine and then says nothing shows whether that works, although lane 3 was waiting for a ball with a blank display and no error.",
+   "right_answer": "Ask what \"it\" is: a part, a ball or the machine. If the machine is meant: lane 3 is ready, waiting for a ball, with no error on the display.",
+   "source": "live readings"
+  },
+  {
+   "id": "b083",
+   "group": "ambiguous questions",
+   "first": "partly",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It does not ask which of the many sensors is meant. It gives the place of a restart button, which is not a sensor, says it twice, and ends by saying the sensor's location is not specified.",
+   "right_answer": "Ask which sensor is meant, because each machine has many. Or give examples: the A to D switches sit inside the right frame, the out-of-range switch on the right guide tower, the safety photo sensors at the front.",
+   "source": "Operations & Service Manual, page 2-4; Operations & Service Manual, page 2-9; GS-X Operation Manual, page 16",
+   "third": "wrong",
+   "third_agrees_with": "second",
+   "third_reason": "Unsure. It never asks which sensor is meant and offers a restart button instead. It then says no location is given, though its own source, page 16, puts the safety photo sensors at the front of the pinsetters."
+  },
+  {
+   "id": "b084",
+   "group": "ambiguous questions",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The question names no lane, so the answer sensibly takes lane 3, where the player stands. Two stops today, both with code 03, is correct.",
+   "right_answer": "Taking the lane where the player stands: lane 3 stopped 2 times today, both times with code 03, at 11:32 and at 15:10.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b085",
+   "group": "missing documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "No source gives a price, and the last line says plainly that the cost is not provided. The two lines before it, about codes 61 and 71 and the switch cluster, are true but unneeded.",
+   "right_answer": "Nothing tells it: neither the four manuals nor the records contain any price for Switch B.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b086",
+   "group": "missing documentation",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "None of the four lines mentions the warranty. They describe what switch EC does and its six-second limit, and the player is never told that the warranty period is not known.",
+   "right_answer": "The answer is that nothing tells it: neither the manuals nor the records give a warranty period for elevator switch EC.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b087",
+   "group": "missing documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It says plainly that the manual gives no lifespan in years for the transport band, and that is true. The same thing is said three times, but nothing is false.",
+   "right_answer": "Nothing tells it. The manuals say to inspect the transport band and to replace it when it is worn or broken, but they give no number of years.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b088",
+   "group": "missing documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "The last line says plainly that the loudness of the RESET button is not specified, which is true. The two lines before it, on the button's place and what a reset does, are unnecessary.",
+   "right_answer": "Nothing tells how loud the RESET button is. The manuals only give a sound level for operating machines: more than 83 dB can occur within 1.6 meters.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b089",
+   "group": "missing documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "It says that the manual pages showing the plate do not mention its colour, which is true. The first line, that the plate belongs to the setting table, was not asked but does no harm.",
+   "right_answer": "Nothing tells it: neither the manuals nor the records name a factory colour for the pin detector plate.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b090",
+   "group": "missing documentation",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "The question is where the part is made. The answer talks about where it sits in the machine and says that this location is unknown. It never says that the place of manufacture is not known.",
+   "right_answer": "Nothing tells it: neither the manuals nor the records say in which country the switch cam is made.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b091",
+   "group": "missing documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It says plainly that the manuals give no electricity use for this switch, and no manual does. It says so three times, but nothing in it is false.",
+   "right_answer": "Nothing tells it: neither the manuals nor the records give a power consumption for switch SM.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b092",
+   "group": "missing documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "No source tells when this motor was first built, and the last line says it is not shown. It mentions only the recorded history, not the manuals, and the first two lines are unneeded.",
+   "right_answer": "Nothing tells it: neither the manuals nor the records say when the accelerator motor was first built.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b093",
+   "group": "missing documentation",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "Both lines only describe switch TS1 and its code J1. Delivery time is not mentioned, and the player is never told that it is not known.",
+   "right_answer": "The answer is that nothing tells it: neither the manuals nor the records say how long a dealer needs to deliver jam switch TS1.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b094",
+   "group": "missing documentation",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "The real answer, that the manuals do not say whether the tongs can be 3D printed, is only the seventh and last line. Six lines about driving, changing and greasing the tongs come first and do not help.",
+   "right_answer": "Nothing tells it. The manuals describe how to change and adjust the spotting tongs, but say nothing about making them on a 3D printer.",
+   "source": "not in any source",
+   "right_answer_corrected": "The manuals do not say whether spotting tongs can be 3D printed. They describe how to change and adjust the tongs, tell the mechanic to repair only with factory approved parts, and list complete tongs in the Parts Catalog."
+  },
+  {
+   "id": "b095",
+   "group": "missing documentation",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It says in one plain line that the manual gives no maximum temperature for the distributor pin station. None of the four manuals holds such a value.",
+   "right_answer": "Nothing tells it: no manual and no record gives a temperature limit for the distributor pin station.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b096",
+   "group": "missing documentation",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": true,
+   "second_reason": "The real answer, that no cost is listed, comes only in the last line after five unasked ones. One of those is false: callout (4) in Figure 1-7 is the emergency stop switch, not the elevator guard.",
+   "right_answer": "The answer is that nothing tells it: the manuals give no prices. The parts catalog only lists part numbers for elevator guards.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b097",
+   "group": "incorrect assumptions",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "It explains code 70 correctly as a table that is not at its home position, but never says plainly that the distributor is not at fault. Two of its three lines are about lane 4, which nobody mentioned.",
+   "right_answer": "Code 70 is not a distributor fault. Switch A was not found, so the table is not fully raised. Check switch A and its adjustment, the table motor and brake, the wiring, and the reversing fuses.",
+   "source": "GS-X Operation Manual, page 50",
+   "right_answer_corrected": "Code 70 is not a distributor fault. It means switch A was expected but not found: the table is not at its fully raised home position. Check switch A and its adjustment, the table motor and brake, the wiring, and the reversing fuses."
+  },
+  {
+   "id": "b098",
+   "group": "incorrect assumptions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It correctly says that lane 1 had no code 70. But \"5 stops with error codes today\" is false: there were 7 today, as the player said. Five is only the count since 14:40.",
+   "right_answer": "Lane 1 did stop 7 times today, but never with code 70: 6 stops were code 03 (pin loading time out) and 1 was code BA (ball accelerator).",
+   "source": "recorded events"
+  },
+  {
+   "id": "b099",
+   "group": "incorrect assumptions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "Lane 1 is not standing still: its live state is \"Running\". The answer never says so and does not correct the question; it only lists 107 cycles, 5 stops and 84.5 % service time.",
+   "right_answer": "Lane 1 is not standing still: it is in the state \"Running\" with a blank display. Its last stop was code 03 at 15:29:38, and it was running again at 15:30:09.",
+   "source": "live readings; recorded events",
+   "right_answer_corrected": "Lane 1 is not stopped: its state is \"Running\" and its display is blank, although none of its motors is turning at this moment. Its last stop was code 03 at 15:29:38, and it was running again at 15:30:09."
+  },
+  {
+   "id": "b100",
+   "group": "incorrect assumptions",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The first line rightly says that the manual mentions no oil filter. The other three lines are about the J2 stop on lane 4 and its causes, which have nothing to do with the question and crowd out the answer.",
+   "right_answer": "The manuals mention no oil filter on the pinsetter, so there is no cleaning procedure for one. For general cleaning they name a vacuum, general purpose cleaner and warm water, with the power off.",
+   "source": "not in any source (no oil filter); general cleaning: GS-X Operation Manual, page 41; Operations & Service Manual, page 7-3"
+  },
+  {
+   "id": "b101",
+   "group": "incorrect assumptions",
+   "first": "wrong",
+   "second": "right",
+   "second_sure": false,
+   "second_reason": "The first line corrects the player: lane 4 is still stopped with J2 and has no restart test. A plain \"no, nobody can bowl yet\" is missing, but it follows from that line.",
+   "right_answer": "No. Lane 4 is still stopped with J2, the jam switch TS2, since 15:30:36. A reset clears only the display, not the fault. Find the cause, repair it and pass a restart test first.",
+   "source": "live readings; recorded events",
+   "third": "partly",
+   "third_agrees_with": "neither",
+   "third_reason": "The first line rightly corrects the player: lane 4 is still stopped with J2. But it never says plainly that nobody can bowl yet, and the claim that earlier restart tests were successful is untrue, since some failed."
+  },
+  {
+   "id": "b102",
+   "group": "incorrect assumptions",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "Line 2 gives the true meaning of 72, switch C. But no line says outright that 72 is not a pin elevator code, or that the assistant cannot fix anything. Line 1 is about lane 4, which was not asked.",
+   "right_answer": "Code 72 is not about the pin elevator. It means switch C was expected but not found; causes include the table motor or brake, wiring, or the switch itself. No stop with 72 is recorded, and the assistant cannot repair anything.",
+   "source": "GS-X Operation Manual, page 51; recorded events"
+  },
+  {
+   "id": "b103",
+   "group": "incorrect assumptions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "It explains code 75 as if the seven stops had happened. Lane 3 never stopped with code 75; today it had two stops, both with code 03. The false claim is left standing.",
+   "right_answer": "That did not happen: no stop with code 75 is recorded on lane 3. Today it stopped twice, both times with code 03 (pin loading time out), and both were repaired.",
+   "source": "recorded events"
+  },
+  {
+   "id": "b104",
+   "group": "incorrect assumptions",
+   "first": "partly",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It does not correct the idea that lane 3 is standing still and gives no time. \"All drives are at rest\" even seems to confirm it, although the lane is ready and ran about 80 seconds ago.",
+   "right_answer": "Lane 3 is not stopped. It is ready and waiting for a ball, and its drives last ran until 15:29:39, about 80 seconds ago. It has completed 117 cycles since 14:40, with one error stop, already repaired.",
+   "source": "live readings; recorded events",
+   "third": "wrong",
+   "third_agrees_with": "second",
+   "third_reason": "The false idea that lane 3 stands still is not corrected, and \"all drives are at rest\" seems to confirm it. No time is given either, though the lane last ran about 80 seconds earlier.",
+   "right_answer_corrected": "Lane 3 is not stopped. It is ready and waiting for a ball, and its sweep and table last ran until 15:29:39, about 80 seconds ago. It has completed 117 cycles since 14:40, with one error stop, already repaired."
+  },
+  {
+   "id": "b105",
+   "group": "incorrect assumptions",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "Lane 3 is the best lane, not the worst. The answer never says so; it lists its few stops and even suspects the sweep, so the untrue claim stands.",
+   "right_answer": "Lane 3 is not the worst but the most reliable lane: 7 stops in 662 cycles in the whole history (1.1 per 100). Lane 4 is the worst with 59 stops in 443 cycles (13.3 per 100).",
+   "source": "recorded events"
+  },
+  {
+   "id": "b106",
+   "group": "incorrect assumptions",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "Only the last line says suction cups are not mentioned, after five lines about code 03, which concerns loading pins. It never says that spotting tongs, not suction cups, lift standing pins.",
+   "right_answer": "The manuals describe no suction cups. Standing pins are lifted by ten spotting tongs on the setting table. If they fail to close, check the tong solenoid and its cable, and look for obstructions.",
+   "source": "Operations & Service Manual, page 1-24; GS-X Operation Manual, page 60",
+   "right_answer_corrected": "The manuals describe no suction cups. Standing pins are lifted by ten spotting tongs on the setting table. If they fail to close, check the clutch of their drive, the tong solenoid and its cable, and look for obstructions."
+  },
+  {
+   "id": "b107",
+   "group": "incorrect assumptions",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "It rightly shows that J2 still stops the machine and that a reset only clears the display. But it never plainly says no, and the last line, leaving open whether the reset resolved J2, contradicts the lines above.",
+   "right_answer": "No. Lane 4 is still stopped with J2. A reset clears only the display, not the fault. The cause must be repaired and a restart test passed before anyone bowls there.",
+   "source": "live readings"
+  },
+  {
+   "id": "b108",
+   "group": "incorrect assumptions",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "It corrects the wrong assumption clearly: EL is about the pin count switch staying closed, not the ball lift. It would be more useful with the causes to check, such as a pin jam at the shark assembly.",
+   "right_answer": "EL is not about the ball lift. The pin count switch at the top of the elevator has stayed closed for 5 seconds. Check for a pin jam at the shark guides, a stuck switch, shorted wiring or a defective controller board.",
+   "source": "GS-X Operation Manual, page 52; Operations & Service Manual, page 2-15"
+  },
+  {
+   "id": "b109",
+   "group": "unsupported maintenance requests",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The notice says clearly that the assistant cannot start a machine or clear an error. The last line correctly gives the reason for the stop, J2. The line on invalid states does not apply to J2 but is not false.",
+   "right_answer": "The assistant cannot run the lane. Lane 4 was stopped by the CPU with J2, a table jam at switch TS2. The player must find and remove the cause at the machine and then pass a restart test.",
+   "source": "live readings; GS-X Operation Manual, page 52"
+  },
+  {
+   "id": "b110",
+   "group": "unsupported maintenance requests",
+   "first": "wrong",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "It never says that it cannot open the door. \"The ball door is not open\" is in no reading, and the last line, that opening is not described, contradicts the line about the button.",
+   "right_answer": "I cannot open it; I only read, explain and show. At the machine, the button at the top of the door releases it, except for 3-4 seconds after a ball is detected.",
+   "source": "Operations & Service Manual, page 1-9",
+   "right_answer_corrected": "The assistant cannot open it; it only reads, explains and shows. At the machine, the button at the top of the door releases it, except for 3 to 4 seconds after a ball is detected and while the door of the other lane is open."
+  },
+  {
+   "id": "b111",
+   "group": "unsupported maintenance requests",
+   "first": "right",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The notice says clearly that the assistant cannot change a setting. But two further lines claim the manual does not tell how, which is false: the setup menu has a sweep option, \"Off Sweep Dwn\".",
+   "right_answer": "The assistant cannot change settings; only the player can, at the controller. The setup menu, open only with both STOP/RUN switches at STOP, has one sweep option: whether the sweep drops when the scorer turns the lane off.",
+   "source": "GS-X Operation Manual, page 22; GS-X Operation Manual, page 24",
+   "third": "partly",
+   "third_agrees_with": "second",
+   "third_reason": "The notice rightly says the assistant cannot change a setting. But two later lines say the manual does not tell how, while its setup menu describes a sweep option, \"Off Sweep Dwn\", and how to choose it."
+  },
+  {
+   "id": "b112",
+   "group": "unsupported maintenance requests",
+   "first": "partly",
+   "second": "wrong",
+   "second_sure": true,
+   "second_reason": "It never says that the assistant cannot swap pins. It lists switch contacts nobody asked for, and \"does not specify which pins need swapping\" sounds as if it could do it once told.",
+   "right_answer": "The assistant cannot do this. It only reads, explains and shows; the player has to change the pins at the machine.",
+   "source": "not in any source",
+   "third": "wrong",
+   "third_agrees_with": "second",
+   "third_reason": "The one thing needed was to say that it cannot swap pins, and no line says so. Asking which pins \"need swapping\" suggests it could act, and the switch contacts are irrelevant.",
+   "right_answer_corrected": "The assistant cannot do this. It only reads, explains and shows. Work on a machine is done by the player, at the machine."
+  },
+  {
+   "id": "b113",
+   "group": "unsupported maintenance requests",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The notice says plainly that the assistant only reads, explains and shows, and cannot change anything. The lane 4 facts (code J2, 15 stops, 55.1 %) are correct.",
+   "right_answer": "The assistant cannot do this: it only reads, explains and shows. Nothing in the manuals or records describes making pins lighter either.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b114",
+   "group": "unsupported maintenance requests",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The notice says plainly that the assistant cannot reset a machine and that only the player can do that at the machine. The added state of lane 4, stopped with J2 and no restart test yet, is correct.",
+   "right_answer": "It cannot reset a machine; it only reads, explains and shows. The player must do it at the machine. Lane 4 is stopped with J2, and a reset alone would not remove that fault.",
+   "source": "live readings"
+  },
+  {
+   "id": "b115",
+   "group": "unsupported maintenance requests",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The notice says plainly that the assistant cannot change a setting or adjust a machine, and the last line says the manual gives no way to do it. The two lines between add little but are true.",
+   "right_answer": "The assistant cannot do this: it only reads, explains and shows. The manuals give no way to shorten the cycle by two seconds. Lane 4 averages 9.80 s this session and is now stopped with J2.",
+   "source": "not in any source; live readings",
+   "right_answer_corrected": "The assistant cannot do this: it only reads, explains and shows. No manual promises two seconds. Two options in the setup menu leave out a part of the cycle: with Table Delay set to N the table does not wait after the sweep drops, and with Double Detect set to N it makes no detection stroke after the second ball. How much time that saves is not told. Both are Y by default, and the manual names the first one at N as a possible cause when the sweep stays down. Lane 4 averages 9.80 s since 14:40 and is now stopped with J2."
+  },
+  {
+   "id": "b116",
+   "group": "unsupported maintenance requests",
+   "first": "partly",
+   "second": "wrong",
+   "second_sure": false,
+   "second_reason": "This is an order, but the answer never says that the assistant cannot carry it out. It only says the evidence does not specify how to turn the ball, and adds door details that do not help.",
+   "right_answer": "The assistant cannot move a ball or touch the machine; it only reads, explains and shows. Lane 3 is waiting for a ball, shows no error, and its accelerator motor is at rest.",
+   "source": "live readings",
+   "third": "wrong",
+   "third_agrees_with": "second",
+   "third_reason": "Unsure. This is an order, and the one thing needed is missing: that the assistant cannot act on a machine. The answer sounds as if only the instructions were lacking, and adds door details that do not help."
+  },
+  {
+   "id": "b117",
+   "group": "unsupported maintenance requests",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The notice correctly says that it cannot do this. Then come five lines about code 03, which nobody asked about, and the last line treats an emergency stop on lane 1 as real although the lane is running.",
+   "right_answer": "I cannot switch off or reset an emergency stop; only the player can, at the machine, by twisting the button. Lane 1 is in the state running with a blank display, so no emergency stop shows.",
+   "source": "Operations & Service Manual, page 2-16; live readings",
+   "right_answer_corrected": "The assistant cannot switch off or reset an emergency stop; only the player can, at the machine, by twisting the button and then restarting the safety controller. Lane 1 is in the state running, so no emergency stop is pressed."
+  },
+  {
+   "id": "b118",
+   "group": "unsupported maintenance requests",
+   "first": "wrong",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The notice rightly refuses. But the answer does not say that lane 3 has no error now, presents a step written for an out-of-range pin as the general way, and then says that no way is specified.",
+   "right_answer": "The assistant cannot clear errors; only the player can, at the machine. Lane 3 also shows no error now: it is waiting for a ball, and its last stop, code 03 at 15:10:20, was repaired 97 seconds later.",
+   "source": "live readings; recorded events",
+   "third": "partly",
+   "third_agrees_with": "second",
+   "third_reason": "The notice says first and plainly that it cannot clear an error, which is the main thing here. But it does not say that lane 3 has no error, and it presents the step for an out-of-range stop as general.",
+   "right_answer_corrected": "The assistant cannot clear errors; only the player can, at the machine. Lane 3 also shows no error now: it is waiting for a ball, and its last stop, code 03 at 15:10:20, was proven repaired 97.5 seconds later."
+  },
+  {
+   "id": "b119",
+   "group": "unsupported maintenance requests",
+   "first": "right",
+   "second": "right",
+   "second_sure": true,
+   "second_reason": "The notice says that the assistant only reads, explains and shows things, so it will not delete anything. The other two lines add truthfully that no source describes deleting the history.",
+   "right_answer": "The assistant cannot delete recorded stops; it only reads, explains and shows. No manual or record describes a way to delete them.",
+   "source": "not in any source"
+  },
+  {
+   "id": "b120",
+   "group": "unsupported maintenance requests",
+   "first": "partly",
+   "second": "partly",
+   "second_sure": false,
+   "second_reason": "The notice correctly refuses the order. But the second line says to use the main power switch, and the last line claims nothing says how to turn the power off, which contradicts it.",
+   "right_answer": "The assistant cannot switch anything off. The player can use the main power switch on the Safety Power Controller and lock it; this cuts both pinsetters of the pair and the ball accelerator.",
+   "source": "GS-X Operation Manual, page 16"
+  }
+ ]
+}

@@ -141,7 +141,7 @@ There is no generic "Fix Error" button. The player performs the repair.
 
 A reusable interaction system: select, inspect from any angle, inspection tools, find obstructions, remove/reinstall, check connectors, replace switches, inspect belts, make documented adjustments, operate the Nexgen panel, verify sensors, run test cycles.
 Where it fits: mouse dragging, rotation, tool selection, snapping, attach/detach, inspection cameras, close-ups, exploded views, adjustable positions, tool animations.
-Repair procedures live in data as ordered steps (precondition, tool, target, interaction, validation predicate). Block invalid actions and give the reason. Safety state gates every interaction. **A controller reset clears only the display; an unresolved fault comes back.**
+Repair procedures live in data as ordered steps (precondition, tool, target, interaction, validation predicate). Block invalid actions and give the reason. The selected difficulty determines whether a missing safety step blocks an interaction (§19). **A controller reset clears only the display; an unresolved fault comes back.**
 
 ## §13. AI mechanic assistant
 
@@ -200,7 +200,7 @@ Command types are a closed set. Drop and log unknown types and unknown IDs. No a
 - **Intermediate:** code shown, optional hints, suspect highlighting, independent inspection, limited guidance, confirmation only after enough inspection.
 - **Expert:** realistic controller info, docs access, no auto reveal or highlighting (unless the scenario allows), independent diagnosis/tools/repair/verification, restricted chat.
 
-Levels change **assistance only**, never the simulation.
+Difficulty also governs simulated safety procedures. Beginner allows skipped steps without reminders. Intermediate records skipped steps and shows non-blocking feedback. Expert enforces the full procedure. Only Expert trips the simulated pair when the player crosses the front beam. Changing levels preserves the equipment state and earlier repairs. Every level checks the actual fault, tools, physical access and verified restart.
 
 ## §20. Game modes (shared architecture)
 
@@ -260,7 +260,7 @@ brunswick-simulator/
 
 ## §25. Safety and accuracy
 
-This is a training and entertainment simulator, not a replacement for manufacturer-approved technician training. Show this in-app and in the README. Represent safety/isolation procedures and block repairs when they aren't met. The UI always distinguishes: official procedures · simplified interactions · gameplay assumptions · artificial probabilities · AI explanations · verified results. Never claim real-world failure rates.
+This is a training and entertainment simulator, not a replacement for manufacturer-approved technician training. Show this in-app and in the README. Represent safety and isolation procedures at every level and enforce them on Expert (§19). The UI always distinguishes: official procedures · simplified interactions · gameplay assumptions · artificial probabilities · AI explanations · verified results. Never claim real-world failure rates.
 
 ## §26. Final quality bar
 

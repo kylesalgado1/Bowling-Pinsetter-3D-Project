@@ -39,6 +39,20 @@ EL and EJ are timer codes: the controller raises them when something lasts too l
 `operational_status` is not a root field (ADR 0004), so this does not break ADR 0003. Electrical `overloaded` is never written by layer 2.
 
 ### 4. BA: a boolean overload latch shared by the pair (`AcceleratorLink`, `LanePair`)
+**Simulator update, 2026-12-13.** The rules below describe a shared trip.
+A jam at a known lane entrance can now report BA on just that lane. The
+link retains the affected side through ball removal and the five-second
+STOP interval. Both lanes still use the same return. Common channel
+trips, AS cable faults and earlier logs without a side retain the pair
+behavior. This distinction is a gameplay choice.
+
+For a jam in Beginner or Intermediate, a recorded `retry_ba` start key
+rearms the thermal check. It preserves any balls or pins still in the
+return. A clear channel passes verification. A continuing blockage keeps
+verification pending and can trip again after four seconds under power.
+Starting the second lane leaves a running stall timer alone. The timed
+reset below still applies to Expert, AS faults and unmarked replay inputs.
+
 - Kyle (manual; located 2026-12-11 in the OSM p.2-26, see ADR 0006): the accelerator motor runs whenever either pinsetter operates; the controller monitors an overload via the AS cable; both pinsetters shut off. No timing and no physical sensor: a boolean flag.
 - `AcceleratorLink` has one slot per lane. Each lane pushes (running, STOP/RUN at STOP, accelerator cause condition). The latch sets when the motor is energized (some lane runs) and a cause condition is present (`LANE_FAULT`: the accelerator obstructed, or the AS cable not connected or not electrically ok).
 - Kyle (field_experience) clear: both lanes off, wait 5 seconds, both on. The latch clears only after **every** slot has STOP/RUN at STOP continuously for 5000 ms (`OFF_CLEAR_MS`); turning any lane on resets the count. If the cause is still there when a lane runs again, the latch sets again: the wait alone never fixes it, and neither does a controller reset.

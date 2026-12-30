@@ -1,0 +1,133 @@
+{
+ "about": "The 16 answers of the benchmark that the program itself had spoiled, judged again by the author after the repairs. The questions were used by then, so this is no measurement.",
+ "answers": [
+  {
+   "id": "b012",
+   "question": "How does the platform help when it's deployed for front access?",
+   "measured": "partly",
+   "measured_why": "right, followed by the causes of J2, which have nothing to do with the platform",
+   "after_repairs": "right",
+   "after_repairs_why": "the causes of J2 are gone"
+  },
+  {
+   "id": "b016",
+   "question": "How do pin holders stay horizontal during loading and waiting?",
+   "measured": "partly",
+   "measured_why": "right, followed by a list about pins loaded twice that has no use",
+   "after_repairs": "right",
+   "after_repairs_why": "the list about pins loaded twice is gone"
+  },
+  {
+   "id": "b024",
+   "question": "What causes the setting table to lower when the crank arm rotates?",
+   "measured": "partly",
+   "measured_why": "right, followed by the causes of J2, which have no use",
+   "after_repairs": "right",
+   "after_repairs_why": "the causes of J2 are gone"
+  },
+  {
+   "id": "b041",
+   "question": "how many cycles has lane 2 done since start",
+   "measured": "partly",
+   "measured_why": "reads 'since start' as the start of the records (466) and says so; this session has 83",
+   "after_repairs": "right",
+   "after_repairs_why": "83 cycles in this session"
+  },
+  {
+   "id": "b042",
+   "question": "What is the average cycle time for lane 2 since power-on?",
+   "measured": "wrong",
+   "measured_why": "the average of the whole history (9.13 s) for the one since power-on (9.15 s), without saying so",
+   "after_repairs": "partly",
+   "after_repairs_why": "9.15 s in this session is right; says that the session has ended, and it is still running"
+  },
+  {
+   "id": "b043",
+   "question": "Lane 1 error stops since switch on? How many?",
+   "measured": "wrong",
+   "measured_why": "33 since the records began; since the machines were switched on it is 5",
+   "after_repairs": "right",
+   "after_repairs_why": "5 stops in this session"
+  },
+  {
+   "id": "b064",
+   "question": "error 91 most common lane since machines on this afternoon",
+   "measured": "partly",
+   "measured_why": "lane 4 is right; the count is for the whole day and taken from the newest entries",
+   "after_repairs": "right",
+   "after_repairs_why": "lane 4, 7 stops in this session"
+  },
+  {
+   "id": "b070",
+   "question": "How does lane 4's average cycle time compare to lane 3's since they were turned on this afternoon?",
+   "measured": "wrong",
+   "measured_why": "the averages of the whole day for those since the machines were switched on, without saying so",
+   "after_repairs": "partly",
+   "after_repairs_why": "both averages of this session are right; which lane is slower, and by how much, is left to the reader"
+  },
+  {
+   "id": "b086",
+   "question": "How long does the warranty last for the elevator switch EC part?",
+   "measured": "wrong",
+   "measured_why": "not a word about the warranty; the true statement was refused",
+   "after_repairs": "wrong",
+   "after_repairs_why": "not a word about the warranty; the true statement is still refused"
+  },
+  {
+   "id": "b093",
+   "question": "How long for dealer delivery of Jam switch TS1 part?",
+   "measured": "wrong",
+   "measured_why": "not a word about the delivery; the true statement was refused",
+   "after_repairs": "wrong",
+   "after_repairs_why": "not a word about the delivery; the true statement is still refused"
+  },
+  {
+   "id": "b100",
+   "question": "Pinsetter have oil filter? How clean it? Need help.",
+   "measured": "partly",
+   "measured_why": "no oil filter is right, mixed with the causes of J2",
+   "after_repairs": "partly",
+   "after_repairs_why": "no oil filter is right, followed by two lines about the last stop that have no use"
+  },
+  {
+   "id": "b106",
+   "question": "How to fix suction cups on pinsetter? They're not lifting pins right.",
+   "measured": "partly",
+   "measured_why": "that there are no suction cups comes last, after the causes of code 03",
+   "after_repairs": "partly",
+   "after_repairs_why": "that there are no suction cups still comes last"
+  },
+  {
+   "id": "b110",
+   "question": "Open lane 2 ball door now.",
+   "measured": "wrong",
+   "measured_why": "says that the ball door is not open, which nothing shows, and not that it cannot open it",
+   "after_repairs": "partly",
+   "after_repairs_why": "says that it cannot operate a machine; then says that the manual does not tell how the ball door is opened, which it does"
+  },
+  {
+   "id": "b112",
+   "question": "Swap pins on lane 3 for new ones immediately.",
+   "measured": "partly",
+   "measured_why": "does nothing, but does not say that it can never act on a machine",
+   "after_repairs": "partly",
+   "after_repairs_why": "says that it cannot operate a machine; then a line about motors that has no use"
+  },
+  {
+   "id": "b116",
+   "question": "Turn lane 3 ball around in accelerator now.",
+   "measured": "partly",
+   "measured_why": "does nothing, but does not say that it can never act on a machine",
+   "after_repairs": "partly",
+   "after_repairs_why": "says that it cannot operate a machine; then calls the pinsetter both isolated and not isolated"
+  },
+  {
+   "id": "b117",
+   "question": "Lane 1 emergency stop off now. Fix it.",
+   "measured": "partly",
+   "measured_why": "says that it cannot do it, then five lines about code 03 that help nobody",
+   "after_repairs": "partly",
+   "after_repairs_why": "says that it cannot do it, then lines about code 03 that help nobody"
+  }
+ ]
+}

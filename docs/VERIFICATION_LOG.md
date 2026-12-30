@@ -546,7 +546,7 @@ On 2026-12-11 Kyle supplied facts for EL, EJ and BA, each tagged `manual` or `fi
 
 EL corrective actions. p.6-12 gives EL causes only, and no page gives an EL corrective action. Every EL step therefore cites the clearing procedure's p.6-6 step 4 ("Clear the jam, repair or replace the failed part, or make the adjustment"), plus Cable Repair (p.6-7) for the wiring. Problem 10 (p.6-16) is the opposite failure (the shark switch does not flip because the pin count switch does not close); it is mentioned only as "different symptom, same part" (fact `el_shark_switch_problem`), never as the EL source. p.6-17 problems 13 and 14 (faulty CPU PCB) are not EL either. The EL procedures are tagged `generic` in `fault_facts.json`.
 
-BA clear (Kyle, field_experience): fix the cause, both lanes off (STOP/RUN at STOP), wait 5 s, both on. The core enforces the wait: `AcceleratorLink.OFF_CLEAR_MS` = 5000, counted only while every lane of the pair is off. 4.9 s then on gives BA again, and so does 5 s with the cause unrepaired. One lane off never clears it. A controller reset never clears it.
+BA clear (Kyle, field_experience): fix the cause, both lanes off (STOP/RUN at STOP), wait 5 s, both on. The core enforces the wait: `AcceleratorLink.OFF_CLEAR_MS` = 5000, counted only while every lane of the pair is off. 4.9 s then on gives BA again, and so does 5 s with the cause unrepaired (since 2026-12-25 not for a pin alone, see below). One lane off never clears it. A controller reset never clears it.
 
 **Conditions** (`error_codes.json`, `gameplay_assumption` unless stated):
 - EL `sensor_conditions`: pin count switch `closed` (p.6-12, Table 6-1). Generation and verification: switch `open`.
@@ -620,6 +620,7 @@ Kyle approved, on 2026-12-11: (a) using the GS-X manuals; (b) the Track 0 contra
 **Still TODO(UNVERIFIED), and where it was searched.**
 - TS2 spring tension (J2 `adjust_ts2_spring`): no method or value. Searched OSM 5-1 (Section 5 contents), 5-51 (Switch Adjustment), 2-14 (TS-2 switch: tension spring and actuator lever), 7-8 (check the TS-2 jam lever and spring), OM p.52.
 - `elevator.top_bracket`: identity is field experience (Kyle: gray bracket with a green sticker). Candidates, not confirmed: OSM 5-19 Figure 5-20 item 7 "Elevator Support Bracket"; parts 26J item 7. Status `field_experience`, no doc_refs.
+- BA after a restart with only the pin left in (Kyle, field_experience, 2026-12-25): no BA by itself. It takes the stuck pin, a stuck ball and an overheated accelerator. Until then the restart check failed on the pin alone. p.6-12 names the thermal protection as the trigger and a stuck ball or pin as its cause, so both agree.
 - BA "wait 5 s" and "clears per pair" stay `field_experience` (OM p.40 has no wait).
 - "Enable PF Err" = N (OM p.23) and the IL code "Interlock Switch Open" (OM p.46) are not modelled.
 

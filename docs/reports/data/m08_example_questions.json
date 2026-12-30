@@ -1,0 +1,284 @@
+{
+ "about": "The ten example questions of the brief, asked on 2026-12-24 with qwen3:30b on this computer, against the made-up month of backend/evaluation/world.py. The questions were used while the service was built.",
+ "answers": [
+  {
+   "ask": "How many errors occurred on Lane 02?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "Lane 2 had 61 stops with error codes, including 54 stops with error code 75 and 7 stops with error code 01.",
+     "pages": []
+    }
+   ],
+   "ms": 2519.5,
+   "first_ms": 2354.7,
+   "queries": [
+    "fault_counts",
+    "history_span"
+   ],
+   "refused": [
+    {
+     "why": "says that something is missing that the answer tells",
+     "text": "The question asks for the number of errors on Lane 2, but the evidence only provides the number of stops with error codes (61 stops), not the number of distinct error codes or the total number of errors."
+    }
+   ]
+  },
+  {
+   "ask": "Which pinsetter has the most recurring faults?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "Lane 2 has the most recurring faults with 61 stops with an error code, followed by lane 1 with 47 stops, lane 3 with 24 stops, and lane 4 with 7 stops.",
+     "pages": []
+    }
+   ],
+   "ms": 3342.4,
+   "first_ms": 3168.0,
+   "queries": [
+    "recurring_faults",
+    "fault_counts",
+    "history_span"
+   ],
+   "refused": []
+  },
+  {
+   "ask": "What happened before the machine stopped?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "The switch ST (Spotting tong switch 'ST') closed at 3.90 seconds before the stop, and switch G (Switch 'G') closed at 3.60 seconds before the stop.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "The drive Sweep assembly stopped at 3.20 seconds before the stop, and the drive Setting table started at 3.00 seconds before the stop.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "The switch EC (Elevator switch 'EC') opened at 1.80 seconds before the stop, and the drive Setting table stopped at the stop time.",
+     "pages": []
+    }
+   ],
+   "ms": 4036.4,
+   "first_ms": 2437.9,
+   "queries": [
+    "before_stop",
+    "faults",
+    "history_span"
+   ],
+   "refused": [
+    {
+     "why": "a time that belongs to something else: 3.90 s for Sweep assembly",
+     "text": "The machine was running until 6.00 seconds before the stop, when the drive Sweep assembly started at 3.90 seconds before the stop."
+    }
+   ]
+  },
+  {
+   "ask": "When was the sweep motor last serviced on lane 1?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "The recorded history covers 7 sessions with 4.52 simulated hours, from 2026-11-27 15:30:00 to 2026-12-23 15:31:00, but no repair steps for the Sweep motor are recorded.",
+     "pages": []
+    },
+    {
+     "kind": "unavailable",
+     "text": "The recorded history does not show when the sweep motor was last serviced on lane 1.",
+     "pages": []
+    }
+   ],
+   "ms": 3854.8,
+   "first_ms": 3071.1,
+   "queries": [
+    "component_usage",
+    "maintenance",
+    "history_span"
+   ],
+   "refused": [
+    {
+     "why": "numbers that are not in its evidence: ['1081']",
+     "text": "The recorded history shows 1081 starts of the Sweep assembly drive on lane 1, but no repair steps or restart tests for the Sweep motor are recorded."
+    }
+   ]
+  },
+  {
+   "ask": "Which lane has the longest average cycle time?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "Lane 2 has the longest average cycle time at 9.9 seconds.",
+     "pages": []
+    }
+   ],
+   "ms": 2039.7,
+   "first_ms": 1871.7,
+   "queries": [
+    "cycle_times",
+    "history_span"
+   ],
+   "refused": [
+    {
+     "why": "says that something is missing that the answer tells",
+     "text": "The recorded history does not cover the average cycle time for lane 2 on a specific date."
+    }
+   ]
+  },
+  {
+   "ask": "Compare the reliability of Lane 01 and Lane 04.",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "Lane 1 has 9.7 stops per 100 cycles, while Lane 4 has 1.1 stops per 100 cycles.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "Lane 1 has 47 stops with an error code, while Lane 4 has 7 stops with an error code.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "Lane 1 has 72.6% time in service, while Lane 4 has 92.6% time in service.",
+     "pages": []
+    }
+   ],
+   "ms": 3663.4,
+   "first_ms": 2164.6,
+   "queries": [
+    "reliability",
+    "fault_counts",
+    "history_span"
+   ],
+   "refused": []
+  },
+  {
+   "ask": "Show the last ten errors.",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "The last ten errors are: lane 1 with J1 (Jam switch TS1) at 2026-12-23 15:30:36, lane 3 with 70 (Switch A expected but not found) at 15:29:37, lane 2 with 01 (Pin loading time out) at 15:29:18, lane 1 with 75 (Switch G expected but not found) at 15:27:23, lane 3 with EJ (Elevator jam) at 15:26:49, lane 2 with 01 (Pin loading time out) at 15:26:40, lane 1 with J1 (Jam switch TS1) at 15:23:34, lane 2 with 75 (Switch G expected but not found) at 15:22:42, lane 2 with 75 (Switch G expected but not found) at 15:18:28, and lane 3 with J2 (Jam switch TS2 (tower)) at 15:17:41.",
+     "pages": []
+    }
+   ],
+   "ms": 5180.1,
+   "first_ms": 5013.9,
+   "queries": [
+    "faults",
+    "history_span"
+   ],
+   "refused": []
+  },
+  {
+   "ask": "Why did Lane 03 stop?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "Lane 3 stopped with error code 70 (Switch A expected but not found) at 2026-12-23 15:29:37.",
+     "pages": []
+    },
+    {
+     "kind": "documented",
+     "text": "Error code 70 means the table is not at the fully raised to 'home' position.",
+     "pages": [
+      "bb_om_47_902005_gbr p. 50"
+     ]
+    },
+    {
+     "kind": "documented",
+     "text": "Possible causes for error code 70 include a defective or out-of-adjustment Switch A, a defective table motor or brake, or blown reversing fuses on the Nexgen High Voltage PCB.",
+     "pages": [
+      "bb_om_47_902005_gbr p. 50"
+     ]
+    }
+   ],
+   "ms": 4800.6,
+   "first_ms": 2636.6,
+   "queries": [
+    "faults",
+    "before_stop"
+   ],
+   "refused": [
+    {
+     "why": "says that something is missing that the answer tells",
+     "text": "The recorded history does not show the exact cause of the stop with error code 70."
+    }
+   ]
+  },
+  {
+   "ask": "Which sensor failed to activate on lane 2?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "The last stop on lane 2 was caused by error code 01 (Pin loading time out), which occurs when Pin holder switch 1 is open, according to the simulator's gameplay assumption.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "At the time of the stop, switch EC (Elevator switch 'EC') was open, and it had not changed for 4.30 seconds.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "Switch ST (Spotting tong switch 'ST') was open at the last stop and had not changed for 39.3 seconds.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "Jam switch TS1 was closed at the last stop and had not changed for 1 minute 21 seconds.",
+     "pages": []
+    },
+    {
+     "kind": "unavailable",
+     "text": "The evidence does not specify which sensor failed to activate, only the state of switches at the time of the stop.",
+     "pages": []
+    }
+   ],
+   "ms": 5014.5,
+   "first_ms": 1994.4,
+   "queries": [
+    "contact_history",
+    "contact_activity",
+    "faults",
+    "before_stop",
+    "history_span"
+   ],
+   "refused": []
+  },
+  {
+   "ask": "Has error 75 occurred before?",
+   "statements": [
+    {
+     "kind": "simulated",
+     "text": "Error code 75 has occurred 59 times in total, with 54 stops on lane 2 and 5 on lane 1, as recorded from 2026-11-27 to 2026-12-23.",
+     "pages": []
+    },
+    {
+     "kind": "simulated",
+     "text": "The most recent stops with error code 75 were on lane 1 (4 minutes ago) and lane 2 (8 minutes ago), both proven repaired.",
+     "pages": []
+    },
+    {
+     "kind": "documented",
+     "text": "Error code 75 indicates that the sweep did not lower all the way down to the guarding 'ready to sweep' position, with possible causes including a pin or ball on the sweep, a defective solenoid, or a misadjusted switch G.",
+     "pages": [
+      "bb_om_47_902005_gbr p. 51"
+     ]
+    }
+   ],
+   "ms": 6488.3,
+   "first_ms": 3567.0,
+   "queries": [
+    "fault_counts",
+    "faults",
+    "history_span"
+   ],
+   "refused": [
+    {
+     "why": "says that something is missing that the answer tells",
+     "text": "The recorded history does not show error code 75 before 2026-11-27."
+    }
+   ]
+  }
+ ]
+}

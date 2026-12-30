@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Repair desk · BowlingSim2027</title>
+<style>
+:root{--ink:#112e42;--text:#2e495b;--muted:#536f7d;--paper:#f0f5f5;--line:#d2e0e3;--sea:#006a67;--mint:#85f3d8;--pale:#e7f8f3;--navy:#102b3d;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem}
+body{margin:0;color:var(--text);background:var(--paper);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--sea);text-underline-offset:.18em;text-decoration-thickness:1px;font-weight:650}
+a:hover{color:#004647}
+button,input{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffa429;outline-offset:3px}
+.wrap{width:min(1152px,94%);margin:auto}
+header{background:var(--navy);color:white;border-top:5px solid #44d1b3}
+header .wrap{padding:1.8rem 0 1.5rem}
+header h1{font-size:clamp(2.3rem,5vw,3.65rem);letter-spacing:-.05em;line-height:1.08;margin:.6rem 0}
+header p{color:#d5e7ec;margin:.4rem 0}
+.brand,.eyebrow{font:700 .78rem/1.3 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:.6rem;color:var(--mint)}
+.brand span{margin-left:auto;letter-spacing:.05em;color:#c7dbe6;font-size:.72rem}
+.brand svg{width:36px;height:auto}
+header nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:1.25rem 0 0}
+header a,header a:hover{color:var(--mint)}
+.lookup{display:none}
+.js .lookup{display:block;margin:1.4rem 0 0}
+.search{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+input[type=search]{background:white;color:var(--ink);min-width:0;flex:1 1 150px;padding:.7rem .9rem;border-radius:8px;border:1px solid white;font-size:1.04rem}
+button{color:white;background:#214559;border:1px solid #587582;border-radius:7px;padding:.7rem 1rem;font-weight:650}
+button:hover,button[aria-pressed=true]{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+.filters{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}
+.filters button{padding:.4rem .75rem;font-size:.9rem}
+main{padding:1.35rem 0}
+.legend{display:flex;gap:.65rem 1.4rem;align-items:center;flex-wrap:wrap;font-size:.93rem;margin-bottom:1.1rem}
+.legend span{display:flex;align-items:center;gap:.45rem}
+.legend i{display:inline-block;width:.78rem;height:.78rem;border:1px solid #0003;border-radius:50%}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,32%);gap:1.25rem;align-items:start}
+h2,h3,strong,th{color:var(--ink)}
+h2,h3{line-height:1.18;letter-spacing:-.025em;margin:0 0 .8rem}
+h2{font-size:1.5rem}
+h3{font-size:1.15rem}
+p{margin:0 0 .8rem}
+ul,ol{margin:.6rem 0 1rem;padding-left:1.45rem}
+li{padding-left:.16rem;margin-bottom:.5rem}
+li::marker{font-weight:750;color:var(--sea)}
+article,aside section,.intro{background:white;border:1px solid var(--line);margin:0 0 1rem;padding:1.35rem;border-radius:13px;box-shadow:0 2px 3px #143f4e06}
+article:target,aside section:target,.intro:target{outline:3px solid #18a591}
+article h2,aside h2{display:flex;align-items:center;gap:.7rem}
+.eyebrow{color:var(--muted);margin:0 0 .55rem}
+.badge{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font:700 1.13rem/1 var(--mono);letter-spacing:.015em;border-radius:7px;color:var(--mint);background:var(--ink);padding:.48rem .6rem}
+kbd{font:650 .9em/1.35 var(--mono);white-space:nowrap;display:inline-block;padding:0 .28em;background:#f4f8f9;border:1px solid #b8cbd2;border-bottom-width:2px;border-radius:4px;color:#163749}
+small,.note{color:var(--muted);font-size:.91rem}
+.note{margin-top:.8rem}
+.tip{border-left:4px solid #1dad90;background:var(--pale);color:#1a514e;padding:.7rem .85rem;border-radius:0 6px 6px 0;margin:.7rem 0 0}
+.intro{padding:1.05rem 1.35rem}
+.intro p{margin:0}
+.intro p+p{margin-top:.5rem}
+aside{font-size:.95rem}
+aside h2{font-size:1.25rem}
+aside h3{font-size:1.04rem;margin:1rem 0 .55rem}
+aside p:last-child,aside ol:last-child,.tip p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;line-height:1.35;margin:.6rem 0 .85rem;font-size:.95rem}
+th,td{padding:.48rem .58rem;text-align:left;border-bottom:1px solid #e1eaec;vertical-align:top}
+thead th{font-size:.85rem;color:var(--muted);font-weight:650;background:#edf3f5}
+tbody th{font:700 1.05em/1.35 var(--mono);color:var(--sea)}
+tbody tr:nth-child(even){background:#f7fafb}
+tbody tr:hover{background:var(--pale)}
+.rack{display:block;width:min(100%,250px);height:auto;margin:0 auto .5rem}
+.finish{display:flex;gap:.7rem;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:.75rem;margin-top:1rem;font-size:.9rem}
+.finish a:last-child{font-weight:500;color:var(--muted)}
+#results{display:block;min-height:1.5em;margin-bottom:.6rem;font-weight:680;color:var(--sea)}
+#results:empty{display:none}
+footer{color:var(--muted);padding:0 0 2rem;font-size:.9rem}
+[hidden]{display:none!important}
+@media(max-width:850px){
+.columns{display:flex;flex-direction:column;align-items:stretch;gap:0}
+article,aside section,.intro{padding:1.05rem}
+.legend{font-size:.85rem;gap:.45rem 1rem}
+.print{display:none}
+}
+@media(max-width:510px){
+body{font-size:15px}
+header .wrap{padding:1.2rem 0}
+.brand{font-size:.72rem}
+.brand span{font-size:.65rem}
+header nav{gap:.3rem .8rem}
+input[type=search]{font-size:16px}
+.filters{gap:.35rem}
+.filters button{padding:.4rem .65rem;font-size:.88rem}
+h2{font-size:1.26rem}
+.badge{font-size:1rem}
+table{font-size:.87rem}
+th,td{padding:.42rem .28rem}
+thead th{font-size:.77rem}
+#switches table{font-size:.79rem}
+#switches h2{flex-wrap:wrap}
+article,aside section,.intro{padding:.95rem}
+}
+@page{margin:14mm}
+@media print{
+body{font:10.5pt/1.38 Arial,sans-serif;background:white;color:black}
+.wrap{width:100%}
+header{color:black;background:white;border-top:0;border-bottom:2px solid black}
+header .wrap{padding:0 0 .3cm}
+header h1{font-size:22pt}
+header p,.brand,.brand span,.badge,a,.tip,.note,.eyebrow{color:black}
+nav,.js .lookup,.legend i,.finish,#results,.brand svg,.noprint{display:none!important}
+article[hidden],.columns{display:block!important}
+tr[hidden]{display:table-row!important}
+article,aside section,.intro{border:none;border-bottom:1px solid #888;box-shadow:none;padding:0 0 .15cm;margin:0 0 .35cm;border-radius:0;break-inside:avoid}
+article:target,aside section:target,.intro:target{outline:none}
+h2,aside h2{font-size:14pt;margin:0 0 .2cm}
+h3,aside h3{font-size:11pt}
+.badge{background:white;padding:.08cm .17cm;border:1px solid black;font-size:12pt}
+p,ol,ul,.tip,li{margin-top:.1cm;margin-bottom:.12cm}
+a{text-decoration:none}
+th,td{padding:.07cm .18cm}
+table,aside,.note,small{font-size:10pt}
+.tip{padding:.1cm .2cm;background:white}
+.rack{width:5cm}
+#controls{break-before:page}
+}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="wrap">
+<div class="brand">
+<svg viewBox="0 0 42 30" aria-hidden="true" fill="currentColor"><circle cx="6" cy="5" r="4"/><circle cx="16" cy="5" r="4"/><circle cx="26" cy="5" r="4"/><circle cx="36" cy="5" r="4"/><circle cx="11" cy="12" r="3"/><circle cx="21" cy="12" r="3"/><circle cx="31" cy="12" r="3"/><circle cx="16" cy="19" r="3"/><circle cx="26" cy="19" r="3"/><circle cx="21" cy="26" r="3"/></svg>
+BowlingSim2027 <span>Mechanic training</span>
+</div>
+<h1>Repair desk</h1>
+<p>Find your code, clear the cause and restart the lane. For gameplay only. Never use this guide on real equipment.</p>
+<div class="lookup" role="search" aria-label="Find a simulator code">
+<div class="search">
+<input type="search" id="query" aria-label="Error code or symptom" autocomplete="off" placeholder="Try EJ, 09, pin 10 or sweep">
+<button type="button" id="clear">Clear</button>
+<button type="button" class="print" id="print">Print all</button>
+</div>
+<div class="filters" aria-label="Common codes and groups">
+<button data-find="" aria-pressed="true">All</button>
+<button data-find="EJ">EJ</button><button data-find="EL">EL</button><button data-find="BA">BA</button><button data-find="J1">J1</button><button data-find="J2">J2</button><button data-find="75">75</button><button data-find="P0">P0</button><button data-find="PF">PF</button>
+<button data-find="loading">01–10</button><button data-find="plates">50–59</button><button data-find="switches">Switches</button><button data-find="position check">90–95</button>
+</div>
+</div>
+<nav aria-label="Help topics">
+<a href="#controls">Get around</a><a href="#pins">Return a pin</a><a href="#parts">Test &amp; replace</a><a href="#restart">Restart a lane</a><a href="#expert">Expert rules</a>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+<div class="legend" aria-label="In-game markers">
+<strong>Marker key</strong>
+<span><i style="background:#ffd34c"></i>Yellow · check here</span>
+<span><i style="background:#ed5d62"></i>Red · confirmed cause</span>
+<span><i style="background:#1bc7b3"></i>Teal · chute or parts bin</span>
+<span><i style="background:#42b562"></i>Green · verified</span>
+</div>
+<div class="intro">
+<p><strong>First repair?</strong> Choose <b>Mechanic Training</b> and <b>Beginner</b>. Press <kbd>M</kbd> if you’re bowling, then <kbd>I</kbd> for the guide. Follow the arrow for your lane. Aim the center dot at the marked object and move close.</p>
+<p><strong>Follow NEXT.</strong> Press <kbd>E</kbd> to grab an obstruction or select a part. In Beginner, press <kbd>F</kbd> and follow the teal arrow. Read the result in the top left. A normal reading can point to a different part or another test on the same one.</p>
+<p>Reopen <kbd>F</kbd> for the suggested repair. For example, <b>Adjust</b> tightens a loose belt or realigns a detector. Then <a href="#restart">restart to check your work</a>. On lane 01 the <kbd>N</kbd> panel highlights restart controls after service.</p>
+</div>
+<div class="columns">
+<div id="codes">
+<div id="results" role="status" aria-live="polite"></div>
+<noscript><p>Find your code below with Ctrl+F or ⌘F. The complete guide is available offline.</p></noscript>
+
+<article id="EJ" data-code="EJ" data-terms="jam lid flipping EC stuck">
+<div class="eyebrow">Rear · pin elevator</div>
+<h2><span class="badge">EJ</span> Elevator stopped</h2>
+<p>The elevator missed a shovel pulse for six seconds. Start at the tall lift behind the lane. The shark fin at the top has a separate code, EL.</p>
+<ol>
+<li><strong>Look for a trapped pin.</strong> Check the bottom of the lift and the gray upper bracket with the green sticker. Aim at an exposed pin and press <kbd>E</kbd>. <a href="#pins">Return the pin</a> before picking up another object.</li>
+<li><strong>Lid blocking your view?</strong> Face the rear of the elevator, aim at the lid handle and press <kbd>E</kbd>. Turn toward clear floor and press <kbd>E</kbd> to lay it down. Check both ends again. If a shovel has flipped or binds, press <kbd>E</kbd> on it with the lid off. If the shovel is selected, use <kbd>F</kbd> → <b>Adjust</b>.</li>
+<li><strong>Refit the lid.</strong> Crouch near it, press <kbd>E</kbd>, then aim at the empty rear guard mount. Press <kbd>E</kbd> when you see <b>Reinstall</b>.</li>
+</ol>
+<p><strong>Nothing stuck?</strong> Inspect the distributor drive and motor belt. Adjust a binding drive or a loose belt. If the distributor motor looks broken or <a href="#parts">measures open circuit</a>, replace the motor from bin <b>12</b>.</p>
+<p class="tip"><strong>Pin gone but EJ still displayed?</strong> The screen can hold the old code. Retry the lane and let the elevator run for six seconds. If EJ comes back, check the other end of the lift and the drive.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="EL" data-code="EL" data-terms="jam crossed pins fin CPU board">
+<div class="eyebrow">Top · distributor entrance</div>
+<h2><span class="badge">EL</span> Pin counter stays closed</h2>
+<p>Look where the elevator feeds the shark fin. Check for a pin sticking out across the entrance and blocking the next pin under the white count rod.</p>
+<ol>
+<li><strong>Pull the trapped pins.</strong> Aim at a pin or the guide and press <kbd>E</kbd>. On Beginner, aiming at the guide takes the waiting pin first.</li>
+<li><strong>Check again.</strong> <a href="#pins">Return each pin</a> before grabbing the next one. The second pin may settle into the first pin’s place. Clear both the guide and linkage so the switch can open.</li>
+</ol>
+<p><strong>No pins left?</strong> Inspect the pin count switch. If it binds, use <b>Adjust</b> or replace it from bin <b>10</b>. If the switch moves freely, <a href="#parts">measure</a> the pin count wiring and Nexgen CPU board. Replace only the shorted one. Use bin <b>15</b> for wiring or <b>11</b> for the board.</p>
+<p class="note">For the board, crouch at the front Nexgen box. Press <kbd>E</kbd> on the cover and again over the catwalk to set it down. Refit it after the repair. A closed count switch trips EL again after five seconds.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="BA" data-code="BA" data-terms="congestion jam chute return accelerator thermal overheat drag mouse pin ball door cushion">
+<div class="eyebrow">Rear · shared ball return</div>
+<h2><span class="badge">BA</span> Ball accelerator stopped</h2>
+<p>Lanes 01/02 share a channel. So do 03/04. A pin can cause BA only if it traps a ball and the accelerator motor overheats. From cold this takes four seconds of powered stall in the simulator. In <strong>Mechanic Training → BA</strong>, choose <strong>Two-ball jam</strong> to practice pulling out a new delivery ahead of an older ball, or <strong>Ball blocked by a pin</strong> for a stray pin blocking the ball.</p>
+<p>A pin that travels under the lane can cause a <strong>ball jam</strong> at the lift with no error code. Use the plunger beside the players’ rack at the floor hatch.</p>
+<ol>
+<li><strong>Look behind the pair.</strong> For a trapped ball, set both lanes to STOP at the rear NEXGEN switches or the catwalk. Wait for motion to stop. This applies to every BA cause and difficulty. Press <kbd>E</kbd> on the red ladder and again over open floor beyond the rear grating. Crouch with <kbd>C</kbd> beside the channel.</li>
+<li><strong>Open the mini door.</strong> Aim at the trapped ball or the door on the side you want to use. Tap <kbd>E</kbd> or <kbd>R</kbd>. The door stops at 90°. Clear the opening before switching sides.</li>
+<li><strong>Start with the nearest object.</strong> If a pin is behind one or more balls, drag those balls out first. If a pin is in front, take it first. Press <kbd>E</kbd> to remove each exposed pin. Turn away and tap <kbd>E</kbd> to put it down.</li>
+<li><strong>Drag down to the door.</strong> Aim at the ball or open door. Hold the left mouse button and move the mouse down to pull the nearest ball back along the channel. You can press <kbd>E</kbd> to grip the ball first.</li>
+<li><strong>Drag sideways through the opening.</strong> Follow the prompt to drag left or right. Release the mouse button to let go of the ball. Once clear of the opening, the ball drops onto the belt by that lane’s cushion. If the ball is between you and the open panel, pull it out the rear and set it on the walkway. If it’s still in the channel or doorway, aim at the ball or open door and drag again to continue where you left off.</li>
+<li><strong>Check the channel again.</strong> Keep clearing the nearest ball or pin until the channel is empty.</li>
+<li><strong>Close up.</strong> Once the channel is clear, use <kbd>E</kbd> to remove any pin propping the door and put it down away from the opening. Press <kbd>R</kbd> to close the door. Crouch, pick up the ladder with <kbd>E</kbd> and press <kbd>E</kbd> at its mount.</li>
+</ol>
+<p><strong>Channel clear?</strong> Inspect the AS cable on the accelerator. Press <kbd>E</kbd> on a disconnected plug to reconnect it. If the cable <a href="#parts">measures open circuit</a>, replace it from bin <b>16</b>. This fault affects the pair.</p>
+<p class="tip"><strong>Retry each stopped lane.</strong> On Beginner or Intermediate a cleared jam can retry immediately. A blockage can trip BA again after four seconds under power. For Expert or a cable fault, if a timer appears, leave all affected front switches at STOP together for five seconds, then return them to RUN.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="J1" data-code="J1" data-terms="jam stuck holder">
+<div class="eyebrow">Under the table · back left</div>
+<h2><span class="badge">J1</span> Rear shaft cannot turn back</h2>
+<p><strong>Face the pins from the lane.</strong> Tap <kbd>C</kbd> twice to crawl. Look up above <a href="#pins">pin 7</a> and turn on the flashlight with <kbd>L</kbd>. A pin can hang by its striped neck through the opening. A tool or broken part can also block the shaft.</p>
+<p>Press <kbd>E</kbd> on the stuck object, turn away and press <kbd>E</kbd> to set it down. Give the arm room to swing back. If you selected the swing shaft instead, try <kbd>F</kbd> → <b>Clear obstruction</b>.</p>
+<p><strong>Nothing in the opening?</strong> Inspect the TS1 mechanism. Use <b>Adjust</b> if it’s out of adjustment. Otherwise <a href="#parts">measure</a> the TS1 switch and its wiring. Replace the shorted part from bin <b>09</b> for the switch or <b>13</b> for the wiring.</p>
+<p class="note">The next start checks TS1 immediately. If J1 returns, look for the remaining cause. You can retry without toggling power.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="J2" data-code="J2" data-terms="jam stuck shaft">
+<div class="eyebrow">Above the table · tower</div>
+<h2><span class="badge">J2</span> Table cannot rise</h2>
+<p><strong>Look in the gap above the setting table</strong> and below the distributor belts. A pin, tool or fragment can wedge there. Grab it with <kbd>E</kbd> and put it down away from the gap. You can also select the table assembly and use <kbd>F</kbd> → <b>Clear obstruction</b>.</p>
+<p><strong>Gap clear?</strong> Inspect the table height adjustment from below, angle adjustments 1 and 2 from above, and the TS2 spring on the tower. Choose <kbd>F</kbd> → <b>Adjust</b> on the one reported out of adjustment. If those look normal, <a href="#parts">measure</a> the TS2 wiring. Replace shorted wiring from bin <b>14</b>.</p>
+<p class="note">On retry, watch for the table to reach its raised home position and TS2 to open.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="75" data-code="75" data-terms="jam switch G guard blocked ball">
+<div class="eyebrow">Front · under the red bar</div>
+<h2><span class="badge">75</span> Sweep cannot lower</h2>
+<p>Tap <kbd>C</kbd> twice to crawl at the front of the lane. Aim directly at the pin under the sweep and press <kbd>E</kbd>. If the red bar covers it, aim at the bar just above the pin and press <kbd>E</kbd> to lift it. Keep the dot there and press <kbd>E</kbd> again to pull the pin free.</p>
+<p>Turn away and press <kbd>E</kbd> to put the pin down clear of the sweep. For a blocked ball, aim directly at the ball and press <kbd>E</kbd>. Carry it to the pit belt and press <kbd>E</kbd> to release it. The powered belt takes it back to the return.</p>
+<p>A ball can also bounce off a lowered bar and roll away without triggering 75. It stays where it comes to rest. To check the other side of the bar, face its center with empty hands and press <kbd>J</kbd> when the crossing prompt appears. Retry and watch the bar come down fully.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="P0" data-code="P0" data-terms="PO zero out of range off spot displaced deck">
+<div class="eyebrow">Pin deck · P followed by zero</div>
+<h2><span class="badge">P0</span> Pin off its spot</h2>
+<p>Check the pins standing under the table. Look for one away from its painted spot. Aim at that pin and press <kbd>E</kbd>. A live off-spot pin can return to its mark. If the training pin comes into your hand, <a href="#pins">return it</a>.</p>
+<p>You can also select the lane’s playing surface with <kbd>E</kbd> and choose <kbd>F</kbd> → <b>Clear obstruction</b>. Retry and check that the table reaches the pins.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+<article id="loading" data-terms="loading slot pin timeout empty jam">
+<div class="eyebrow">Above the table · distributor</div>
+<h2><span class="badge">01–10</span> Empty pin holder</h2>
+<p>After 40 seconds the holder still needs a pin. <a href="#controls">Climb to the distributor</a>, crouch and match the marked station to your code.</p>
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">Check the slot</th><th scope="col">Watch after restart</th></tr></thead>
+<tbody>
+<tr data-code="01"><th scope="row">01</th><td>Station 1</td><td>Holder 1 · pin 1</td></tr>
+<tr data-code="02"><th scope="row">02</th><td>Station 2</td><td>Holder 2 · pin 2</td></tr>
+<tr data-code="03"><th scope="row">03</th><td>Station 3</td><td>Holder 3 · pin 3</td></tr>
+<tr data-code="04"><th scope="row">04</th><td>Station 4</td><td>Holder 4 · pin 4</td></tr>
+<tr data-code="05"><th scope="row">05</th><td>Station 5</td><td>Holder 5 · pin 5</td></tr>
+<tr data-code="06"><th scope="row">06</th><td>Station 6</td><td>Holder 6 · pin 6</td></tr>
+<tr data-code="07"><th scope="row">07</th><td>Station 7</td><td>Holder 7 · pin 7</td></tr>
+<tr data-code="08"><th scope="row">08</th><td>Station 8</td><td>Holder 8 · pin 8</td></tr>
+<tr data-code="09"><th scope="row">09</th><td>Station 9</td><td>Holder 9 · pin 9</td></tr>
+<tr data-code="10"><th scope="row">10</th><td>Station 10</td><td>Holder 10 · pin 10</td></tr>
+</tbody>
+</table>
+<p><strong>Pin jammed at the slot?</strong> Pull it with <kbd>E</kbd>. You can also select the station and choose <kbd>F</kbd> → <b>Clear obstruction</b>. Hold the pin near that lane’s <a href="#pins">sock chute</a> and right-click or press <kbd>Q</kbd> to send it back.</p>
+<p><strong>Only an empty holder marked?</strong> Look for loose pins you took out earlier. Each lane has 22. Return its pins through the chute or onto its pit belt. Retry and watch the empty holder refill. If it times out again, check the station and supply.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="detectors" data-terms="missed not detected plates diagnostic">
+<div class="eyebrow">Under the table · detection test</div>
+<h2><span class="badge">50–59</span> Standing pin missed</h2>
+<p>Approach from the side. Tap <kbd>C</kbd> twice to crawl, look up and match the detector plate to the pin below it. <strong>Code 50 means pin 10.</strong></p>
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">Missed pin</th><th scope="col">Choose with E</th></tr></thead>
+<tbody>
+<tr data-code="50"><th scope="row">50</th><td>Pin 10</td><td>Detector plate 10</td></tr>
+<tr data-code="51"><th scope="row">51</th><td>Pin 1</td><td>Detector plate 1</td></tr>
+<tr data-code="52"><th scope="row">52</th><td>Pin 2</td><td>Detector plate 2</td></tr>
+<tr data-code="53"><th scope="row">53</th><td>Pin 3</td><td>Detector plate 3</td></tr>
+<tr data-code="54"><th scope="row">54</th><td>Pin 4</td><td>Detector plate 4</td></tr>
+<tr data-code="55"><th scope="row">55</th><td>Pin 5</td><td>Detector plate 5</td></tr>
+<tr data-code="56"><th scope="row">56</th><td>Pin 6</td><td>Detector plate 6</td></tr>
+<tr data-code="57"><th scope="row">57</th><td>Pin 7</td><td>Detector plate 7</td></tr>
+<tr data-code="58"><th scope="row">58</th><td>Pin 8</td><td>Detector plate 8</td></tr>
+<tr data-code="59"><th scope="row">59</th><td>Pin 9</td><td>Detector plate 9</td></tr>
+</tbody>
+</table>
+<p>Check the selected plate number. Press <kbd>F</kbd> → <b>Inspect</b>. If the plate is out of adjustment, press <kbd>F</kbd> → <b>Adjust</b>. Retry and watch for that pin to count. A missed reading can trip the code again after 40 seconds.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="switches" data-terms="contacts switch electrical">
+<div class="eyebrow">Cycle switches · electrical test</div>
+<h2><span class="badge">60–67</span> <span class="badge">70–74, 76</span></h2>
+<h3>Switch closed or open at the wrong time</h3>
+<p>Find your row. Select the switch with <kbd>E</kbd>, cycle <kbd>T</kbd> or <kbd>G</kbd> to the ohmmeter and choose <kbd>F</kbd> → <b>Measure</b>. If the reading matches, <a href="#parts">install the listed spare</a>. Code 75 has its own sweep repair.</p>
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">Part</th><th scope="col">Location</th><th scope="col">Reading</th><th scope="col">Bin</th></tr></thead>
+<tbody>
+<tr data-code="60"><th scope="row">60</th><td>Switch A</td><td>ABCD cluster</td><td>Shorted</td><td>01</td></tr>
+<tr data-code="61"><th scope="row">61</th><td>Switch B</td><td>ABCD cluster</td><td>Shorted</td><td>02</td></tr>
+<tr data-code="62"><th scope="row">62</th><td>Switch C</td><td>ABCD cluster</td><td>Shorted</td><td>03</td></tr>
+<tr data-code="63"><th scope="row">63</th><td>Switch D</td><td>ABCD cluster</td><td>Shorted</td><td>04</td></tr>
+<tr data-code="64"><th scope="row">64</th><td>SM switch</td><td>Front sweep drive</td><td>Shorted</td><td>05</td></tr>
+<tr data-code="65"><th scope="row">65</th><td>G switch</td><td>Front catwalk, left side of lane, below sweep release</td><td>Shorted</td><td>06</td></tr>
+<tr data-code="66"><th scope="row">66</th><td>ST switch</td><td>Under table center</td><td>Shorted</td><td>07</td></tr>
+<tr data-code="67"><th scope="row">67</th><td>OOR switch</td><td>Tower over return</td><td>Shorted</td><td>08</td></tr>
+<tr data-code="70"><th scope="row">70</th><td>Switch A</td><td>ABCD cluster</td><td>Open circuit</td><td>01</td></tr>
+<tr data-code="71"><th scope="row">71</th><td>Switch B</td><td>ABCD cluster</td><td>Open circuit</td><td>02</td></tr>
+<tr data-code="72"><th scope="row">72</th><td>Switch C</td><td>ABCD cluster</td><td>Open circuit</td><td>03</td></tr>
+<tr data-code="73"><th scope="row">73</th><td>Switch D</td><td>ABCD cluster</td><td>Open circuit</td><td>04</td></tr>
+<tr data-code="74"><th scope="row">74</th><td>SM switch</td><td>Front sweep drive</td><td>Open circuit</td><td>05</td></tr>
+<tr data-code="76"><th scope="row">76</th><td>ST switch</td><td>Under table center</td><td>Open circuit</td><td>07</td></tr>
+</tbody>
+</table>
+<p><strong>Switch A is hidden.</strong> Look above the table beside the distributor. Aim at switch B, C or D and press <kbd>E</kbd>. Keep your aim there. Choose <kbd>F</kbd> → <b>Mounted parts</b> → <b>Switch A</b> to test it. Carry the spare from bin 01 and press <kbd>E</kbd> on B, C or D to install it behind the cluster. With A selected, you can also use <kbd>F</kbd> → <b>Replace</b>.</p>
+<p><strong>65 · G switch.</strong> Crouch on the front catwalk, facing the pins at the left side of the affected lane. Look down and press <kbd>E</kbd> on the bracket below the sweep release. If you select the release, keep aiming there and choose <kbd>F</kbd> → <b>Mounted parts</b> → <b>G switch</b>. In Beginner, choose <b>Equip ohmmeter</b>, then <b>Measure</b>. If the reading shows a short circuit, choose <b>Replace</b>. Return the lane switches to RUN and press SET or RESET to verify the repair.</p>
+<p class="note">For ST, crawl and look up. For OOR, stand on the platform above the ball return. Retry and watch the machine pass that point in its cycle. If the reading looks normal, check the lane and selected switch before replacing anything.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="position" data-terms="invalid machine state interrupted">
+<div class="eyebrow">Front · position check</div>
+<h2><span class="badge">90–95</span> Sweep stopped short</h2>
+<p>The table, guard and tongs can be in six different starting positions. All six codes use the same adjustment in the game.</p>
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">Table</th><th scope="col">Guard</th><th scope="col">Tongs</th></tr></thead>
+<tbody>
+<tr data-code="90"><th scope="row">90</th><td>Home</td><td>Up</td><td>Open</td></tr>
+<tr data-code="91"><th scope="row">91</th><td>Away from home</td><td>Up</td><td>Open</td></tr>
+<tr data-code="92"><th scope="row">92</th><td>Away from home</td><td>Down</td><td>Open</td></tr>
+<tr data-code="93"><th scope="row">93</th><td>Home</td><td>Up</td><td>Closed</td></tr>
+<tr data-code="94"><th scope="row">94</th><td>Away from home</td><td>Up</td><td>Closed</td></tr>
+<tr data-code="95"><th scope="row">95</th><td>Away from home</td><td>Down</td><td>Closed</td></tr>
+</tbody>
+</table>
+<p>Approach the long sweep board from the side aisle. Press <kbd>E</kbd> on the board. Press <kbd>E</kbd> again on the same spot to select the <strong>sweep assembly</strong>. Choose <kbd>F</kbd> → <b>Inspect</b>, then <kbd>F</kbd> → <b>Adjust</b>.</p>
+<p class="note">Look for the sweep forward, guard up, table home and tongs open. If the board stays put, check that the selected name says sweep assembly.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+
+<article id="PF" data-code="PF" data-terms="power failure idle acknowledgement dark light off">
+<div class="eyebrow">Nexgen · power message</div>
+<h2><span class="badge">PF</span> Power restored</h2>
+<p>The controller is waiting for you to acknowledge the interruption. Find the front STOP/RUN switch for that lane. If it’s at RUN, press <kbd>R</kbd> to move it to STOP. From STOP, press <kbd>R</kbd> to return it to RUN.</p>
+<p>Check that the rear switch is also at RUN. Press <strong>SET</strong> or <strong>RESET</strong> on each stopped lane. PF can stay on screen and the pin light can stay dark until then. If a different code appears, look it up above.</p>
+<div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
+</article>
+</div>
+<aside aria-label="Controls and common tasks">
+<section id="restart">
+<div class="eyebrow">After every repair</div>
+<h2>Start the lane again</h2>
+<ol>
+<li>Put down what you’re holding, refit covers and leave the machine. If you cut pair power, <a href="#expert">restore it first</a>.</li>
+<li>Check that the rear stop and the front STOP/RUN switch both show <strong>RUN</strong>. Aim at a switch and press <kbd>R</kbd> to change it.</li>
+<li>At the front Nexgen cabinet, aim at <strong>SET</strong> or <strong>RESET</strong> and press <kbd>R</kbd>. For lane 01 you can also press <kbd>N</kbd> to open its controls. Restart each stopped lane separately.</li>
+</ol>
+<p class="tip"><strong>Still dark?</strong> Turning the switch on leaves the lane and pin light off until you press a start key. For PF, move the front switch to STOP and back to RUN first.</p>
+<h3>Which button?</h3>
+<p>Either button resumes a paused cycle. On an idle lane, <strong>SET</strong> repeats the last standing pins. <strong>RESET</strong> sets all ten. Neither advances the score.</p>
+<p>You can retry even if you’re unsure. The controller checks the lane again. A remaining problem can stop it right away or after its timer. Look up the code now showing, even if it changed.</p>
+</section>
+
+<section id="controls">
+<div class="eyebrow">Default controls</div>
+<h2>Reach the right spot</h2>
+<p>Walk with <kbd>WASD</kbd> and look with the mouse. <kbd>L</kbd> lights a dark corner. <kbd>H</kbd> toggles details. <kbd>I</kbd> opens the repair guide in mechanic view.</p>
+<p class="tip"><strong>Stuck on the green conveyor?</strong> Press <kbd>U</kbd> or open the pause menu with <kbd>P</kbd> and choose <strong>Unstuck</strong>. You’ll stand on clear floor with the same repair in progress.</p>
+<h3>Top and rear</h3>
+<p>Follow the left aisle to the rear grating. Find the red ladder for lanes 01/02 or 03/04. Press <kbd>Space</kbd> to climb with empty hands or a spare kit. <kbd>E</kbd> removes the ladder.</p>
+<p>Press <kbd>B</kbd> at the landing to turn sideways. Follow the red walkway over the ball return to the distributor or numbered front catwalk. Crouch to reach the electronics.</p>
+<p>For the ABCD switches above the table, crouch on the distributor with <kbd>C</kbd>. Tap <kbd>C</kbd> again to lie down if A, B or C is difficult to reach. Try the aisle beside the distributor for the motor or TS1 wiring.</p>
+<h3>Under the table</h3>
+<p>At the striped edge of the front catwalk, free both hands and press <kbd>J</kbd> for <b>Climb Down</b>. You land in a crawl. Move under the machine with <kbd>WASD</kbd>. To climb back up, crawl to the opening with empty hands. Look up at the red edge and press <kbd>E</kbd> for <b>Climb Up</b>.</p>
+<h3>Can’t select it?</h3>
+<p>Move closer and check the name under the dot. A second <kbd>E</kbd> on the same part can select its assembly. To reach a hidden fitting, keep aiming at its mount and choose <kbd>F</kbd> → <b>Mounted parts</b>.</p>
+</section>
+
+<section id="pins">
+<div class="eyebrow">Pin deck · looking down the lane</div>
+<h2>Find the right pin</h2>
+<svg class="rack" role="img" aria-label="From the bowler, pin 1 in front, then 2 and 3, then 4, 5 and 6, then 7 to 10 from left to right" viewBox="0 0 188 154" text-anchor="middle" fill="#112e42" font-family="sans-serif" font-size="14" font-weight="700">
+<g transform="translate(25 22)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">7</text></g><g transform="translate(71 22)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">8</text></g><g transform="translate(117 22)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">9</text></g><g transform="translate(163 22)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">10</text></g>
+<g transform="translate(48 58)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">4</text></g><g transform="translate(94 58)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">5</text></g><g transform="translate(140 58)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">6</text></g>
+<g transform="translate(71 94)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">2</text></g><g transform="translate(117 94)"><circle r="16" fill="#f0f5f5" stroke="#34746d"/><text y="5">3</text></g>
+<g transform="translate(94 130)"><circle r="16" fill="#c5f2e8" stroke="#34746d"/><text y="5">1</text></g>
+</svg>
+<h3>Return a loose pin</h3>
+<p>Pick up the pin with <kbd>E</kbd>. Stand near a sock chute beside the distributor on the same lane. Look for the teal ring and feed prompt. Right-click or press <kbd>Q</kbd>. The game lines up the pin and lowers it base first.</p>
+<p>Repeat before release to cancel. In close-up, right-click orbits the camera, so use <kbd>Q</kbd> to feed a pin. If the chute is blocked, try the other opening or use <kbd>E</kbd> to put the pin on the pit belt. The pin can slide down the chute with the motors off.</p>
+</section>
+
+<section id="parts">
+<div class="eyebrow">Parts shelf · mechanic room</div>
+<h2>Test and replace a part</h2>
+<ol>
+<li>Select the part with <kbd>E</kbd>. Use <kbd>F</kbd> → <b>Inspect</b> for a jam, a loose connection or a mechanical problem.</li>
+<li>For an electrical test in Beginner, press <kbd>F</kbd> and choose <b>Equip ohmmeter</b>, then <b>Measure</b>. At any level you can also cycle <kbd>T</kbd> or <kbd>G</kbd> to the ohmmeter first. Compare the reading with your code.</li>
+<li>When you identify the bad part, follow the Beginner guide’s teal marker to the bins on the rear wall left of the workbench. Put any tool in your hand down with <kbd>E</kbd> over the bench. Press <kbd>E</kbd> on the matching bin.</li>
+<li>Carry the spare back. Get close and press <kbd>E</kbd> on the faulty part. If the matching part is selected, you can use <kbd>F</kbd> → <b>Replace</b>. Return an unused spare with <kbd>E</kbd> at the shelf.</li>
+</ol>
+<p class="tip"><strong>Quick practice</strong> · With empty hands, select the faulty part, then choose <kbd>F</kbd> → <b>Replace</b> to skip the trip to the shelf.</p>
+<table aria-label="Spare parts by bin">
+<thead><tr><th scope="col">Bin</th><th scope="col">Spare</th></tr></thead>
+<tbody>
+<tr><th scope="row">01</th><td>Switch A</td></tr>
+<tr><th scope="row">02</th><td>Switch B</td></tr>
+<tr><th scope="row">03</th><td>Switch C</td></tr>
+<tr><th scope="row">04</th><td>Switch D</td></tr>
+<tr><th scope="row">05</th><td>SM switch</td></tr>
+<tr><th scope="row">06</th><td>G switch</td></tr>
+<tr><th scope="row">07</th><td>ST switch</td></tr>
+<tr><th scope="row">08</th><td>OOR switch</td></tr>
+<tr><th scope="row">09</th><td>TS1 switch</td></tr>
+<tr><th scope="row">10</th><td>Pin count switch</td></tr>
+<tr><th scope="row">11</th><td>Nexgen CPU board</td></tr>
+<tr><th scope="row">12</th><td>Distributor motor</td></tr>
+<tr><th scope="row">13</th><td>TS1 wiring</td></tr>
+<tr><th scope="row">14</th><td>TS2 wiring</td></tr>
+<tr><th scope="row">15</th><td>Pin count wiring</td></tr>
+<tr><th scope="row">16</th><td>AS cable</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="expert">
+<div class="eyebrow">Difficulty settings</div>
+<h2>Expert rules</h2>
+<p>Beginner lets you practice directly. Intermediate records skipped steps. Expert requires the game’s checks and only highlights confirmed causes. Follow the on-screen prompts.</p>
+<p><strong>Before service</strong> · Use <kbd>R</kbd> to set the affected lane to STOP. Stop both lanes to grip a ball in the shared accelerator or use Field service on AS or P1. Either stop switch on each lane works. Wait for motion to stop.</p>
+<p>Only in the simulator, you can leave MAIN POWER on. To practice a power cycle, turn MAIN POWER off with <kbd>R</kbd> at the pair’s rear panel. Use <kbd>K</kbd> on the switch for optional lockout. Crossing the front beam in Expert trips the pair.</p>
+<p><strong>After service</strong> · Refit the elevator lid, ladder or cover you removed. Leave the machine. If you switched off MAIN POWER, remove any lockout with <kbd>K</kbd> and restore power with <kbd>R</kbd>. Press PHOTO RESTART when prompted, then the blue RESTART on the rear panel. <a href="#restart">Start each lane</a>.</p>
+</section>
+<a class="noprint" href="#top">↑ Back to search</a>
+</aside>
+</div>
+</main>
+<footer class="wrap">BowlingSim2027 · 47 simulator codes and the PF power message · Default keyboard controls</footer>
+<script>
+(() => {
+  const input = document.getElementById('query');
+  const output = document.getElementById('results');
+  const buttons = [...document.querySelectorAll('[data-find]')];
+  const groups = [...document.querySelectorAll('#codes article')];
+  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const records = [...document.querySelectorAll('[data-code]')].map(element => {
+    const article = element.closest('article');
+    const common = [...article.children].filter(node => node.tagName !== 'TABLE')
+      .map(node => node.textContent).join(' ');
+    const row = element.cells ? [...element.cells].map(cell => cell.textContent).join(' ') : '';
+    const terms = normalize([article.dataset.terms, common, row].join(' '));
+    return {element, article, code: element.dataset.code.toLowerCase(), terms, row: normalize(row)};
+  });
+  function filter() {
+    let q = normalize(input.value).replace(/^(?:error )?code /, '');
+    if (/^[0-9]$/.test(q)) q = '0' + q;
+    if (q === 'po') q = 'p0';
+    const part = q.match(/^(pin|holder|station|plate|detector plate) ?0?(10|[1-9])$/);
+    const codeOnly = /^(?:[0-9]{2}|ej|el|ba|j[12]|p0|pf)$/.test(q);
+    const words = q.split(' ');
+    const visible = new Set();
+    let count = 0;
+    for (const {element, article, code, terms, row} of records) {
+      const matches = q === 'switches' ? article.id === 'switches'
+        : part ? (' ' + row + ' ').includes(' ' + part[1] + ' ' + part[2] + ' ')
+        : codeOnly ? code === q : words.every(word =>
+        /^\d+$/.test(word) ? terms.split(' ').includes(word) : terms.includes(word));
+      element.hidden = !matches;
+      if (matches) {
+        visible.add(article);
+        count++;
+      }
+    }
+    for (const article of groups) article.hidden = !visible.has(article);
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(normalize(button.dataset.find) === q));
+    }
+    output.textContent = !count ? 'No match. Check the code or try “sweep”, “ball” or “pin”.'
+      : q ? count + (count === 1 ? ' match' : ' matches') : '47 error codes + PF';
+  }
+  function search(value) {
+    input.value = value;
+    filter();
+  }
+  input.addEventListener('input', filter);
+  for (const button of buttons) button.addEventListener('click', () => search(button.dataset.find));
+  document.getElementById('clear').addEventListener('click', () => {
+    search('');
+    input.focus();
+  });
+  document.getElementById('print').addEventListener('click', () => window.print());
+  filter();
+  document.documentElement.classList.add('js');
+})();
+</script>
+</body>
+</html>
