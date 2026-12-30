@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "code": "07",
+  "procedures": [
+    {
+      "procedure_id": "gs_07_distributor_jam",
+      "cause_id": "distributor_jam",
+      "title": "Clear the blocked feed to pin station 7",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "clear_station",
+          "order": 1,
+          "description": "Remove the pin blocking distributor station 7 so the next pin can reach the holder.",
+          "precondition": {
+            "component_id": "distributor.pin_station.07",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "pin"
+          },
+          "tool": null,
+          "target_component_id": "distributor.pin_station.07",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "distributor.pin_station.07",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-8",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 8
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "distributor.pin_station.07",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      }
+    }
+  ]
+}

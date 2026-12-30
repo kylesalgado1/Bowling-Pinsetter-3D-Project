@@ -21,3 +21,21 @@ __pycache__/
 
 # Official Brunswick documents: kept local, not redistributed (see CLAUDE.md)
 data/documentation/*.pdf
+
+# Tools on one computer: the code graph, the editor, caches
+graphify-out/
+.vscode/
+.claude/
+.mypy_cache/
+.perfobs/
+
+# Results of the assistant's tests whose answers quote the manuals at length
+docs/reports/data/claude_benchmark3.json
+docs/reports/data/m09_development_questions.json
+docs/reports/data/m09_unseen_questions.json
+docs/reports/data/m10_example_questions.json
+docs/reports/data/m12_benchmark.json
+docs/reports/data/m12_line_check.json
+
+# The result file of godot/tests/run_regression.py, named as in the guides
+/after.json

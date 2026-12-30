@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "code": "70",
+  "procedures": [
+    {
+      "procedure_id": "gs_70_switch",
+      "cause_id": "switch",
+      "title": "Service the A switch",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_switch",
+          "order": 1,
+          "description": "Replace the A switch with a failed contact and recheck its response during the test cycle.",
+          "precondition": {
+            "component_id": "table.switch_a",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "open_circuit"
+          },
+          "tool": null,
+          "target_component_id": "table.switch_a",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "table.switch_a",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-10",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 10
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.switch_a",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      }
+    }
+  ]
+}

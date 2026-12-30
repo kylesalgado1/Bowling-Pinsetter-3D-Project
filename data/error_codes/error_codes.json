@@ -45,8 +45,10 @@
     "electronics: the simulator models Nexgen electronics. The manual marks extended codes, and BA as a whole, as Nexgen Electronics only (p.6-12).",
     "Component IDs come from data/components/components.json.",
     "base_probability values are gameplay assumptions, not Brunswick statistics.",
-    "Track 1 (2026-12-10) added the SPEC section 7 fields. eligible_states, expected_mechanical_behavior, diagnostic_procedure, safety_prerequisites and doc_refs come from pp. 6-3, 6-5, 6-6 and each code's own page. sensor_conditions, verification_conditions and generation_conditions exist only for J1, J2, EL, EJ, BA and 90-95, and their provenance differs. sensor_conditions are page-sourced: J1 and J2 from p.6-12 (TS1/TS2 made), 90-95 from Table 6-2 (p.6-6). The rest are gameplay_assumption: J1 generation_conditions and J1 verification_conditions (TS1 open) are inferred from the p.6-12 statement that TS1 is made when the swing shaft cannot return to horizontal; J2 verification_conditions (TS2 open) likewise from p.6-12; 90-95 verification_conditions (A and SM both closed) are the home state after a test cycle, not a page-stated restart condition (p.6-6 step 6 says return the table (up) or the sweep (forward); p.6-12 says moving the sweep fully forward normally lets the pinsetter restart). EL, EJ and BA (Track 1, 2026-12-11, with facts Kyle supplied): EL and EJ are timer codes whose sensor_conditions are what the core's watchdog watches (EL: pin count switch closed, Table 6-1 p.6-5; EJ: distributor motor energized, Kyle); BA's sensor_conditions read the overload flag the core writes as ball_accelerator.motor operational_status 'failed' (Kyle); their generation and verification conditions are gameplay_assumption (docs/adr/0005). Timer codes 01-10 and the 'found'/'not found' codes (60-76) need the undocumented operating cycle, so those fields stay absent: TODO(UNVERIFIED), listed in docs/VERIFICATION_LOG.md (Track 1 section).",
-    "A code is supported only when its generate -> diagnose -> repair -> verify -> recover workflow passes automated tests. Supported now: J1, J2, EL, EJ and BA. The authoritative list is supported_codes() in godot/scripts/core/fault_effects.gd; docs/VERIFICATION_LOG.md (Track 1 section) mirrors it with the test that proves each code."
+    "Game profiles select only causes that have physical effects and tested repair procedures. The full lists remain diagnostic references. Generating a variant, enforcing simulated isolation and checking repairs are gameplay assumptions.",
+    "Sensor evidence for 01-10 is sampled during a load request and requires a 90 second timeout. For P0, 50-59 and 60-76 the sensor predicates are snapshots at cycle checkpoints, never unconditional. See NexgenCycle for the edge, command and diagnostic-mode qualifiers. Table 6-2 compares the four switch inputs on restart only.",
+    "For GS-X Nexgen compare 47-902735-000, pp. 6-5 through 6-12 and 47-902005-GBR p. 46. The project retains P0 for PO (Pin OOR), BA for AcelOff and uses G for 75 per pp. 2-6 and 6-11. See FaultEffects.supported_codes for the playable list.",
+    "The 50-series operational_status sample records whether the switch changed at detection. A loaded holder opens and an empty holder closes. Neither static polarity alone establishes a miss."
   ],
   "codes": [
     {
@@ -65,11 +67,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.01"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_01_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -310,16 +314,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -340,6 +344,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_01_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.01",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.01",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.01",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -359,11 +396,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.02"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_02_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -604,16 +643,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -634,6 +673,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_02_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.02",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.02",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.02",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -653,11 +725,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.03"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_03_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -898,16 +972,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -928,6 +1002,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_03_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.03",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.03",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.03",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -947,11 +1054,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.04"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_04_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -1192,16 +1301,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -1222,6 +1331,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_04_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.04",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.04",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.04",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -1241,11 +1383,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.05"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_05_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -1486,16 +1630,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -1516,6 +1660,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_05_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.05",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.05",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.05",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -1535,11 +1712,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.06"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_06_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -1780,16 +1959,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -1810,6 +1989,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_06_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.06",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.06",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.06",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -1829,11 +2041,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.07"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_07_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -2074,16 +2288,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -2104,6 +2318,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_07_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.07",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.07",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.07",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -2123,11 +2370,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.08"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_08_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -2368,16 +2617,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -2398,6 +2647,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_08_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.08",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.08",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.08",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -2417,11 +2699,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.09"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_09_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -2662,16 +2946,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -2692,6 +2976,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_09_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.09",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.09",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.09",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -2711,11 +3028,13 @@
           "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
           "component_ids": [
             "distributor.assembly",
-            "distributor.pin_station"
+            "distributor.pin_station",
+            "distributor.pin_station.10"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_10_distributor_jam"
         },
         {
           "cause_id": "pinholder_switch",
@@ -2956,16 +3275,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -2986,6 +3305,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_10_distributor_jam"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.10",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "distributor.pin_station.10",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "distributor.pin_station.10",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -3009,7 +3361,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_p0_pin_off_spot"
         },
         {
           "cause_id": "oor_switch_not_actuated",
@@ -3158,16 +3511,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -3188,6 +3541,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "4-15",
+          "section": "Pinsetter Cycles",
+          "pdf_page": 151
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_p0_pin_off_spot"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "tower.switch_oor",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "lane.playing_surface",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "lane.playing_surface",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -3206,11 +3592,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.10"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_50_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -3374,16 +3762,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -3404,6 +3792,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_50_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.10",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.10",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.10",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -3422,11 +3855,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.01"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_51_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -3589,16 +4024,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -3619,6 +4054,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_51_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.01",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.01",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.01",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -3637,11 +4117,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.02"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_52_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -3804,16 +4286,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -3834,6 +4316,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_52_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.02",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.02",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.02",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -3852,11 +4379,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.03"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_53_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -4019,16 +4548,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -4049,6 +4578,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_53_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.03",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.03",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.03",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -4067,11 +4641,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.04"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_54_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -4234,16 +4810,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -4264,6 +4840,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_54_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.04",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.04",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.04",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -4282,11 +4903,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.05"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_55_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -4449,16 +5072,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -4479,6 +5102,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_55_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.05",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.05",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.05",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -4497,11 +5165,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.06"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_56_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -4664,16 +5334,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -4694,6 +5364,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_56_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.06",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.06",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.06",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -4712,11 +5427,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.07"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_57_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -4879,16 +5596,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -4909,6 +5626,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_57_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.07",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.07",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.07",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -4927,11 +5689,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.08"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_58_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -5094,16 +5858,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -5124,6 +5888,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_58_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.08",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.08",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.08",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -5142,11 +5951,13 @@
           "cause_id": "detector_plate",
           "description": "Pin detector plate position; check that it is level from left to right.",
           "component_ids": [
-            "table.pin_detector_plate"
+            "table.pin_detector_plate",
+            "table.pin_detector_plate.09"
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_59_detector_plate"
         },
         {
           "cause_id": "stroke_limiter",
@@ -5309,16 +6120,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -5339,6 +6150,51 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-10",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 70
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-29",
+          "section": "Machine Cycle Diagnostics",
+          "pdf_page": 115
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "3-23",
+          "section": "Enable 50 ERR",
+          "pdf_page": 109
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_59_detector_plate"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.pinholder_switch.09",
+          "field": "operational_status",
+          "op": "eq",
+          "value": "failed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.09",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.pin_detector_plate.09",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -5394,7 +6250,8 @@
           ],
           "manual_items": [
             4
-          ]
+          ],
+          "repair_procedure_id": "gs_60_switch"
         }
       ],
       "source": {
@@ -5527,16 +6384,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -5557,6 +6414,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_60_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.switch_a",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.switch_a",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.switch_a",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -5580,7 +6470,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_61_switch_shorted"
         },
         {
           "cause_id": "table_motor_brake",
@@ -5697,16 +6588,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -5727,6 +6618,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_61_switch_shorted"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "switch_cluster.switch_b",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "switch_cluster.switch_b",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "switch_cluster.switch_b",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -5750,7 +6674,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_62_switch_shorted"
         },
         {
           "cause_id": "cpu",
@@ -5890,16 +6815,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -5920,6 +6845,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_62_switch_shorted"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "switch_cluster.switch_c",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "switch_cluster.switch_c",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "switch_cluster.switch_c",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -5943,7 +6901,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_63_switch_shorted"
         },
         {
           "cause_id": "table_motor_brake",
@@ -6083,16 +7042,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -6113,6 +7072,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_63_switch_shorted"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "switch_cluster.switch_d",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "switch_cluster.switch_d",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "switch_cluster.switch_d",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -6168,7 +7160,8 @@
           ],
           "manual_items": [
             4
-          ]
+          ],
+          "repair_procedure_id": "gs_64_switch_shorted"
         },
         {
           "cause_id": "wagon_bind",
@@ -6328,16 +7321,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -6358,6 +7351,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_64_switch_shorted"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "sweep.switch_sm",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "sweep.switch_sm",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.switch_sm",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -6426,7 +7452,8 @@
           ],
           "manual_items": [
             4
-          ]
+          ],
+          "repair_procedure_id": "gs_65_switch_shorted"
         }
       ],
       "source": {
@@ -6575,16 +7602,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -6605,6 +7632,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-6",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 66
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_65_switch_shorted"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "sweep.switch_g",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "sweep.switch_g",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.switch_g",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -6670,7 +7730,8 @@
           ],
           "manual_items": [
             5
-          ]
+          ],
+          "repair_procedure_id": "gs_66_switch_or_wiring"
         }
       ],
       "source": {
@@ -6816,16 +7877,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -6846,6 +7907,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-11",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 71
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_66_switch_or_wiring"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.switch_st",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.switch_st",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.switch_st",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -6868,7 +7962,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_67_switch"
         },
         {
           "cause_id": "wiring",
@@ -7005,16 +8100,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -7035,6 +8130,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-9",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 69
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_67_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "tower.switch_oor",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "closed"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "tower.switch_oor",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "tower.switch_oor",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -7057,7 +8185,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_70_switch"
         },
         {
           "cause_id": "table_motor_brake",
@@ -7221,16 +8350,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -7251,6 +8380,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_70_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.switch_a",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.switch_a",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.switch_a",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -7273,7 +8435,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_71_switch"
         },
         {
           "cause_id": "wiring",
@@ -7459,16 +8622,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -7489,6 +8652,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_71_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "switch_cluster.switch_b",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "switch_cluster.switch_b",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "switch_cluster.switch_b",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -7545,7 +8741,8 @@
           ],
           "manual_items": [
             4
-          ]
+          ],
+          "repair_procedure_id": "gs_72_switch"
         },
         {
           "cause_id": "cpu",
@@ -7724,16 +8921,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -7754,6 +8951,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_72_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "switch_cluster.switch_c",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "switch_cluster.switch_c",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "switch_cluster.switch_c",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -7776,7 +9006,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_73_switch"
         },
         {
           "cause_id": "wiring",
@@ -7961,16 +9192,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -7991,6 +9222,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-4",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 64
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_73_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "switch_cluster.switch_d",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "switch_cluster.switch_d",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "switch_cluster.switch_d",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -8023,7 +9287,8 @@
           ],
           "manual_items": [
             2
-          ]
+          ],
+          "repair_procedure_id": "gs_74_switch"
         },
         {
           "cause_id": "cpu",
@@ -8173,16 +9438,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -8203,6 +9468,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_74_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "sweep.switch_sm",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "sweep.switch_sm",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.switch_sm",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -8225,7 +9523,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_75_obstruction"
         },
         {
           "cause_id": "solenoid",
@@ -8433,16 +9732,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -8463,6 +9762,45 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-6",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 66
+        },
+        {
+          "doc_id": "bb_om_47_902005_gbr",
+          "page": "46",
+          "section": "Table 1. Error Codes",
+          "pdf_page": 46
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_75_obstruction"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "sweep.switch_g",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
         }
       ]
     },
@@ -8495,7 +9833,8 @@
           ],
           "manual_items": [
             2
-          ]
+          ],
+          "repair_procedure_id": "gs_76_switch"
         },
         {
           "cause_id": "solenoid",
@@ -8692,16 +10031,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "doc_refs": [
@@ -8722,6 +10061,39 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-11",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 71
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_76_switch"
+      ],
+      "sensor_conditions": [
+        {
+          "component_id": "table.switch_st",
+          "field": "sensor_state",
+          "op": "eq",
+          "value": "open"
+        }
+      ],
+      "verification_conditions": [
+        {
+          "component_id": "table.switch_st",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "table.switch_st",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -8746,7 +10118,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_90_position_check"
         },
         {
           "cause_id": "sm_not_made",
@@ -8836,7 +10209,7 @@
         "sweep_forward": false
       },
       "state_table_ref": "Table 6-2, p.6-6",
-      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means. verification_conditions (A and SM both closed) are a gameplay_assumption: the home state after the test cycle, not a page-stated restart condition. p.6-6 step 6 says to return the table (up) or the sweep (forward) to its home position, and p.6-12 says moving the sweep fully forward will normally let the pinsetter restart (the table motor needs SM made). The A-and-SM restart guard comes from data/machine_states.json (Track 0, transitions restart and restart_from_operator_stop): TODO(UNVERIFIED), see docs/VERIFICATION_LOG.md (Track 1 section).",
+      "note": "Switch ST is made when the tongs are open (47-902735-000 p. 2-11). The simulated setup starts from an incomplete clearing and requests a restart. A and SM both made are the simulated restart guard.",
       "eligible_states": [
         "clearing"
       ],
@@ -9011,16 +10384,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "sensor_conditions": [
@@ -9081,6 +10454,23 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_90_position_check"
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -9105,7 +10495,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_91_position_check"
         },
         {
           "cause_id": "sm_not_made",
@@ -9195,7 +10586,7 @@
         "sweep_forward": false
       },
       "state_table_ref": "Table 6-2, p.6-6",
-      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means. verification_conditions (A and SM both closed) are a gameplay_assumption: the home state after the test cycle, not a page-stated restart condition. p.6-6 step 6 says to return the table (up) or the sweep (forward) to its home position, and p.6-12 says moving the sweep fully forward will normally let the pinsetter restart (the table motor needs SM made). The A-and-SM restart guard comes from data/machine_states.json (Track 0, transitions restart and restart_from_operator_stop): TODO(UNVERIFIED), see docs/VERIFICATION_LOG.md (Track 1 section).",
+      "note": "Switch ST is made when the tongs are open (47-902735-000 p. 2-11). The simulated setup starts from an incomplete clearing and requests a restart. A and SM both made are the simulated restart guard.",
       "eligible_states": [
         "clearing"
       ],
@@ -9370,16 +10761,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "sensor_conditions": [
@@ -9440,6 +10831,23 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_91_position_check"
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -9464,7 +10872,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_92_position_check"
         },
         {
           "cause_id": "sm_not_made",
@@ -9554,7 +10963,7 @@
         "sweep_forward": false
       },
       "state_table_ref": "Table 6-2, p.6-6",
-      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means. verification_conditions (A and SM both closed) are a gameplay_assumption: the home state after the test cycle, not a page-stated restart condition. p.6-6 step 6 says to return the table (up) or the sweep (forward) to its home position, and p.6-12 says moving the sweep fully forward will normally let the pinsetter restart (the table motor needs SM made). The A-and-SM restart guard comes from data/machine_states.json (Track 0, transitions restart and restart_from_operator_stop): TODO(UNVERIFIED), see docs/VERIFICATION_LOG.md (Track 1 section).",
+      "note": "Switch ST is made when the tongs are open (47-902735-000 p. 2-11). The simulated setup starts from an incomplete clearing and requests a restart. A and SM both made are the simulated restart guard.",
       "eligible_states": [
         "clearing"
       ],
@@ -9729,16 +11138,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "sensor_conditions": [
@@ -9799,6 +11208,23 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_92_position_check"
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -9823,7 +11249,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_93_position_check"
         },
         {
           "cause_id": "sm_not_made",
@@ -9913,7 +11340,7 @@
         "sweep_forward": false
       },
       "state_table_ref": "Table 6-2, p.6-6",
-      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means. verification_conditions (A and SM both closed) are a gameplay_assumption: the home state after the test cycle, not a page-stated restart condition. p.6-6 step 6 says to return the table (up) or the sweep (forward) to its home position, and p.6-12 says moving the sweep fully forward will normally let the pinsetter restart (the table motor needs SM made). The A-and-SM restart guard comes from data/machine_states.json (Track 0, transitions restart and restart_from_operator_stop): TODO(UNVERIFIED), see docs/VERIFICATION_LOG.md (Track 1 section).",
+      "note": "Switch ST is made when the tongs are open (47-902735-000 p. 2-11). The simulated setup starts from an incomplete clearing and requests a restart. A and SM both made are the simulated restart guard.",
       "eligible_states": [
         "clearing"
       ],
@@ -10088,16 +11515,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "sensor_conditions": [
@@ -10158,6 +11585,23 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_93_position_check"
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -10182,7 +11626,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_94_position_check"
         },
         {
           "cause_id": "sm_not_made",
@@ -10272,7 +11717,7 @@
         "sweep_forward": false
       },
       "state_table_ref": "Table 6-2, p.6-6",
-      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means. verification_conditions (A and SM both closed) are a gameplay_assumption: the home state after the test cycle, not a page-stated restart condition. p.6-6 step 6 says to return the table (up) or the sweep (forward) to its home position, and p.6-12 says moving the sweep fully forward will normally let the pinsetter restart (the table motor needs SM made). The A-and-SM restart guard comes from data/machine_states.json (Track 0, transitions restart and restart_from_operator_stop): TODO(UNVERIFIED), see docs/VERIFICATION_LOG.md (Track 1 section).",
+      "note": "Switch ST is made when the tongs are open (47-902735-000 p. 2-11). The simulated setup starts from an incomplete clearing and requests a restart. A and SM both made are the simulated restart guard.",
       "eligible_states": [
         "clearing"
       ],
@@ -10447,16 +11892,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "sensor_conditions": [
@@ -10517,6 +11962,23 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_94_position_check"
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },
@@ -10541,7 +12003,8 @@
           ],
           "manual_items": [
             1
-          ]
+          ],
+          "repair_procedure_id": "gs_95_position_check"
         },
         {
           "cause_id": "sm_not_made",
@@ -10631,7 +12094,7 @@
         "sweep_forward": false
       },
       "state_table_ref": "Table 6-2, p.6-6",
-      "note": "Table 6-2 gives switch states: the first column is the Spotting Tongs SWITCH (open/closed), not the tong position. Section 6 does not say which tong position each switch state means. verification_conditions (A and SM both closed) are a gameplay_assumption: the home state after the test cycle, not a page-stated restart condition. p.6-6 step 6 says to return the table (up) or the sweep (forward) to its home position, and p.6-12 says moving the sweep fully forward will normally let the pinsetter restart (the table motor needs SM made). The A-and-SM restart guard comes from data/machine_states.json (Track 0, transitions restart and restart_from_operator_stop): TODO(UNVERIFIED), see docs/VERIFICATION_LOG.md (Track 1 section).",
+      "note": "Switch ST is made when the tongs are open (47-902735-000 p. 2-11). The simulated setup starts from an incomplete clearing and requests a restart. A and SM both made are the simulated restart guard.",
       "eligible_states": [
         "clearing"
       ],
@@ -10806,16 +12269,16 @@
       ],
       "safety_prerequisites": [
         {
-          "any": [
-            {
-              "safety_flag": "mechanic_stop_switch_off",
-              "value": true
-            },
-            {
-              "safety_flag": "stop_run_at_stop",
-              "value": true
-            }
-          ]
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
         }
       ],
       "sensor_conditions": [
@@ -10876,6 +12339,23 @@
           "page": "6-6",
           "section": "Section 6: Table 6-2. Invalid Machine States / Clearing Procedure",
           "pdf_page": 6
+        },
+        {
+          "doc_id": "bb_osm_47_902735_000",
+          "page": "2-12",
+          "section": "Electronics, Switches, Solenoids and Motors",
+          "pdf_page": 72
+        }
+      ],
+      "repair_procedure_ids": [
+        "gs_95_position_check"
+      ],
+      "generation_conditions": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
         }
       ]
     },

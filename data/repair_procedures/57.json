@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "code": "57",
+  "procedures": [
+    {
+      "procedure_id": "gs_57_detector_plate",
+      "cause_id": "detector_plate",
+      "title": "Align the detector plate for pin 7",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "align_plate",
+          "order": 1,
+          "description": "Level the detector plate at position 7 so contact with a standing pin can change the holder switch.",
+          "precondition": {
+            "component_id": "table.pin_detector_plate.07",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "out_of_adjustment"
+          },
+          "tool": null,
+          "target_component_id": "table.pin_detector_plate.07",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "table.pin_detector_plate.07",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-9",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 9
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.pin_detector_plate.07",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-9",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 9
+      }
+    }
+  ]
+}

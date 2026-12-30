@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "code": "P0",
+  "procedures": [
+    {
+      "procedure_id": "gs_p0_pin_off_spot",
+      "cause_id": "pin_off_spot",
+      "title": "Clear the obstructed pin deck",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "clear_deadwood",
+          "order": 1,
+          "description": "Clear deadwood from the pin deck after the short detection stroke. Leave standing pins in play.",
+          "precondition": {
+            "component_id": "lane.playing_surface",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "pin"
+          },
+          "tool": null,
+          "target_component_id": "lane.playing_surface",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "lane.playing_surface",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-8",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 8
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "lane.playing_surface",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      }
+    }
+  ]
+}

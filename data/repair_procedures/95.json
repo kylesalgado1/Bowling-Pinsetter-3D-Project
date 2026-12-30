@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "code": "95",
+  "procedures": [
+    {
+      "procedure_id": "gs_95_position_check",
+      "cause_id": "position_check",
+      "title": "Return the sweep to its forward position",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "return_sweep",
+          "order": 1,
+          "description": "Return the sweep to the forward position and check that the table and tongs can return home.",
+          "precondition": {
+            "component_id": "sweep.assembly",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "out_of_adjustment"
+          },
+          "tool": null,
+          "target_component_id": "sweep.assembly",
+          "interaction_type": "adjust",
+          "validation": {
+            "component_id": "sweep.assembly",
+            "field": "mechanical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "mechanical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
+    }
+  ]
+}

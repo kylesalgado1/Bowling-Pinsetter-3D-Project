@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "code": "75",
+  "procedures": [
+    {
+      "procedure_id": "gs_75_obstruction",
+      "cause_id": "obstruction",
+      "title": "Free the sweep guard",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "clear_sweep",
+          "order": 1,
+          "description": "Remove the pin under the sweep to allow the guard to drop fully.",
+          "precondition": {
+            "component_id": "sweep.assembly",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "pin"
+          },
+          "tool": null,
+          "target_component_id": "sweep.assembly",
+          "interaction_type": "clear_obstruction",
+          "validation": {
+            "component_id": "sweep.assembly",
+            "field": "obstruction",
+            "op": "eq",
+            "value": "none"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-11",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 11
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "sweep.assembly",
+          "field": "obstruction",
+          "op": "eq",
+          "value": "none"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-11",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 11
+      }
+    }
+  ]
+}

@@ -668,7 +668,7 @@
         "kind": "overload_flag",
         "limit_s": null,
         "signal": "AS cable overload",
-        "core": "AcceleratorLink (boolean latch)",
+        "core": "AcceleratorLink (thermal or AS continuity latch)",
         "source_fact_ids": [
           "ba_overload_kyle",
           "ba_overload_osm"
@@ -821,11 +821,11 @@
         {
           "fact_id": "ba_field_cause",
           "kind": "fact",
-          "text": "A ball jams in the ball return after entering the machinery, which overheats the accelerator.",
+          "text": "A pin in the accelerator can cause BA only if it blocks a ball and the motor overheats. A pin that travels farther down the return can stop balls there, causing a ball jam with no error code.",
           "source_tag": "field_experience",
           "source": {
             "supplied_by": "Kyle",
-            "date": "2026-12-11"
+            "date": "2026-12-21"
           },
           "cause_ids": [
             "stuck_object"
@@ -872,7 +872,7 @@
         {
           "fact_id": "ba_flag_model",
           "kind": "fact",
-          "text": "The overload is simulated as a boolean flag: no timing and no physical sensor.",
+          "text": "In the game, a powered accelerator stall trips thermal protection after four seconds from cold. Residual heat can shorten this delay. The staged lodged-ball exercise can start with an already overheated motor. A disconnected AS cable is detected independently. The manufacturer does not specify a trip delay here.",
           "source_tag": "gameplay_assumption",
           "source": "gameplay_assumption"
         }

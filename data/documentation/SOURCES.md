@@ -51,7 +51,7 @@ A citation's `page` is the printed label and `pdf_page` is the 1-based index int
   |---|---|---|---|---|---|---|---|---|
   | Offset | 24 | 60 | 86 | 136 | 160 | 212 | 234 | 272 |
 
-  For example, 2-13 is PDF 73, 5-39 is PDF 199 and 6-12 is PDF 224. Section 6 of this manual covers the same troubleshooting material as `GS-TS-47-902739-000`, but the two have not been compared page against page. Cite the document you actually read.
+  For example, 2-13 is PDF 73, 5-39 is PDF 199 and 6-12 is PDF 224. The display and invalid-state tables were compared with `GS-TS-47-902739-000`. See [the Nexgen reference](../../docs/GS_NEXGEN_DIAGNOSTICS.md) for edition differences.
 - **`bb_parts_47_902712_000`:** pages are labelled by section letter (for example 6F). Printed N+letter is PDF page N + an offset per section: F +76 (6F is PDF 82, 9F is PDF 85), J +160 (28J is PDF 188), N +276 (4N is PDF 280, 56N is PDF 332). These three were checked against the footers; check the footer for any other section. The contract test `test_parts_citations_carry_the_right_pdf_page` enforces F, J and N.
 - **`bb_om_47_902005_gbr`:** printed page N is PDF page N (62 pages; the cover is page 1). Cite the bare number as a string, e.g. `"38"`. pypdf extracts no text from pages 12 and 28 (drawings); they were read as images.
 

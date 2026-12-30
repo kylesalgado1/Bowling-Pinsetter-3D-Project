@@ -2,10 +2,11 @@
   "schema_version": 1,
   "source_documents": [
     "GS-TS-47-902739-000",
+    "bb_osm_47_902735_000",
     "bb_om_47_902005_gbr"
   ],
   "notes": [
-    "Only states and transitions that GS Section 6 documents are cited. Section 6 is a troubleshooting section and does not describe the normal operating cycle, so the order of the running phases (waiting_for_ball, ready_to_sweep, table_lowered, table_home) and the transitions between them are TODO(UNVERIFIED).",
+    "NexgenCycle samples switch events inside running. See GS-Series Operations and Service Manual, pp. 2-3 to 2-12 and section 4 cycle charts. The optional phase presets are sandbox starting poses.",
     "Switch states use 'closed' for a made/actuated switch and 'open' otherwise, matching Table 6-2's wording.",
     "Trigger events are defined in docs/EVENTS.md. Faults are evaluated only on these events, never per frame.",
     "2026-12-11 (Kyle approved): the simulated machine is a GS-X Pinsetter with Advanced (CE) Guarding. Its Safety Power Controller (safety_controller block, one per lane pair) cuts the Nexgen power when an interlock or the safety photo sensor trips, the e-stop is pressed or the main power switch is off (bb_om_47_902005_gbr p.15-17). Losing the power takes every state to powered_off; restoring it shows PF (power_failure); STOP/RUN off then on clears PF and is the restart (p.35, p.36 steps 5-6, p.38 steps 5-6). Neither changes a root condition."
@@ -262,7 +263,7 @@
       "state_id": "running",
       "display_name": "Running",
       "kind": "operating",
-      "description": "Bowling in progress: STOP/RUN at RUN and the pinsetter cycling. The order of the cycle phases inside this state is TODO(UNVERIFIED) pending the operating-cycle documentation.",
+      "description": "Bowling in progress: STOP/RUN at RUN and the pinsetter cycling. NexgenCycle checks the guard, table and sweep phases as the corresponding motions are reported.",
       "source": {
         "doc_id": "GS-TS-47-902739-000",
         "page": "6-3",
@@ -587,6 +588,68 @@
       }
     },
     {
+      "transition_id": "begin_practice_repair",
+      "from": "stopped_fault",
+      "to": "clearing",
+      "trigger_event": "component_interacted",
+      "description": "A validated practice repair permits a restart check without changing the physical switches. SET or RESET is still required.",
+      "source": "gameplay_assumption"
+    },
+    {
+      "transition_id": "retry_j1",
+      "from": "stopped_fault",
+      "to": "running",
+      "trigger_event": "stop_run_changed",
+      "description": "SET or RESET rechecks an open J1 with both switches at RUN. A released TS1 contact permits restart at home.",
+      "source": "gameplay_assumption",
+      "guard": {
+        "all": [
+          {
+            "component_id": "table.switch_ts1",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "open"
+          },
+          {
+            "component_id": "table.switch_a",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          },
+          {
+            "component_id": "sweep.switch_sm",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "transition_id": "retry_fault",
+      "from": "stopped_fault",
+      "to": "running",
+      "trigger_event": "stop_run_changed",
+      "description": "SET or RESET starts another check of the current fault when the table and sweep are home. A continuing fault can stop the lane again.",
+      "source": "gameplay_assumption",
+      "guard": {
+        "all": [
+          {
+            "component_id": "table.switch_a",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          },
+          {
+            "component_id": "sweep.switch_sm",
+            "field": "sensor_state",
+            "op": "eq",
+            "value": "closed"
+          }
+        ]
+      }
+    },
+    {
       "transition_id": "restart",
       "from": "clearing",
       "to": "running",
@@ -805,16 +868,21 @@
       "from": "stopped_by_operator",
       "to": "machine_cycling_diagnostics",
       "trigger_event": "diagnostic_mode_changed",
-      "description": "How Machine Cycling diagnostics is entered is in the Nexgen section, not in Section 6.",
-      "source": "TODO(UNVERIFIED)"
+      "description": "Enter from STOP with no errors and other interlocks on. The diagnostic input combines selecting Diag and switching to RUN.",
+      "source": {
+        "doc_id": "bb_osm_47_902735_000",
+        "page": "3-29",
+        "section": "Machine Cycle Diagnostics",
+        "pdf_page": 115
+      }
     },
     {
       "transition_id": "leave_diagnostics",
       "from": "machine_cycling_diagnostics",
       "to": "stopped_by_operator",
       "trigger_event": "diagnostic_mode_changed",
-      "description": "How Machine Cycling diagnostics is left is in the Nexgen section, not in Section 6.",
-      "source": "TODO(UNVERIFIED)"
+      "description": "End the test and return to the operator stop.",
+      "source": "gameplay_assumption"
     },
     {
       "transition_id": "diagnostics_detect_stop",

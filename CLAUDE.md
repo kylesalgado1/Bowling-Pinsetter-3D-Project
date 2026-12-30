@@ -93,4 +93,4 @@ Track 3 (Godot game). The runner copies Track 2's GLBs, installs GUT, and starts
 godot/tests/run_tests.sh
 ```
 
-Supported error codes (the full generate → diagnose → repair → verify → recover chain is tested): **J1, J2, EL, EJ, BA**, with the GS-X Safety Power Controller's power, lockout and restart in the loop. The list is `supported_codes()` in `godot/scripts/core/fault_effects.gd`. Design decisions are in `docs/adr/0001`–`0006`.
+See [GS technical reference](docs/GS_SERIES_REFERENCE.md) and [controller crosswalk](docs/GS_NEXGEN_DIAGNOSTICS.md) for the 47 supported codes, the player repair workflow, source editions and approximations. The service scenarios are exercised by `godot/tests/game/test_nexgen_service.gd`. Historical decisions are in `docs/adr/`.
