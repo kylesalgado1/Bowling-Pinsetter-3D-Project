@@ -47,6 +47,8 @@ const ROLE_NONE: StringName = &""
 const SOURCE_DIAGNOSIS: StringName = &"diagnosis"
 ## The interaction system's selection (the neutral outline follows the selection, not clear()).
 const SOURCE_SELECTION: StringName = &"selection"
+const SOURCE_LOCATOR := &"locator"
+const FaultLocator := preload("res://scripts/highlighting/fault_locator.gd")
 ## Higher wins when several sources highlight one component.
 const PRIORITY: Dictionary = {
 	ROLE_CONFIRMED: 5,
@@ -73,6 +75,8 @@ var _sources: Dictionary = {}
 var _shown: Dictionary = {}
 ## MeshInstance3D instance id -> {"mesh": MeshInstance3D, "overlay": Material or null}
 var _saved_overlays: Dictionary = {}
+## Live pins, balls and detached parts have no stable registry mesh id.
+var _body_meshes: Dictionary = {}
 ## role -> ShaderMaterial (shared by every mesh of that role)
 var _materials: Dictionary = {}
 ## The case refresh_diagnosis last saw: open or not, and its code.
@@ -90,6 +94,12 @@ func _ready() -> void:
 	EventBus.fault_raised.connect(_on_fault_raised)
 	EventBus.machine_state_changed.connect(_on_machine_state_changed)
 	EventBus.lane_reset.connect(_on_lane_reset)
+	EventBus.observation_made.connect(refresh_diagnosis.unbind(3))
+	var controller := LaneController.find(get_tree())
+	if controller != null:
+		controller.machine_phase_changed.connect(refresh_diagnosis.unbind(3))
+		controller.machine_fault_raised.connect(refresh_diagnosis.unbind(2))
+		controller.machine_verification_changed.connect(refresh_diagnosis.unbind(3))
 	refresh_diagnosis.call_deferred()
 
 
@@ -176,28 +186,99 @@ func ids_of(source: StringName, role: StringName) -> PackedStringArray:
 	return result
 
 
+## The mechanic's locator never selects, inspects or confirms a part. Keep
+## only one pointer to a physical object even if both lanes report it.
+func locate_faults(lane: LaneController) -> Array[Dictionary]:
+	var targets: Array[Dictionary] = []
+	var components := {}
+	var bodies := {}
+	var seen := {}
+	for number: int in range(1, 5):
+		if not lane.is_case_open(number):
+			continue
+		for item: Dictionary in FaultLocator.targets(lane, number):
+			if not item.confirmed and Config.assistance_level == AssistanceFilter.LEVEL_EXPERT:
+				continue
+			var node := item.node as Node3D
+			if seen.has(node):
+				var other: Dictionary = seen[node]
+				if other.number != number:
+					other.pair = number
+				other.confirmed = other.confirmed or item.confirmed
+				continue
+			seen[node] = item
+			item.number = number
+			item.code = lane.case_code(number)
+			targets.append(item)
+	for item: Dictionary in targets:
+		var node := item.node as Node3D
+		if item.body:
+			var meshes := node.find_children("*", "MeshInstance3D", true, false)
+			if node is MeshInstance3D:
+				meshes.append(node)
+			for mesh: MeshInstance3D in meshes:
+				bodies[mesh] = ROLE_CONFIRMED if item.confirmed else ROLE_SUSPECTED
+			item.anchor = node.get_aabb().get_center() if node is MeshInstance3D else StuckObject.center_of(node)
+		else:
+			item.anchor = node.to_local(ComponentRegistry.world_aabb(item.id).get_center())
+			# Confirmed components already belong to SOURCE_DIAGNOSIS.
+			if not item.confirmed:
+				for leaf: String in _leaves_of(item.id):
+					components[leaf] = ROLE_SUSPECTED
+	_set_locator(components, bodies)
+	return targets
+
+
+func clear_locator() -> void:
+	_set_locator({}, {})
+
+
+func _set_locator(components: Dictionary, bodies: Dictionary) -> void:
+	var previous: Dictionary = _sources.get(SOURCE_LOCATOR, {})
+	if components != previous:
+		_sources[SOURCE_LOCATOR] = components
+		_update(PackedStringArray(previous.keys() + components.keys()))
+	var before := _body_meshes
+	_body_meshes = bodies
+	for mesh: Variant in before.keys() + bodies.keys():
+		if not is_instance_valid(mesh) or before.get(mesh) == bodies.get(mesh):
+			continue
+		# A shovel or board can also have a selection or a repair role.
+		# An obstruction may carry a component id for grabbing without
+		# actually being one of the registered meshes of that component.
+		var id := ComponentRegistry.component_of(mesh)
+		var role := role_of(id) if not id.is_empty() and ComponentRegistry.meshes_of(id).has(mesh) else ROLE_NONE
+		_paint_mesh(mesh, role)
+	for key: Variant in _saved_overlays.keys():
+		if not is_instance_valid(_saved_overlays[key].mesh):
+			_saved_overlays.erase(key)
+
+
 ## Re-reads the diagnostic engine's visible result: red on the confirmed cause while its case is
 ## open, green on it once the test cycle verified the repair, nothing otherwise.
 func refresh_diagnosis() -> void:
 	var lane: LaneController = LaneController.find(get_tree()) if is_inside_tree() else null
 	var wanted: Dictionary = {}
 	if lane != null and lane.is_node_ready():
-		var confirmed: PackedStringArray = lane.confirmed_component_ids()
-		var open: bool = _case_open(lane)
-		var code: String = lane.case_code()
-		if (_case_was_open and not open) or (open and (not _case_was_open or code != _case_code)):
-			# The case closed or another one opened: the other sources' highlights were drawn
-			# for the old case.
+		# The assistant's transient highlights belong to the playable case.
+		# Preserve them when only another machine starts or closes a case.
+		var primary_open := lane.is_case_open()
+		var code := lane.case_code()
+		if _case_was_open != primary_open or (primary_open and code != _case_code):
 			clear()
-		_case_was_open = open
+		_case_was_open = primary_open
 		_case_code = code
-		var verified: bool = lane.verification_status() == &"passed"
-		for id: String in confirmed:
-			for leaf: String in _leaves_of(StringName(id)):
-				if open:
-					wanted[leaf] = ROLE_CONFIRMED
-				elif verified:
-					wanted[leaf] = ROLE_VERIFIED
+		for number: int in range(1, 5):
+			var active := lane.is_case_open(number)
+			var verified := lane.verification_status(number) == &"passed"
+			if not active and not verified:
+				continue
+			for id: String in lane.confirmed_component_ids(number):
+				for leaf: String in _leaves_of(ComponentRegistry.mounted_id(id, number)):
+					if active:
+						wanted[leaf] = ROLE_CONFIRMED
+					elif not wanted.has(leaf):
+						wanted[leaf] = ROLE_VERIFIED
 	var before: Dictionary = _sources.get(SOURCE_DIAGNOSIS, {})
 	var touched: PackedStringArray = PackedStringArray()
 	for id: Variant in before:
@@ -258,19 +339,13 @@ func _is_confirmed(id: StringName, confirmed: PackedStringArray) -> bool:
 
 func _confirmed_ids() -> PackedStringArray:
 	var lane: LaneController = LaneController.find(get_tree()) if is_inside_tree() else null
-	if lane == null or not lane.is_node_ready() or not _case_open(lane):
-		return PackedStringArray()
-	return lane.confirmed_component_ids()
-
-
-## True while a diagnosis case is open. Uses LaneController.is_case_open() when it exists (shared
-## change request); otherwise the visible equivalent: a case code is set and the test cycle has
-## not verified it (a passed verification is followed by the case closing, lane_simulation
-## _restart_attempt).
-static func _case_open(lane: LaneController) -> bool:
-	if lane.has_method(&"is_case_open"):
-		return bool(lane.call(&"is_case_open"))
-	return not lane.case_code().is_empty() and lane.verification_status() != &"passed"
+	var result := PackedStringArray()
+	if lane != null and lane.is_node_ready():
+		for number: int in range(1, 5):
+			if lane.is_case_open(number):
+				for id: String in lane.confirmed_component_ids(number):
+					result.append(String(ComponentRegistry.mounted_id(id, number)))
+	return result
 
 
 func _role_for(id: String) -> StringName:
@@ -306,16 +381,22 @@ func _update(ids: PackedStringArray) -> void:
 
 func _paint(id: StringName, role: StringName) -> void:
 	for mesh: MeshInstance3D in ComponentRegistry.meshes_of(id):
-		var key: int = mesh.get_instance_id()
-		if role == ROLE_NONE:
-			if _saved_overlays.has(key):
-				var saved: Dictionary = _saved_overlays[key]
-				mesh.material_overlay = saved["overlay"] as Material
-				_saved_overlays.erase(key)
-			continue
-		if not _saved_overlays.has(key):
-			_saved_overlays[key] = {"mesh": mesh, "overlay": mesh.material_overlay}
-		mesh.material_overlay = material_for(role)
+		_paint_mesh(mesh, role)
+
+
+func _paint_mesh(mesh: MeshInstance3D, role: StringName) -> void:
+	var key := mesh.get_instance_id()
+	var body_role: StringName = _body_meshes.get(mesh, ROLE_NONE)
+	if PRIORITY.get(body_role, 0) > PRIORITY.get(role, 0):
+		role = body_role
+	if role == ROLE_NONE:
+		if _saved_overlays.has(key):
+			mesh.material_overlay = _saved_overlays[key].overlay as Material
+			_saved_overlays.erase(key)
+		return
+	if not _saved_overlays.has(key):
+		_saved_overlays[key] = {"mesh": mesh, "overlay": mesh.material_overlay}
+	mesh.material_overlay = material_for(role)
 
 
 func _restore_all() -> void:
@@ -325,6 +406,7 @@ func _restore_all() -> void:
 		if is_instance_valid(mesh):
 			(mesh as MeshInstance3D).material_overlay = saved["overlay"] as Material
 	_saved_overlays.clear()
+	_body_meshes.clear()
 	_shown.clear()
 	_sources.clear()
 
@@ -348,6 +430,7 @@ func _on_machine_state_changed(_from_state: StringName, _to_state: StringName) -
 ## A new lane: the old meshes may be gone. Restore what still exists, forget every highlight
 ## (they named the old simulation's case) and show the new lane's diagnosis.
 func _on_lane_reset() -> void:
+	clear_locator()
 	var touched: PackedStringArray = PackedStringArray()
 	for id: Variant in _shown:
 		touched.append(str(id))

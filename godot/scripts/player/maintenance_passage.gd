@@ -3,11 +3,9 @@ extends StaticBody3D
 ## front catwalk. The underside clears the shared accelerator housing by
 ## 30 mm and leaves the rear service mouth open below the landing.
 
-const FRAME_JOINT: float = 0.005
-## Allow for the partner's drive rim extending 12.4 mm beyond its frame.
-## Keep the whole clear strip usable at standing height.
-const PAIRED_SIDE_CLEARANCE: float = 0.005
-const SIDE_CLEARANCE: float = 0.020
+## Each raised edge follows the drive envelope. The plate length and
+## width come from the structure, independently of player dimensions.
+const TOE_WIDTH: float = 0.013
 const MOUNT_INSET: float = 0.009
 const TOE_HEIGHT: float = 0.075
 const LANDING_LENGTH: float = 0.42
@@ -20,24 +18,22 @@ var front_z: float
 var width: float
 var clear_width: float
 var ladder_width: float
-var paired: bool
+var gap: int
 var sections: Array[Rect2] = []
 
 
-func build(gap: int, frame: AABB, neighbour: AABB, rear: float, front: float, top: float, thickness: float,
-		tread: ShaderMaterial, steel: StandardMaterial3D) -> void:
+func build(odd_number: int, frame: AABB, neighbour: AABB, rear: float, front: float, top: float, thickness: float,
+		tread: ShaderMaterial, steel: Material) -> void:
+	gap = odd_number
 	collision_layer = PhysicsLayers.WORLD
 	collision_mask = 0
 	rear_z = rear
 	front_z = front
-	var left: float = frame.end.x + FRAME_JOINT
-	var right: float = neighbour.position.x - FRAME_JOINT
+	var left: float = frame.end.x
+	var right: float = neighbour.position.x
 	center_x = (left + right) * 0.5
 	width = right - left
-	paired = CenterBuilding.shares_accelerator(gap)
-	var clearance: float = PlayerController.Stance.TUCKED_DEPTH + 2.0 * PAIRED_SIDE_CLEARANCE if paired \
-		else PlayerController.Stance.DEPTH + 2.0 * SIDE_CLEARANCE
-	clear_width = minf(width, clearance)
+	clear_width = width - 2.0 * TOE_WIDTH
 	ladder_width = minf(RearLadder.MAX_WIDTH_M, width - 2.0 * MOUNT_INSET)
 	var plate: Rect2 = Rect2(left, rear, width, front - rear)
 	sections.append(plate)
@@ -57,15 +53,13 @@ func build(gap: int, frame: AABB, neighbour: AABB, rear: float, front: float, to
 		for t: float in [0.06, 0.42, 0.72]:
 			var z: float = lerpf(frame.position.z, frame.end.z, t)
 			var edge: float = center_x + side * width * 0.5
-			_solid(Vector3(edge + side * FRAME_JOINT * 0.5, top - thickness + 0.012, z),
-				Vector3(FRAME_JOINT, 0.024, 0.072), steel)
-			_solid(Vector3(edge - side * 0.018, top - thickness - 0.009, z),
+			_solid(Vector3(edge - side * 0.020, top - thickness - 0.009, z),
 				Vector3(0.040, 0.018, 0.072), steel)
 
 
 ## Keep both ends of the tread full width. Short, lower sections at half
 ## the steel width ease the entry from the ladder and the turn at the front.
-func _toe_board(side: float, top: float, steel: StandardMaterial3D) -> void:
+func _toe_board(side: float, top: float, steel: Material) -> void:
 	var depth: float = (width - clear_width) * 0.5
 	var start: float = rear_z + LANDING_LENGTH
 	var stop: float = front_z - TURN_LENGTH

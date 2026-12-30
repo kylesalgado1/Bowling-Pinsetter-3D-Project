@@ -12,12 +12,17 @@ extends RefCounted
 ##   tool; 8. lower-order steps of the same procedure validated first; 9. the step precondition.
 ## Isolation is SafetyState.is_isolated(): a stop flag set and the pinsetter not cycling in
 ## Machine Cycling diagnostics.
+## Gameplay exception only. Either lane stop satisfies positive STOP/RUN,
+## main power off and lockout predicates in service prerequisites and step
+## preconditions. The original procedures, readings and verification stay intact.
 ## Steps of one procedure that share an "order" are alternatives (gameplay_assumption, e.g.
 ## j1_ts1_short: replace the switch OR repair its wiring, p.6-12 J1 item 3): one validated step
 ## completes that order level, for step order and for repair_progress.
 ## Then the generic physical effect is applied (root conditions only), sensors are recomputed and
 ## the step's validation predicate decides whether the step is validated.
 ## A controller reset never changes anything here.
+## In assisted play the controller may test elevator motion with the cover
+## set aside. A pulse confirms motion without recording a guard reinstall.
 
 signal repair_step_validated(procedure_id: StringName, step_id: StringName)
 signal verification_changed(code: String, status: StringName)
@@ -34,7 +39,9 @@ const UNISOLATED_SUBSYSTEMS: PackedStringArray = ["nexgen", "controls", "power",
 const EFFECTS: Dictionary = {
 	"clear_obstruction": {"obstruction": "none"},
 	"adjust": {"mechanical_condition": "ok"},
-	"replace": {"obstruction": "none", "mechanical_condition": "ok", "electrical_condition": "ok", "connection_status": "connected"},
+	# The spare replaces the part's internals. A separate plug or physical
+	# obstruction stays where the player left it.
+	"replace": {"mechanical_condition": "ok", "electrical_condition": "ok"},
 	"connect": {"connection_status": "connected"},
 	"attach": {"connection_status": "connected"},
 	"reinstall": {"connection_status": "connected"},
@@ -59,7 +66,7 @@ func _init(data: CoreData) -> void:
 ## One interaction attempt. `code` is the derived code under diagnosis (never the display, which a
 ## reset may blank). `sensors`, when given, is recomputed after the physical effect so validation
 ## sees the new readings.
-func attempt(component_id: StringName, interaction: StringName, tool: StringName, code: String, store: ComponentStore, safety: SafetyState, diagnostics: DiagnosticEngine, sensors: SensorModel = null) -> InteractionResult:
+func attempt(component_id: StringName, interaction: StringName, tool: StringName, code: String, store: ComponentStore, safety: SafetyState, diagnostics: DiagnosticEngine, sensors: SensorModel = null, partial_shark_clear: bool = false, practice_safety: bool = false, elevator_grip: bool = false) -> InteractionResult:
 	var result: InteractionResult = InteractionResult.new()
 	result.component_id = component_id
 	result.interaction = interaction
@@ -67,27 +74,56 @@ func attempt(component_id: StringName, interaction: StringName, tool: StringName
 		return _block(result, &"unknown_component", "unknown component '%s'" % component_id)
 	if not _data.interaction_types.has(String(interaction)):
 		return _block(result, &"unknown_interaction", "'%s' is not a repair interaction (data/schemas/repair_procedure.schema.json)" % interaction)
-	if OBSERVE_INTERACTIONS.has(String(interaction)):
-		return _observe(result, tool, store, safety, diagnostics)
-	return _repair(result, tool, code, store, safety, sensors)
+	var observing := OBSERVE_INTERACTIONS.has(String(interaction))
+	var external := observing and UNISOLATED_SUBSYSTEMS.has(store.subsystem_of(component_id))
+	if not external and not safety.is_isolated():
+		if not practice_safety:
+			return _block(result, &"not_isolated", _isolation_reason(safety))
+		result.safety_note = "Skipped STOP before service."
+	if observing:
+		return _observe(result, tool, store, diagnostics)
+	return _repair(result, tool, code, store, safety, sensors, partial_shark_clear, practice_safety, elevator_grip)
 
 
 ## SPEC section 12 verification after a test cycle: the code's verification_conditions AND every
 ## verification predicate of that code's procedures. Emits verification_changed.
-func verify(code: String, store: ComponentStore, safety: SafetyState) -> StringName:
-	var status: StringName = DiagnosticEngine.STATUS_FAILED
+func verify(code: String, store: ComponentStore, safety: SafetyState, sample_ok: bool = true, ec_pulsed: bool = false) -> StringName:
+	var status := DiagnosticEngine.STATUS_PASSED if sample_ok and checks_pass(code, store, safety, ec_pulsed) else DiagnosticEngine.STATUS_FAILED
+	_verification[code] = status
+	verification_changed.emit(code, status)
+	return status
+
+
+## A running watchdog needs a live reading without publishing a failed
+## verification on every clock tick.
+func checks_pass(code: String, store: ComponentStore, safety: SafetyState, ec_pulsed: bool = false) -> bool:
 	var entry: Dictionary = _data.error_codes.get(code, {})
 	var conditions: Variant = entry.get("verification_conditions", [])
 	var procedures: Array = _data.procedures.get(code, [])
 	var has_checks: bool = (conditions is Array and not (conditions as Array).is_empty()) or not procedures.is_empty()
-	if has_checks and Predicate.evaluate_all(conditions if conditions is Array else [], store, safety):
-		status = DiagnosticEngine.STATUS_PASSED
-		for procedure: Dictionary in procedures:
-			if not Predicate.evaluate_all(procedure.get("verification", []), store, safety):
-				status = DiagnosticEngine.STATUS_FAILED
-	_verification[code] = status
-	verification_changed.emit(code, status)
-	return status
+	if not has_checks or not Predicate.evaluate_all(conditions if conditions is Array else [], store, safety):
+		return false
+	# The registry requires the elevator to be running. A real pulse while
+	# this gate holds verifies the drive independently of the service audit.
+	if code == "EJ" and ec_pulsed:
+		return true
+	for procedure: Dictionary in procedures:
+		if not Predicate.evaluate_all(procedure.get("verification", []), store, safety):
+			return false
+	return true
+
+
+## The player can return a detached cover after the EJ case has closed.
+## Apply its usual isolation and tool checks with independent progress so
+## another open repair never gains an elevator procedure step.
+func refit_elevator_guard(store: ComponentStore, safety: SafetyState, practice: bool) -> InteractionResult:
+	var result := InteractionResult.new()
+	result.component_id = &"elevator.rear_guard"
+	result.interaction = &"reinstall"
+	if not practice and not safety.is_isolated():
+		return _block(result, &"not_isolated", _isolation_reason(safety))
+	var service := RepairValidator.new(_data)
+	return service._repair(result, &"", "EJ", store, safety, null, false, practice, false)
 
 
 ## [{"procedure_id", "completed", "total"}] for `code`'s procedures, in data order. Counted in
@@ -155,9 +191,7 @@ func snapshot() -> Dictionary:
 	return {"completed": _completed.duplicate(true), "validated": validated, "verification": verification}
 
 
-func _observe(result: InteractionResult, tool: StringName, store: ComponentStore, safety: SafetyState, diagnostics: DiagnosticEngine) -> InteractionResult:
-	if not UNISOLATED_SUBSYSTEMS.has(store.subsystem_of(result.component_id)) and not safety.is_isolated():
-		return _block(result, &"not_isolated", _isolation_reason(safety))
+func _observe(result: InteractionResult, tool: StringName, store: ComponentStore, diagnostics: DiagnosticEngine) -> InteractionResult:
 	var fields: PackedStringArray = DiagnosticEngine.INSPECT_FIELDS
 	if result.interaction == &"measure":
 		if tool != TOOL_OHMMETER:
@@ -172,9 +206,7 @@ func _observe(result: InteractionResult, tool: StringName, store: ComponentStore
 	return result
 
 
-func _repair(result: InteractionResult, tool: StringName, code: String, store: ComponentStore, safety: SafetyState, sensors: SensorModel) -> InteractionResult:
-	if not safety.is_isolated():
-		return _block(result, &"not_isolated", _isolation_reason(safety))
+func _repair(result: InteractionResult, tool: StringName, code: String, store: ComponentStore, safety: SafetyState, sensors: SensorModel, partial_shark_clear: bool, practice_safety: bool, elevator_grip: bool) -> InteractionResult:
 	var procedures: Array = _data.procedures.get(code, []) if not code.is_empty() else []
 	if procedures.is_empty():
 		return _block(result, &"no_procedure", "no documented repair procedure for the current code '%s'" % code)
@@ -187,27 +219,54 @@ func _repair(result: InteractionResult, tool: StringName, code: String, store: C
 		return _block(result, &"not_documented_step", "'%s' on %s is not a documented step for code %s" % [result.interaction, result.component_id, code])
 	var first_refusal: Dictionary = {}
 	for candidate: Dictionary in candidates:
-		var refusal: Dictionary = _check_step(candidate["procedure"], candidate["step"], tool, store, safety)
+		var refusal: Dictionary = _check_step(candidate["procedure"], candidate["step"], tool, store, safety, practice_safety, elevator_grip)
 		if refusal.is_empty():
+			if result.interaction == &"replace":
+				if sensors != null and sensors.service != null and sensors.service.visual(result.component_id) == "removed":
+					return _block(result, &"empty_mount", "The mount is empty. Fit a part in Field service first.")
+				# The AS spare step validates the entire connected lead. A
+				# withdrawn lead has a separate service action and seating step.
+				if result.component_id == &"ball_accelerator.as_cable" and store.get_field(result.component_id, ComponentStore.FIELD_CONNECTION) == "disconnected":
+					return _block(result, &"plug_withdrawn", "Use Field service to replace the withdrawn lead, then seat the plug.")
+			if practice_safety:
+				result.safety_note = _practice_note(candidate, store, safety)
+			# Same isolation and procedure checks on each grab. Only the last
+			# pin releases the switch and completes the documented repair.
+			if partial_shark_clear:
+				result.allowed = true
+				result.reason_id = &"pin_remaining"
+				result.reason = "One pin removed. Another pin still blocks the shark."
+				return result
 			_perform(result, candidate["procedure"], candidate["step"], store, safety, sensors)
-			_mark_shared_steps(candidates, candidate, tool, store, safety)
+			_mark_shared_steps(candidates, candidate, tool, store, safety, practice_safety)
 			return result
 		if first_refusal.is_empty():
 			first_refusal = refusal
 	return _block(result, StringName(str(first_refusal["id"])), str(first_refusal["reason"]))
 
 
+## One note per accepted interaction, even when multiple procedures share it.
+func _practice_note(candidate: Dictionary, store: ComponentStore, safety: SafetyState) -> String:
+	var prerequisites: Array = candidate.procedure.get("safety_prerequisites", [])
+	if safety.is_isolated() and Predicate.evaluate_all(prerequisites, store, safety, false, true) and Predicate.evaluate(candidate.step.precondition, store, safety, false, true):
+		return ""
+	return "Skipped STOP before service."
+
+
 ## {} when the step may run, else {"id", "reason"}.
-func _check_step(procedure: Dictionary, step: Dictionary, tool: StringName, store: ComponentStore, safety: SafetyState) -> Dictionary:
+func _check_step(procedure: Dictionary, step: Dictionary, tool: StringName, store: ComponentStore, safety: SafetyState, practice_safety: bool, elevator_grip: bool = false) -> Dictionary:
 	var procedure_id: String = str(procedure["procedure_id"])
-	if not Predicate.evaluate_all(procedure.get("safety_prerequisites", []), store, safety):
-		if JSON.stringify(procedure.get("safety_prerequisites", [])).contains(String(SafetyState.FLAG_MAIN_POWER_LOCKED_OUT)):
-			return {"id": "safety_prerequisite", "reason": "the safety prerequisites of %s do not hold: turn STOP/RUN to STOP, turn off the main power switch on the Power Safety Controller and lock it off (bb_om_47_902005_gbr p.38, step 1)" % procedure_id}
+	if not Predicate.evaluate_all(procedure.get("safety_prerequisites", []), store, safety, practice_safety, true):
+		if not safety.stopped_for_service():
+			return {"id": "safety_prerequisite", "reason": "Use the lane's STOP/RUN or rear stop switch before service in the simulator (%s p.6-3, step 1)." % DOC_ID}
 		return {"id": "safety_prerequisite", "reason": "the safety prerequisites of %s do not hold (%s p.6-3, step 1)" % [procedure_id, DOC_ID]}
 	var step_tool: Variant = step.get("tool")
 	if step_tool is String and StringName(step_tool) != tool:
 		return {"id": "wrong_tool", "reason": "step %s needs the tool '%s'" % [step["step_id"], step_tool]}
 	var order: int = int(step["order"])
+	# A new EC timeout starts a new procedure log. A guard already on
+	# the floor cannot be removed again. A pin can also escape on impact.
+	var guard_off: bool = procedure_id in ["ej_pin_caught", "ej_shovel_wedged"] and store.get_field(&"elevator.rear_guard", ComponentStore.FIELD_CONNECTION) == "disconnected"
 	var lower_levels: Array[int] = []
 	var done_levels: Array[int] = []
 	var first_open: Dictionary = {}
@@ -217,16 +276,26 @@ func _check_step(procedure: Dictionary, step: Dictionary, tool: StringName, stor
 			continue
 		if not lower_levels.has(other_order):
 			lower_levels.append(other_order)
-		if is_step_validated(procedure_id, str(other["step_id"])):
+		var already_off: bool = guard_off and other.step_id == "remove_rear_elevator_guard"
+		var pin_clear: bool = guard_off and procedure_id == "ej_pin_caught" and other_order == 2 \
+			and store.get_field(&"elevator.assembly", &"obstruction") == "none" \
+			and store.get_field(&"elevator.top_bracket", &"obstruction") == "none" \
+			and store.get_field(&"elevator.shovel", &"mechanical_condition") == "ok"
+		if already_off or pin_clear or is_step_validated(procedure_id, str(other["step_id"])):
 			done_levels.append(other_order)
 	for other: Dictionary in procedure.get("steps", []):
 		var other_order: int = int(other["order"])
 		if lower_levels.has(other_order) and not done_levels.has(other_order):
 			first_open = other
 			break
-	if not first_open.is_empty():
+	# A visible pin is directly grabbable in assisted simulator modes.
+	# Do not claim an unperformed guard step in the audit. Expert still
+	# requires the full procedure and the guard remains physically solid.
+	var assisted_pull: bool = elevator_grip and practice_safety and procedure_id == "ej_pin_caught" \
+		and step.interaction_type == "clear_obstruction" and first_open.get("step_id") == "remove_rear_elevator_guard"
+	if not first_open.is_empty() and not assisted_pull:
 		return {"id": "step_order", "reason": "step %s must be done first" % first_open["step_id"]}
-	if not Predicate.evaluate(step.get("precondition", {}), store, safety):
+	if not Predicate.evaluate(step.get("precondition", {}), store, safety, practice_safety, true):
 		return {"id": "precondition", "reason": "the precondition of step %s does not hold" % step["step_id"]}
 	return {}
 
@@ -236,6 +305,8 @@ func _perform(result: InteractionResult, procedure: Dictionary, step: Dictionary
 	for field: String in effect:
 		store.set_field(result.component_id, StringName(field), effect[field])
 	if sensors != null:
+		if sensors.service != null and result.interaction == &"replace" and result.component_id == &"ball_accelerator.as_cable":
+			sensors.service.renew_wire(result.component_id)
 		sensors.recompute()
 	result.allowed = true
 	result.procedure_id = StringName(str(procedure["procedure_id"]))
@@ -255,13 +326,13 @@ func _perform(result: InteractionResult, procedure: Dictionary, step: Dictionary
 ## elevator guard, GS-X OM p.38 step 2, in ej_shovel_wedged and ej_pin_caught): after the action,
 ## every other candidate step whose checks pass and whose validation holds is validated too
 ## (gameplay_assumption: the guard is off for every procedure, not only the first listed).
-func _mark_shared_steps(candidates: Array, performed: Dictionary, tool: StringName, store: ComponentStore, safety: SafetyState) -> void:
+func _mark_shared_steps(candidates: Array, performed: Dictionary, tool: StringName, store: ComponentStore, safety: SafetyState, practice_safety: bool) -> void:
 	for candidate: Dictionary in candidates:
 		if is_same(candidate, performed):
 			continue
 		var procedure: Dictionary = candidate["procedure"]
 		var step: Dictionary = candidate["step"]
-		if not _check_step(procedure, step, tool, store, safety).is_empty():
+		if not _check_step(procedure, step, tool, store, safety, practice_safety).is_empty():
 			continue
 		if Predicate.evaluate(step.get("validation", {}), store, safety):
 			_mark_validated(StringName(str(procedure["procedure_id"])), StringName(str(step["step_id"])))
@@ -285,6 +356,7 @@ func _isolation_reason(safety: SafetyState) -> String:
 
 func _block(result: InteractionResult, reason_id: StringName, reason: String) -> InteractionResult:
 	result.allowed = false
+	result.safety_note = ""
 	result.reason_id = reason_id
 	result.reason = reason
 	return result

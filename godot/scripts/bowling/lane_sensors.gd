@@ -9,16 +9,22 @@ extends Node3D
 ## Each fires at most once per delivery. A delivery is open from ball_released to pins_settled.
 ## Volume sizes are gameplay_assumption; their places come from the registry nodes.
 
+const EYE := &"ball_detector.photocell"
 const BEAM_THICKNESS_M: float = 0.01
 
 var _delivery_open: bool = false
 var _foul_sent: bool = false
 var _gutter_sent: bool = false
+var _in_beam := false
 var _ball_seen: bool = false
 var _foul_area: Area3D = null
+var _delivery_ball: BowlingBall
 
 
 func setup() -> void:
+	var floor_scene := get_parent() as BowlingLane
+	if floor_scene != null:
+		_delivery_ball = floor_scene.ball
 	_build_foul_line()
 	_build_gutter(&"lane.gutter.01", &"left")
 	_build_gutter(&"lane.gutter.02", &"right")
@@ -76,14 +82,14 @@ func _build_gutter(id: StringName, side: StringName) -> void:
 	area.body_entered.connect(_on_gutter_body.bind(side))
 
 
-func _on_gutter_body(_body: Node3D, side: StringName) -> void:
-	if _delivery_open and not _gutter_sent:
+func _on_gutter_body(body: Node3D, side: StringName) -> void:
+	if body == _delivery_ball and _delivery_open and not _gutter_sent:
 		_gutter_sent = true
 		EventBus.gutter_entered.emit(side)
 
 
 func _build_ball_detector() -> void:
-	var cell: Node3D = ComponentRegistry.node_of(&"ball_detector.photocell")
+	var cell: Node3D = ComponentRegistry.node_of(EYE)
 	var reflector: Node3D = ComponentRegistry.node_of(&"ball_detector.reflector")
 	if cell == null or reflector == null:
 		push_error("LaneSensors: ball detector parts are not registered")
@@ -94,12 +100,25 @@ func _build_ball_detector() -> void:
 	var area: Area3D = _area("BallDetectorBeam", center, Vector3(absf(a.x - b.x), BEAM_THICKNESS_M, BEAM_THICKNESS_M))
 	area.collision_mask = PhysicsLayers.BALL
 	area.body_entered.connect(_on_beam_body)
+	area.body_exited.connect(_on_beam_clear)
 
 
-func _on_beam_body(_body: Node3D) -> void:
-	if _delivery_open and not _ball_seen:
+func _on_beam_body(body: Node3D) -> void:
+	if body != _delivery_ball or not _delivery_open:
+		return
+	# Preserve the interrupted beam level independently of the one-shot
+	# delivery edge. A rebound can break the beam a second time.
+	_in_beam = true
+	EventBus.switch_changed.emit(EYE, true)
+	if not _ball_seen:
 		_ball_seen = true
 		EventBus.ball_detected.emit()
+
+
+func _on_beam_clear(body: Node3D) -> void:
+	if body == _delivery_ball and _in_beam:
+		_in_beam = false
+		EventBus.switch_changed.emit(EYE, false)
 
 
 func _area(area_name: String, center: Vector3, size: Vector3) -> Area3D:

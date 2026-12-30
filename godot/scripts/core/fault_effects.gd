@@ -7,10 +7,10 @@ extends RefCounted
 ## ControllerMonitors / AcceleratorLink derive the timer and overload inputs of the controller, and
 ## DiagnosticEngine derives the code, so a cause never sets a reading or a code directly.
 ##
-## A code is "modelled" only when every one of its registry causes has effects here. Supported
-## codes (generate -> diagnose -> repair -> verify -> recover under test): J1, J2, EL, EJ and BA.
-## The table lives in code for now (consumed only by the core); it is shaped so it can move to
-## data/ later.
+## The registry retains all possible causes for diagnosis. Draw only variants
+## backed by a playable physical effect and a registered repair procedure.
+## The five multi-cause families below are combined with the playable
+## preconditions in data/repair_procedures for the additional cycle cases.
 ##
 ## Every variant has a variant_id, unique within its code, so a variant can be named
 ## (force_variant / inject_variant on LaneSimulation, e.g. "EJ"/"pin_at_top_bracket"). The event
@@ -23,7 +23,7 @@ const KYLE_NOTE: String = "supplied by Kyle 2026-12-11"
 
 ## code -> cause_id -> {"source": citation, "manual_item": int, "variants": [[effect, ...], ...],
 ## "variant_ids": [String, ...], "variant_notes": [{"source_tag": String, ...}, ...]}
-const TABLE: Dictionary = {
+const DIRECT_FAULTS: Dictionary = {
 	"J1": {
 		# p.6-12 J1 item 1: "a pin, broken part or tool" stuck in the table prevents rotation of the
 		# swing shafts. One variant per object the manual names.
@@ -247,12 +247,12 @@ const TABLE: Dictionary = {
 		},
 	},
 	# BA (p.6-12, Nexgen only): "BALL ACCELERATOR - Thermal protection activated or accelerator
-	# cable not connected." Each cause makes the controller read an overload through the AS cable
-	# (AcceleratorLink, a boolean flag per Kyle; docs/adr/0005); both pinsetters of the pair stop.
+	# cable not connected." The pair stops when thermal protection trips
+	# or the AS lead loses continuity. A blockage starts cold in normal play.
 	"BA": {
 		# p.6-12 BA item 1: "Ball or pin stuck in accelerator, clear obstruction." One variant per
-		# object the manual names. Kyle (field_experience): a ball jams in the ball return after
-		# entering the machinery and overheats the accelerator.
+		# object the manual names. Kyle (field_experience): a pin can trap a ball and
+		# overheat the accelerator. Downstream ball jams have no controller code.
 		"stuck_object": {
 			"manual_item": 1,
 			"source": {"doc_id": "GS-TS-47-902739-000", "page": "6-12", "section": "Section 6: Error Code Description and Causes", "pdf_page": 12},
@@ -279,13 +279,25 @@ const TABLE: Dictionary = {
 }
 
 
+## The product profile is immutable after first use. Resolve it lazily so tests
+## and packaged builds have their data roots mounted before reading JSON.
+static var _profiles: Dictionary = {}
+
+
+static func _all() -> Dictionary:
+	if _profiles.is_empty():
+		_profiles = DIRECT_FAULTS.duplicate(true)
+		_profiles.merge(NexgenCycle.profiles(CoreData.load_from(CoreData.default_root())))
+	return _profiles
+
+
 ## A deep copy of the table in the shape FaultEngine consumes: code -> cause_id -> variants
 ## (Array of Array of effect Dictionaries).
 static func table() -> Dictionary:
 	var result: Dictionary = {}
-	for code: String in TABLE:
+	for code: String in _all():
 		var causes: Dictionary = {}
-		var source_causes: Dictionary = TABLE[code]
+		var source_causes: Dictionary = _all()[code]
 		for cause_id: String in source_causes:
 			var cause: Dictionary = source_causes[cause_id]
 			causes[cause_id] = (cause["variants"] as Array).duplicate(true)
@@ -294,10 +306,10 @@ static func table() -> Dictionary:
 
 
 static func has_code(code: String) -> bool:
-	return TABLE.has(code)
+	return _all().has(code)
 
 
-## True when every cause of the registry entry has effects (an entry with no causes is not).
+## True when the playable subset of this entry is backed by effects.
 static func is_modelled(code: String, entry: Dictionary) -> bool:
 	return is_modelled_in(table(), code, entry)
 
@@ -310,14 +322,18 @@ static func is_modelled_in(effects: Dictionary, code: String, entry: Dictionary)
 	if not (causes is Array) or (causes as Array).is_empty():
 		return false
 	var modelled: Dictionary = effects[code]
-	for cause: Variant in causes:
-		if not (cause is Dictionary):
-			return false
-		var cause_id: String = str((cause as Dictionary).get("cause_id", ""))
-		var variants: Variant = modelled.get(cause_id)
+	var count: int = 0
+	for cause: Dictionary in causes:
+		var cause_id: String = str(cause.get("cause_id", ""))
+		if not modelled.has(cause_id):
+			if cause.has("repair_procedure_id"):
+				return false
+			continue
+		var variants: Variant = modelled[cause_id]
 		if not (variants is Array) or (variants as Array).is_empty():
 			return false
-	return true
+		count += 1
+	return count > 0 and count == modelled.size()
 
 
 ## The variants of one cause (deep copy), or [] when unknown.
@@ -357,9 +373,9 @@ static func variant_note(code: String, cause_id: String, variant_index: int) -> 
 
 ## {"cause_id", "variant_index"} of a named variant of `code`, or {} when no variant has that id.
 static func find_variant(code: String, wanted_id: String) -> Dictionary:
-	if not TABLE.has(code):
+	if not _all().has(code):
 		return {}
-	var causes: Dictionary = TABLE[code]
+	var causes: Dictionary = _all()[code]
 	for cause_id: String in causes:
 		var ids: PackedStringArray = variant_ids(code, cause_id)
 		var index: int = ids.find(wanted_id)
@@ -379,8 +395,8 @@ static func all_variant_ids(code: String) -> PackedStringArray:
 ## Cause ids with effects for `code`, in table order.
 static func cause_ids(code: String) -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	if TABLE.has(code):
-		var causes: Dictionary = TABLE[code]
+	if _all().has(code):
+		var causes: Dictionary = _all()[code]
 		for cause_id: String in causes:
 			result.append(cause_id)
 	return result
@@ -397,7 +413,7 @@ static func source_of(code: String, cause_id: String) -> Dictionary:
 ## Codes with effects, sorted.
 static func supported_codes() -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	for code: String in TABLE:
+	for code: String in _all():
 		result.append(code)
 	result.sort()
 	return result
@@ -406,7 +422,7 @@ static func supported_codes() -> PackedStringArray:
 ## Every component id named by an effect, sorted (for data-integrity tests).
 static func all_component_ids() -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	for code: String in TABLE:
+	for code: String in _all():
 		for id: String in component_ids_in(table(), code):
 			if not result.has(id):
 				result.append(id)
@@ -431,9 +447,9 @@ static func component_ids_in(effects: Dictionary, code: String) -> PackedStringA
 
 
 static func _cause(code: String, cause_id: String) -> Dictionary:
-	if not TABLE.has(code):
+	if not _all().has(code):
 		return {}
-	var causes: Dictionary = TABLE[code]
+	var causes: Dictionary = _all()[code]
 	if not causes.has(cause_id):
 		return {}
 	return causes[cause_id]

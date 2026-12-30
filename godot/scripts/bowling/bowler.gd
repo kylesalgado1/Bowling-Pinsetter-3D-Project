@@ -21,12 +21,24 @@ const START_DEFAULT_M: float = 4.4
 const START_MIN_M: float = 0.8
 const START_MAX_M: float = 4.8
 const AIM_LIMIT_DEG: float = 4.0
-## gameplay_assumption: release speeds of 5 to 9.5 m/s, side rotation up to 22 rad/s.
+## Gameplay ranges. The default rate is about 22 rad/s, as before.
 const SPEED_MIN: float = 5.0
 const SPEED_MAX: float = 9.5
-const SIDE_SPIN_MAX: float = 22.0
+const AXIS_ROTATION_LIMIT_DEG: float = 90.0
+const AXIS_TILT_LIMIT_DEG: float = 60.0
+const REV_RATE_MAX_RPM: float = 600.0
+const REV_RATE_DEFAULT_RPM: float = 210.0
 ## gameplay_assumption: the approach and slide (a four-step approach ends in a slide).
-const APPROACH_TIME_S: float = 0.9
+## Estimated hand and slide limits in N, m/s and m/s².
+const HAND_FORCE_N := 405.0
+const APPROACH_SPEED := 8.4
+const SLIDE_ACCEL := 34.0
+const RACK_CLEARANCE := 0.36
+## How the wrist turns the ball to its grip on the way to the line (estimates).
+const WRIST_RATE := 9.0
+const WRIST_SPEED := 7.0
+const WRIST_ACCEL := 60.0
+const RELEASE_WINDOW := 0.003
 const SLIDE_BASE_M: float = 3.3
 const SLIDE_POWER_M: float = 0.9
 const RELEASE_AHEAD_M: float = 0.3
@@ -53,18 +65,19 @@ var start_distance: float = START_DEFAULT_M
 var curve_mode: bool = false
 var aim_deg: float = 0.0
 var spin: float = 0.0
+var axis_tilt_deg: float = 0.0
+var rev_rate_rpm: float = REV_RATE_DEFAULT_RPM
 var power: float = 0.0
 var charging: bool = false
 var delivering: bool = false
 var foul_line_z: float = 0.0
 
 var _meter_time: float = 0.0
-var _foot: AnimatableBody3D = null
-var _slide_time: float = -1.0
-var _slide_from: Vector3 = Vector3.ZERO
-var _slide_to: Vector3 = Vector3.ZERO
-var _release_power: float = 0.0
-var _foot_return_s: float = -1.0
+var _foot: RigidBody3D
+var _slide_to: Vector3
+var _release_power: float
+var _raised := false
+var _grip_stalled := 0.0
 
 
 func setup(bowling_ball: BowlingBall, returner: BallReturn) -> void:
@@ -73,9 +86,11 @@ func setup(bowling_ball: BowlingBall, returner: BallReturn) -> void:
 	var line: Node3D = ComponentRegistry.node_of(&"lane.foul_line")
 	if line != null:
 		foul_line_z = line.global_position.z
-	_foot = AnimatableBody3D.new()
+	_foot = RigidBody3D.new()
 	_foot.name = "SlideFoot"
-	_foot.sync_to_physics = false
+	_foot.gravity_scale = 0.0
+	_foot.lock_rotation = true
+	_foot.axis_lock_linear_y = true
 	_foot.collision_layer = PhysicsLayers.FOOT
 	_foot.collision_mask = 0
 	var shape: CollisionShape3D = CollisionShape3D.new()
@@ -100,10 +115,18 @@ func direction() -> Vector3:
 ## Project the same release that a throw at this power will use. Only physics decides pinfall.
 func preview_path(head_pin_z: float) -> PackedVector3Array:
 	var strength: float = power if charging else PREVIEW_POWER
-	var dir: Vector3 = direction()
-	var speed: float = lerpf(SPEED_MIN, SPEED_MAX, strength)
-	return ball.preview_path(_release_point(_slide_end(strength)), dir * speed,
-		dir * (spin * SIDE_SPIN_MAX), head_pin_z)
+	return ball.preview_path(_release_point(_slide_end(strength)), direction() * release_speed(strength),
+		release_spin(), head_pin_z)
+
+
+func release_speed(strength: float) -> float:
+	return lerpf(SPEED_MIN, SPEED_MAX, clampf(strength, 0.0, 1.0))
+
+
+## Angular velocity about an axis turning from end-over-end toward side
+## rotation. Tilt tips that axis away from the lane plane while preserving RPM.
+func release_spin() -> Vector3:
+	return ball.release_spin(direction(), rev_rate_rpm, deg_to_rad(axis_rotation_deg()), deg_to_rad(axis_tilt_deg))
 
 
 func _slide_end(strength: float) -> Vector3:
@@ -127,8 +150,6 @@ func can_throw() -> bool:
 func set_stance(x: float, distance: float) -> void:
 	stance_x = clampf(x, -STANCE_LIMIT_M, STANCE_LIMIT_M)
 	start_distance = clampf(distance, START_MIN_M, START_MAX_M)
-	if _foot != null and not delivering:
-		_foot.global_position = stance_position()
 	parameters_changed.emit()
 
 
@@ -139,6 +160,24 @@ func set_aim(degrees: float) -> void:
 
 func set_spin(value: float) -> void:
 	spin = clampf(value, -1.0, 1.0)
+	parameters_changed.emit()
+
+
+func axis_rotation_deg() -> float:
+	return spin * AXIS_ROTATION_LIMIT_DEG
+
+
+func set_axis_rotation(degrees: float) -> void:
+	set_spin(degrees / AXIS_ROTATION_LIMIT_DEG)
+
+
+func set_axis_tilt(degrees: float) -> void:
+	axis_tilt_deg = clampf(degrees, -AXIS_TILT_LIMIT_DEG, AXIS_TILT_LIMIT_DEG)
+	parameters_changed.emit()
+
+
+func set_rev_rate(rpm: float) -> void:
+	rev_rate_rpm = clampf(rpm, 0.0, REV_RATE_MAX_RPM)
 	parameters_changed.emit()
 
 
@@ -159,54 +198,114 @@ func cycle_weight(step: int) -> void:
 ## Stops a throw in progress (the lane was reset): no release, the bowler back at the stance.
 ## The caller puts the ball back on the rack.
 func cancel() -> void:
-	_slide_time = -1.0
-	_foot_return_s = -1.0
 	charging = false
 	delivering = false
 	if _foot != null:
-		_foot.global_position = stance_position()
+		_foot.sleeping = false
 
 
-## Starts the approach at `power` (0..1). Returns false when a throw is not allowed now.
 func throw_ball(throw_power: float) -> bool:
 	if not can_throw():
 		return false
 	delivering = true
 	_release_power = clampf(throw_power, 0.0, 1.0)
-	ball_return.take()
-	_slide_from = stance_position()
 	_slide_to = _slide_end(_release_power)
-	_slide_time = 0.0
+	_grip_stalled = 0.0
+	_raised = false
+	ball_return.release_from_return()
+	ball.cancel_launch()
+	ball.wipe()
+	ball.freeze = false
+	ball.sleeping = false
 	return true
 
 
+## A force-limited drive brakes according to the remaining distance. Contact
+## can slow or prevent a pickup. No elapsed time advances the delivery.
+static func _drive(offset: Vector3, velocity: Vector3, limit: float, delta: float) -> Vector3:
+	var gap := offset.length()
+	var braking := sqrt(1.6 * limit * gap)
+	var speed := minf(APPROACH_SPEED, minf(braking, gap * 48.0))
+	return ((offset.normalized() * speed - velocity) / delta).limit_length(limit)
+
+
 func _physics_process(delta: float) -> void:
-	if _foot_return_s >= 0.0:
-		_foot_return_s -= delta
-		if _foot_return_s < 0.0 and not delivering:
-			_foot.global_position = stance_position()
-	if _slide_time >= 0.0:
-		_slide_time += delta
-		var t: float = minf(_slide_time / APPROACH_TIME_S, 1.0)
-		_foot.global_position = _slide_from.lerp(_slide_to, t)
-		# The ball swings with the bowler until the release at the end of the slide.
-		ball.global_position = _foot.global_position + Vector3(0.0, 0.25, -RELEASE_AHEAD_M)
-		if t >= 1.0:
-			_slide_time = -1.0
-			_release()
+	if _foot == null:
+		return
+	var step := (_slide_to if delivering else stance_position()) - _foot.global_position
+	step.y = 0.0
+	if step.length_squared() > 1.0e-8 or not _foot.sleeping:
+		_foot.apply_central_force(_foot.mass * _drive(step, _foot.linear_velocity, SLIDE_ACCEL, delta))
+	if not delivering:
+		return
+	var release := _release_point(_slide_to)
+	var at := ball.global_position
+	var clear_y := ball_return.rack_point.y + RACK_CLEARANCE
+	if at.y > clear_y - 0.12:
+		_raised = true
+	# Pick up clear of the rails before swinging the ball across the cap.
+	# Lower it onto the approach only after it clears the rack hardware.
+	var aim := release
+	var lifting := not _raised or absf(at.x - ball_return.rack_point.x) < 0.36
+	if not _raised:
+		aim = Vector3(at.x, clear_y, at.z)
+	elif lifting:
+		aim = Vector3(release.x, clear_y, at.z)
+	else:
+		# Keep the underside clear of the boards until the last reach.
+		aim.y += clampf((at.z - release.z - 0.7) * 0.08, 0.0, 0.1)
+	var offset := aim - at
+	var across := offset.slide(Vector3.FORWARD)
+	var speed := ball.linear_velocity
+	var grip := minf(56.0, HAND_FORCE_N / ball.mass - BowlingBall.GRAVITY)
+	var accel := _drive(across, speed.slide(Vector3.FORWARD), grip if lifting else 0.72 * grip, delta)
+	if not lifting and across.length() < RELEASE_WINDOW and -offset.z < RELEASE_WINDOW and step.length() < RELEASE_WINDOW:
+		_release()
+		return
+	# Reserve enough force to keep the sphere clear of the rack. The
+	# remaining force accelerates the swing towards the release plane.
+	var run := maxf(0.0, -offset.z)
+	var room := sqrt(maxf(0.0, grip * grip - accel.length_squared()))
+	var swing := minf(release_speed(_release_power), APPROACH_SPEED)
+	if across.length() > RELEASE_WINDOW or step.length() > RELEASE_WINDOW:
+		swing = minf(swing, sqrt(1.5 * grip * run))
+	# Share the final few centimetres across the available physics steps
+	# to avoid overshooting the foul line by a whole frame.
+	var approach := swing
+	if run < 0.8 and swing > 0.0:
+		var steps := maxf(1.0, ceilf(run / (delta * swing) - 0.05))
+		approach = run / (steps * delta)
+	accel.z = clampf((-approach - speed.z) / delta, -room, room)
+	ball.apply_central_force((accel + Vector3.UP * BowlingBall.GRAVITY) * ball.mass)
+	if _raised:
+		_turn_to_grip(delta)
+	# Drop the grip if solid hardware traps the ball during pickup.
+	if ball.get_contact_count() > 0 and ball.linear_velocity.length() < 0.05 and at.distance_to(aim) > 0.02:
+		_grip_stalled += delta
+		if _grip_stalled > 0.5:
+			cancel()
+			ball_return.put_down_by_hand()
+	else:
+		_grip_stalled = 0.0
+
+
+## Clear of the rack the hand turns the ball to the grip it will release with.
+func _turn_to_grip(delta: float) -> void:
+	var turn := (ball.grip(release_spin(), direction()) * ball.global_basis.inverse()).get_rotation_quaternion()
+	if turn.w < 0.0:
+		turn = -turn
+	var wanted := (turn.get_axis() * turn.get_angle() * WRIST_RATE).limit_length(WRIST_SPEED) if turn.get_angle() > 0.0005 else Vector3.ZERO
+	ball.apply_torque(ball.inertia * (wanted - ball.angular_velocity).limit_length(WRIST_ACCEL * delta) / delta)
 
 
 func _release() -> void:
-	var speed: float = lerpf(SPEED_MIN, SPEED_MAX, _release_power)
-	var dir: Vector3 = direction()
-	# Side rotation about the direction of travel: friction on the dry back end turns it into hook
-	# toward +x for spin > 0 (BowlingBall._integrate_forces).
-	ball.launch(_release_point(_foot.global_position), dir * speed, dir * (spin * SIDE_SPIN_MAX))
+	# The player's release is an impulse and a wrist torque at the
+	# actual grip. The next contact, even on this tick, belongs to Jolt.
+	ball.apply_central_impulse(ball.mass * (direction() * release_speed(_release_power) - ball.linear_velocity))
+	ball.apply_torque_impulse(ball.inertia * (release_spin() - ball.angular_velocity))
 	delivering = false
 	EventBus.ball_released.emit(ball.ball_id(), float(ball.weight_lb))
 	released.emit(ball)
-	# The foot returns to the stance a moment after the delivery (the bowler walks back).
-	_foot_return_s = 1.0
 
 
 func _process(delta: float) -> void:
@@ -219,6 +318,8 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed(&"center_shot"):
 		set_aim(0.0)
 		set_spin(0.0)
+		set_axis_tilt(0.0)
+		set_rev_rate(REV_RATE_DEFAULT_RPM)
 		set_stance(0.0, START_DEFAULT_M)
 	var move: float = Input.get_axis(&"move_left", &"move_right")
 	var depth: float = Input.get_axis(&"move_forward", &"move_back")

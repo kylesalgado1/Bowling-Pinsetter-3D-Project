@@ -92,7 +92,26 @@ func run(commands: Array) -> Array[Dictionary]:
 func _on_assistant_answered(answer: Dictionary) -> void:
 	var commands: Variant = answer.get("commands")
 	if commands is Array:
-		run(commands)
+		# The answer keeps its shape, so the lane of the question is asked from the client.
+		var client: AssistantClient = get_tree().get_first_node_in_group(AssistantClient.GROUP) as AssistantClient
+		run(on_lane(commands, client.lane_number if client != null else 1))
+
+
+## The commands of an answer about another lane, pointed at the parts of that lane's machine. They
+## were checked with the plain parts. A demonstration runs on the machine that can show it.
+static func on_lane(commands: Array, lane: int) -> Array:
+	if lane <= 1:
+		return commands
+	var result: Array = commands.duplicate(true)
+	for raw: Variant in result:
+		if not (raw is Dictionary) or (raw as Dictionary).get("type") == "demonstrate_normal_operation":
+			continue
+		var command: Dictionary = raw
+		if command.has("component_id"):
+			command["component_id"] = String(ComponentRegistry.mounted_id(StringName(str(command["component_id"])), lane))
+		if command.get("component_ids") is Array:
+			command["component_ids"] = (command["component_ids"] as Array).map(func(id: Variant) -> String: return String(ComponentRegistry.mounted_id(StringName(str(id)), lane)))
+	return result
 
 
 func _on_settings_changed() -> void:

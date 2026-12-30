@@ -4,10 +4,10 @@ extends Node
 ## as the scene reports them to the core (docs/EVENTS.md switch_changed; docs/adr/0006).
 ##
 ## - safety_controller.safety_photosensor: a sender and a receiver on the masking unit's back face
-##   (bb_om_47_902005_gbr p.16 items 17, 18; Track 2 places them at both ends of this lane's
-##   masking, 1.76 m apart). The beam is the line between the two lenses. Every physics step a ray
-##   along it looks for the walking player's body (PhysicsLayers.PLAYER); when that changes, the
-##   reading goes to the core: closed = beam interrupted (the core's polarity, ADR 0006). Only
+##   (bb_om_47_902005_gbr p.16 items 17, 18; Track 2 places them at the two outside ends of the pair's
+##   masking, 3.377 m apart). The beam is the line between the two lenses. Every physics step a ray
+##   along it looks for the walking player's body (PhysicsLayers.PLAYER). Expert reports the
+##   crossing to the core. Intermediate records it without tripping the pair. Only
 ##   changes are reported. gameplay_assumption: the beam is tested against the player only. The
 ##   controller's muting of the photo sensors while the masking unit works (and so pins and balls
 ##   in the pit) is not modelled (ADR 0006), so a flying pin never trips it.
@@ -21,10 +21,12 @@ const PHOTOSENSOR: StringName = &"safety_controller.safety_photosensor"
 const INTERLOCKS: Array[StringName] = [&"safety_controller.rear_door_interlock", &"safety_controller.masking_unit_interlock"]
 
 ## The beam's ends in world space (sender lens, receiver lens); equal when there is no sensor.
+var first: int = 1
 var sender: Vector3 = Vector3.ZERO
 var receiver: Vector3 = Vector3.ZERO
 ## The last reading reported to the core (true = beam interrupted).
 var interrupted: bool = false
+var _occupied: bool = false
 ## Reports sent (for tests).
 var reports: int = 0
 
@@ -47,11 +49,12 @@ static func find(tree: SceneTree) -> SafetyBeamSensor:
 func measure() -> void:
 	sender = Vector3.ZERO
 	receiver = Vector3.ZERO
-	var node: Node3D = ComponentRegistry.node_of(PHOTOSENSOR)
+	var id := PHOTOSENSOR if first == 1 else ComponentRegistry.instance_id(PHOTOSENSOR, first)
+	var node: Node3D = ComponentRegistry.node_of(id)
 	if node == null:
 		return
 	sender = node.global_position
-	for mesh: MeshInstance3D in ComponentRegistry.meshes_of(PHOTOSENSOR):
+	for mesh: MeshInstance3D in ComponentRegistry.meshes_of(id):
 		if mesh == node or not String(mesh.name).contains("__mesh_01") or mesh.mesh == null:
 			continue
 		var box: AABB = mesh.global_transform * mesh.get_aabb()
@@ -66,11 +69,17 @@ func has_beam() -> bool:
 func _physics_process(_delta: float) -> void:
 	if not has_beam():
 		return
-	var now: bool = beam_blocked()
+	var lane := LaneController.find(get_tree())
+	var occupied := beam_blocked()
+	if occupied and not _occupied and lane.machine_pair(first).power.contactors_on:
+		lane.note_safety_skip(first, "Crossed the front beam with pair power on.")
+	_occupied = occupied
+	# Re-evaluate on level changes even if the player stands still.
+	var now := occupied and lane.enforces_safety()
 	if now != interrupted:
 		interrupted = now
 		reports += 1
-		EventBus.switch_changed.emit(PHOTOSENSOR, now)
+		lane.machine_input(first, &"switch_changed", {"component_id": PHOTOSENSOR, "closed": now})
 
 
 ## True when the player's body crosses the beam now.
@@ -87,7 +96,7 @@ func beam_blocked() -> bool:
 func report_interlock(component_id: StringName, closed: bool) -> String:
 	if not INTERLOCKS.has(component_id):
 		return "%s is not an interlock switch" % component_id
-	EventBus.switch_changed.emit(component_id, closed)
+	LaneController.find(get_tree()).machine_input(first, &"switch_changed", {"component_id": component_id, "closed": closed})
 	return ""
 
 
@@ -96,4 +105,5 @@ func report_interlock(component_id: StringName, closed: bool) -> String:
 ## pair has none: clear). The next physics step reports the beam as it is now if that differs.
 func _on_lane_reset() -> void:
 	var lane: LaneController = LaneController.find(get_tree())
-	interrupted = lane != null and lane.pair != null and lane.reported_switch(PHOTOSENSOR) == "closed"
+	interrupted = lane != null and lane.pair != null and lane.machine(first).sensors.snapshot().get(String(PHOTOSENSOR), "") == "closed"
+	_occupied = interrupted

@@ -64,6 +64,7 @@ var case_code: String = ""
 var case_number: int = 0
 ## The lane's watchdog timers (set by LaneSimulation); null for an engine used on its own.
 var monitors: ControllerMonitors = null
+var cycle: NexgenCycle = null
 
 var _data: CoreData
 var _code_order: PackedStringArray = PackedStringArray()
@@ -103,7 +104,7 @@ func _init(data: CoreData) -> void:
 			_raising_states.append(str(t["from"]))
 	# 90-95 are identified by the invalid states' error_code, never by a hardcoded list.
 	for code: String in data.code_order:
-		if not invalid_codes.has(code):
+		if not invalid_codes.has(code) and not NexgenCycle.is_cycle_code(code):
 			_code_order.append(code)
 
 
@@ -112,7 +113,26 @@ func _init(data: CoreData) -> void:
 ## ControllerMonitors) is derived only when its monitor has also tripped; without monitors
 ## (an engine used on its own) it is never derived.
 func derive_code(store: ComponentStore) -> String:
+	var unloading := cycle != null and cycle.reversing()
+	var ts1: bool = store.get_field(NexgenCycle.TS1, ComponentStore.FIELD_SENSOR_STATE) == "closed"
+	var ts2: bool = store.get_field(NexgenCycle.TS2, ComponentStore.FIELD_SENSOR_STATE) == "closed"
+	if cycle != null and cycle.reverse_finished:
+		ts1 = cycle.reverse_contact == NexgenCycle.TS1
+		ts2 = cycle.reverse_contact == NexgenCycle.TS2
+	if monitors != null and monitors.native != null and cycle != null:
+		return monitors.native.diagnose(cycle.oor_at_b,
+			ts1 and not unloading, ts2 and not unloading,
+			store.get_field(&"ball_accelerator.motor", ComponentStore.FIELD_OPERATIONAL_STATUS) == "failed")
+	if cycle != null and not cycle.detected().is_empty():
+		return cycle.detected()
+	if verification_status == STATUS_PENDING and NexgenCycle.is_detector_test(case_code) \
+			and monitors != null and monitors.is_tripped(case_code):
+		return case_code
 	for code: String in _code_order:
+		if cycle != null and not cycle.reverse_contact.is_empty() and code in ["J1", "J2"]:
+			if not unloading and (ts1 if code == "J1" else ts2):
+				return code
+			continue
 		var entry: Dictionary = _data.error_codes[code]
 		var conditions: Variant = entry.get("sensor_conditions", [])
 		if conditions is Array and not (conditions as Array).is_empty():
@@ -145,17 +165,30 @@ func refresh(store: ComponentStore, machine_state: StringName) -> String:
 	if kind == "invalid":
 		_blanked = false
 		_latched = str(_state_code.get(state, ""))
+		_open_case(_latched)
 		_set_display(_latched)
 		return ""
+	# Either drive can keep the pair accelerator running (OSM 2-26). A
+	# shared trip belongs to its physical service point even when that
+	# lane is already at STOP. Keep STOP and any unrelated case intact.
+	if state == "stopped_by_operator" and derived_code == AcceleratorLink.CODE and not is_case_open():
+		if AcceleratorLink.lane_fault(store) or AcceleratorLink.obstructed(store):
+			_latched = derived_code
+			_blanked = false
+			_open_case(_latched)
 	if _raising_states.has(state):
 		_blanked = false
 		_latched = derived_code
-		if derived_code.is_empty():
+		# gameplay_assumption: a failed restart preserves the original
+		# stop even when its watchdog disarmed as the motors stopped.
+		if _latched.is_empty() and is_case_open() and verification_status == STATUS_FAILED:
+			_latched = case_code
+		if _latched.is_empty():
 			_set_display("")
 			return ""
-		_open_case(derived_code)
-		_set_display(derived_code)
-		return derived_code
+		_open_case(_latched)
+		_set_display(_latched)
+		return _latched
 	_set_display("" if _blanked else _latched)
 	return ""
 

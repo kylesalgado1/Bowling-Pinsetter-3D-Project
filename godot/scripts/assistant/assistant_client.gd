@@ -60,6 +60,8 @@ const ROLE_LOCATIONS: Dictionary = {&"bowler": "approach", &"mechanic": "mechani
 var backend_url_override: String = ""
 ## The lane to ask about; null finds the scene's LaneController by group.
 var lane_controller: LaneController = null
+## The machine the question is about (1 to 4).
+var lane_number: int = 1
 ## Extra scene_info merged over the tracked values (AssistanceFilter ignores unknown keys and
 ## validates every value it keeps).
 var scene_info_override: Dictionary = {}
@@ -164,6 +166,15 @@ func scene_info() -> Dictionary:
 	return info
 
 
+## The same with the part's plain name. On lanes 2 to 4 an instance carries its lane in its name, and
+## a question says the lane separately.
+func scene_of_question() -> Dictionary:
+	var info: Dictionary = scene_info()
+	if info.get("camera_target") is String:
+		info["camera_target"] = String(ComponentRegistry.base_id(StringName(str(info["camera_target"]))))
+	return info
+
+
 ## Asks the assistant. The answer arrives through answered / EventBus.assistant_answered (one
 ## emission per accepted question). A refused question (busy, empty, no lane) emits refused.
 func ask(question: String) -> void:
@@ -181,7 +192,7 @@ func ask(question: String) -> void:
 		_refuse(text, "no lane is running")
 		return
 	last_question = text
-	last_context = lane.context_snapshot(scene_info())
+	last_context = lane.context_snapshot(scene_of_question(), lane_number)
 	last_request_body = ""
 	last_failure = ""
 	var url: String = backend_url()
@@ -189,7 +200,7 @@ func ask(question: String) -> void:
 		_answer_offline("no backend URL is configured")
 		return
 	last_request_body = JSON.stringify({"question": text, "context": last_context})
-	var error: Error = _http.request(url + QUERY_PATH, PackedStringArray(["Content-Type: application/json", "Accept: application/json"]), HTTPClient.METHOD_POST, last_request_body)
+	var error: Error = _http.request(url + QUERY_PATH, ChatClient.headers() + PackedStringArray(["Accept: application/json"]), HTTPClient.METHOD_POST, last_request_body)
 	if error != OK:
 		_answer_offline("the request could not start (%s)" % error_string(error))
 		return

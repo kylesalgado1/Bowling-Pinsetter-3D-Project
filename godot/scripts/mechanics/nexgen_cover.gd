@@ -39,9 +39,11 @@ const LANE_FLOORS: Array[StringName] = [&"lane.playing_surface", &"lane.pin_deck
 enum Place { MOUNTED, HELD, LOOSE }
 
 var place: Place = Place.MOUNTED
+var pair_first: int = 1
 ## The cover's mesh (moved with the cover) and its collider (a child of it).
 var cover: MeshInstance3D = null
-var body: StaticBody3D = null
+const Link := preload("res://scripts/mechanics/shaft_link.gd")
+var body: Link
 
 var _rest: Transform3D = Transform3D.IDENTITY
 var _local_box: AABB = AABB()
@@ -51,13 +53,17 @@ func _enter_tree() -> void:
 	add_to_group(GROUP)
 
 
-static func find(tree: SceneTree) -> NexgenCover:
-	return tree.get_first_node_in_group(GROUP) as NexgenCover
+static func find(tree: SceneTree, number: int = 1) -> NexgenCover:
+	for item: NexgenCover in tree.get_nodes_in_group(GROUP):
+		if item.pair_first == number - ((number - 1) % 2):
+			return item
+	return null
 
 
-func setup() -> void:
+func setup(number: int = 1) -> void:
+	pair_first = number
 	name = "NexgenCover"
-	for mesh: MeshInstance3D in ComponentRegistry.meshes_of(ASSEMBLY):
+	for mesh: MeshInstance3D in ComponentRegistry.meshes_of(ComponentRegistry.mounted_id(ASSEMBLY, pair_first)):
 		if String(mesh.name).ends_with(COVER_MESH_SUFFIX) and mesh.mesh != null:
 			cover = mesh
 	if cover == null:
@@ -65,7 +71,7 @@ func setup() -> void:
 		return
 	_rest = cover.global_transform
 	_local_box = cover.get_aabb()
-	body = StaticBody3D.new()
+	body = Link.new()
 	body.name = "NexgenCoverBody"
 	body.collision_layer = PhysicsLayers.WORLD
 	body.collision_mask = 0
@@ -77,6 +83,7 @@ func setup() -> void:
 	shape.position = _local_box.get_center()
 	body.add_child(shape)
 	cover.add_child(body)
+	body.install(2.0, 0.12, Transform3D.IDENTITY, true)
 
 
 ## True while the cover is on the box.
@@ -92,6 +99,8 @@ func mount_aabb() -> AABB:
 ## A new lane or a load: back on the box.
 func reset() -> void:
 	_mount()
+	if body != null:
+		body.reset_bearing()
 
 
 # --- Carry protocol (HandGrab.KIND_CARRY) ---------------------------------------------------------
@@ -121,7 +130,7 @@ func carry_span() -> float:
 
 
 func carry_grip_point() -> Vector3:
-	return cover.global_transform * _local_box.get_center()
+	return body.global_transform * _local_box.get_center()
 
 
 ## Upright across the body, its outer face toward the player as on the box (seen from the front).
@@ -196,7 +205,7 @@ func _lay_down(player: PlayerController) -> String:
 	if (floor_hit["normal"] as Vector3).y < HandGrab.PLACE_MIN_NORMAL_Y:
 		return "not level there: lay it on a floor"
 	var on: StringName = ComponentRegistry.component_of(floor_hit.get("collider") as Node)
-	if not LANE_FLOORS.has(on) and not HandGrab.put_down_refusal(floor_hit).is_empty():
+	if not LANE_FLOORS.has(ComponentRegistry.base_id(on)) and not HandGrab.put_down_refusal(floor_hit).is_empty():
 		return HandGrab.put_down_refusal(floor_hit)
 	var target: Transform3D = _lying_at(floor_hit["position"] as Vector3, yaw)
 	if _blocked(target, space, exclude):

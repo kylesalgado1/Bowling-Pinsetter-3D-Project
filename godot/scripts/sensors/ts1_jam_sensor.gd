@@ -24,6 +24,8 @@ var arm_rest_y: float = 0.0
 var makes_switch_at_m: float = 0.00903
 ## "open" / "closed" as last reported to the core ("" = never reported: the core's default, open).
 var last_reported: String = ""
+## Service machines submit readings to their own lane controller.
+var report: Callable
 
 
 func setup(arm_node: Node3D, rest_y: float, pivot_record: Dictionary) -> void:
@@ -56,4 +58,7 @@ func update() -> void:
 	if reading == known:
 		return
 	last_reported = reading
-	EventBus.switch_changed.emit(SWITCH_ID, reading == "closed")
+	if report.is_valid():
+		report.call(SWITCH_ID, reading == "closed")
+	else:
+		EventBus.switch_changed.emit(SWITCH_ID, reading == "closed")

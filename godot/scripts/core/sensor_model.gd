@@ -21,7 +21,7 @@ extends RefCounted
 ##       shark.pin_count_switch).
 ##   (c) mechanism rules (MECHANISM_RULES): the J1 (TS1), J2 (TS2) and EL (pin count switch) rules.
 ##   (d) the last physically reported actuation (switch_changed from the scenes).
-##   (e) the default reading (ComponentStore.default_reading).
+##   (e) the simulated cam contact or the default reading (ComponentStore.default_reading).
 ## Rules are data-shaped Dictionaries using the common.schema.json predicate shape so they can
 ## move to data/ later.
 ##
@@ -35,9 +35,9 @@ extends RefCounted
 ##                              / stopped
 ## The CPU outputs come from LaneSimulation (set_cpu_inputs): the distributor motor is energized
 ## while the machine is in the running state, and the accelerator motor while either pinsetter of
-## the pair runs (AcceleratorLink). Both are gameplay_assumption beyond Kyle's facts: the operating
-## cycle is TODO(UNVERIFIED). operational_status is not a root condition: causes and repairs never
-## write it, and fault_status ignores it.
+## the pair runs (AcceleratorLink). This uses continuous distribution
+## (OSM 3-23) and the shared drive described on 2-26. Operational status is
+## derived evidence. Causes and repairs change the underlying conditions.
 
 const OPEN: String = "open"
 const CLOSED: String = "closed"
@@ -193,14 +193,22 @@ const DRIVE_RULES: Array[Dictionary] = [
 	},
 ]
 
+const ServiceCircuit := preload("res://scripts/core/service_circuit.gd")
+var service: ServiceCircuit
 var _store: ComponentStore
 ## switch id -> Array of rule Dictionaries, in precedence order (forced closed, forced open,
 ## mechanism). Built once from the registry.
 var _rules: Dictionary = {}
+## switch id -> what its rules force it to read ("" when none holds), worked out at _forced_at. No
+## rule reads a switch, so it can change only together with the store's conditions.
+var _forced: Dictionary = {}
+var _forced_at: int = -1
 ## switch id -> "open"/"closed": last actuation reported by switch_changed.
 var _reported: Dictionary = {}
+var _positions: Dictionary = {}
 ## CPU outputs (set_cpu_inputs). Default: a running machine, as ComponentStore's default readings.
 var distributor_energized: bool = true
+var distributor_stopped := false
 var accelerator_energized: bool = true
 var accelerator_latched: bool = false
 
@@ -237,21 +245,74 @@ func active_rules(id: StringName) -> Array:
 func report_switch(id: StringName, closed: bool) -> bool:
 	if not _store.is_switch(id):
 		return false
+	if service != null and service.modified and bare_contact(id) != closed:
+		service.moved(id, closed)
 	_reported[String(id)] = CLOSED if closed else OPEN
 	recompute()
 	return true
 
 
+## The mechanical cam under the switch. Explicit scene readings and electrical
+## faults take priority. A pulse can be sampled before the next full settle.
+func position_contact(id: StringName, closed: bool) -> void:
+	if service != null and service.modified and position_closed(id) != closed:
+		service.moved(id, closed)
+	_positions[String(id)] = CLOSED if closed else OPEN
+	_store.set_sensor_reading(id, reading_for(id))
+
+
+## Raw contact before electrical overrides. Read without copying the full
+## position snapshot when comparing a physical switch with its replay.
+func position_closed(id: StringName) -> bool:
+	return _positions.get(String(id), OPEN) == CLOSED
+
+
+func positions() -> Dictionary:
+	return _positions.duplicate()
+
+
 ## The reading `id` should have now (see the precedence above).
 func reading_for(id: StringName) -> String:
-	var active: Array = active_rules(id)
-	if not active.is_empty():
-		var top: Dictionary = active[0]
-		return str(top["reading"])
+	if service != null and service.modified and ServiceCircuit.is_switch(id):
+		# A harness short is upstream of the detachable plug. A welded
+		# contact is downstream and still requires the plug to be seated.
+		if service.shorted_harness(id):
+			if id in ServiceCircuit.RIGHT and not service.connected(service.header()):
+				return OPEN
+			return CLOSED if is_finite(service.wire_ohms(id)) else OPEN
+		if not service.conducts(id):
+			return OPEN
+		if _store.get_field(id, ComponentStore.FIELD_ELECTRICAL) == "shorted":
+			return CLOSED
+		return CLOSED if service.contact(id, local_reading(id) == CLOSED) else OPEN
+	return local_reading(id)
+
+
+func local_reading(id: StringName) -> String:
 	var key: String = String(id)
+	var forced: String = _forced_reading(key)
+	if not forced.is_empty():
+		return forced
 	if _reported.has(key):
 		return str(_reported[key])
+	if _positions.has(key):
+		return str(_positions[key])
 	return _store.default_reading(id)
+
+
+## The reading of the first rule of active_rules, or "".
+func _forced_reading(key: String) -> String:
+	if _forced_at != _store.conditions:
+		_forced.clear()
+		_forced_at = _store.conditions
+	if not _forced.has(key):
+		var reading: String = ""
+		for rule: Dictionary in _rules.get(key, []):
+			if Predicate.evaluate(rule["when"], _store, null):
+				reading = str(rule["reading"])
+				break
+		_forced[key] = reading
+	return _forced[key]
 
 
 ## The CPU outputs the driven parts follow: the distributor motor energized (the machine runs),
@@ -278,6 +339,8 @@ func drive_status(rule: Dictionary) -> String:
 		return STATUS_FAILED
 	if not energized:
 		return STATUS_STOPPED
+	if rule.component_id == "distributor.motor" and (distributor_stopped or (service != null and not service.conducts(&"distributor.motor"))):
+		return STATUS_FAILED
 	var healthy: Dictionary = rule["healthy"]
 	if healthy.is_empty() or Predicate.evaluate(healthy, _store, null):
 		return STATUS_RUNNING
@@ -331,3 +394,16 @@ func _build_rules(id: String) -> Array:
 
 static func _cond(id: String, field: String, value: String) -> Dictionary:
 	return {"component_id": id, "field": field, "op": "eq", "value": value}
+
+
+## Test directly across the switch while its lead is disconnected.
+## Rules 0–1 are the harness and electrical overrides. Mechanical rules
+## and previously reported positions still move the actual actuator.
+func bare_contact(id: StringName) -> bool:
+	var rules: Array = _rules.get(String(id), [])
+	for index: int in range(2, rules.size()):
+		var rule: Dictionary = rules[index]
+		if Predicate.evaluate(rule.when, _store, null):
+			return rule.reading == CLOSED
+	var key := String(id)
+	return _reported.get(key, _positions.get(key, _store.default_reading(id))) == CLOSED

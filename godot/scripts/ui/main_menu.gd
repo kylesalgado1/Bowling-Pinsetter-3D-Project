@@ -7,27 +7,40 @@ extends Control
 ##   first (its refusal is shown verbatim), then start(mode, level, seed, scenario).
 ## - Mechanic Training: a scenario picker over GameSession.training_codes() (supported codes
 ##   only), each with its Nexgen extended code from data/error_codes/error_codes.json.
+##   BA also lets the player pick which lanes stop or practise a random cause.
 ## - Expert Challenge: no scenario picker (GameSession draws it hidden) and the expert level.
 ## - The beginner-only "reveal root cause" toggle goes through GameSession.set_reveal_root_cause.
-## - Changing the level of the running session goes through GameSession.set_level: assistance
-##   only, the simulation is not restarted.
+## - GameSession.set_level changes hints and safety checks without restarting the lane.
 ## - Resume closes the menu; Save / Load and (in a Sandbox session) Sandbox tools open their
 ##   panels; Quit quits (not in a headless run).
 ## The disclaimer is Config.DISCLAIMER (SPEC section 25). Nothing here touches the lane directly.
 
 const SEED_MAX: float = 2147483647.0
+const BA_TARGETS := {
+	1: "Lane 01", 2: "Lane 02", 3: "Both lanes",
+	GameSession.BA_PIN_JAM: "Ball blocked by a pin",
+	GameSession.BA_TWO_BALL_JAM: "Two-ball jam",
+	0: "Random cause",
+}
 
 var mode_picker: OptionButton = null
 var level_picker: OptionButton = null
+var timing_picker: OptionButton
+var level_note: Label
 var seed_box: SpinBox = null
 var scenario_row: HBoxContainer = null
 var scenario_picker: OptionButton = null
+var ba_target_row: HBoxContainer
+var ba_target_picker: OptionButton
 var reveal_check: CheckBox = null
 var start_button: Button = null
 var resume_button: Button = null
+var unstuck_button: Button
 var apply_level_button: Button = null
 var save_load_button: Button = null
 var sandbox_button: Button = null
+var fault_button: Button = null
+var practice_button: Button
 var quit_button: Button = null
 var status_label: Label = null
 var session_label: Label = null
@@ -56,20 +69,12 @@ func _ready() -> void:
 	add_child(_preview)
 	_preview.position = Vector3(4.40, 0.67, -10.25)
 	_preview.look_at(Vector3(1.30, 0.91, -16.6))
-	var shade: TextureRect = TextureRect.new()
-	var texture: GradientTexture2D = GradientTexture2D.new()
-	var wash: Gradient = Gradient.new()
-	wash.offsets = PackedFloat32Array([0.0, 0.33, 0.58, 1.0])
-	wash.colors = PackedColorArray([Color("050e19ff"), Color("071521f7"), Color("0715214a"), Color("07152112")])
-	texture.gradient = wash
-	texture.width = 512
-	texture.height = 1
-	shade.name = "Shade"
-	shade.texture = texture
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
+	var board: Control = Control.new()
+	board.name = "Board"
+	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	board.draw.connect(_draw_board.bind(board))
+	add_child(board)
 	_scroll = ScrollContainer.new()
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	_scroll.offset_left = 55.0
@@ -85,12 +90,17 @@ func _ready() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.custom_minimum_size.x = 422.0
 	box.size_flags_vertical = SIZE_SHRINK_CENTER
-	box.add_theme_constant_override(&"separation", 11)
+	box.add_theme_constant_override(&"separation", 8)
 	align.add_child(box)
 	_build(box)
 	_session = GameSession.find(get_tree())
 	if _session != null:
 		_session.session_changed.connect(_on_session_changed)
+		EventBus.session_started.connect(_on_session_started)
+	var saves := SaveService.find(get_tree())
+	if saves != null:
+		saves.loaded.connect(_on_loaded)
+	_sync_pickers()
 	open()
 
 
@@ -99,32 +109,28 @@ func _build(box: VBoxContainer) -> void:
 	title.add_theme_constant_override(&"separation", 12)
 	box.add_child(title)
 	var logo: Control = Control.new()
-	logo.custom_minimum_size = Vector2(60, 52)
+	logo.custom_minimum_size = Vector2(56, 52)
 	logo.draw.connect(_draw_mark.bind(logo))
 	title.add_child(logo)
-	var wordmark: Label = UiTheme.label("BOWLING SIM", UiTheme.TEXT_COLOR, 37)
-	var bold: FontVariation = FontVariation.new()
-	bold.base_font = ThemeDB.fallback_font
-	bold.variation_embolden = 1.1
-	bold.variation_transform = Transform2D(Vector2(0.93, 0.0), Vector2(-0.14, 1), Vector2.ZERO)
-	wordmark.add_theme_font_override(&"font", bold)
+	var wordmark: Label = UiTheme.label("BOWLING SIM", UiTheme.TEXT_COLOR, 40)
+	wordmark.add_theme_font_override(&"font", UiTheme.stencil_font())
 	title.add_child(wordmark)
-	var year: Label = UiTheme.label("2027", UiTheme.AMBER, 28)
-	year.add_theme_font_override(&"font", bold)
+	var year: Label = UiTheme.label("2027", UiTheme.DIM_TEXT_COLOR, 40)
+	year.add_theme_font_override(&"font", UiTheme.stencil_font())
 	title.add_child(year)
 	_mode_note = UiTheme.label("", UiTheme.DIM_TEXT_COLOR, 15)
 	_mode_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_mode_note.custom_minimum_size = Vector2(412, 49)
 	box.add_child(_mode_note)
 	box.add_child(HSeparator.new())
-	session_label = UiTheme.label("", UiTheme.INFO_COLOR, UiTheme.SMALL_FONT_SIZE)
+	session_label = UiTheme.label("", UiTheme.DIM_TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
 	session_label.name = "Session"
 	session_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(session_label)
 
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override(&"v_separation", 9)
+	grid.add_theme_constant_override(&"v_separation", 7)
 	grid.add_theme_constant_override(&"h_separation", 20)
 	box.add_child(grid)
 	grid.add_child(UiTheme.label("Mode"))
@@ -136,14 +142,30 @@ func _build(box: VBoxContainer) -> void:
 	mode_picker.item_selected.connect(_on_pickers_changed)
 	mode_picker.size_flags_horizontal = SIZE_EXPAND_FILL
 	grid.add_child(mode_picker)
-	grid.add_child(UiTheme.label("Assistance"))
+	grid.add_child(UiTheme.label("Difficulty"))
+	var level_box := VBoxContainer.new()
+	level_box.add_theme_constant_override(&"separation", 3)
+	grid.add_child(level_box)
 	level_picker = OptionButton.new()
 	level_picker.name = "Level"
 	for level: StringName in Config.LEVELS:
 		level_picker.add_item(String(level).capitalize())
 		level_picker.set_item_metadata(level_picker.item_count - 1, String(level))
 	level_picker.item_selected.connect(_on_pickers_changed)
-	grid.add_child(level_picker)
+	level_box.add_child(level_picker)
+	level_note = UiTheme.label("", UiTheme.DIM_TEXT_COLOR, 14)
+	level_note.name = "LevelNote"
+	level_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	level_box.add_child(level_note)
+	grid.add_child(UiTheme.label("Pin timing"))
+	timing_picker = OptionButton.new()
+	timing_picker.name = "PinTiming"
+	timing_picker.add_item("Training · %d s" % (ControllerMonitors.LOAD_MS / 1000))
+	timing_picker.add_item("Manual · %d s load" % (ControllerMonitors.MANUAL_LOAD_MS / 1000))
+	timing_picker.tooltip_text = "Training gives both pin checks the same delay.\nManual uses Brunswick’s load timeout. In that profile,\nthe simulator reports missed pins at the diagnostic sample."
+	timing_picker.item_selected.connect(_on_pickers_changed)
+	timing_picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	grid.add_child(timing_picker)
 	grid.add_child(UiTheme.label("Seed"))
 	seed_box = SpinBox.new()
 	seed_box.name = "Seed"
@@ -151,6 +173,7 @@ func _build(box: VBoxContainer) -> void:
 	seed_box.max_value = SEED_MAX
 	seed_box.step = 1.0
 	seed_box.rounded = true
+	seed_box.value_changed.connect(_refresh.unbind(1))
 	seed_box.custom_minimum_size = Vector2(160.0, 0.0)
 	grid.add_child(seed_box)
 	grid.add_child(UiTheme.label("Field of view"))
@@ -202,24 +225,47 @@ func _build(box: VBoxContainer) -> void:
 	for code: String in GameSession.training_codes():
 		scenario_picker.add_item(code_title(code))
 		scenario_picker.set_item_metadata(scenario_picker.item_count - 1, code)
+	scenario_picker.item_selected.connect(_on_pickers_changed)
 	scenario_row.add_child(scenario_picker)
+	ba_target_row = HBoxContainer.new()
+	ba_target_row.name = "BATargetRow"
+	box.add_child(ba_target_row)
+	ba_target_row.add_child(UiTheme.label("BA exercise"))
+	ba_target_picker = OptionButton.new()
+	ba_target_picker.name = "BATarget"
+	ba_target_picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	for target: int in BA_TARGETS:
+		ba_target_picker.add_item(BA_TARGETS[target])
+		ba_target_picker.set_item_metadata(ba_target_picker.item_count - 1, target)
+	ba_target_picker.item_selected.connect(_on_pickers_changed)
+	ba_target_row.add_child(ba_target_picker)
 	reveal_check = CheckBox.new()
 	reveal_check.name = "Reveal"
 	reveal_check.text = "Reveal the root cause"
 	reveal_check.toggled.connect(_on_reveal_toggled)
 	box.add_child(reveal_check)
+	var practice := HBoxContainer.new()
+	box.add_child(practice)
+	fault_button = _button(practice, "FaultSettings", "Fault settings    F6", open_fault_settings)
+	practice_button = _button(practice, "StartPractice", "Start fault practice", _quick_practice)
+	practice_button.add_theme_stylebox_override(&"normal", UiTheme.action_style(UiTheme.PLATE_DOWN, UiTheme.ACCENT))
+	practice_button.add_theme_color_override(&"font_color", UiTheme.ACCENT)
+	practice_button.tooltip_text = "Enter as a mechanic and run one unscored cycle with your saved probabilities."
+	fault_button.tooltip_text = "Edit lane and pair settings for Sandbox and Bowling Center Operations."
 
 	var actions: HBoxContainer = HBoxContainer.new()
 	box.add_child(actions)
 	start_button = _button(actions, "Start", "Start bowling", start_session)
 	start_button.add_theme_stylebox_override(&"normal", UiTheme.action_style(UiTheme.ACCENT, UiTheme.ACCENT))
-	start_button.add_theme_stylebox_override(&"hover", UiTheme.action_style(Color("9ffce7"), UiTheme.ACCENT))
-	start_button.add_theme_stylebox_override(&"pressed", UiTheme.action_style(Color("4bb5a3"), UiTheme.ACCENT))
+	start_button.add_theme_stylebox_override(&"hover", UiTheme.action_style(Color("fffaf0"), UiTheme.ACCENT))
+	start_button.add_theme_stylebox_override(&"pressed", UiTheme.action_style(UiTheme.DIM_TEXT_COLOR, UiTheme.ACCENT))
 	for state: StringName in [&"font_color", &"font_focus_color", &"font_hover_color", &"font_pressed_color"]:
-		start_button.add_theme_color_override(state, Color("08232e"))
+		start_button.add_theme_color_override(state, UiTheme.INK_COLOR)
 	start_button.custom_minimum_size.y = 48
 	mechanic_button = _button(actions, "Mechanic", "Start as mechanic", _start_as_mechanic)
 	resume_button = _button(actions, "Resume", "Resume", close)
+	unstuck_button = _button(actions, "Unstuck", "Unstuck  [%s]" % MechanicUiText.key_name(&"unstuck"), _unstuck)
+	unstuck_button.tooltip_text = "Move to clear floor and keep the current repair."
 	var more: HBoxContainer = HBoxContainer.new()
 	box.add_child(more)
 	apply_level_button = _button(more, "ApplyLevel", "Apply level", apply_level)
@@ -239,23 +285,68 @@ func _build(box: VBoxContainer) -> void:
 
 
 func _draw_mark(logo: Control) -> void:
-	var at: Vector2 = Vector2(37, logo.size.y * 0.5)
-	for i: int in 3:
-		var y: float = at.y - 10.0 + 10.0 * i
-		logo.draw_line(Vector2(3.0 + i * 4, y), Vector2(26, y), UiTheme.ACCENT, 4.0, true)
-	logo.draw_circle(at, 21, UiTheme.ACCENT, true, -1, true)
-	for delta: Vector2 in [Vector2(3, -11), Vector2(11, -5), Vector2(-2, 0)]:
-		logo.draw_circle(at + delta, 3.35, Color("081724"), true, -1, true)
+	# The rack on the masking units, with the head pin in the hall's oxblood.
+	for row: int in 4:
+		for i: int in 4 - row:
+			var at: Vector2 = Vector2(28.0 + (i - (3 - row) * 0.5) * 13.5, logo.size.y * 0.5 - 18.0 + row * 11.8)
+			Ink.disc(logo, at, 5.4, ShotGuide.MOVE if row == 3 else UiTheme.TEXT_COLOR)
+
+
+## A charcoal board down the left side. Its edge is the lane's foot rule: a tick for each foot from
+## the foul line, a longer one at five and the number at ten.
+func _draw_board(board: Control) -> void:
+	const EDGE: float = 536.0
+	board.draw_rect(Rect2(0.0, 0.0, EDGE, board.size.y), Color("17181af7"))
+	board.draw_line(Vector2(EDGE, 0.0), Vector2(EDGE, board.size.y), UiTheme.DIM_TEXT_COLOR, 1.5)
+	var foot: float = board.size.y / 60.0
+	for i: int in range(1, 60):
+		var y: float = board.size.y - i * foot
+		var length: float = 18.0 if i % 10 == 0 else (11.0 if i % 5 == 0 else 6.0)
+		board.draw_line(Vector2(EDGE - length, y), Vector2(EDGE, y), UiTheme.DIM_TEXT_COLOR if i % 5 == 0 else UiTheme.PANEL_BORDER, 1.0)
+		if i % 10 == 0:
+			board.draw_string(UiTheme.stencil_font(), Vector2(EDGE - 44.0, y + 6.0), str(i), HORIZONTAL_ALIGNMENT_RIGHT, 22.0, 17, UiTheme.DIM_TEXT_COLOR)
+
+
+## The F6 shortcut can start a session only at the title screen. Opening
+## settings during play must never discard a game or a repair in progress.
+func at_title() -> bool:
+	return visible and _opening
+
+
+func _quick_practice() -> void:
+	var problem := start_practice(_session.profiles.practice_lane())
+	if not problem.is_empty():
+		if not visible:
+			open()
+		_set_status(problem, UiTheme.WARN_COLOR)
+
+
+func start_practice(number: int = 1) -> String:
+	if not at_title():
+		return "Start a new Center Operations or Sandbox session from the menu."
+	if _session == null or _session.profiles.selected < 0:
+		return "Save a fault profile in F6 first."
+	if number < 1 or number > 4:
+		return "Choose a practice lane from 01 to 04."
+	if selected_mode() != Config.MODE_SANDBOX:
+		_select_metadata(mode_picker, String(Config.MODE_CENTER_OPERATIONS))
+	_update_picker_rows()
+	_start_as_mechanic()
+	return status_label.text if visible else _session.start_practice(number)
 
 
 func _start_as_mechanic() -> void:
-	start_session()
+	start_session(true)
 	if visible:
 		return # Stay on the menu for the session's refusal, e.g. a missing training code.
+	enter_service_aisle()
+
+
+func enter_service_aisle() -> void:
 	var player: PlayerController = PlayerController.find(get_tree())
 	if player != null:
 		player.set_role(PlayerController.ROLE_MECHANIC)
-		# Only a new mechanic start uses the aisle entrance. M still changes role in place.
+		# Mechanic launches use the aisle entrance. M still changes role in place.
 		var aisle: ServiceAisle = get_tree().get_first_node_in_group(ServiceAisle.GROUP) as ServiceAisle
 		if aisle != null:
 			player.global_position = Vector3((aisle.inner_x + aisle.outer_x) * 0.5, aisle.floor_top_y, aisle.front_z + 0.52)
@@ -279,6 +370,8 @@ func _button(parent: Control, node_name: String, text: String, action: Callable)
 
 ## "J1 (TS1 Jam)": the code and its Nexgen extended code from the error code data, else the code.
 static func code_title(code: String) -> String:
+	if code == "BA":
+		return "BA · Ball accelerator"
 	var entry: Variant = Config.core_data().error_codes.get(code, {})
 	if entry is Dictionary:
 		var name_value: Variant = (entry as Dictionary).get("extended_code")
@@ -291,7 +384,7 @@ func _listen_for_key() -> void:
 	sideways_button.grab_focus()
 	_listening_for_key = true
 	sideways_button.text = "Press a key"
-	_show_key_note("Press a new key or Esc to cancel.", UiTheme.INFO_COLOR)
+	_show_key_note("Press a new key or Esc to cancel.", UiTheme.TEXT_COLOR)
 
 
 func _show_key_note(message: String, color: Color = UiTheme.WARN_COLOR) -> void:
@@ -343,7 +436,18 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause_menu"):
+	if event.is_action_pressed(&"unstuck"):
+		var ui := UiRoot.find(get_tree())
+		if not visible and ui != null and ui.is_capturing():
+			return
+		if _can_unstick():
+			_unstuck()
+			get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"save_game") and has_new_setup():
+		# F5 must not overwrite slot zero with the game behind the menu.
+		open_save_load()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"pause_menu"):
 		if visible:
 			_resume_if_running()
 		else:
@@ -361,11 +465,33 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ui_root: UiRoot = UiRoot.find(get_tree())
 		if ui_root != null and (ui_root.has_modal() or ui_root.other_panel_wants_cancel(self)):
 			return
+		var player := PlayerController.find(get_tree())
+		if player != null and player.inspection != null:
+			player.leave_inspection()
+			get_viewport().set_input_as_handled()
+			return
 		var rig: CameraRig = CameraRig.find(get_tree())
 		if rig != null and rig.is_focusing():
 			return
 		open()
 		get_viewport().set_input_as_handled()
+
+
+func _can_unstick() -> bool:
+	var player := PlayerController.find(get_tree())
+	return not _opening and session_active() and player != null and player.role == PlayerController.ROLE_MECHANIC
+
+
+func _unstuck() -> void:
+	if not _can_unstick():
+		return
+	var why := PlayerController.find(get_tree()).unstuck()
+	if not why.is_empty():
+		if not visible:
+			open()
+		_set_status(why, UiTheme.WARN_COLOR)
+	elif visible:
+		close()
 
 
 func _resume_if_running() -> void:
@@ -375,13 +501,17 @@ func _resume_if_running() -> void:
 		_set_status("Start a session first.", UiTheme.WARN_COLOR)
 
 
-## Shows the menu (modal) with the pickers set to the running session.
+## Back and Esc keep a pending session choice. A real start or load
+## replaces it through session_started, even when the menu is hidden.
 func open() -> void:
 	visible = true
 	if _opening:
 		_preview.make_current()
 	_dim_hud(true)
-	_sync_pickers()
+	if not has_new_setup():
+		_sync_pickers()
+	else:
+		_update_picker_rows()
 	_refresh()
 	var ui: UiRoot = UiRoot.find(get_tree())
 	if ui != null:
@@ -394,15 +524,24 @@ func open() -> void:
 
 ## Hides the menu and gives the input back to the lane.
 func close() -> void:
+	_leave_title()
+	_hide_menu()
+
+
+func _leave_title() -> void:
+	if not _opening:
+		return
+	_opening = false
+	var rig := CameraRig.find(get_tree())
+	if rig != null:
+		rig.camera.make_current()
+	_preview.queue_free()
+
+
+func _hide_menu() -> void:
 	_end_key_capture()
 	visible = false
 	_dim_hud(false)
-	if _opening:
-		_opening = false
-		var rig: CameraRig = CameraRig.find(get_tree())
-		if rig != null:
-			rig.camera.make_current()
-		_preview.queue_free()
 	var focus: Control = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
 	if focus != null and is_ancestor_of(focus):
 		focus.release_focus()
@@ -416,7 +555,7 @@ func _dim_hud(dim: bool) -> void:
 	var ui: UiRoot = UiRoot.find(get_tree())
 	if ui == null:
 		return
-	for id: String in ["bowling_hud", "mechanic_hud", "challenge_hud", "assistant_panel"]:
+	for id: String in ["bowling_hud", "mechanic_hud", "challenge_hud", "workstation", "assistant_panel"]:
 		var hud: Control = ui.panel(id)
 		if hud != null:
 			hud.modulate.a = 0.0 if dim else 1.0
@@ -451,37 +590,55 @@ func selected_scenario() -> String:
 	return str(scenario_picker.get_selected_metadata())
 
 
+func selected_ba_target() -> int:
+	return int(ba_target_picker.get_selected_metadata()) if selected_scenario() == "BA" else 1
+
+
+static func scenario_text(code: String, ba_target: int) -> String:
+	return "BA · " + str(BA_TARGETS[ba_target]) if code == "BA" else code
+
+
 func selected_seed() -> int:
 	return int(seed_box.value)
 
 
-## Start: GameSession.check_start, then start; the refusal is shown and nothing changes.
-func start_session() -> void:
-	if _find_session() == null:
-		_set_status("No game session service in this scene.", UiTheme.WARN_COLOR)
-		return
-	var mode: StringName = selected_mode()
-	var level: StringName = selected_level()
-	var scenario: String = selected_scenario()
-	var refused: String = _session.check_start(mode, level, scenario)
-	if refused.is_empty():
-		refused = _session.start(mode, level, selected_seed(), scenario)
+func selected_manual_timing() -> bool:
+	return timing_picker.selected == 1
+
+
+## Assistance can be changed in place. Only these choices require a fresh lane.
+func has_new_setup() -> bool:
+	return session_active() and (selected_mode() != _session.mode \
+		or selected_scenario() != _session.scenario_label() or selected_seed() != _session.seed_value \
+		or selected_manual_timing() != _session.manual_timing \
+		or (selected_scenario() == "BA" and selected_ba_target() != _session.ba_target))
+
+
+## Both Start and Start & save use the same validated session startup.
+func start_session(as_mechanic: bool = false) -> void:
+	var refused := start_selection(as_mechanic)
 	if not refused.is_empty():
 		_set_status("Not started: %s" % refused, UiTheme.WARN_COLOR)
 		return
-	var reveal_problem: String = ""
-	if level == &"beginner":
-		reveal_problem = _session.set_reveal_root_cause(reveal_check.button_pressed)
-	if not reveal_problem.is_empty():
-		# The session started, but the reveal toggle was refused: keep the menu open to say so.
-		_set_status("Started, but %s" % reveal_problem, UiTheme.WARN_COLOR)
-		_refresh()
-		return
-	_set_status("", UiTheme.WARN_COLOR)
 	close()
 
 
-## Changes the running session's assistance level (never the simulation).
+func start_selection(as_mechanic: bool = false) -> String:
+	if _find_session() == null:
+		return "No game session service in this scene."
+	var reveal := reveal_check.button_pressed
+	var level := selected_level()
+	var problem := _session.start(selected_mode(), level, selected_seed(), selected_scenario(), as_mechanic, selected_ba_target(), selected_manual_timing())
+	if not problem.is_empty():
+		return problem
+	if level == &"beginner":
+		problem = _session.set_reveal_root_cause(reveal)
+		reveal_check.set_pressed_no_signal(Config.reveal_root_cause)
+	_leave_title()
+	return problem
+
+
+## Apply the level to the current lane without starting a new session.
 func apply_level() -> void:
 	if not session_active():
 		_set_status("No session is running.", UiTheme.WARN_COLOR)
@@ -491,7 +648,7 @@ func apply_level() -> void:
 	if refused.is_empty() and level == &"beginner":
 		refused = _session.set_reveal_root_cause(reveal_check.button_pressed)
 	if refused.is_empty():
-		_set_status("Assistance level is now %s (assistance only; the lane is unchanged)." % String(level).capitalize(), UiTheme.OK_COLOR)
+		_set_status("%s difficulty applied to this session." % String(level).capitalize(), UiTheme.OK_COLOR)
 	else:
 		_set_status(refused, UiTheme.WARN_COLOR)
 
@@ -502,7 +659,8 @@ func open_save_load() -> void:
 	if panel == null:
 		_set_status("Save / Load is not part of this build.", UiTheme.WARN_COLOR)
 		return
-	close()
+	# Browsing slots is a detour, not the end of the title screen.
+	_hide_menu()
 	panel.open(self)
 
 
@@ -517,6 +675,18 @@ func open_sandbox() -> void:
 		return
 	close()
 	panel.open(self)
+
+
+func refresh_mode_note() -> void:
+	if visible:
+		_update_picker_rows()
+
+
+func open_fault_settings() -> void:
+	# Leave the pickers and preview intact underneath the settings.
+	var panel := UiRoot.find(get_tree()).panel("fault_settings")
+	if panel != null:
+		panel.call(&"open")
 
 
 func quit_game() -> void:
@@ -534,8 +704,19 @@ func _on_reveal_toggled(on: bool) -> void:
 			_set_status(refused, UiTheme.WARN_COLOR)
 
 
-## Pickers follow the running session only when the menu opens, so a session_changed (a level
-## change) never overwrites what the player is picking.
+func _on_session_started(_mode: StringName, _level: StringName, _scenario: String) -> void:
+	_set_status("", UiTheme.WARN_COLOR)
+	_sync_pickers()
+
+
+func _on_loaded(_slot: int, error: String) -> void:
+	if error.is_empty():
+		_leave_title()
+		_update_picker_rows()
+		_refresh()
+
+
+## Ordinary session_changed signals (e.g. challenge progress) must not overwrite the draft.
 func _sync_pickers() -> void:
 	_end_key_capture()
 	view_slider.set_value_no_signal(Config.fov_deg)
@@ -549,10 +730,12 @@ func _sync_pickers() -> void:
 		seed_value = _session.seed_value
 	_select_metadata(mode_picker, String(mode))
 	_select_metadata(level_picker, String(level))
+	timing_picker.select(1 if session_active() and _session.manual_timing else 0)
 	seed_box.set_value_no_signal(float(seed_value))
 	var scenario: String = _session.scenario_label() if session_active() else ""
 	if not _select_metadata(scenario_picker, scenario):
 		scenario_picker.select(0)
+	_select_metadata(ba_target_picker, str(_session.ba_target if scenario == "BA" else 1))
 	reveal_check.set_pressed_no_signal(Config.reveal_root_cause)
 	_update_picker_rows()
 
@@ -567,26 +750,64 @@ static func _select_metadata(picker: OptionButton, value: String) -> bool:
 
 func _on_pickers_changed(_index: int) -> void:
 	_update_picker_rows()
+	_refresh()
 
 
 func _update_picker_rows() -> void:
 	var mode: StringName = selected_mode()
+	var practice_lane := _session.profiles.practice_lane() if _opening and _session != null else 0
+	practice_button.visible = practice_lane > 0 and (mode == Config.MODE_FREE_BOWLING or mode in FaultProfiles.MODES)
+	practice_button.text = "Start fault practice  ·  %02d" % practice_lane
+	mechanic_button.text = "Explore as mechanic" if mode == Config.MODE_FREE_BOWLING else "Start as mechanic"
 	match mode:
 		Config.MODE_FREE_BOWLING:
-			_mode_note.text = "Bowl ten frames or explore the machines. Press M on the approach to switch roles."
+			if practice_button.visible:
+				_mode_note.text = "Free Bowling keeps faults off. Start fault practice to run lane %02d with your saved rates." % practice_lane
+			elif _session != null and _session.profiles.selected >= 0:
+				_mode_note.text = "Free Bowling keeps faults off. Use F6 to set rates for Center Operations or Sandbox."
+			else:
+				_mode_note.text = "Bowl ten frames or explore the machines. Press M on the approach to switch roles."
 		Config.MODE_CENTER_OPERATIONS:
 			_mode_note.text = "Run a live lane. Handle customer incidents and diagnose faults between deliveries."
 		Config.MODE_MECHANIC_TRAINING:
-			_mode_note.text = "Choose a fault and bowl to trigger it. Press M to walk down the left aisle and work on the pinsetter."
+			if selected_scenario() == "BA":
+				if selected_ba_target() == 0:
+					_mode_note.text = "Practise a random accelerator fault. Start as mechanic or bowl your first throw. A pin can trigger BA only if it traps a ball and the motor overheats."
+				elif selected_ba_target() == GameSession.BA_PIN_JAM:
+					_mode_note.text = "A pin traps a ball in the accelerator. After 4 seconds of powered stall the motor overheats and both lanes show BA."
+				elif selected_ba_target() == GameSession.BA_TWO_BALL_JAM:
+					_mode_note.text = "Two balls stall the accelerator. Both lanes show BA after 4 seconds under power. Drag the newest ball through the open mini door first."
+				else:
+					_mode_note.text = "A ball stalls the accelerator. The motor overheats after 4 seconds under power and BA appears. No throw needed."
+			elif selected_scenario() == "EJ":
+				_mode_note.text = "A pin jams the bottom of the elevator. EJ appears after 6 seconds without an EC pulse. No throw needed."
+			elif selected_scenario() == "EL":
+				_mode_note.text = "A pin sticks out in front of the shark fin and blocks the next pin. EL appears after 5 seconds. No throw needed."
+			elif selected_scenario() == "J1":
+				_mode_note.text = "Choose Start as mechanic for an immediate J1. If you start as bowler, J1 occurs on your first ball."
+			elif NexgenCycle.is_load(selected_scenario()) or NexgenCycle.is_detector_test(selected_scenario()):
+				_mode_note.text = MechanicUiText.timing_note(selected_manual_timing()) + " No throw needed."
+			elif not _opening and has_new_setup():
+				_mode_note.text = "Choose a code, then Start training or Save / Load. Resume keeps the current game."
+			else:
+				_mode_note.text = "Choose a code to practise. " + MechanicUiText.timing_note(selected_manual_timing())
 		Config.MODE_EXPERT_CHALLENGE:
 			_mode_note.text = "Find and repair a hidden fault against the clock. The seed sets the scenario."
 		Config.MODE_SANDBOX:
 			_mode_note.text = "Experiment with the machines. Press F9 for sandbox tools and fault controls."
 	var challenge: bool = mode == Config.MODE_EXPERT_CHALLENGE
 	scenario_row.visible = mode == Config.MODE_MECHANIC_TRAINING
+	ba_target_row.visible = selected_scenario() == "BA"
 	level_picker.disabled = challenge
 	if challenge:
 		_select_metadata(level_picker, String(GameSession.CHALLENGE_LEVEL))
+	match selected_level():
+		&"beginner":
+			level_note.text = "Step-by-step help. Safety steps are optional in the simulator."
+		&"intermediate":
+			level_note.text = "The safety audit records skipped steps without blocking repairs."
+		&"expert":
+			level_note.text = "No repair hints. Safety steps are required before repairs."
 	reveal_check.visible = selected_level() == &"beginner"
 
 
@@ -599,8 +820,11 @@ func _refresh() -> void:
 	var running: bool = session_active()
 	mechanic_button.visible = _opening
 	start_button.text = "Start bowling" if _opening else "Start new session"
+	if not _opening and selected_mode() == Config.MODE_MECHANIC_TRAINING and has_new_setup():
+		start_button.text = "Start training"
 	resume_button.visible = running and not _opening
-	apply_level_button.visible = resume_button.visible
+	unstuck_button.visible = _can_unstick()
+	apply_level_button.visible = resume_button.visible and not has_new_setup()
 	session_label.visible = resume_button.visible
 	sandbox_button.visible = running and _session.mode == Config.MODE_SANDBOX
 	if running:
@@ -608,8 +832,9 @@ func _refresh() -> void:
 		var text: String = "%s   /   %s   /   Seed %d" % [str(state.get("mode_title", "")), str(state.get("level", "")).capitalize(), int(state.get("seed", 0))]
 		var scenario: String = str(state.get("scenario", ""))
 		if not scenario.is_empty():
-			text += "   /   " + scenario
-		session_label.text = text
+			text += "   /   " + scenario_text(scenario, _session.ba_target)
+		text += "   /   " + ("Manual timing" if state.manual_timing else "Training timing")
+		session_label.text = "Playing  ·  " + text
 	else:
 		session_label.text = "No session is running."
 

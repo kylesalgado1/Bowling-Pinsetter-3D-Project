@@ -26,14 +26,21 @@ const GROUP: StringName = &"ui_root"
 const LAYER: int = 10
 ## Panel scripts, in drawing order (later ones draw on top).
 const PANELS: Array[String] = [
+	"res://scripts/ui/assistant/part_labels.gd",
 	"res://scripts/ui/bowling_hud.gd",
 	"res://scripts/ui/mechanic_hud.gd",
+	"res://scripts/ui/practice_display.gd",
 	"res://scripts/ui/challenge_hud.gd",
+	"res://scripts/ui/workstation/workstation.gd",
 	"res://scripts/ui/nexgen_panel.gd",
 	"res://scripts/ui/assistant_panel.gd",
 	"res://scripts/ui/sandbox_panel.gd",
 	"res://scripts/ui/save_load_panel.gd",
 	"res://scripts/ui/main_menu.gd",
+	"res://scripts/ui/fault_settings.gd",
+	"res://scripts/ui/shot_setup.gd",
+	"res://scripts/ui/physics_inspector.gd",
+	"res://scripts/ui/repair_guide.gd",
 ]
 
 ## Full-screen container the panels anchor to (it ignores the mouse itself).

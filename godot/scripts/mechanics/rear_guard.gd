@@ -8,10 +8,10 @@ extends Node3D
 ## - Its place is the core's: connection_status "connected" is on its mount, "disconnected" is off.
 ##   The scene never changes it: the hands send "remove" and "reinstall" (EJ.json steps
 ##   remove_rear_elevator_guard / reinstall_rear_elevator_guard) and the core's RepairValidator
-##   decides (STOP/RUN at STOP and the main power locked out, the step order).
+##   checks the virtual STOP control and step order.
 ## - Removal (Track 2 pivot record: linear +Y toward the mechanic, 0 to 0.10 m, removable,
-##   detach_after_m 0.10): grabbed by its handles (two work handles at the record's handle points),
-##   the core allows "remove", the guard slides straight back off its quick-locks over SLIDE_S and,
+##   detach_after_m 0.10): grabbed by its handles or directly on its panel during EJ,
+##   the core allows "remove", the guard slides straight back along its quick-locks and,
 ##   free at 0.10 m, comes into both hands when the player removed it, by its handles or from the
 ##   action menu (PinsetterView.part_detached; player_refusal asks for free hands first). Otherwise
 ##   (a sandbox repair, a load) it lies at the set-aside spot on the mechanic floor. Reinstall from
@@ -25,9 +25,13 @@ extends Node3D
 ## - A load or a new lane puts it where the core says: on its mount, or at the set-aside spot.
 ## Every place, speed and pose here is gameplay_assumption (OM p.38 gives the order, not the moves).
 
+signal slide_changed(fraction: float)
+
 const COMPONENT: StringName = &"elevator.rear_guard"
-const ELEVATOR: StringName = &"elevator.assembly"
-const SLIDE_S: float = 0.5
+## Effective panel mass, two-handed pull and resistance along the lock pins.
+const PANEL_KG := 12.0
+const PULL_N := 36.0
+const DRAG_NS_M := 100.0
 const FALLBACK_TRAVEL_M: float = 0.10
 ## The handles' grab boxes (metres).
 const HANDLE_SIZE: Vector3 = Vector3(0.14, 0.08, 0.08)
@@ -36,10 +40,8 @@ const CARRY_AHEAD_M: float = 0.55
 const CARRY_BELOW_M: float = 0.45
 ## A carried guard's lowest point stays this far above the floor under it (metres).
 const CARRY_FLOOR_CLEARANCE_M: float = 0.03
-## The aim ray counts as on the mount within this distance of the guard's place (metres).
-const MOUNT_AIM_M: float = 0.35
-## The set-aside spot on the mechanic floor behind the walkway (x, z; gameplay_assumption).
-const SET_ASIDE_XZ: Vector2 = Vector2(-1.15, -22.3)
+## Small tolerance around the empty opening when aiming for the quick-locks.
+const MOUNT_AIM_M := 0.065
 ## Put down this far in front of the player's feet (metres).
 const PUT_DOWN_AHEAD_M: float = 0.95
 const PUT_DOWN_MASK: int = PhysicsLayers.WORLD | PhysicsLayers.TABLE
@@ -53,15 +55,17 @@ var _view: PinsetterView = null
 var _rest: Transform3D = Transform3D.IDENTITY
 var _out: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _travel_m: float = FALLBACK_TRAVEL_M
-var _slide_t: float = 0.0
+var _slide_speed := 0.0
+var _panel: RigidBody3D
 var _bodies: Dictionary = {}
 var _local_box: AABB = AABB()
+var _sheet := BoxShape3D.new()
 
 
 func setup(view: PinsetterView) -> void:
 	_view = view
 	name = "ElevatorRearGuard"
-	guard = ComponentRegistry.node_of(COMPONENT)
+	guard = view._rig_node(COMPONENT)
 	if guard == null:
 		push_error("ElevatorRearGuard: elevator.rear_guard not registered")
 		return
@@ -71,15 +75,22 @@ func setup(view: PinsetterView) -> void:
 	# Blender (x, y, z) arrives in Godot as (x, z, -y) (ASSET_CONTRACT section 2).
 	_out = Vector3(float(axis[0]), float(axis[2]), -float(axis[1])).normalized()
 	_travel_m = float(pivot.get("detach_after_m", (pivot.get("travel", {}) as Dictionary).get("max", FALLBACK_TRAVEL_M)))
+	# ComponentStateView sees the registered root, while the aim ray hits its bodies.
+	guard.set_meta(HandGrab.META_CARRY, self)
 	for body: Node in _guard_bodies():
+		if body is RigidBody3D:
+			_panel = body
 		_bodies[body] = (body as CollisionObject3D).collision_layer
 		body.set_meta(HandGrab.META_CARRY, self)
+		body.set_meta(StuckObject.META_GRAB_COMPONENT, String(view.part_id(COMPONENT)))
+		body.set_meta(StuckObject.META_GRAB_INTERACTION, "remove")
 	_local_box = _mesh_box()
+	_sheet.size = _local_box.size
 	for point: Variant in pivot.get("handles", []):
 		var p: Array = point
-		var world: Vector3 = Vector3(float(p[0]), float(p[2]), -float(p[1]))
+		var world: Vector3 = Vector3(float(p[0]) + MachinePairAssembly.center(view.number - 1), float(p[2]), -float(p[1]))
 		var local: Vector3 = guard.global_transform.affine_inverse() * world
-		guard.add_child(StuckObject.work_handle(COMPONENT, &"remove", AABB(local - HANDLE_SIZE * 0.5, HANDLE_SIZE)))
+		guard.add_child(StuckObject.work_handle(view.part_id(COMPONENT), &"remove", AABB(local - HANDLE_SIZE * 0.5, HANDLE_SIZE)))
 
 
 ## The core's connection_status now (true = on its mount).
@@ -87,19 +98,24 @@ func core_mounted() -> bool:
 	var lane: LaneController = LaneController.find(get_tree())
 	if lane == null:
 		return true
-	return str(lane.physical_field(COMPONENT, ComponentStore.FIELD_CONNECTION)) != "disconnected"
+	return str(_view.physical(COMPONENT, ComponentStore.FIELD_CONNECTION)) != "disconnected"
 
 
 ## A load or a new lane: where the core says, at once.
 func sync_from_core() -> void:
 	if guard == null:
 		return
+	_slide_speed = 0.0
 	if core_mounted():
 		place = Place.MOUNTED
 		guard.global_transform = _rest
 		_set_solid(true)
+		slide_changed.emit(0.0)
 	elif place != Place.HELD:
 		_lay_aside()
+		slide_changed.emit(1.0)
+	if _panel != null:
+		_panel.reset_bearing()
 
 
 func reset() -> void:
@@ -109,14 +125,15 @@ func reset() -> void:
 func on_component_state(id: StringName, field: StringName, value: Variant) -> void:
 	if id != COMPONENT or field != ComponentStore.FIELD_CONNECTION or guard == null:
 		return
-	if str(value) == "disconnected" and place == Place.MOUNTED:
+	if str(value) == "disconnected" and place in [Place.MOUNTED, Place.SLIDING_ON]:
 		place = Place.SLIDING_OFF
-		_slide_t = 0.0
 	elif str(value) != "disconnected" and place != Place.MOUNTED and place != Place.SLIDING_ON:
+		# A loose panel must first engage the ends of the lock pins. A
+		# panel still on them can reverse without changing pose or speed.
+		if place != Place.SLIDING_OFF:
+			guard.global_transform = _rest.translated(_out * _travel_m)
 		place = Place.SLIDING_ON
-		_slide_t = 0.0
 		_set_solid(false)
-		guard.global_transform = _rest.translated(_out * _travel_m)
 
 
 ## The mount's bounds (the guard on its place), world.
@@ -126,7 +143,17 @@ func mount_aabb() -> AABB:
 
 ## The guard's bounds where it is now (world).
 func world_box() -> AABB:
-	return guard.global_transform * _local_box
+	return (_panel.global_transform if _panel != null else guard.global_transform) * _local_box
+
+
+## Release and arrival are different events on an inertial sheet.
+func at_rest() -> bool:
+	if _panel == null:
+		return false
+	var pose := guard.global_transform
+	return _panel.global_position.distance_to(pose.origin) < 0.001 \
+		and _panel.global_basis.get_rotation_quaternion().angle_to(pose.basis.get_rotation_quaternion()) < 0.002 \
+		and _panel.linear_velocity.length() < 0.005 and _panel.angular_velocity.length() < 0.01
 
 
 ## The guard's transform on its mount (world).
@@ -140,24 +167,27 @@ func slide_m() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	if guard == null:
+	if guard == null or place not in [Place.SLIDING_OFF, Place.SLIDING_ON]:
 		return
-	match place:
-		Place.SLIDING_OFF:
-			_slide_t = minf(_slide_t + delta / SLIDE_S, 1.0)
-			guard.global_transform = _rest.translated(_out * _travel_m * _slide_t)
-			if _slide_t >= 1.0:
-				place = Place.LOOSE
-				_view.part_detached.emit(COMPONENT, self)
-				# Nobody took it into the hands: it is set aside on the floor.
-				if place == Place.LOOSE:
-					_lay_aside()
-		Place.SLIDING_ON:
-			_slide_t = minf(_slide_t + delta / SLIDE_S, 1.0)
-			guard.global_transform = _rest.translated(_out * _travel_m * (1.0 - _slide_t))
-			if _slide_t >= 1.0:
-				place = Place.MOUNTED
-				_set_solid(true)
+	# The four parallel lock pins constrain the panel to one degree of
+	# freedom. Only the end stops dissipate all remaining momentum.
+	var outward := place == Place.SLIDING_OFF
+	var force := PULL_N if outward else -PULL_N
+	_slide_speed += (force - DRAG_NS_M * _slide_speed) * delta / PANEL_KG
+	var travel := clampf(slide_m() + _slide_speed * delta, 0.0, _travel_m)
+	guard.global_transform = _rest.translated(_out * travel)
+	slide_changed.emit(travel / _travel_m)
+	if travel > 0.0 and travel < _travel_m:
+		return
+	_slide_speed = 0.0
+	if outward and travel == _travel_m:
+		place = Place.LOOSE
+		_view.part_detached.emit(_view.part_id(COMPONENT), self)
+		if place == Place.LOOSE:
+			_lay_aside()
+	elif not outward and travel == 0.0:
+		place = Place.MOUNTED
+		_set_solid(true)
 
 
 # --- Carry protocol (HandGrab.KIND_CARRY) ---------------------------------------------------------
@@ -166,7 +196,16 @@ func carry_name() -> String:
 	return "rear elevator guard"
 
 
-## Only off its mount, lying loose, is it picked up (on its mount E selects it; its handles remove it).
+## During EJ, the panel and its two small handles send the same removal request.
+## Free maintenance also permits removal after a deliberate STOP.
+func offers_removal() -> bool:
+	if place != Place.MOUNTED:
+		return false
+	var lane := LaneController.find(get_tree())
+	return lane != null and (lane.machine(_view.number).permits_lift_inspection() \
+		or (lane.is_case_open(_view.number) and lane.case_code(_view.number) == "EJ"))
+
+
 func carry_available() -> bool:
 	return place == Place.LOOSE
 
@@ -190,7 +229,7 @@ func carry_span() -> float:
 
 
 func carry_grip_point() -> Vector3:
-	return guard.global_transform * _local_box.get_center()
+	return (_panel.global_transform if _panel != null else guard.global_transform) * _local_box.get_center()
 
 
 func carry_follow(player: PlayerController) -> void:
@@ -198,23 +237,35 @@ func carry_follow(player: PlayerController) -> void:
 		return
 	var eye: Transform3D = player.eye.global_transform
 	var yaw: Basis = Basis(Vector3.UP, eye.basis.get_euler().y)
-	var centre: Vector3 = eye.origin + yaw * Vector3(0.0, -CARRY_BELOW_M, -CARRY_AHEAD_M)
+	var centre := eye.origin + Vector3.DOWN * CARRY_BELOW_M
 	# The sheet held upright across the body, facing the player as it faces the mechanic on its mount.
 	var basis: Basis = yaw * (Basis(Vector3.UP, PI) if _out.dot(Vector3.BACK) > 0.0 else Basis.IDENTITY) * _rest.basis
 	var carried: Transform3D = Transform3D(basis, centre - basis * _local_box.get_center())
 	# Held up clear of the floor the mechanic stands on (CARRY_FLOOR_CLEARANCE_M): crouched (eye 0.95 m)
-	# the 1.8 m sheet is held higher than CARRY_BELOW_M under the eye, never into the floor.
+	# the full sheet is held higher than CARRY_BELOW_M under the eye, never into the floor.
 	var lowest: float = (carried * _local_box).position.y
 	var floor_y: float = player.global_position.y
 	if lowest < floor_y + CARRY_FLOOR_CLEARANCE_M:
 		carried.origin.y += floor_y + CARRY_FLOOR_CLEARANCE_M - lowest
+	# The actual carried body is off the aim ray. Sweep the whole upright
+	# sheet so the player pulls it closer when approaching a wall.
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _sheet
+	query.collision_mask = PUT_DOWN_MASK
+	query.exclude = _own_rids()
+	query.transform = Transform3D(basis, carried * _local_box.get_center())
+	query.motion = -yaw.z * CARRY_AHEAD_M
+	query.margin = 0.005
+	var free := get_world_3d().direct_space_state.cast_motion(query)
+	if not free.is_empty():
+		carried.origin += query.motion * free[0]
 	guard.global_transform = carried
 
 
 func carry_put_down(player: PlayerController, hit: Dictionary) -> String:
 	if place != Place.HELD:
 		return ""
-	if _aims_at_mount(player, hit):
+	if aims_at_mount(player, hit):
 		return _reinstall(player)
 	return _put_on_floor(player, hit)
 
@@ -259,21 +310,14 @@ func player_refusal(interaction: StringName, player: PlayerController) -> String
 
 # --- Internals ------------------------------------------------------------------------------------
 
-func _aims_at_mount(player: PlayerController, hit: Dictionary) -> bool:
+func aims_at_mount(player: PlayerController, hit: Dictionary) -> bool:
 	if player == null or player.eye == null:
 		return false
-	var component: StringName = hit.get("component_id", &"")
-	var box: AABB = mount_aabb()
-	if hit.has("position"):
-		var at: Vector3 = hit["position"]
-		if at.distance_to(at.clamp(box.position, box.end)) <= MOUNT_AIM_M and (component == ELEVATOR or component == COMPONENT or String(component).begins_with("elevator.")):
-			return true
-	# Nothing hit near: the dot over the empty mount (the ray passes through where the guard goes).
-	var from: Vector3 = player.eye.global_position
-	var forward: Vector3 = -player.eye.global_basis.z
-	var to_centre: Vector3 = box.get_center() - from
-	var along: float = to_centre.dot(forward)
-	return along > 0.0 and (from + forward * along).distance_to(box.get_center()) <= MOUNT_AIM_M + box.size.y * 0.5 and not hit.has("position")
+	# The ray through an empty mount may hit a shovel, the far wall or
+	# nothing. Test this guard's actual opening up to the first obstacle.
+	var from := player.eye.global_position
+	var to: Vector3 = hit.get("position", from - player.eye.global_basis.z * InteractionSystem.POINT_RANGE_M)
+	return mount_aabb().grow(MOUNT_AIM_M).intersects_segment(from, to) != null
 
 
 ## Reinstall: the reach is to the mount (not to the carried guard), then the core decides.
@@ -284,9 +328,9 @@ func _reinstall(player: PlayerController) -> String:
 	var refusal: String = mount_reach_refusal(player)
 	if not refusal.is_empty():
 		interaction.last_blocked_reason = refusal
-		interaction.interaction_blocked.emit(COMPONENT, &"reinstall", refusal)
+		interaction.interaction_blocked.emit(_view.part_id(COMPONENT), &"reinstall", refusal)
 		return refusal
-	interaction.select(COMPONENT)
+	interaction.select(_view.part_id(COMPONENT))
 	var result: InteractionResult = interaction.perform(&"reinstall")
 	if not result.allowed:
 		return result.reason
@@ -322,13 +366,27 @@ func _put_on_floor(player: PlayerController, _hit: Dictionary) -> String:
 	var floor_body: Object = floor_hit.get("collider")
 	if not (not standing.is_empty() and standing.get("collider") == floor_body) and not ComponentRegistry.component_of(floor_body as Node).is_empty():
 		return "not into the machine: set the guard down on the floor you stand on"
-	var target: Transform3D = _lying_at(floor_hit["position"] as Vector3, yaw)
-	if _blocked(target, space, exclude):
-		return "no room for the guard there"
-	guard.global_transform = target
-	place = Place.LOOSE
-	_set_solid(true)
-	return ""
+	# Adjacent panels can overlap by a few centimetres. Allow a small
+	# sideways adjustment on the same floor before releasing the sheet.
+	var across := Basis(Vector3.UP, yaw).x
+	for offset: float in [0.0, 0.10, -0.10, 0.20, -0.20]:
+		var target := _lying_at((floor_hit.position as Vector3) + across * offset, yaw)
+		if not _blocked(target, space, exclude):
+			_lay_down(target)
+			return ""
+	# The taller covers span more than one lane when laid across the
+	# aisle. Turn lengthwise around the near edge if the same floor
+	# supports the far end and the entire sheet still fits.
+	var size := mount_aabb().size
+	var ahead := -Basis(Vector3.UP, yaw).z
+	var centre := (floor_hit.position as Vector3) + ahead * (0.5 * (size.y - size.x))
+	var end := _floor_below(centre + ahead * (size.y * 0.5) + Vector3.UP * 0.5, space, exclude)
+	if end.get("collider") == floor_body and absf(end.position.y - centre.y) < 0.005:
+		var target := _lying_at(centre, yaw + PI * 0.5)
+		if not _blocked(target, space, exclude):
+			_lay_down(target)
+			return ""
+	return "no room for the guard there"
 
 
 func _floor_below(from: Vector3, space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> Dictionary:
@@ -348,19 +406,34 @@ func _lying_at(point: Vector3, yaw: float) -> Transform3D:
 
 
 func _blocked(target: Transform3D, space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> bool:
-	var shape: BoxShape3D = BoxShape3D.new()
-	shape.size = (_local_box.size - Vector3.ONE * 0.01).max(Vector3.ONE * 0.005)
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
+	query.shape = _sheet
 	query.collision_mask = PUT_DOWN_MASK | PhysicsLayers.PLAYER
 	query.exclude = exclude
-	query.transform = Transform3D(target.basis, target * _local_box.get_center() + Vector3.UP * 0.01)
+	query.transform = Transform3D(target.basis, target * _local_box.get_center())
 	return not space.intersect_shape(query, 1).is_empty()
 
 
 func _lay_aside() -> void:
-	var floor_y: float = ServiceAisle.prop_aabb(&"mechanic_floor").end.y if ServiceAisle.prop_aabb(&"mechanic_floor").size != Vector3.ZERO else -0.4318
-	guard.global_transform = _lying_at(Vector3(SET_ASIDE_XZ.x, floor_y, SET_ASIDE_XZ.y), 0.0)
+	# The sheets are wider than the gap between lanes 2 and 3.
+	# Park lengthwise behind their own machines, with room to crouch beside each.
+	var floor_box := ServiceAisle.prop_aabb(&"mechanic_floor")
+	var walkway := ComponentRegistry.world_aabb(&"lane.mechanic_walkway")
+	var point := Vector3(mount_aabb().get_center().x, floor_box.end.y, walkway.position.z - 1.25)
+	var space := get_world_3d().direct_space_state
+	var exclude := _own_rids()
+	for back: float in [0.0, 1.9]:
+		for side: float in [0.0, -0.45, 0.45]:
+			var target := _lying_at(point + Vector3(side, 0.0, -back), PI * 0.5)
+			if not _blocked(target, space, exclude):
+				_lay_down(target)
+				return
+	# A crowded room must still leave the detached guard on the floor.
+	_lay_down(_lying_at(point, PI * 0.5))
+
+
+func _lay_down(target: Transform3D) -> void:
+	guard.global_transform = target
 	place = Place.LOOSE
 	_set_solid(true)
 
@@ -396,8 +469,8 @@ func _mesh_box() -> AABB:
 	var have: bool = false
 	var box: AABB = AABB()
 	var inverse: Transform3D = guard.global_transform.affine_inverse()
-	for child: Node in guard.find_children("*", "MeshInstance3D", true, false):
-		var mesh: MeshInstance3D = child as MeshInstance3D
+	# The frame is the root mesh. Its children only cover the inner panel.
+	for mesh: MeshInstance3D in ComponentRegistry.meshes_of(_view.part_id(COMPONENT)):
 		if mesh.mesh == null:
 			continue
 		var part: AABB = (inverse * mesh.global_transform) * mesh.get_aabb()

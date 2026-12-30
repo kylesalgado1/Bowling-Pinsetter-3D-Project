@@ -22,10 +22,10 @@ extends Node
 ## PhysicsLayers.PICKABLE, which only the interaction ray reads: nothing collides with it, so it
 ## never blocks the player, a pin or the ball.
 ##
-## Scene instances (register_instance): the GS-X lane pair puts a second machine in the scene (the
-## partner lane, CenterBuilding's lane 2), drawn from the same GLB, so its parts carry the same
-## component ids. A part of another lane's machine that the player works with (its Nexgen STOP/RUN
-## switch, display, trouble light) is registered under an instance id "<component_id>@<lane number>"
+## The playable lane keeps plain component IDs. Register each further GLB
+## before pair mounting so moving a switch between housings retains its
+## owner. Surface hits, wiring, pivots, individual members and aliases use
+## the same "<component_id>@<lane number>" convention
 ## (instance_id). An instance id is not a component id: it is never sent to the core and never
 ## written to data; LaneController.route turns it back into (lane, component_id). entry(),
 ## display_name(), resolve(), world_aabb() and the highlights accept it; ids() lists component ids
@@ -43,7 +43,13 @@ const ROLE_PIVOT: StringName = &"pivot"
 const ROLE_MIRROR: StringName = &"mirror"
 const ROLE_PROP: StringName = &"prop"
 const ROLE_PICK: StringName = &"pick"
+const PICK_MESH_GROUP: StringName = &"component_pick_meshes"
 const PICK_BODY_NAME: String = "PickCollider"
+## Pick colliders left in the imported pose of a part that has moved away since. Nothing is
+## drawn there, so the view ray passes them.
+const LEFT_BEHIND_GROUP: StringName = &"component_pick_left_behind"
+## On a mesh in PICK_MESH_GROUP: the part it selects when that is not its own component.
+const META_PICK_AS: StringName = &"bs_pick_as"
 const INSTANCE_SEPARATOR: String = "@"
 const MODELS_DIR: String = "res://assets/models"
 const RECORDS_DIR: String = "res://assets/build_records"
@@ -71,7 +77,7 @@ var _pivots: Dictionary = {}
 ## Registers every component node under `root`, the instanced scene of assets/models/<asset>.glb.
 ## With use_metadata false only the sidecar is used (tests prove the fallback that way).
 ## Returns the number of components registered.
-func register_scene(root: Node, asset: String, use_metadata: bool = true) -> int:
+func register_scene(root: Node, asset: String, use_metadata: bool = true, number: int = 1) -> int:
 	last_metadata_hits = 0
 	last_sidecar_hits = 0
 	var sidecar: Dictionary = _sidecar(asset)
@@ -102,6 +108,8 @@ func register_scene(root: Node, asset: String, use_metadata: bool = true) -> int
 				last_sidecar_hits += 1
 		var role: StringName = _role(node, entry)
 		if not prop.is_empty():
+			if number > 1:
+				continue  # There is one physical tool set for the whole room.
 			node.set_meta(META_PROP, prop)
 			node.set_meta(META_ROLE, role)
 			if role == ROLE_PROP and node is Node3D:
@@ -112,6 +120,8 @@ func register_scene(root: Node, asset: String, use_metadata: bool = true) -> int
 		if not registry.has(id):
 			push_error("ComponentRegistry: %s node '%s' names unknown component '%s'" % [asset, path, id])
 			continue
+		if number > 1:
+			id = String(instance_id(id, number))
 		node.set_meta(META_COMPONENT, id)
 		node.set_meta(META_ROLE, role)
 		if role == ROLE_PIVOT and node is Node3D:
@@ -126,7 +136,11 @@ func register_scene(root: Node, asset: String, use_metadata: bool = true) -> int
 			var list: Array = _meshes.get(id, [])
 			list.append(node)
 			_meshes[id] = list
-	_load_members(asset)
+			# Only the tiny switch has an imported collider. Let the ray
+			# hit its visible bracket without adding a body to the pin deck.
+			if role == ROLE_MESH_PART and base_id(StringName(id)) == NexgenCycle.G:
+				node.add_to_group(PICK_MESH_GROUP)
+	_load_members(asset, number)
 	scene_registered.emit(asset, count)
 	return count
 
@@ -149,26 +163,19 @@ func unregister_scene(root: Node) -> void:
 			_props.erase(prop)
 
 
-## Registers the part of another lane's machine at `node` (and its __col / __mesh_NN / pick
-## children) under instance_id(component_id, lane_number). The node's subtree is stamped so a ray
-## hit resolves to the instance id. Returns the instance id ("" when the id is unknown).
-func register_instance(node: Node3D, component_id: StringName, lane_number: int) -> StringName:
-	if not Config.core_data().components.has(String(component_id)) or node == null:
-		push_error("ComponentRegistry: cannot register an instance of '%s'" % component_id)
-		return &""
-	var id: StringName = instance_id(component_id, lane_number)
-	_nodes[String(id)] = node
-	_asset_of[String(id)] = "pinsetter"
-	var meshes: Array = []
-	for child: Node in _descendants(node):
-		if child != node and _extras_component(child) != "" and _extras_component(child) != String(component_id):
-			continue
-		child.set_meta(META_COMPONENT, String(id))
-		child.set_meta(META_ROLE, ROLE_COMPONENT if child == node else ROLE_MESH_PART)
-		if child is MeshInstance3D:
-			meshes.append(child)
-	_meshes[String(id)] = meshes
-	return id
+## ID of a physical part on one numbered machine. Shared assemblies
+## (e.g. the accelerator and Nexgen) are mounted on the odd carrier.
+func mounted_id(component_id: StringName, number: int) -> StringName:
+	var id: StringName = base_id(component_id)
+	if number <= 1:
+		return id
+	var local: StringName = instance_id(id, number)
+	if number % 2 == 1 or has_component(local):
+		return local
+	for prefix: String in ["nexgen.", "ball_accelerator.", "safety_controller.", "ball_return.transition_track"]:
+		if String(id).begins_with(prefix):
+			return id if number == 2 else instance_id(id, number - 1)
+	return local
 
 
 ## "<component_id>@<lane number>" (see the header).
@@ -240,7 +247,7 @@ func node_of(id: StringName) -> Node3D:
 ## "Carriage pattern"), or null.
 func pivot_node(id: StringName) -> Node3D:
 	var node: Variant = _pivots.get(String(id))
-	if node is Node3D and is_instance_valid(node):
+	if is_instance_valid(node) and node is Node3D:
 		return node
 	return null
 
@@ -289,7 +296,7 @@ func prop_of(node: Node) -> StringName:
 
 func prop_node(prop: StringName) -> Node3D:
 	var node: Variant = _props.get(String(prop))
-	if node is Node3D and is_instance_valid(node):
+	if is_instance_valid(node) and node is Node3D:
 		return node
 	return null
 
@@ -302,8 +309,12 @@ func meshes_of(id: StringName) -> Array[MeshInstance3D]:
 	var ids_to_scan: PackedStringArray = members if not members.is_empty() else PackedStringArray([String(id)])
 	for member: String in ids_to_scan:
 		for mesh: Variant in _meshes.get(member, []):
-			if mesh is MeshInstance3D and is_instance_valid(mesh):
-				result.append(mesh)
+			if is_instance_valid(mesh) and mesh is MeshInstance3D:
+				# A frame can carry a bearing reference and a separate
+				# mesh on its inertial body. Bounds, outlines and safety
+				# beams must all see the steel in its measured position.
+				var skin := mesh.get_meta(&"moving_skin", mesh) as MeshInstance3D
+				result.append(skin if is_instance_valid(skin) else mesh)
 	return result
 
 
@@ -402,7 +413,7 @@ func pivot_of(id: StringName) -> Dictionary:
 	var asset: String = str(_asset_of.get(String(id), "pinsetter"))
 	var pivots: Variant = build_record(asset).get("pivots", {})
 	if pivots is Dictionary:
-		var value: Variant = (pivots as Dictionary).get(String(id), {})
+		var value: Variant = (pivots as Dictionary).get(String(base_id(id)), {})
 		if value is Dictionary:
 			return value
 	return {}
@@ -414,12 +425,12 @@ func asset_of(id: StringName) -> String:
 
 func _node(id: String) -> Node3D:
 	var node: Variant = _nodes.get(id)
-	if node is Node3D and is_instance_valid(node):
+	if is_instance_valid(node) and node is Node3D:
 		return node
 	return null
 
 
-func _load_members(asset: String) -> void:
+func _load_members(asset: String, number: int) -> void:
 	var objects: Variant = build_record(asset).get("objects", {})
 	if not (objects is Dictionary):
 		return
@@ -430,8 +441,9 @@ func _load_members(asset: String) -> void:
 			if list is Array:
 				var members: PackedStringArray = PackedStringArray()
 				for member: Variant in list:
-					members.append(str(member))
-				_members[str(id)] = members
+					members.append(str(member) if number == 1 else String(instance_id(member, number)))
+				var key_id := str(id) if number == 1 else String(instance_id(id, number))
+				_members[key_id] = members
 
 
 func _role(node: Node, entry: Dictionary) -> StringName:
@@ -459,14 +471,6 @@ func _read_json(path: String) -> Dictionary:
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed if parsed is Dictionary else {}
-
-
-## The component_id a node's glTF extras name ("" when none).
-static func _extras_component(node: Node) -> String:
-	if not node.has_meta(&"extras"):
-		return ""
-	var extras: Variant = node.get_meta(&"extras")
-	return str((extras as Dictionary).get("component_id", "")) if extras is Dictionary else ""
 
 
 static func _descendants(root: Node) -> Array[Node]:

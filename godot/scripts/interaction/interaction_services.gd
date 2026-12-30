@@ -22,6 +22,9 @@ static func install(parent: Node, lane: BowlingLane) -> Dictionary:
 	player.lane = lane
 	parent.add_child(player)
 	rig.follow_target = player.eye
+	var spares := preload("res://scripts/mechanics/spare_shelf.gd").new()
+	spares.name = "SpareShelf"
+	parent.add_child(spares)
 	# The mechanic's flashlight rides on the eye (L toggles it).
 	Flashlight.attach(player)
 	var interaction: InteractionSystem = InteractionSystem.new()

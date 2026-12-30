@@ -13,6 +13,8 @@ var procedure_id: StringName = &""
 var step_id: StringName = &""
 ## True when the step's validation predicate held after the interaction.
 var validated: bool = false
+## Optional gameplay feedback, separate from the repair outcome and the controller state.
+var safety_note: String = ""
 ## Fields the player observed (inspect/measure only): {field: value}.
 var observed: Dictionary = {}
 

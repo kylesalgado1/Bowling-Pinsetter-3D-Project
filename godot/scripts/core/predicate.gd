@@ -10,14 +10,16 @@ extends RefCounted
 const OPS: PackedStringArray = ["eq", "neq", "lt", "lte", "gt", "gte"]
 
 
-static func evaluate(pred: Dictionary, store: ComponentStore, safety: SafetyState) -> bool:
+## Only the repair validator opts into the simulator's STOP shortcut.
+## Practice can also waive safety flags. Nested component checks still apply.
+static func evaluate(pred: Dictionary, store: ComponentStore, safety: SafetyState, practice_safety: bool = false, service: bool = false) -> bool:
 	if pred.has("all"):
 		var all_items: Variant = pred["all"]
 		if not (all_items is Array) or (all_items as Array).is_empty():
 			push_error("Predicate: 'all' must be a non-empty array: %s" % str(pred))
 			return false
 		for item: Variant in all_items:
-			if not _evaluate_item(item, store, safety):
+			if not _evaluate_item(item, store, safety, practice_safety, service):
 				return false
 		return true
 	if pred.has("any"):
@@ -26,11 +28,11 @@ static func evaluate(pred: Dictionary, store: ComponentStore, safety: SafetyStat
 			push_error("Predicate: 'any' must be a non-empty array: %s" % str(pred))
 			return false
 		for item: Variant in any_items:
-			if _evaluate_item(item, store, safety):
+			if _evaluate_item(item, store, safety, practice_safety, service):
 				return true
 		return false
 	if pred.has("safety_flag"):
-		return _evaluate_safety(pred, safety)
+		return _evaluate_safety(pred, safety, practice_safety, service)
 	if pred.has("component_id"):
 		return _evaluate_component(pred, store)
 	push_error("Predicate: unknown predicate shape %s" % str(pred))
@@ -38,9 +40,9 @@ static func evaluate(pred: Dictionary, store: ComponentStore, safety: SafetyStat
 
 
 ## All of a list of predicates (an empty list holds).
-static func evaluate_all(preds: Array, store: ComponentStore, safety: SafetyState) -> bool:
+static func evaluate_all(preds: Array, store: ComponentStore, safety: SafetyState, practice_safety: bool = false, service: bool = false) -> bool:
 	for item: Variant in preds:
-		if not _evaluate_item(item, store, safety):
+		if not _evaluate_item(item, store, safety, practice_safety, service):
 			return false
 	return true
 
@@ -65,14 +67,14 @@ static func _collect_ids(pred: Dictionary, result: PackedStringArray) -> void:
 			result.append(id)
 
 
-static func _evaluate_item(item: Variant, store: ComponentStore, safety: SafetyState) -> bool:
+static func _evaluate_item(item: Variant, store: ComponentStore, safety: SafetyState, practice_safety: bool, service: bool) -> bool:
 	if not (item is Dictionary):
 		push_error("Predicate: item is not an object: %s" % str(item))
 		return false
-	return evaluate(item, store, safety)
+	return evaluate(item, store, safety, practice_safety, service)
 
 
-static func _evaluate_safety(pred: Dictionary, safety: SafetyState) -> bool:
+static func _evaluate_safety(pred: Dictionary, safety: SafetyState, practice_safety: bool, service: bool) -> bool:
 	var flag: StringName = StringName(str(pred["safety_flag"]))
 	var expected: Variant = pred.get("value")
 	if not (expected is bool):
@@ -84,7 +86,12 @@ static func _evaluate_safety(pred: Dictionary, safety: SafetyState) -> bool:
 	if not SafetyState.is_flag(flag):
 		push_error("Predicate: unknown safety flag '%s'" % flag)
 		return false
-	return safety.get_flag(flag) == bool(expected)
+	# In the game either lane stop is enough for servicing. Preserve the
+	# actual switches, power and lock for sensors, verification and replay.
+	if service and expected and safety.stopped_for_service() and flag in [
+			SafetyState.FLAG_STOP_RUN_AT_STOP, SafetyState.FLAG_MAIN_POWER_OFF, SafetyState.FLAG_MAIN_POWER_LOCKED_OUT]:
+		return true
+	return practice_safety or safety.get_flag(flag) == bool(expected)
 
 
 static func _evaluate_component(pred: Dictionary, store: ComponentStore) -> bool:

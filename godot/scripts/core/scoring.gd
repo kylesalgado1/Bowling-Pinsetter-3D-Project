@@ -159,6 +159,13 @@ func ball_in_frame() -> int:
 	return _ball_in_frame
 
 
+## Which throw at the standing rack comes next: 1 at ten fresh pins, 2 after a throw at them.
+## It differs from ball_in_frame() only in the 10th frame, where a strike or a spare brings a
+## fresh rack and the count starts again.
+func throw_on_rack() -> int:
+	return mini(_rack_deliveries + 1, 2)
+
+
 ## Number of pins standing for the next delivery.
 func pins_standing() -> int:
 	return _popcount(_standing_mask)

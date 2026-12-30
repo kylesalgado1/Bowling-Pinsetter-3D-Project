@@ -49,6 +49,7 @@ var index: AssistantDataIndex = null
 
 var _intents: Array[Dictionary] = []
 var _switch_word: RegEx = null
+var _affected_word: RegEx = null
 ## Statements of the answer being built: [{"text", "citations"}].
 var _statements: Array[Dictionary] = []
 var _commands: Array[Dictionary] = []
@@ -60,7 +61,9 @@ func _init(core: CoreData = null) -> void:
 		var regex: RegEx = AssistantDataIndex._compile(str(pair[1]))
 		if regex != null:
 			_intents.append({"name": str(pair[0]), "regex": regex})
-	_switch_word = AssistantDataIndex._compile("\\bswitch\\b")
+	# "The switch", and the one behind the error: "Show me the affected sensor".
+	_switch_word = AssistantDataIndex._compile("\\b(?:switch|sensor|contact)\\b")
+	_affected_word = AssistantDataIndex._compile("\\b(?:affected|faulty|failed|tripped|triggered|responsible|involved)\\b")
 
 
 ## Matched intents in answer order; empty when nothing matched.
@@ -152,12 +155,19 @@ func _primary_code(policy: AssistantPolicy) -> String:
 	return codes[0] if not codes.is_empty() else ""
 
 
-## The switch whose reading drives the displayed code (TS1 for J1).
+## The switch whose reading drives the displayed code (TS1 for J1), else the one its title names
+## (EC for EJ).
 func _code_switch(policy: AssistantPolicy) -> String:
 	var code: String = _primary_code(policy)
-	var conditions: Array = index.error_code(code).get("sensor_conditions", []) if not code.is_empty() else []
+	if code.is_empty():
+		return ""
+	var info: Dictionary = index.error_code(code)
+	var conditions: Array = info.get("sensor_conditions", [])
 	if not conditions.is_empty() and conditions[0] is Dictionary:
 		return str((conditions[0] as Dictionary).get("component_id", ""))
+	for part: String in index.components_in_text(str(info.get("title", ""))):
+		if not index.switch_id_for(part).is_empty():
+			return part
 	return ""
 
 
@@ -168,9 +178,12 @@ func _target_component(question: String, policy: AssistantPolicy, intents: Packe
 	var camera: String = policy.camera_target()
 	if _switch_word.search(question.to_lower()) != null:
 		# "the switch": the camera's switch if it is on one, else the displayed code's switch.
+		# "the affected switch" is always that of the code.
+		var code_switch: String = _code_switch(policy)
+		if not code_switch.is_empty() and _affected_word.search(question.to_lower()) != null:
+			return code_switch
 		if not camera.is_empty() and not index.switch_id_for(camera).is_empty():
 			return camera
-		var code_switch: String = _code_switch(policy)
 		if not code_switch.is_empty():
 			return code_switch
 	if not camera.is_empty():
@@ -250,6 +263,12 @@ func _meaning(policy: AssistantPolicy, question: String) -> void:
 	if info.is_empty() or AssistantDataIndex.citation(info.get("source")).is_empty():
 		return
 	_say("Code %s (%s): %s." % [code, info.get("extended_code", ""), str(info.get("title", "")).trim_suffix(".")], [info["source"]])
+	# The assistant context does not reveal which timing profile is active.
+	if NexgenCycle.is_load(code):
+		_say("The Training profile allows %d seconds for loading. The Manual profile allows %d seconds." % [
+			ControllerMonitors.LOAD_MS / 1000, ControllerMonitors.MANUAL_LOAD_MS / 1000], [])
+	elif NexgenCycle.is_detector_test(code):
+		_say("The Training profile allows %d seconds for confirmation. With the Manual profile, the simulator reports a miss at the diagnostic sample." % (ControllerMonitors.LOAD_MS / 1000), [])
 	var conditions: PackedStringArray = PackedStringArray()
 	for pred: Variant in info.get("sensor_conditions", []):
 		if pred is Dictionary and (pred as Dictionary).has("component_id"):

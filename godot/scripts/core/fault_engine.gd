@@ -153,6 +153,12 @@ func evaluate_codes(event: StringName, eligible: PackedStringArray) -> FaultDraw
 	return draw
 
 
+## A manually staged incomplete clear begins at the failed restart.
+## Never roll invalid state codes during ordinary bowling.
+static func _scenario_state(code: String, state: StringName) -> StringName:
+	return &"clearing" if state == &"running" and NexgenCycle.is_interruption(code) else state
+
+
 ## Cumulative selection: the first code whose cumulative probability exceeds u, or "" (none).
 static func select(u: float, eligible: PackedStringArray, p: Dictionary) -> String:
 	var cumulative: float = 0.0
@@ -197,7 +203,7 @@ func inject(code: String, cause_id: String, variant_index: int, machine_state: S
 		return draw
 	var active: PackedStringArray = active_codes()
 	draw.eligible = eligible_codes(machine_state, active, store, safety)
-	draw.reasons = eligibility_reasons(code, machine_state, active, store, safety)
+	draw.reasons = eligibility_reasons(code, _scenario_state(code, machine_state), active, store, safety)
 	if not draw.reasons.is_empty():
 		draw.ok = false
 		draw.error = "incident code %s is not eligible: %s" % [code, ", ".join(draw.reasons)]
@@ -281,7 +287,7 @@ func _evaluate_forced(event: StringName, machine_state: StringName, active: Pack
 	draw.origin = FaultDraw.ORIGIN_FORCED
 	var code: String = str(forced["code"])
 	draw.eligible = eligible_codes(machine_state, active, store, safety)
-	draw.reasons = eligibility_reasons(code, machine_state, active, store, safety)
+	draw.reasons = eligibility_reasons(code, _scenario_state(code, machine_state), active, store, safety)
 	if not draw.reasons.is_empty():
 		draw.ok = false
 		draw.error = "forced code %s is not eligible: %s" % [code, ", ".join(draw.reasons)]
@@ -296,7 +302,11 @@ func _evaluate_forced(event: StringName, machine_state: StringName, active: Pack
 ## cause_id / variant_index skips its draw.
 func _pick_cause_and_variant(draw: FaultDraw, cause_id: String, variant_index: int) -> void:
 	var entry: Dictionary = _codes.get(draw.code, {})
-	var causes: Array = entry.get("causes", [])
+	var causes: Array = []
+	var available: Dictionary = _effects.get(draw.code, {})
+	for cause: Dictionary in entry.get("causes", []):
+		if available.has(str(cause["cause_id"])):
+			causes.append(cause)
 	if cause_id.is_empty():
 		if causes.is_empty():
 			draw.cause_id = ""
@@ -327,6 +337,8 @@ func _check_choice(code: String, cause_id: String, variant_index: int) -> String
 			known = true
 	if not known:
 		return "code %s has no cause '%s'" % [code, cause_id]
+	if not (_effects.get(code, {}) as Dictionary).has(cause_id):
+		return "cause %s/%s has no playable variant" % [code, cause_id]
 	if variant_index >= 0:
 		var code_effects: Dictionary = _effects.get(code, {})
 		var variants: Array = code_effects.get(cause_id, [])

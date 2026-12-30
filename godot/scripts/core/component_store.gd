@@ -57,20 +57,27 @@ const SWITCH_KINDS: PackedStringArray = ["switch", "sensor"]
 ## - table.switch_a closed: A is closed exactly when the table is home (Table 6-2, p.6-6).
 ## - sweep.switch_sm closed: SM is made with the sweep forward (p.6-12, 90-95 cause 2); a
 ##   restart guard in data/machine_states.json needs A and SM made (gameplay_assumption, ADR 0003), so a running machine has both made.
+## - table.switch_st closed when tongs are open (OSM p.2-11, Fig. 2-9).
 ## - sweep.switch_g open: G is open with the sweep up, "waiting for a ball" (p.6-10).
 ## - safety_controller.rear_door_interlock, safety_controller.masking_unit_interlock closed: an
 ##   interlock switch has continuity with the door closed / the masking unit down (GS-X OM
 ##   bb_om_47_902005_gbr p.8 a-b, functional checks); the machine runs with every guard in place.
 ## Every other switch or sensor defaults to open (safety_controller.safety_photosensor open = beam
 ## not interrupted, gameplay_assumption on the polarity).
-const DEFAULT_CLOSED_SWITCHES: PackedStringArray = ["table.switch_a", "sweep.switch_sm", "safety_controller.rear_door_interlock", "safety_controller.masking_unit_interlock"]
+const DEFAULT_CLOSED_SWITCHES: PackedStringArray = ["table.switch_a", "table.switch_st", "sweep.switch_sm", "safety_controller.rear_door_interlock", "safety_controller.masking_unit_interlock"]
 
 ## Last refusal reason of set_field / set_sensor_reading (for callers and tests).
 var last_error: String = ""
+## Grows with every change of a field other than a switch's reading. Whatever follows from the
+## conditions of the parts alone needs to be worked out again only after it has changed.
+var conditions: int = 0
 
 var _registry: Dictionary = {}
 var _state: Dictionary = {}
 var _ids: PackedStringArray = PackedStringArray()
+## The switches and sensors among _ids, sorted, and the same as a set. The registry never changes.
+var _switch_ids: PackedStringArray = PackedStringArray()
+var _switches: Dictionary = {}
 
 
 func _init(registry: Dictionary) -> void:
@@ -80,6 +87,9 @@ func _init(registry: Dictionary) -> void:
 	for id_variant: Variant in ids:
 		var id: String = str(id_variant)
 		_ids.append(id)
+		if SWITCH_KINDS.has(kind_of(id)):
+			_switch_ids.append(id)
+			_switches[id] = true
 		_state[id] = _default_state(id)
 
 
@@ -120,16 +130,12 @@ func children_of(id: StringName) -> PackedStringArray:
 
 
 func is_switch(id: StringName) -> bool:
-	return SWITCH_KINDS.has(kind_of(id))
+	return _switches.has(String(id))
 
 
 ## Every switch/sensor id, sorted.
 func switch_ids() -> PackedStringArray:
-	var result: PackedStringArray = PackedStringArray()
-	for id: String in _ids:
-		if is_switch(id):
-			result.append(id)
-	return result
+	return _switch_ids.duplicate()
 
 
 ## Field value, or null for an unknown id/field (with push_error: callers must use valid ids).
@@ -243,6 +249,8 @@ func _write(key: String, field: StringName, value: Variant) -> void:
 	if values_equal(entry[field], value):
 		return
 	entry[field] = value
+	if field != FIELD_SENSOR_STATE:
+		conditions += 1
 	component_state_changed.emit(StringName(key), field, value)
 
 

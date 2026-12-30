@@ -4,6 +4,8 @@ extends Control
 ## and level (or why it cannot be loaded), and Save / Load buttons that call
 ## SaveService.save_slot / load_slot. The service's own message (last_message, or the returned
 ## refusal) is shown verbatim. The rows refresh on SaveService.saved / loaded.
+## A changed setup offers Start & save and an alternative to save current progress.
+## Entering this screen or backing out never starts a game.
 ##
 ## Opened from the main menu (open(return_to)): "Back" and cancel return to it. close() only
 ## hides the panel (UiRoot.close_all uses it), so it never reopens anything.
@@ -17,12 +19,18 @@ var save_buttons: Array[Button] = []
 var load_buttons: Array[Button] = []
 
 var _service: SaveService = null
-var _return_to: Control = null
+var _return_to: MainMenu = null
+var _target: Label
+var _save_current: CheckBox
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade := ColorRect.new()
+	shade.color = Color(UiTheme.INK_COLOR, 0.62)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
 	var center: CenterContainer = CenterContainer.new()
 	center.name = "Center"
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -31,17 +39,24 @@ func _ready() -> void:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "Panel"
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.custom_minimum_size = Vector2(620.0, 0.0)
+	panel.custom_minimum_size = Vector2(700.0, 0.0)
 	center.add_child(panel)
 	var box: VBoxContainer = VBoxContainer.new()
 	panel.add_child(box)
 	box.add_child(UiTheme.label("Save / Load", UiTheme.TEXT_COLOR, UiTheme.TITLE_FONT_SIZE))
+	_target = UiTheme.label("", UiTheme.ACCENT, 15)
+	_target.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_target)
+	_save_current = CheckBox.new()
+	_save_current.name = "SaveCurrent"
+	_save_current.toggled.connect(_refresh_target.unbind(1))
+	box.add_child(_save_current)
 	rows_box = VBoxContainer.new()
 	rows_box.name = "Rows"
 	box.add_child(rows_box)
 	for slot: int in SaveService.SLOT_COUNT:
 		_add_row(slot)
-	status_label = UiTheme.label("", UiTheme.INFO_COLOR, UiTheme.SMALL_FONT_SIZE)
+	status_label = UiTheme.label("", UiTheme.DIM_TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
 	status_label.name = "Status"
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(status_label)
@@ -92,12 +107,13 @@ func _bind_service() -> void:
 
 
 ## Shows the panel (modal). `return_to` is reopened by Back / cancel (the main menu).
-func open(return_to: Control = null) -> void:
+func open(return_to: MainMenu = null) -> void:
 	_return_to = return_to
+	_save_current.set_pressed_no_signal(false)
 	_bind_service()
 	visible = true
 	refresh()
-	status_label.text = _service.last_message if _service != null else "No save service in this scene."
+	status_label.text = "" if _service != null else "No save service in this scene."
 	var ui: UiRoot = UiRoot.find(get_tree())
 	if ui != null:
 		ui.open_modal(self)
@@ -117,43 +133,78 @@ func close() -> void:
 
 ## Back: closes and reopens what opened this panel (the main menu), if anything.
 func back() -> void:
-	var target: Control = _return_to
+	var target := _return_to
 	_return_to = null
 	close()
-	if target != null and is_instance_valid(target) and target.has_method(&"open"):
-		target.call(&"open")
+	if is_instance_valid(target):
+		target.open()
+
+
+func _new_session_selected() -> bool:
+	return is_instance_valid(_return_to) and _return_to.has_new_setup() and not _save_current.button_pressed
+
+
+func _refresh_target() -> void:
+	var pending := is_instance_valid(_return_to) and _return_to.has_new_setup()
+	_save_current.visible = pending
+	var start_new := _new_session_selected()
+	var needs_code := start_new and _return_to.selected_mode() == Config.MODE_MECHANIC_TRAINING and _return_to.selected_scenario().is_empty()
+	var session := GameSession.find(get_tree())
+	var current := str(Config.MODE_TITLES[session.mode]) if session != null else ""
+	if session != null and not session.scenario_label().is_empty():
+		current += "  ·  " + MainMenu.scenario_text(session.scenario_label(), session.ba_target)
+	if session != null and session.manual_timing:
+		current += "  ·  Manual timing"
+	_save_current.text = "Save current game instead  ·  " + current
+	if needs_code:
+		_target.text = "Go back and choose a code for Mechanic Training before saving."
+	elif start_new:
+		var choice := str(Config.MODE_TITLES[_return_to.selected_mode()])
+		if not _return_to.selected_scenario().is_empty():
+			choice += "  ·  " + MainMenu.scenario_text(_return_to.selected_scenario(), _return_to.selected_ba_target())
+		if _return_to.selected_manual_timing():
+			choice += "  ·  Manual timing"
+		_target.text = "New game  ·  %s  /  %s  /  Seed %d\nStart & save replaces the current game. Save your progress first to keep it." % [
+			choice, String(_return_to.selected_level()).capitalize(), _return_to.selected_seed()]
+	else:
+		_target.text = "Current game  ·  " + current
+	for button: Button in save_buttons:
+		button.text = "Start & save" if start_new else "Save"
+		button.disabled = needs_code or _service == null
 
 
 func save_to(slot: int) -> void:
 	if _service == null:
 		status_label.text = "No save service in this scene."
 		return
-	var problem: String = _service.save_slot(slot)
-	_show_result(problem)
+	if _new_session_selected():
+		if slot < 0 or slot >= SaveService.SLOT_COUNT:
+			return
+		var refused := _return_to.start_selection()
+		if not refused.is_empty():
+			status_label.text = refused
+			status_label.add_theme_color_override(&"font_color", UiTheme.WARN_COLOR)
+			return
+	_service.save_slot(slot)
 
 
 func load_from(slot: int) -> void:
 	if _service == null:
 		status_label.text = "No save service in this scene."
 		return
-	var problem: String = _service.load_slot(slot)
-	_show_result(problem)
+	_service.load_slot(slot)
 
 
-func _show_result(problem: String) -> void:
-	refresh()
-	status_label.text = _service.last_message if not _service.last_message.is_empty() else problem
-	status_label.add_theme_color_override(&"font_color", UiTheme.OK_COLOR if problem.is_empty() else UiTheme.WARN_COLOR)
-
-
-func _on_service_result(_slot: int, _error: String) -> void:
+func _on_service_result(_slot: int, error: String) -> void:
 	if visible:
 		refresh()
 		status_label.text = _service.last_message
+		status_label.add_theme_color_override(&"font_color", UiTheme.OK_COLOR if error.is_empty() else UiTheme.WARN_COLOR)
 
 
 ## Rewrites every slot row from SaveService.list_slots().
 func refresh() -> void:
+	_refresh_target()
 	if _service == null:
 		for slot: int in slot_labels.size():
 			slot_labels[slot].text = "Slot %d: no save service" % slot
@@ -165,7 +216,6 @@ func refresh() -> void:
 		if slot < 0 or slot >= slot_labels.size():
 			continue
 		slot_labels[slot].text = slot_text(info)
-		save_buttons[slot].disabled = false
 		load_buttons[slot].disabled = not bool(info.get("exists", false))
 
 
@@ -178,9 +228,11 @@ static func slot_text(info: Dictionary) -> String:
 		return "Slot %d: cannot be loaded (%s)" % [slot, str(info.get("reason", ""))]
 	var mode: String = str(info.get("mode", ""))
 	var title: String = str(Config.MODE_TITLES.get(StringName(mode), mode))
+	if mode == String(Config.MODE_MECHANIC_TRAINING) and not str(info.get("scenario", "")).is_empty():
+		title += " " + MainMenu.scenario_text(str(info.scenario), int(info.get("ba_target", 0)))
 	var saved_at: int = int(float(info.get("saved_at_unix", 0.0)))
 	var when: String = Time.get_datetime_string_from_unix_time(saved_at, true) + " UTC" if saved_at > 0 else "unknown time"
-	return "Slot %d: %s - %s, %s" % [slot, when, title, str(info.get("level", "")).capitalize()]
+	return "Slot %d: %s, %s  ·  %s" % [slot, title, str(info.get("level", "")).capitalize(), when]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -188,4 +240,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"cancel"):
 		back()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"save_game") and _new_session_selected():
+		status_label.text = "Choose a slot to start and save the selected game."
 		get_viewport().set_input_as_handled()

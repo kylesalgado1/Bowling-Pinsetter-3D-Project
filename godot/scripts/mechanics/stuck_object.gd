@@ -7,8 +7,7 @@ extends RefCounted
 ## are gameplay_assumption: the manual names only the kind.
 ##
 ## Two layouts of the same kinds (the frame the meshes are built in):
-## - LAYOUT_TRAY (J1): lying low on the table's tray in front of the rear swing shaft, in the swing
-##   shaft's frame (PinsetterView.J1_STUCK_OFFSET).
+## - LAYOUT_TRAY (J1): PinsetterView positions the object in the rear swing shaft's frame.
 ## - LAYOUT_WEDGED (J2): standing on the table's top, its origin at the bottom of the part that is
 ##   wedged under the distributor, the rest of it reaching toward -X (the service aisle's side).
 ##   Its height is what keeps the table short of home (PinsetterView).
@@ -22,12 +21,8 @@ extends RefCounted
 ## build_debris(kind) is the same object as a loose body once it is out of the machine. Every
 ## debris body is in DEBRIS_GROUP: a lane reset or a load clears them (HandGrab).
 ##
-## EL, EJ and BA (2026-12-11) add two layouts and one kind:
-## - LAYOUT_CENTERED: the object centred on its origin (a pin lying along X). EJ's pin caught at the
-##   top bracket or at the bottom of the elevator, BA's pin in the accelerator.
-## - LAYOUT_SHARK: two pins jammed crosswise at the shark's pin guides (EL item 1, "Pin jam at the
-##   Shark assembly pin guides"; Kyle, field_experience: "pins jam"). Their debris is the two pins
-##   as one loose body.
+## EL (SharkDrive) and EJ (ElevatorContact) use individual deck pins.
+## - LAYOUT_CENTERED: a pin lying along X, such as BA's pin in the accelerator.
 ## - kind "ball": a house ball stuck in the ball accelerator (BA item 1, "Ball or pin stuck in
 ##   accelerator"); 8.5 in (0.216 m) across, USBC maximum diameter, gameplay_assumption on which
 ##   ball. It never becomes the bowler's ball.
@@ -47,7 +42,6 @@ const META_LAYOUT: StringName = &"stuck_layout"
 const LAYOUT_TRAY: StringName = &"tray"
 const LAYOUT_WEDGED: StringName = &"wedged"
 const LAYOUT_CENTERED: StringName = &"centered"
-const LAYOUT_SHARK: StringName = &"shark"
 ## A grab handle on a part worked on in place (work_handle).
 const META_WORK: StringName = &"grab_in_place"
 ## A house ball (USBC maximum 8.595 in; 0.216 m used, gameplay_assumption) and its mass (14 lb).
@@ -56,8 +50,8 @@ const BALL_MASS_KG: float = 6.35
 ## Where the pin's widest part is along it, from its base (metres; read off the pin model's
 ## outline, gameplay_assumption): the wedged pin bears on the distributor there.
 const PIN_WIDEST_FROM_BASE_M: float = 0.114
-## Masses of the loose objects (kg, gameplay_assumption; the pin's is the USBC pin weight, Pin).
-const DEBRIS_MASS_KG: Dictionary = {"pin": Pin.MASS_KG, "tool": 0.25, "ball": BALL_MASS_KG}
+## Masses of loose objects other than pins (kg, gameplay_assumption).
+const DEBRIS_MASS_KG: Dictionary = {"tool": 0.25, "ball": BALL_MASS_KG}
 const DEBRIS_MASS_DEFAULT_KG: float = 0.12
 ## The grab handle is the object's bounds grown by this much (metres): easier to point at.
 const HANDLE_MARGIN_M: float = 0.015
@@ -65,7 +59,11 @@ const HANDLE_MARGIN_M: float = 0.015
 
 ## The object stuck at a component. Without a component id it is visual only (no handle).
 static func build(kind: String, component_id: StringName = &"", interaction: StringName = &"", layout: StringName = LAYOUT_TRAY) -> Node3D:
-	var root: Node3D = _visual(kind, layout)
+	# Under the sweep a wedged pin can be struck by live balls and
+	# deadwood. Keep its own imported collision separate from the
+	# generous interaction handle. Other jams are outside the pin deck.
+	var on_boards := kind == "pin" and ComponentRegistry.base_id(component_id) == NexgenCycle.SWEEP
+	var root: Node3D = _centered_visual(kind, true) if on_boards else _visual(kind, layout)
 	root.name = NAME_PREFIX + kind
 	root.set_meta(META_KIND, kind)
 	root.set_meta(META_LAYOUT, layout)
@@ -99,10 +97,14 @@ static func build_debris(kind: String, layout: StringName = LAYOUT_TRAY) -> Rigi
 	body.add_to_group(DEBRIS_GROUP)
 	body.collision_layer = PhysicsLayers.LOOSE
 	body.collision_mask = PhysicsLayers.WORLD
-	body.mass = float(DEBRIS_MASS_KG.get(kind, DEBRIS_MASS_DEFAULT_KG)) * (2.0 if layout == LAYOUT_SHARK else 1.0)
+	body.mass = float(DEBRIS_MASS_KG.get(kind, DEBRIS_MASS_DEFAULT_KG))
 	body.continuous_cd = true
 	body.set_meta(ComponentRegistry.META_PROP, "loose_%s" % kind)
 	body.set_meta(META_KIND, kind)
+	if kind == "pin":
+		Pin.fit_body(body, true)
+		body.collision_mask = Pin.SERVICE_MASK
+		return body
 	var visual: Node3D = _visual(kind, layout)
 	var bounds: AABB = local_bounds(visual)
 	visual.position = -bounds.get_center()
@@ -164,17 +166,16 @@ static func local_bounds(root: Node3D) -> AABB:
 static func _visual(kind: String, layout: StringName = LAYOUT_TRAY) -> Node3D:
 	if layout == LAYOUT_WEDGED:
 		return _wedged_visual(kind)
-	if layout == LAYOUT_CENTERED or layout == LAYOUT_SHARK or kind == "ball":
-		return _centered_visual(kind, layout)
+	if layout == LAYOUT_CENTERED or kind == "ball":
+		return _centered_visual(kind)
 	var root: Node3D = Node3D.new()
 	match kind:
 		"pin":
 			var pin: Node3D = (load(PIN_GLB) as PackedScene).instantiate() as Node3D
 			for body: Node in pin.find_children("*", "CollisionObject3D", true, false):
 				body.free()
-			# Lying across the tray in front of the shaft, wedged against it.
-			pin.rotation = Vector3(0.0, 0.0, PI / 2.0)
-			pin.position = Vector3(0.12, -0.06, 0.09)
+			# Tilt the whole object at the shaft so its grab box follows the pin.
+			Pin.keep_stripes_visible(pin)
 			root.add_child(pin)
 		# The tool and the bracket lie low on the tray toward the TS1 (aisle) end, like the pin: from
 		# the ramp beside the table that part is not hidden by the table's rack or the pin holders,
@@ -222,8 +223,8 @@ static func _wedged_visual(kind: String) -> Node3D:
 	return root
 
 
-## LAYOUT_CENTERED and LAYOUT_SHARK (see the header): centred on the origin.
-static func _centered_visual(kind: String, layout: StringName) -> Node3D:
+## LAYOUT_CENTERED (see the header): centred on the origin.
+static func _centered_visual(kind: String, solid: bool = false) -> Node3D:
 	var root: Node3D = Node3D.new()
 	if kind == "ball":
 		var sphere: SphereMesh = SphereMesh.new()
@@ -239,19 +240,16 @@ static func _centered_visual(kind: String, layout: StringName) -> Node3D:
 		root.add_child(ball)
 		return root
 	if kind == "pin":
-		var angles: Array[float] = [0.0]
-		if layout == LAYOUT_SHARK:
-			angles = [0.35, -0.35]
-		var index: int = 0
-		for yaw: float in angles:
-			var pin: Node3D = (load(PIN_GLB) as PackedScene).instantiate() as Node3D
-			for body: Node in pin.find_children("*", "CollisionObject3D", true, false):
+		var pin := (load(PIN_GLB) as PackedScene).instantiate() as Node3D
+		for body: CollisionObject3D in pin.find_children("*", "CollisionObject3D", true, false):
+			if solid:
+				body.collision_layer = PhysicsLayers.PINS
+				body.collision_mask = 0
+			else:
 				body.free()
-			# Lying along X, its middle on the origin (two pins: crossed, one above the other).
-			var lying: Basis = Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI / 2.0)
-			pin.transform = Transform3D(lying, lying * Vector3(0.0, -Pin.HEIGHT_M * 0.5, 0.0) + Vector3(0.0, 0.06 * float(index), 0.0))
-			root.add_child(pin)
-			index += 1
+		var lying := Basis(Vector3.BACK, PI / 2.0)
+		pin.transform = Transform3D(lying, -lying.y * Pin.HEIGHT_M * 0.5)
+		root.add_child(pin)
 		return root
 	# Anything else: a bent bracket, centred.
 	var bare: Color = Color(0.55, 0.56, 0.6)

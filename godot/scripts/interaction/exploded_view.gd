@@ -10,8 +10,7 @@ extends Node
 ## the fading exactly. The copies can be picked (pick), so a member can be selected from the
 ## exploded view.
 ##
-## Refused while the machine moves (an operating, diagnostic-cycling or clearing machine state,
-## data/machine_states.json "kind"): the mechanic opens the machine up only when it is stopped.
+## Expert requires a stopped machine. Lower levels allow an exploded snapshot in motion.
 ## If the machine starts moving while the view is open, the view closes.
 ##
 ## A selected component with fewer than two registered members explodes its nearest ancestor
@@ -55,7 +54,10 @@ func _ready() -> void:
 	for state: Variant in Config.core_data().machine.get("states", []):
 		var entry: Dictionary = state
 		_state_kind[str(entry["state_id"])] = str(entry.get("kind", ""))
-	EventBus.machine_state_changed.connect(_on_machine_state_changed)
+	EventBus.machine_state_changed.connect(_on_machine_state_changed.bind(1))
+	var lane := LaneController.find(get_tree())
+	if lane != null:
+		lane.machine_phase_changed.connect(_on_machine_phase_changed)
 	EventBus.lane_reset.connect(collapse)
 
 
@@ -74,8 +76,9 @@ func is_active() -> bool:
 ## Opens the exploded view of `component_id`'s assembly. Returns "" when shown, else the reason.
 func explode(component_id: StringName) -> String:
 	var lane: LaneController = LaneController.find(get_tree())
-	if lane != null and lane.is_node_ready() and machine_moves(lane.machine_state()):
-		return _refuse(component_id, "the machine is running (%s): stop the pinsetter before opening the exploded view" % lane.machine_state())
+	var number := maxi(1, ComponentRegistry.instance_lane(component_id))
+	if lane != null and lane.is_node_ready() and lane.enforces_safety() and machine_moves(lane.machine_state(number)):
+		return _refuse(component_id, "the machine is running (%s): stop the pinsetter before opening the exploded view" % lane.machine_state(number))
 	var target: StringName = assembly_for(component_id)
 	if target.is_empty():
 		return _refuse(component_id, "'%s' has no member components to show exploded" % component_id)
@@ -102,6 +105,8 @@ func explode(component_id: StringName) -> String:
 		_fade(node)
 		index += 1
 	exploded_changed.emit(assembly_id, true)
+	if lane != null and not lane.is_isolated(number) and machine_moves(lane.machine_state(number)):
+		lane.note_safety_skip(number, "Opened the exploded view before STOP.")
 	return ""
 
 
@@ -160,7 +165,9 @@ func assembly_for(component_id: StringName) -> StringName:
 		if registered_children(StringName(current)).size() >= 2:
 			return StringName(current)
 		var parent: Variant = ComponentRegistry.entry(StringName(current)).get("parent_id")
-		current = parent if parent is String else ""
+		if not parent is String or parent.is_empty():
+			return &""
+		current = String(ComponentRegistry.mounted_id(parent, ComponentRegistry.instance_lane(current)))
 	return &""
 
 
@@ -168,10 +175,15 @@ func assembly_for(component_id: StringName) -> StringName:
 static func registered_children(id: StringName) -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
 	var components: Dictionary = Config.core_data().components
+	var number := ComponentRegistry.instance_lane(id)
+	var base := String(ComponentRegistry.base_id(id))
 	for child: Variant in components:
 		var entry: Dictionary = components[child]
-		if str(entry.get("parent_id", "")) == String(id) and ComponentRegistry.node_of(StringName(str(child))) != null:
-			result.append(str(child))
+		if str(entry.get("parent_id", "")) != base:
+			continue
+		var member := StringName(str(child)) if number <= 1 else ComponentRegistry.instance_id(child, number)
+		if ComponentRegistry.node_of(member) != null:
+			result.append(String(member))
 	result.sort()
 	return result
 
@@ -198,6 +210,10 @@ func _refuse(component_id: StringName, reason: String) -> String:
 	return reason
 
 
-func _on_machine_state_changed(_from_state: StringName, to_state: StringName) -> void:
-	if is_active() and machine_moves(to_state):
+func _on_machine_phase_changed(number: int, from_state: StringName, to_state: StringName) -> void:
+	_on_machine_state_changed(from_state, to_state, number)
+
+
+func _on_machine_state_changed(_from_state: StringName, to_state: StringName, number: int) -> void:
+	if is_active() and number == maxi(1, ComponentRegistry.instance_lane(assembly_id)) and machine_moves(to_state):
 		collapse()

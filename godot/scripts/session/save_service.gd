@@ -92,6 +92,10 @@ func list_slots() -> Array[Dictionary]:
 				var body: Dictionary = read["body"]
 				var session: Dictionary = body["session"]
 				info["mode"] = str(session.get("mode", ""))
+				if info["mode"] == String(Config.MODE_MECHANIC_TRAINING):
+					info["scenario"] = str(session.get("scenario", ""))
+					if info["scenario"] == "BA":
+						info["ba_target"] = int(session.get("ba_target", 0))
 				info["level"] = str(session.get("level", ""))
 				info["saved_at_unix"] = float(body.get("saved_at_unix", 0.0))
 		result.append(info)

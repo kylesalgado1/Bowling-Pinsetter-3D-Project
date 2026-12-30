@@ -42,11 +42,17 @@ static func is_flag(flag: StringName) -> bool:
 
 ## p.6-3 step 1: either the rear stop switch off or STOP/RUN at STOP isolates the pinsetter,
 ## unless the pinsetter is cycling in Machine Cycling diagnostics (p.6-9): it moves, so it is not
-## stopped even with a stop flag set (gameplay_assumption; entering diagnostics is
-## TODO(UNVERIFIED)). Gates every interaction inside the machine (RepairValidator).
+## stopped even with a stop flag set. The diagnostic input combines selecting
+## Diag and switching to RUN (GS-Series OSM p.3-29).
 ## The assistant context's "isolated" uses this value too (AssistanceFilter, backend models).
 func is_isolated() -> bool:
 	return flag_isolated() and not diagnostic_mode
+
+
+## A deliberate in-game stop is distinct from a blank panel, a power
+## trip or an automatic fault stop. Either lane switch can stop this machine.
+func stopped_for_service() -> bool:
+	return (mechanic_stop_switch_off or stop_run_at_stop) and not diagnostic_mode
 
 
 ## Either stop flag set, or the Nexgen without power, ignoring diagnostics.

@@ -2,9 +2,9 @@ class_name SessionIncidentSchedule
 extends RefCounted
 ## Customer-caused incidents for Bowling Center Operations (SPEC section 9, section 20).
 ##
-## An incident is applied through LaneController.inject_incident, which uses the same eligibility
-## and apply path as a random fault (ADR 0001): the core decides whether it is eligible and what it
-## changes; the diagnostic engine derives the code from the component state. This class only
+## GameSession sends a physical motion_blocked input for a fresh accelerator jam
+## and LaneController.inject_incident for other incidents. The controller derives
+## a code only after sampling a qualifying condition. This class only
 ## decides WHEN a customer causes one and WHICH documented cause it is.
 ##
 ## SPEC section 9: "An incident maps to an error code only when the mechanical link is justified."

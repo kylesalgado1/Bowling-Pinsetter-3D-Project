@@ -38,6 +38,13 @@ func _ready() -> void:
 	panel.custom_minimum_size = Vector2(300.0, 0.0)
 	panel.position = Vector2(-150.0, 0.0)
 	add_child(panel)
+	# The scenario and the action menu both occupy the top centre at
+	# 720p. Give the title and meter reading the full height of the menu.
+	var ui := UiRoot.find(get_tree())
+	var mechanic := ui.panel("mechanic_hud") as MechanicHud if ui != null else null
+	if mechanic != null:
+		var actions := mechanic.action_menu
+		actions.visibility_changed.connect(func() -> void: panel.visible = not actions.is_visible_in_tree())
 	var box: VBoxContainer = VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(box)
@@ -46,7 +53,7 @@ func _ready() -> void:
 	timer_label = _add(box, UiTheme.label(""))
 	blocked_label = _add(box, UiTheme.label("", UiTheme.WARN_COLOR, UiTheme.SMALL_FONT_SIZE))
 	failed_label = _add(box, UiTheme.label("", UiTheme.WARN_COLOR, UiTheme.SMALL_FONT_SIZE))
-	code_label = _add(box, UiTheme.label("", UiTheme.INFO_COLOR, UiTheme.SMALL_FONT_SIZE))
+	code_label = _add(box, UiTheme.label("", UiTheme.TEXT_COLOR, UiTheme.SMALL_FONT_SIZE))
 	result_label = _add(box, UiTheme.label("", UiTheme.OK_COLOR))
 	_challenge_rows = [timer_label, blocked_label, failed_label, code_label, result_label]
 	_session = GameSession.find(get_tree())

@@ -7,3 +7,6 @@
 # The macOS app (tools/build_app.sh) and the data copy it packs (removed after each build).
 /build/
 /data/
+
+# Local GDExtension build, installed by tools/setup.sh.
+/native/

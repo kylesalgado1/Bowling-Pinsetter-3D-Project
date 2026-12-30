@@ -205,8 +205,8 @@ func _pair_views() -> void:
 	controls.toggle_lockout()
 	await _frames(10)
 	await _shot("31_safety_controller_off_locked_out")
-	var displays: Array[StringName] = [&"nexgen.diagnostic_display", &"nexgen.diagnostic_display@2"]
-	await _close_up(displays[0], 0.0, 0.8, 1.6)
+	var display := &"nexgen.diagnostic_display"
+	await _close_up(display, 0.0, 0.8, 1.6)
 	await _shot("32_nexgen_dark_without_power")
 	controls.toggle_lockout()
 	controls.operate(OperatorControls.MAIN_POWER)
@@ -219,7 +219,7 @@ func _pair_views() -> void:
 	print("capture_views: restart '%s'" % controls.operate(OperatorControls.SAFETY_RESTART))
 	await _frames(6)
 	await _shot("33c_safety_controller_power_on_led")
-	await _close_up(displays[0], 0.0, 0.8, 1.6)
+	await _close_up(display, 0.0, 0.8, 1.6)
 	await _shot("34_nexgen_pf_after_restart")
 	controls.set_stop_run(false)
 	controls.set_stop_run(true)
@@ -229,9 +229,8 @@ func _pair_views() -> void:
 	# BA: an object in the shared ball accelerator stops both pinsetters of the pair.
 	lane.inject_variant("BA", "ball_in_accelerator")
 	await _seconds(0.3)
-	for i: int in 2:
-		await _close_up(displays[i], 0.0, 0.8, 1.6)
-		await _shot("35_ba_lane_%d_nexgen" % (i + 1))
+	await _close_up(display, 0.0, 0.8, 1.6)
+	await _shot("35_ba_pair_nexgen")
 	var lights: Array[StringName] = [&"elevator.trouble_light", &"elevator.trouble_light@2"]
 	print("capture_views: trouble lights at %s and %s" % [ComponentRegistry.world_aabb(lights[0]).get_center(), ComponentRegistry.world_aabb(lights[1]).get_center()])
 	# The lights flash (LanePairView, 1 Hz): each shot waits for the lit half.

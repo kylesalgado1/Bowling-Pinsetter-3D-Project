@@ -5,14 +5,12 @@ extends Node
 ## Answers EventBus.demonstration_requested (the assistant's demonstrate_normal_operation command,
 ## or the UI).
 ##
-## The real machine never moves for a demonstration (SPEC section 14: the AI never moves
-## mechanical parts). A translucent visual copy of the component (GhostCopy: meshes only, no
-## collider, no metadata) is drawn beside it, posed at the machine's home pose, and the
-## component's own animation clips are sampled onto the copy. The clips are Track 2's documented
-## motions: each clip's build record (assets/build_records/pinsetter.json) carries a
-## motion_source citation, and only clips with one are used. Fault and manual clips are not
-## normal operation and are never shown (NON_NORMAL_VERBS). A component with no such clip is
-## refused with a reason.
+## The demonstration has an independent shaft, guard and spring actuators.
+## Only meshes are copied. The documented motion records name the joints
+## and their limits. They never supply playback poses or move the real lane.
+
+const Linkage := preload("res://scripts/mechanics/mechanical_linkage.gd")
+const ShaftDrive := preload("res://scripts/mechanics/shaft_drive.gd")
 
 signal demonstration_started(component_id: StringName, motions: PackedStringArray, sources: Array)
 signal demonstration_refused(component_id: StringName, reason: String)
@@ -36,12 +34,18 @@ var motions: PackedStringArray = PackedStringArray()
 
 var _copy: GhostCopy = null
 var _material: StandardMaterial3D = null
-## verb -> [{"animation": Animation, "tracks": [{"node": Node3D (copy), "type": int, "track": int}]}]
-var _clips: Dictionary = {}
-var _verb_index: int = 0
-var _time: float = 0.0
-## Copy node -> its home transform (reset between motions).
-var _home: Dictionary = {}
+var _joints: Dictionary = {}
+var _verb_index := 0
+var _machine := Linkage.new()
+var _shaft := ShaftDrive.new()
+var _stroke := 0.0
+var _period := 0.0
+var _guard := Vector2.ZERO
+var _returning := false
+var _board := Vector2.ZERO
+var _moment := 0.0
+var _damper := GsPhysics.create(&"GsReturn")
+var _gap := 0.0
 var _record: Dictionary = {}
 
 
@@ -57,7 +61,7 @@ func _ready() -> void:
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	EventBus.demonstration_requested.connect(_on_demonstration_requested)
 	EventBus.lane_reset.connect(stop)
-	set_process(false)
+	set_physics_process(false)
 
 
 func _exit_tree() -> void:
@@ -99,47 +103,47 @@ func demonstrate(id: StringName) -> String:
 	add_child(holder)
 	holder.global_transform = Transform3D(parent_transform.basis, parent_transform.origin + offset)
 	holder.add_child(_copy.root)
-	_home.clear()
-	for source: Variant in _copy.map:
-		var ghost: Node3D = _copy.map[source]
-		_home[ghost] = ghost.transform
-	_clips = {}
 	var sources: Array = []
 	motions = PackedStringArray()
 	var verbs: Array = clips.keys()
 	verbs.sort()
-	for verb: Variant in verbs:
+	for verb: String in verbs:
 		var entries: Array = []
 		for clip: Dictionary in clips[verb]:
 			var tracks: Array = []
-			for track: Dictionary in clip["tracks"]:
-				var ghost_node: Variant = _copy.map.get(track["node"])
-				if ghost_node != null:
-					tracks.append({"node": ghost_node, "type": track["type"], "track": track["track"]})
+			for track: Dictionary in clip.tracks:
+				var ghost := _copy.map.get(track.node) as Node3D
+				if ghost != null:
+					var joint := Linkage.bind(ghost, clip.animation, track.track)
+					joint.rest = ghost.transform
+					tracks.append(joint)
 			if not tracks.is_empty():
-				entries.append({"animation": clip["animation"], "tracks": tracks})
-				sources.append(clip["source"])
+				entries.append({"id": clip.id, "period": clip.animation.length, "tracks": tracks})
+				sources.append(clip.source)
 		if not entries.is_empty():
-			_clips[verb] = entries
-			motions.append(str(verb))
+			_joints[verb] = entries
+			motions.append(verb)
+	if motions.is_empty():
+		stop()
+		return _refuse(id, "No visible joints are available for this component.")
 	_verb_index = 0
-	_time = 0.0
-	set_process(true)
+	_start_drive()
+	set_physics_process(true)
 	demonstration_started.emit(id, motions, sources)
 	return ""
 
 
 ## Ends the demonstration and removes the copy.
 func stop() -> void:
-	set_process(false)
+	set_physics_process(false)
 	if _copy != null:
 		var holder: Node = _copy.root.get_parent() if _copy.root != null and is_instance_valid(_copy.root) else null
 		_copy.free_copy()
 		if holder != null and is_instance_valid(holder):
 			holder.queue_free()
 	_copy = null
-	_clips = {}
-	_home.clear()
+	_joints.clear()
+	_shaft.brake()
 	if component_id.is_empty():
 		return
 	var stopped: StringName = component_id
@@ -148,40 +152,80 @@ func stop() -> void:
 	demonstration_stopped.emit(stopped)
 
 
-func _process(delta: float) -> void:
+func _start_drive() -> void:
+	var verb := motions[_verb_index]
+	_period = 0.0
+	for entry: Dictionary in _joints[verb]:
+		_period = maxf(_period, entry.period)
+	_stroke = 0.0
+	_guard = Vector2.ZERO
+	_returning = false
+	_gap = 0.0
+	if verb == "absorb_impact":
+		# Example impact of a ball delivering 26 N·s, 40 cm below the pivot.
+		_board = Vector2.ZERO
+		_moment = 26.0 * 0.4
+	elif verb not in ["lower_guard", "drop_sweep", "raise_waiting"]:
+		_shaft.engage(verb == "sweep_once", _period, 0.0)
+
+
+func _physics_process(delta: float) -> void:
 	if _copy == null or motions.is_empty():
 		return
-	_time += delta
-	var verb: String = motions[_verb_index]
-	var entries: Array = _clips[verb]
-	var length: float = 0.0
-	for entry: Dictionary in entries:
-		length = maxf(length, (entry["animation"] as Animation).length)
-	if _time > length + GAP_S:
-		_time = 0.0
-		_verb_index = (_verb_index + 1) % motions.size()
-		for ghost: Variant in _home:
-			if is_instance_valid(ghost):
-				(ghost as Node3D).transform = _home[ghost]
+	if _gap > 0.0:
+		_gap -= delta
+		if _gap <= 0.0:
+			_verb_index = (_verb_index + 1) % motions.size()
+			_start_drive()
 		return
-	var t: float = minf(_time, length)
-	for entry: Dictionary in entries:
-		var animation: Animation = entry["animation"]
-		var local: float = clampf(t, 0.0, animation.length)
-		for track: Dictionary in entry["tracks"]:
-			var ghost: Node3D = track["node"]
-			var index: int = track["track"]
-			match int(track["type"]):
-				Animation.TYPE_POSITION_3D:
-					ghost.position = animation.position_track_interpolate(index, local)
-				Animation.TYPE_ROTATION_3D:
-					ghost.quaternion = animation.rotation_track_interpolate(index, local)
-				Animation.TYPE_SCALE_3D:
-					ghost.scale = animation.scale_track_interpolate(index, local)
+	var verb := motions[_verb_index]
+	var hinged := verb in ["lower_guard", "drop_sweep", "raise_waiting"]
+	if verb == "absorb_impact":
+		_board = PairReturn.cushion_step(_board, _moment, delta, _damper)
+		_moment = 0.0
+	elif hinged:
+		if _returning:
+			_guard = Linkage.lift_guard(delta, _guard.x, 1.0, _guard.y)
+		else:
+			_guard = Linkage.drop(delta, _guard.x, 1.0, _guard.y)
+			_returning = _guard.x >= 1.0
+	else:
+		_stroke = minf(_period, _stroke + _shaft.travel(delta, 0.0))
+	var turn := _stroke / maxf(_period, 0.00001)
+	if verb == "sweep_once":
+		_machine.sweep(turn)
+	var done := turn >= 1.0
+	if hinged:
+		done = _returning and _guard.x <= 0.0
+	elif verb == "absorb_impact":
+		done = _board == Vector2.ZERO
+	for entry: Dictionary in _joints[verb]:
+		var travel: float
+		match verb:
+			"absorb_impact":
+				travel = _board.x / deg_to_rad(4.0)
+			"lower_guard", "drop_sweep":
+				travel = _guard.x
+			"raise_waiting":
+				travel = 1.0 - _guard.x
+			"rotate", "rotate_clockwise":
+				travel = turn
+			"close", "receive_pin", "release_pin", "open_close", "lock", "push_up", "flip_left":
+				# A contact or coil loads the spring. At the end of the
+				# stroke it unloads and the joint returns to its stop.
+				travel = Linkage.actuator(entry, turn < 0.5, delta)
+				done = done and travel <= 0.0
+			_:
+				travel = _machine.travel(entry, verb, turn, delta, false)
+		for joint: Dictionary in entry.tracks:
+			_machine.apply_joint(joint, joint.rest, entry.id, verb, travel)
+	if done:
+		_shaft.brake()
+		_gap = GAP_S
 
 
-## Documented normal-operation clips that animate `node` or its descendants:
-## verb -> [{"animation", "tracks": [{"node" (real), "type", "track"}], "source": citation}].
+## Read the documented mounts on this component and its descendants.
+## Only the preview's own nodes become joints.
 func _clips_for(view: PinsetterView, node: Node3D) -> Dictionary:
 	var players: Array[Node] = view.glb_root.find_children("*", "AnimationPlayer", true, false)
 	if players.is_empty():
@@ -222,11 +266,11 @@ func _clips_for(view: PinsetterView, node: Node3D) -> Dictionary:
 			var animated: Node3D = view.glb_root.get_node_or_null(NodePath(path)) as Node3D
 			if animated == null or not (animated == node or node.is_ancestor_of(animated)):
 				continue
-			tracks.append({"node": animated, "type": type, "track": track})
+			tracks.append({"node": animated, "track": track})
 		if tracks.is_empty():
 			continue
 		var list: Array = result.get(verb, [])
-		list.append({"animation": animation, "tracks": tracks, "source": (source as Dictionary).duplicate()})
+		list.append({"id": str(a.component_id), "animation": animation, "tracks": tracks, "source": (source as Dictionary).duplicate()})
 		result[verb] = list
 	return result
 

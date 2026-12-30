@@ -31,11 +31,18 @@ window/stretch/aspect="expand"
 3d/physics_engine="Jolt Physics"
 common/physics_ticks_per_second=120
 common/max_physics_steps_per_frame=16
+; Keep penetration tolerance below the gauge of the comb teeth.
+jolt_physics_3d/simulation/penetration_slop=0.001
+jolt_physics_3d/simulation/position_steps=2
+jolt_physics_3d/simulation/baumgarte_stabilization_factor=0.022
 
 [rendering]
 
 anti_aliasing/quality/msaa_3d=1
 anti_aliasing/quality/screen_space_aa=1
+
+; Room for the hall's three reflection probes. The default of 64 takes 460 MB more on the graphics chip.
+reflections/reflection_atlas/reflection_count=4
 
 ; The macOS app is universal (Apple Silicon included), which needs ETC2/ASTC textures.
 textures/vram_compression/import_etc2_astc=true
@@ -45,3 +52,7 @@ textures/vram_compression/import_etc2_astc=true
 Config="*res://scripts/autoload/config.gd"
 EventBus="*res://scripts/autoload/event_bus.gd"
 ComponentRegistry="*res://scripts/autoload/component_registry.gd"
+
+[threading]
+
+worker_pool/max_threads=1

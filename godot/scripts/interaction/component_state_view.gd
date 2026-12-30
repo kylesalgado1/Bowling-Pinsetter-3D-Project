@@ -13,7 +13,8 @@ extends Node
 ## show. A connection_status change without an allowed player interaction (a fault) shows nothing:
 ## it would reveal the hidden cause.
 ##
-## Visual only: the real part's meshes are made invisible in place (GeometryInstance3D
+## Parts carried in the hands move their actual meshes and colliders together. For other
+## parts the real meshes are made invisible in place (GeometryInstance3D
 ## transparency; its colliders and the motion driver are untouched) and a copy (GhostCopy) is drawn
 ## where the part now is:
 ## - removed: on the workbench (environment prop "workbench"), one slot per removed part;
@@ -124,14 +125,17 @@ func show_state(component_id: StringName, state: StringName) -> void:
 	if node == null:
 		return
 	_put_back(id)
-	match state:
-		STATE_REMOVED:
-			_show_copy(id, node, node.global_position)
-			_put_on_bench(id)
-		STATE_DETACHED:
-			_show_copy(id, node, node.global_position + _away_from_parent(component_id, node) * DETACH_OFFSET_M)
-		STATE_DISCONNECTED:
-			_show_copy(id, node, node.global_position + _away_from_parent(component_id, node) * DISCONNECT_OFFSET_M)
+	# Keep reporting state for carried parts. Hiding the real part here would
+	# leave an invisible pickup on the floor and a useless copy on the bench.
+	if HandGrab.carriable_of(node) == null:
+		match state:
+			STATE_REMOVED:
+				_show_copy(id, node, node.global_position)
+				_put_on_bench(id)
+			STATE_DETACHED:
+				_show_copy(id, node, node.global_position + _away_from_parent(component_id, node) * DETACH_OFFSET_M)
+			STATE_DISCONNECTED:
+				_show_copy(id, node, node.global_position + _away_from_parent(component_id, node) * DISCONNECT_OFFSET_M)
 	if state == STATE_IN_PLACE:
 		states.erase(id)
 	else:

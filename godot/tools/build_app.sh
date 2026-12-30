@@ -6,12 +6,14 @@
 # with the game (export_presets.cfg include_filter), and the copy is removed again, so the editor
 # and the tests keep reading ../data. data/documentation is never packed: the official manual and
 # its text index stay out of the app (the backend, which needs them, is not part of it).
-# Usage: godot/tools/build_app.sh
+# Usage: godot/tools/build_app.sh [folder]
+# Give another folder than godot/build while the app is open: a running game still reads its own files.
 set -euo pipefail
 
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="$(cd "$PROJECT/.." && pwd)"
-GODOT="$("$PROJECT/tools/setup.sh" | tail -n1)"
+GODOT="$(BOWLINGSIM_UNIVERSAL=1 "$PROJECT/tools/setup.sh" | tail -n1)"
+OUT="${1:-$PROJECT/build}"
 TEMPLATES="$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable/macos.zip"
 if [[ "$(uname)" == "Darwin" && ! -f "$TEMPLATES" ]]; then
   echo "The Godot 4.7.2 macOS export template is missing ($TEMPLATES); see docs/ENVIRONMENT.md." >&2
@@ -24,10 +26,11 @@ rm -rf "$PROJECT/data"
 rsync -a --prune-empty-dirs --exclude 'documentation/' --include '*/' --include '*.json' --exclude '*' \
   "$REPO/data/" "$PROJECT/data/"
 
-mkdir -p "$PROJECT/build"
-rm -rf "$PROJECT/build/BowlingSim2027.app"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+rm -rf "$OUT/BowlingSim2027.app"
 log="$(mktemp "${TMPDIR:-/tmp}/bowlingsim-export.XXXXXX")"
-if ! "$GODOT" --headless --path "$PROJECT" --export-release "macOS" "$PROJECT/build/BowlingSim2027.app" >"$log" 2>&1; then
+if ! "$GODOT" --headless --path "$PROJECT" --export-release "macOS" "$OUT/BowlingSim2027.app" >"$log" 2>&1; then
   cat "$log" >&2
   exit 1
 fi
@@ -36,5 +39,5 @@ if grep -E "SCRIPT ERROR|Parse Error|ERROR" "$log" >&2; then
   exit 1
 fi
 rm -f "$log"
-test -d "$PROJECT/build/BowlingSim2027.app"
-echo "$PROJECT/build/BowlingSim2027.app"
+test -d "$OUT/BowlingSim2027.app"
+echo "$OUT/BowlingSim2027.app"

@@ -18,6 +18,8 @@ extends RefCounted
 ##
 ## Edits are refused with a reason (a non-empty String); "" means done.
 
+signal restarted()
+
 ## The edited copy (the working data). apply() hands the core a duplicate of it.
 var data: CoreData = null
 ## The machine state the next applied lane starts in.
@@ -151,6 +153,7 @@ func apply(seed_value: int, mode: StringName = Config.MODE_SANDBOX) -> String:
 	_controller.start_lane(seed_value, mode, start_state, copy_data(data))
 	_applying = false
 	applied = true
+	restarted.emit()
 	return ""
 
 
@@ -212,13 +215,32 @@ func check_choice(code: String, cause_id: String = "", variant_index: int = -1) 
 	return ""
 
 
-## The next machine event raises this fault if it is eligible then (developer hook, SPEC section 8).
+## Machine cycling is a service test. Use a complete test rack, independent
+## of the scored deck, and submit it directly to the controller. One forced
+## draw consumes exactly one event, even with edited sandbox probabilities.
+static func run_detector_test(lane: LaneController, code: String, cause_id: String = "", variant_index: int = -1) -> String:
+	if not NexgenCycle.is_detector_test(code):
+		return "select a detector test between 50 and 59"
+	if lane.is_case_open() or lane.machine_state() not in [&"running", &"stopped_by_operator"]:
+		return "clear existing errors and return to normal operation before a detector test"
+	if not lane.begin_detector_test(1):
+		return "the controller refused machine cycling diagnostics"
+	if not lane.force_fault(code, cause_id, variant_index):
+		lane.machine_input(1, &"diagnostic_mode_changed", {"mode": &"off", "enable_50_err": true})
+		return "the controller refused the detector test"
+	lane.machine_input(1, &"pins_settled", {"standing_mask": NexgenCycle.FULL_RACK})
+	return ""
+
+
+## Detector tests supply the next event. Other forced conditions wait for it.
 func force_fault(code: String, cause_id: String = "", variant_index: int = -1) -> String:
 	var problem: String = check_choice(code, cause_id, variant_index)
 	if not problem.is_empty():
 		return problem
 	if _controller == null or not is_instance_valid(_controller):
 		return "no lane"
+	if NexgenCycle.is_detector_test(code):
+		return run_detector_test(_controller, code, cause_id, variant_index)
 	if not _controller.force_fault(code, cause_id, variant_index):
 		return "the core refused to force %s" % code
 	return ""
@@ -231,6 +253,8 @@ func inject_incident(code: String, cause_id: String = "", variant_index: int = -
 		return problem
 	if _controller == null or not is_instance_valid(_controller):
 		return "no lane"
+	if NexgenCycle.is_detector_test(code):
+		return run_detector_test(_controller, code, cause_id, variant_index)
 	if not _controller.inject_incident(code, cause_id, variant_index):
 		var reason: String = str(_controller.call(&"last_event_error")) if _controller.has_method(&"last_event_error") else ""
 		if not reason.is_empty():

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/benchmark_transfers.gd" id="1_transfers"]
+
+[node name="TransferBenchmark" type="Node"]
+script = ExtResource("1_transfers")

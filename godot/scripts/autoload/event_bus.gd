@@ -23,6 +23,7 @@ signal switch_changed(component_id: StringName, closed: bool)
 signal pin_count_pulsed()
 signal elevator_pulsed()
 signal pin_loaded(position: int)
+signal motion_sampled(component_id: StringName, action: StringName, phase: int, travel: int, stalled: bool)
 signal motion_completed(component_id: StringName, action: StringName)
 signal motion_blocked(component_id: StringName, blocker_id: StringName)
 signal timer_expired(timer_id: StringName)
@@ -50,6 +51,8 @@ signal fault_raised(code: String)
 signal display_changed(code: String)
 signal trouble_light_changed(on: bool)
 signal interaction_result(component_id: StringName, interaction: StringName, allowed: bool, reason: String)
+## Intermediate gameplay feedback. Replays restore the count without repeating reminders.
+signal safety_skipped(number: int, reason: String)
 signal repair_step_validated(procedure_id: StringName, step_id: StringName)
 signal verification_changed(code: String, status: StringName)
 ## GS-X (docs/EVENTS.md): the Safety Power Controller's contactors closed (on) or opened.
@@ -80,6 +83,8 @@ signal delivery_recorded(frame: int, ball: int, pinfall: int, foul: bool, next_m
 signal game_started()
 ## The lane simulation was (re)built: after a new game, a mode change or a loaded save.
 signal lane_reset()
+## A Jolt impact on the cushion drives its shock absorber in this scene.
+signal cushion_hit(number: int, impulse: float, at: Vector3)
 ## The player switched between the bowler and the mechanic role (&"bowler" / &"mechanic").
 signal player_role_changed(role: StringName)
 ## The interaction system selected a component (&"" when the selection was cleared).

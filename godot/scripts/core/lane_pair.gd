@@ -5,8 +5,8 @@ extends RefCounted
 ##
 ## Each lane is a full LaneSimulation; both are built on one two-slot AcceleratorLink. Every input
 ## goes through this facade with the lane index (0 = left, 1 = right, gameplay_assumption), then the
-## pair settles: a lane whose view of the shared accelerator changed settles again, so an overload
-## found through one lane stops both (Kyle, manual: "Both pinsetters shut off"). The pair owns the
+## pair settles. A common trip stops both pinsetters. A lane-entry trip is
+## reported only on that lane while it still shares the return. The pair owns the
 ## clock: advance_time steps both lanes' watchdogs and the accelerator's both-lanes-off wait to
 ## each deadline.
 ##
@@ -37,16 +37,16 @@ var clock_ms: int = 0
 
 
 ## Lane i is seeded seed_value + i (gameplay_assumption: independent fault draws per lane).
-func _init(core_data: CoreData, seed_value: int, game_mode: StringName = &"center_operations", start_state: StringName = &"running") -> void:
+func _init(core_data: CoreData, seed_value: int, game_mode: StringName = &"center_operations", start_state: StringName = &"running", manual_timing: bool = false) -> void:
 	link = AcceleratorLink.new(LANE_COUNT)
 	power = SafetyPowerController.new(LANE_COUNT)
 	for i: int in LANE_COUNT:
-		lanes.append(LaneSimulation.new(core_data, seed_value + i, game_mode, start_state, link, i, power))
+		lanes.append(LaneSimulation.new(core_data, seed_value + i, game_mode, start_state, link, i, power, manual_timing))
 	_sync()
 
 
-static func replay(core_data: CoreData, seed_value: int, game_mode: StringName, start_state: StringName, entries: Array) -> LanePair:
-	var pair: LanePair = LanePair.new(core_data, seed_value, game_mode, start_state)
+static func replay(core_data: CoreData, seed_value: int, game_mode: StringName, start_state: StringName, entries: Array, manual_timing: bool = false) -> LanePair:
+	var pair: LanePair = LanePair.new(core_data, seed_value, game_mode, start_state, manual_timing)
 	for item: Variant in entries:
 		var record: Dictionary = item
 		if bool(record.get("clock", false)):
@@ -157,9 +157,20 @@ func advance_time_ms(ms: int) -> bool:
 ## repairs of ball_accelerator.* to this lane.
 func accelerator_owner() -> int:
 	for i: int in LANE_COUNT:
-		if AcceleratorLink.lane_fault(lanes[i].store):
+		if AcceleratorLink.lane_fault(lanes[i].store) or AcceleratorLink.obstructed(lanes[i].store):
 			return i
+	if link.trip_slot >= 0:
+		return link.trip_slot
 	return 0
+
+
+## A jam on one side must not hide an unplugged AS lead on the other.
+func as_owner() -> int:
+	for i: int in LANE_COUNT:
+		var circuit := lanes[i].service
+		if circuit.unplugged(LaneSimulation.ServiceCircuit.AS_LEAD) or circuit.terminal_open(LaneSimulation.ServiceCircuit.AS_LEAD):
+			return i
+	return accelerator_owner()
 
 
 func states() -> Array[StringName]:
@@ -187,6 +198,7 @@ func _deadlines() -> Array[int]:
 	var result: Array[int] = [link.next_deadline_ms()]
 	for sim: LaneSimulation in lanes:
 		result.append(sim.monitors.next_deadline_ms())
+		result.append(sim.service.next_edge_ms())
 	return result
 
 
@@ -205,5 +217,6 @@ func _sync() -> void:
 				sim.sync_accelerator()
 				settled_any = true
 		if not settled_any:
+			lanes[0].probabilities.observe_partner(lanes[0], lanes[1])
 			return
 	push_error("LanePair: the shared accelerator did not settle in %d passes" % MAX_SYNC_PASSES)

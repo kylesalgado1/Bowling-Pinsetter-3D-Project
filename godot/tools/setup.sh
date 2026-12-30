@@ -31,6 +31,7 @@ if [[ "$actual_version" != "$GODOT_VERSION.stable"* ]]; then
 fi
 
 "$PROJECT/tools/sync_assets.sh"
+"$PROJECT/../native/install.sh" "$PROJECT"
 
 GUT_DIR="$CACHE/gut-$GUT_VERSION/Gut-$GUT_VERSION/addons/gut"
 if [[ ! -d "$GUT_DIR" ]]; then

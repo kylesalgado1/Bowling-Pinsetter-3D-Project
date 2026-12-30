@@ -14,7 +14,7 @@ const GROUP: StringName = &"flashlight"
 const TOOL_ID: StringName = &"tool_flashlight"
 const RANGE_M: float = 9.0
 const CONE_DEG: float = 24.0
-const ENERGY: float = 6.0
+const ENERGY: float = 9.0
 ## Held a little below and to the right of the eye, like a light in the hand.
 const OFFSET: Vector3 = Vector3(0.12, -0.1, -0.05)
 
@@ -33,11 +33,28 @@ func _ready() -> void:
 	spot_attenuation = 1.0
 	light_energy = ENERGY
 	light_color = Color(1.0, 0.96, 0.88)
+	light_projector = _reflector()
 	shadow_enabled = true
 	position = OFFSET
 	visible = false
 	EventBus.tool_changed.connect(_on_tool_changed)
 	EventBus.player_role_changed.connect(_on_role_changed)
+
+
+## The pattern of a small reflector: a hot centre, a faint ring where the cup's edge doubles the light,
+## and a soft spill out to the cone.
+static func _reflector() -> GradientTexture2D:
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.16, 0.34, 0.50, 0.60, 0.70, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color(0.96, 0.96, 0.95), Color(0.56, 0.56, 0.55), Color(0.42, 0.42, 0.42), Color(0.50, 0.49, 0.47), Color(0.36, 0.35, 0.34), Color(0.12, 0.12, 0.12)])
+	var pattern := GradientTexture2D.new()
+	pattern.gradient = fade
+	pattern.fill = GradientTexture2D.FILL_RADIAL
+	pattern.fill_from = Vector2(0.5, 0.5)
+	pattern.fill_to = Vector2(1.0, 0.5)
+	pattern.width = 128
+	pattern.height = 128
+	return pattern
 
 
 static func find(tree: SceneTree) -> Flashlight:

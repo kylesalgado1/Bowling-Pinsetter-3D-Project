@@ -1,7 +1,8 @@
 class_name RearLadder
 extends Node3D
-## One removable ladder at each gap, built once and handled by HandGrab.KIND_CARRY.
+## One removable ladder per accelerator, built once and handled by HandGrab.KIND_CARRY.
 ## GS-X OM bb_om_47_902005_gbr p.31 names the ladder for access to Work Area 2.
+## Parts 47-902712-000 pp. 2D–3D show the ladder at the rear of the box.
 ## Dimensions, mounting positions, detachability and parking are gameplay_assumption.
 
 enum State { INSTALLED, CARRIED, DETACHED }
@@ -52,7 +53,7 @@ func _ready() -> void:
 	back_z = front_z - DEPTH_M
 	_height = platform_top_y() - base_y
 	ladder_id = id_for_gap(gap)
-	var passage: ServiceAisle.Catwalk.Passage = aisle.catwalk.passages[gap - 1]
+	var passage: ServiceAisle.Catwalk.Passage = aisle.catwalk.passage_for_gap(gap)
 	var x: float = passage.center_x
 	width_m = passage.ladder_width
 	x_min = x - width_m * 0.5
@@ -76,7 +77,8 @@ static func for_gap(tree: SceneTree, index: int) -> RearLadder:
 
 static func ensure(parent: Node) -> RearLadder:
 	var aisle: ServiceAisle = ServiceAisle.ensure(parent)
-	for index: int in range(1, aisle.catwalk.passages.size() + 1):
+	for passage: ServiceAisle.Catwalk.Passage in aisle.catwalk.passages:
+		var index: int = passage.gap
 		if for_gap(parent.get_tree(), index) != null:
 			continue
 		var ladder: RearLadder = RearLadder.new()
@@ -162,12 +164,9 @@ func _build() -> void:
 	_body.collision_layer = PhysicsLayers.WORLD
 	_body.collision_mask = 0
 	add_child(_body)
-	var steel: StandardMaterial3D = ServiceAisle._material(Color("9ba5ae"), 0.38)
-	steel.metallic = 0.64
-	var tread: StandardMaterial3D = ServiceAisle._material(Color("c0c9cf"), 0.46)
-	tread.metallic = 0.54
-	var dark: StandardMaterial3D = ServiceAisle._material(Color("35424e"), 0.53)
-	dark.metallic = 0.5
+	var steel: Material = CenterBuilding.Surfaces.part("frame_steel")
+	var tread: Material = CenterBuilding.Surfaces.part("step_plate")
+	var dark: Material = CenterBuilding.Surfaces.part("controller_case")
 	# Four rungs for the current 1.03 m rise. The grip below the landing
 	# stays within standing reach from the rear grating.
 	var count: int = maxi(2, ceili(_height / MAX_RUNG_PITCH_M))
@@ -183,6 +182,8 @@ func _build() -> void:
 			plate.font_size = 46
 			plate.pixel_size = 0.0012
 			plate.outline_size = 0
+			plate.font = CenterFitout.BOLD_FACE
+			plate.modulate = CenterBuilding.Surfaces.BONE
 			plate.position = Vector3(0.0, y, -DEPTH_M * 0.5 - 0.001)
 			plate.rotation.y = PI
 			_body.add_child(plate)
@@ -412,10 +413,16 @@ static func check_save(data: Variant) -> String:
 	var records: Dictionary = data
 	if records.is_empty():
 		return ""  # Saves from before independent ladders, and lane-only test scenes.
-	if records.size() != CenterBuilding.NEIGHBOUR_LANES:
+	# The original layout also mounted a ladder in each division. Validate
+	# those records, then restore only IDs with a physical mount. A retired
+	# ladder must not occupy a player's hands or reserve floor space.
+	var legacy: bool = records.size() == CenterBuilding.NEIGHBOUR_LANES
+	if not legacy and records.size() != _mount_count():
 		return "wrong number of ladders"
 	var holding: bool = false
 	for index: int in range(1, CenterBuilding.NEIGHBOUR_LANES + 1):
+		if not legacy and not CenterBuilding.shares_accelerator(index):
+			continue
 		var record: Variant = records.get(String(id_for_gap(index)))
 		if not record is Dictionary or not State.has(record.get("state")):
 			return "missing ladder or invalid ladder state"
@@ -431,13 +438,21 @@ static func check_save(data: Variant) -> String:
 	return ""
 
 
+static func _mount_count() -> int:
+	var count: int = 0
+	for index: int in range(1, CenterBuilding.NEIGHBOUR_LANES + 1):
+		if CenterBuilding.shares_accelerator(index):
+			count += 1
+	return count
+
+
 ## Validate before lane_reset mutates the scene. Ignore the outgoing ladder positions
 ## and test the saved footprints against the room and one another.
 static func check_placements(tree: SceneTree, records: Dictionary) -> String:
 	if records.is_empty():
 		return ""
 	var player: PlayerController = PlayerController.find(tree)
-	if player == null or HandGrab.find(tree) == null or tree.get_nodes_in_group(GROUP).size() != records.size():
+	if player == null or HandGrab.find(tree) == null or tree.get_nodes_in_group(GROUP).size() != _mount_count():
 		return "the saved maintenance ladders need the full scene"
 	if player.is_climbing():
 		return "finish climbing before loading"

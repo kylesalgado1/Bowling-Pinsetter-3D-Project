@@ -107,17 +107,15 @@ func refresh_delivery() -> void:
 	var curve: bool = _bowler.curve_mode
 	if mode_label.text != ("CURVE" if curve else "MOVE"):
 		mode_label.text = "CURVE" if curve else "MOVE"
-		var accent: Color = Color("74bcff") if curve else Color("ff7880")
-		mode_label.add_theme_color_override(&"font_color", accent)
-		var badge: StyleBoxFlat = UiTheme.panel_box()
+		# The plate carries the paint of the line on the lane.
+		mode_label.add_theme_color_override(&"font_color", UiTheme.TEXT_COLOR)
+		var badge: InkBox = UiTheme.action_style(ShotGuide.CURVE if curve else ShotGuide.MOVE, UiTheme.PANEL_BORDER)
 		badge.set_content_margin_all(3)
-		badge.bg_color = Color(accent, 0.14)
-		badge.border_color = Color(accent, 0.55)
 		mode_label.add_theme_stylebox_override(&"normal", badge)
 		toggle_label.text = "%s   %s" % [_keys([&"toggle_curve"], true), "to move" if curve else "to curve"]
 	power_bar.value = _bowler.power * 100.0 if _bowler.charging else 0.0
 	power_label.text = "Power %d%%    Release to bowl" % roundi(_bowler.power * 100.0) if _bowler.charging else "Guide at %d%% power" % roundi(Bowler.PREVIEW_POWER * 100.0)
-	power_label.add_theme_color_override(&"font_color", UiTheme.WARN_COLOR if _bowler.charging else UiTheme.DIM_TEXT_COLOR)
+	power_label.add_theme_color_override(&"font_color", UiTheme.TEXT_COLOR if _bowler.charging else UiTheme.DIM_TEXT_COLOR)
 	aim_label.text = "Aim %+.1f°" % _bowler.aim_deg
 	spin_label.text = "Spin %+d%%" % roundi(_bowler.spin * 100.0)
 	ball_label.text = "Ball %d lb" % _bowler.ball.weight_lb if _bowler.ball != null else "Ball -"
@@ -126,8 +124,9 @@ func refresh_delivery() -> void:
 
 func refresh_status() -> void:
 	var text: String = status_text()
-	status_label.text = text
-	status_label.add_theme_color_override(&"font_color", _status_color())
+	if text != status_label.text or not status_label.has_theme_color_override(&"font_color"):
+		status_label.text = text
+		status_label.add_theme_color_override(&"font_color", _status_color())
 	if new_game_button != null:
 		new_game_button.disabled = not can_start_new_game()
 
@@ -139,6 +138,17 @@ func status_text() -> String:
 	if controller == null or controller.scoring == null:
 		return ""
 	var state: StringName = controller.machine_state()
+	var lane: BowlingLane = _lane()
+	var recover := ""
+	if lane != null and lane.ball_return != null and not lane.ball_return.channels.is_empty():
+		var floor_run := lane.ball_return.channels[0].floor_service
+		if floor_run != null and floor_run.target() != null:
+			var item := "Ball jam" if floor_run.ball != null else "Pin"
+			recover = "%s under the approach  ·  [%s] Mechanic  ·  Use the plunger by the ball rack" % [
+					item, MechanicUiText.key_name(&"toggle_role")]
+	if lane != null and lane.ball_return != null and lane.ball_return.dead_on_lane():
+		recover = "Dead ball  ·  [%s] Mechanic  ·  [%s] Grab ball" % [
+			MechanicUiText.key_name(&"toggle_role"), MechanicUiText.key_name(&"interact")]
 	if state != RUNNING_STATE:
 		var text: String = "Machine stopped" if String(state).begins_with(STOPPED_PREFIX) else "Machine not running"
 		var code: String = controller.displayed_code()
@@ -149,10 +159,15 @@ func status_text() -> String:
 			text += " — %s on the Nexgen display%s" % [("code %s" % code) if MechanicUiText.code_title(code) != "" else code, " (%s)" % title if not title.is_empty() and MechanicUiText.code_title(code).is_empty() else ""]
 		if controller.trouble_light():
 			text += "  ·  trouble light on"
-		return text
-	var lane: BowlingLane = _lane()
+		if controller.can_request_restart(1):
+			text += "  ·  [%s] Nexgen  ·  Press SET or RESET" % MechanicUiText.key_name(&"toggle_nexgen")
+			if not MechanicUiText.retry_code(controller, 1).is_empty():
+				text += " to retry"
+		return text if recover.is_empty() else text + "\n" + recover
 	if lane == null:
 		return ""
+	if not recover.is_empty():
+		return recover
 	if lane.cycle != null and lane.cycle.running:
 		# Pins the mechanic holds or left out of the machine: the rack waits for them.
 		if lane.cycle.waiting_for_pins() and lane.deck != null and lane.deck.pins_out_of_machine() > 0:
@@ -198,7 +213,7 @@ func _build_top() -> void:
 	top.add_child(sheet)
 	var status: PanelContainer = PanelContainer.new()
 	_ignore(status)
-	var backing: StyleBoxFlat = UiTheme.panel_box()
+	var backing: InkBox = UiTheme.panel_box()
 	backing.set_content_margin_all(4)
 	status.add_theme_stylebox_override(&"panel", backing)
 	top.add_child(status)
@@ -261,14 +276,7 @@ func _build_readout() -> void:
 	power_bar.max_value = 100.0
 	power_bar.show_percentage = false
 	power_bar.custom_minimum_size = Vector2(220.0, 14.0)
-	var fill: StyleBoxFlat = StyleBoxFlat.new()
-	fill.bg_color = UiTheme.WARN_COLOR
-	fill.set_corner_radius_all(3)
-	power_bar.add_theme_stylebox_override(&"fill", fill)
-	var back: StyleBoxFlat = StyleBoxFlat.new()
-	back.bg_color = Color(UiTheme.PANEL_BORDER, 0.5)
-	back.set_corner_radius_all(3)
-	power_bar.add_theme_stylebox_override(&"background", back)
+	power_bar.add_theme_stylebox_override(&"fill", UiTheme.bar(UiTheme.TEXT_COLOR, 0))
 	column.add_child(power_bar)
 
 
@@ -281,7 +289,7 @@ func _build_hints() -> void:
 	hints_label.offset_bottom = -UiTheme.MARGIN
 	hints_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# A dark backing so the hints stay readable over the light lane and the ball return.
-	var backing: StyleBoxFlat = UiTheme.panel_box()
+	var backing: InkBox = UiTheme.panel_box()
 	backing.set_content_margin_all(4)
 	backing.content_margin_left = 10
 	backing.content_margin_right = 10
@@ -291,7 +299,8 @@ func _build_hints() -> void:
 
 
 func _build_flash() -> void:
-	flash_label = _label("", UiTheme.WARN_COLOR, 40)
+	flash_label = _label("", UiTheme.TEXT_COLOR, 40)
+	flash_label.add_theme_font_override(&"font", UiTheme.stencil_font())
 	flash_label.name = "Flash"
 	flash_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	flash_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -349,6 +358,7 @@ func _hints_text() -> String:
 	parts.append("%s spin" % _keys([&"spin_left", &"spin_right"], false))
 	parts.append("%s depth" % _keys([&"move_forward", &"move_back"], false))
 	parts.append("%s ball" % _keys([&"ball_next", &"ball_prev"], false))
+	parts.append("%s release" % _keys([&"shot_setup"], false))
 	parts.append("%s center" % _keys([&"center_shot"], false))
 	parts.append("%s mechanic" % _keys([&"toggle_role"], false))
 	return "  ·  ".join(parts)
@@ -432,7 +442,7 @@ func _status_color() -> Color:
 	if text == "Ready to bowl":
 		return UiTheme.OK_COLOR
 	if text == "Pinsetter cycling" or text == "Ball in play":
-		return UiTheme.INFO_COLOR
+		return UiTheme.TEXT_COLOR
 	return UiTheme.DIM_TEXT_COLOR
 
 
@@ -491,15 +501,17 @@ func _on_ball_released(_ball_id: StringName, _weight_lb: float) -> void:
 
 
 func _on_ball_returned(_ball_id: StringName) -> void:
+	# The delivery changed the oil film even if the aim never changed.
+	refresh_delivery()
 	refresh_status()
 
 
 func _on_foul_detected() -> void:
-	_flash("FOUL", UiTheme.WARN_COLOR)
+	_flash("FOUL", UiTheme.TEXT_COLOR)
 
 
 func _on_gutter_entered(_side: StringName) -> void:
-	_flash("Gutter ball", UiTheme.INFO_COLOR)
+	_flash("Gutter ball", UiTheme.TEXT_COLOR)
 
 
 func _on_player_role_changed(role: StringName) -> void:

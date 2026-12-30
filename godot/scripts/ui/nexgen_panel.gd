@@ -7,19 +7,18 @@ extends PanelContainer
 ##   with the code's title from the error code data; the trouble light follows
 ##   EventBus.trouble_light_changed / LaneController.trouble_light(); the machine state its
 ##   display name from data/machine_states.json.
-## - Three controls, all through OperatorControls.operate (the same service the switches in the
-##   world use): the STOP/RUN switch (position read back from the core), RESET (a controller reset:
-##   the core decides what it does; it never repairs a mechanical fault) and the rear mechanic's
-##   stop switch on the pinsetter. A refusal from OperatorControls is shown as it is.
+## - STOP/RUN, SET, RESET and the rear stop switch all use the same
+##   OperatorControls service as the physical buttons. The panel operates
+##   lane 01. The other lanes have their own controls on the cabinets.
 ## - Without Nexgen power (the GS-X Safety Power Controller's contactors off) the display is dark;
 ##   "PF" (power failure) is explained by the power_failure state's name (data/machine_states.json,
 ##   bb_om_47_902005_gbr p.46), never as an error code.
 ## - The GS-X lane pair (Figure 6-1 shows LEFT LANE and RIGHT LANE controls on one controller): the
 ##   partner lane's (lane 2) display, trouble light, machine state and STOP/RUN position are shown
 ##   read-only. Its STOP/RUN switch is operated on lane 2's Nexgen box in the world
-##   (OperatorControls.PARTNER_STOP_RUN), so the BA clear (both lanes off, wait 5 s, both on; Kyle,
-##   field_experience) is done by walking to both switches.
-## - Every name is the registry's display name and the caption cites the figure the registry
+##   (OperatorControls.PARTNER_STOP_RUN). Both start keys label a retry
+##   with its fault code while the controller accepts a restart.
+## - Controls use registry names. The caption cites the figure the registry
 ##   gives for the STOP/RUN switch (doc_refs). Nothing here fixes a fault or clears a code.
 
 const ASSEMBLY: StringName = &"nexgen.assembly"
@@ -36,6 +35,7 @@ var trouble_light_rect: ColorRect = null
 var trouble_light_label: Label = null
 var state_label: Label = null
 var stop_run_button: Button = null
+var set_button: Button = null
 var reset_button: Button = null
 var mechanic_stop_button: Button = null
 var refusal_label: Label = null
@@ -46,6 +46,9 @@ var partner_label: Label = null
 var effect_label: Label
 var _pointed: StringName = OperatorControls.STOP_RUN
 var _dirty: bool = true
+var _retry_pulse: Tween
+var _ba_status := ""
+var _cue_theme := UiTheme.recommended_action()
 
 
 func _ready() -> void:
@@ -56,11 +59,13 @@ func _ready() -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
 	_build()
+	EventBus.verification_changed.connect(_on_verification)
+	EventBus.component_state_changed.connect(_on_component_changed)
 	for bus_signal: Signal in [EventBus.display_changed, EventBus.trouble_light_changed, EventBus.machine_state_changed, EventBus.stop_run_changed, EventBus.mechanic_stop_switch_changed, EventBus.controller_reset, EventBus.lane_reset, EventBus.verification_changed, EventBus.nexgen_power_changed, EventBus.partner_machine_state_changed, EventBus.partner_display_changed, EventBus.partner_trouble_light_changed, EventBus.lane_input]:
 		_connect_dirty(bus_signal)
 
 
-## Shows the panel (modal) and focuses the STOP/RUN switch.
+## Show the panel and focus the suggested control when service is complete.
 func open() -> void:
 	refusal_label.text = ""
 	refusal_label.hide()
@@ -70,7 +75,8 @@ func open() -> void:
 	if ui != null:
 		ui.open_modal(self)
 	refresh()
-	stop_run_button.grab_focus()
+	if not _focus_recommendation():
+		stop_run_button.grab_focus()
 
 
 func close() -> void:
@@ -80,9 +86,9 @@ func close() -> void:
 	hide()
 
 
-## The three control buttons, in panel order.
+## The control buttons in panel order.
 func buttons() -> Array[Button]:
-	return [stop_run_button, reset_button, mechanic_stop_button]
+	return [stop_run_button, set_button, reset_button, mechanic_stop_button]
 
 
 ## True while the panel shows the trouble light on.
@@ -98,24 +104,62 @@ func refresh() -> void:
 	var code: String = lane.displayed_code()
 	var powered: bool = lane.nexgen_powered()
 	lcd_label.text = code if powered else ""
-	code_title_label.text = MechanicUiText.display_title(code) if powered else "No power to the Nexgen box (%s)" % ComponentRegistry.display_name(&"safety_controller.assembly")
+	code_title_label.text = MechanicUiText.display_title(code, lane.machine(1).monitors.load_ms) if powered else "No power to the Nexgen box (%s)" % ComponentRegistry.display_name(&"safety_controller.assembly")
 	code_title_label.visible = not code_title_label.text.is_empty()
 	var light: bool = lane.trouble_light()
 	trouble_light_rect.color = UiTheme.FAULT_COLOR if light else LIGHT_OFF
 	trouble_light_label.text = "%s: %s" % [ComponentRegistry.display_name(TROUBLE_LIGHT), "ON" if light else "off"]
-	state_label.text = "Machine: %s" % MechanicUiText.state_name(lane.machine_state())
+	state_label.text = "Machine: %s" % MechanicUiText.machine_status(lane, 1)
 	var controls: OperatorControls = OperatorControls.find(get_tree())
 	var at_run: bool = controls != null and controls.stop_run_at_run()
 	var rear_on: bool = controls != null and controls.mechanic_stop_switch_on()
 	stop_run_button.text = "%s: %s" % [ComponentRegistry.display_name(OperatorControls.STOP_RUN), "RUN" if at_run else "STOP"]
-	reset_button.text = ComponentRegistry.display_name(OperatorControls.RESET)
-	mechanic_stop_button.text = "%s    ·    %s" % [ComponentRegistry.display_name(OperatorControls.MECHANIC_STOP), "ON" if rear_on else "OFF"]
+	var waiting := lane.can_request_restart(1)
+	_ba_status = MechanicUiText.ba_pair_status(lane, 1)
+	var retry := MechanicUiText.retry_code(lane, 1)
+	var start_effect := "Retry %s" % retry if not retry.is_empty() else "Restart"
+	if not MechanicUiText.ba_reset_wait(lane, 1).is_empty():
+		start_effect = "BA latched"
+	var can_set := lane.accepts_rack_request(1)
+	var set_effect := "Last leave" if can_set else "Unavailable"
+	var reset_effect := "Full rack" if can_set else "Display"
+	set_button.text = ComponentRegistry.display_name(OperatorControls.SET_PINS) + "  ·  " + (start_effect if waiting else set_effect)
+	reset_button.text = ComponentRegistry.display_name(OperatorControls.RESET) + "  ·  " + (start_effect if waiting else reset_effect)
+	mechanic_stop_button.text = "%s    ·    %s" % [ComponentRegistry.display_name(OperatorControls.MECHANIC_STOP), "ON (RUN)" if rear_on else "OFF (STOP)"]
+	_restart_cues(lane, powered, at_run, rear_on, waiting)
 	_describe(_pointed)
 	partner_label.text = MechanicHud.partner_text(lane) + "\nLane 2's STOP/RUN switch is on lane 2's Nexgen box."
 
 
+## Only point to a restart after service. Both start keys remain available
+## for manual retries even without a recommendation.
+func _restart_cues(lane: LaneController, powered: bool, front: bool, rear: bool, waiting: bool) -> void:
+	var next: Array[Button] = []
+	if Config.assistance_level == &"beginner" and powered and lane.is_case_open() and lane.verification_status() == DiagnosticEngine.STATUS_PENDING:
+		var remaining := preload("res://scripts/highlighting/fault_locator.gd").targets(lane, 1)
+		if remaining.is_empty() and not (lane.case_code() == "BA" and lane.machine_pair(1).link.latched):
+			if not rear:
+				next.append(mechanic_stop_button)
+			elif not front or MechanicUiText.needs_pf_acknowledgement(lane, 1):
+				next.append(stop_run_button)
+			elif waiting:
+				next.assign([set_button, reset_button])
+	for button: Button in buttons():
+		button.theme = _cue_theme if button in next else null
+
+
+func _focus_recommendation() -> bool:
+	for button: Button in buttons():
+		if button.theme == _cue_theme:
+			button.grab_focus()
+			return true
+	return false
+
+
 func _process(_delta: float) -> void:
-	if _dirty and visible:
+	if not visible:
+		return
+	if _dirty or (not _ba_status.is_empty() and _ba_status != MechanicUiText.ba_pair_status(LaneController.find(get_tree()), 1)):
 		refresh()
 
 
@@ -125,6 +169,8 @@ func _operate(component_id: StringName) -> void:
 	refusal_label.text = refusal
 	refusal_label.visible = not refusal.is_empty()
 	refresh()
+	if refusal.is_empty():
+		_focus_recommendation()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -143,6 +189,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif visible and event.is_action_pressed(&"cancel"):
 		close()
 		get_viewport().set_input_as_handled()
+
+
+## Physical switches can release a few frames after the player lifts a pin.
+func _on_component_changed(id: StringName, field: StringName, _value: Variant) -> void:
+	if field == ComponentStore.FIELD_SENSOR_STATE and MechanicUiText.affects_retry_hint(id):
+		_mark_dirty()
+
+
+## Give each failed press visible feedback even if the LCD code is unchanged.
+func _on_verification(_code: String, status: StringName) -> void:
+	if not visible or status != DiagnosticEngine.STATUS_FAILED:
+		return
+	if _retry_pulse != null:
+		_retry_pulse.kill()
+	_retry_pulse = create_tween()
+	_retry_pulse.tween_property(lcd_label, "modulate:a", 1.0, 0.25).from(0.25)
 
 
 func _mark_dirty() -> void:
@@ -165,7 +227,7 @@ func _build() -> void:
 	box.add_child(UiTheme.label(ComponentRegistry.display_name(DISPLAY), UiTheme.DIM_TEXT_COLOR, UiTheme.SMALL_FONT_SIZE))
 	var lcd: PanelContainer = PanelContainer.new()
 	lcd.name = "Lcd"
-	var lcd_box: StyleBoxFlat = UiTheme.panel_box()
+	var lcd_box: InkBox = UiTheme.panel_box()
 	lcd_box.bg_color = LCD_BACKGROUND
 	lcd.add_theme_stylebox_override(&"panel", lcd_box)
 	lcd.custom_minimum_size = Vector2(0.0, 56.0)
@@ -195,8 +257,13 @@ func _build() -> void:
 	box.add_child(HSeparator.new())
 	stop_run_button = _button("StopRun", OperatorControls.STOP_RUN)
 	box.add_child(stop_run_button)
+	var keys := HBoxContainer.new()
+	box.add_child(keys)
+	set_button = _button("Set", OperatorControls.SET_PINS)
 	reset_button = _button("Reset", OperatorControls.RESET)
-	box.add_child(reset_button)
+	for key: Button in [set_button, reset_button]:
+		key.size_flags_horizontal = SIZE_EXPAND_FILL
+		keys.add_child(key)
 	mechanic_stop_button = _button("MechanicStop", OperatorControls.MECHANIC_STOP)
 	box.add_child(mechanic_stop_button)
 	effect_label = UiTheme.label("", UiTheme.ACCENT, UiTheme.SMALL_FONT_SIZE)
@@ -243,7 +310,7 @@ func _describe(component_id: StringName) -> void:
 ## The controls' names and the figure the registry cites for the STOP/RUN switch.
 func _caption() -> String:
 	var names: PackedStringArray = PackedStringArray()
-	for id: StringName in [OperatorControls.STOP_RUN, OperatorControls.RESET, DISPLAY]:
+	for id: StringName in [OperatorControls.STOP_RUN, OperatorControls.SET_PINS, OperatorControls.RESET, DISPLAY]:
 		names.append(ComponentRegistry.display_name(id))
 	var text: String = "%s: %s" % [ComponentRegistry.display_name(ASSEMBLY), ", ".join(names)]
 	var figure: Dictionary = MechanicUiText.figure_reference(OperatorControls.STOP_RUN)

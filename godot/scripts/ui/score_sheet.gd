@@ -10,11 +10,11 @@ extends HBoxContainer
 
 const CELL_WIDTH: int = 58
 const TENTH_CELL_WIDTH: int = 84
-const BOX_WIDTH: int = 22
-const CURRENT_COLOR: Color = UiTheme.INFO_COLOR
+const BOX_WIDTH: int = 21
+const CURRENT_COLOR: Color = UiTheme.TEXT_COLOR
 
 var _headers: Array[Label] = []
-var _cells: Array[StyleBoxFlat] = []
+var _cells: Array[InkBox] = []
 ## Mark boxes, flat: frame f (1..9) uses indexes 2(f-1) and 2(f-1)+1, the tenth uses 18, 19, 20.
 var _boxes: Array[Label] = []
 var _totals: Array[Label] = []
@@ -22,7 +22,7 @@ var _totals: Array[Label] = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override(&"separation", 2)
+	add_theme_constant_override(&"separation", -1)
 	for frame: int in range(1, Scoring.FRAME_COUNT + 1):
 		add_child(_build_cell(frame))
 
@@ -45,7 +45,7 @@ func refresh(scoring: Scoring) -> void:
 		_totals[frame - 1].text = str(running) if running >= 0 else ""
 		var is_current: bool = frame == current and not complete
 		_headers[frame - 1].add_theme_color_override(&"font_color", CURRENT_COLOR if is_current else UiTheme.DIM_TEXT_COLOR)
-		var cell: StyleBoxFlat = _cells[frame - 1]
+		var cell: InkBox = _cells[frame - 1]
 		cell.border_color = CURRENT_COLOR if is_current else UiTheme.PANEL_BORDER
 		cell.bg_color = UiTheme.PANEL_COLOR.lerp(CURRENT_COLOR, 0.15) if is_current else UiTheme.PANEL_COLOR
 
@@ -78,24 +78,25 @@ func _build_cell(frame: int) -> PanelContainer:
 	cell.name = "Frame%d" % frame
 	cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cell.custom_minimum_size = Vector2(TENTH_CELL_WIDTH if frame == Scoring.FRAME_COUNT else CELL_WIDTH, 0.0)
-	var style: StyleBoxFlat = UiTheme.panel_box()
-	style.set_content_margin_all(4)
-	style.set_corner_radius_all(3)
+	var style: InkBox = UiTheme.panel_box()
+	style.set_content_margin_all(0)
 	cell.add_theme_stylebox_override(&"panel", style)
 	_cells.append(style)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override(&"separation", 2)
+	column.add_theme_constant_override(&"separation", 1)
 	cell.add_child(column)
 	var header: Label = UiTheme.label(str(frame), UiTheme.DIM_TEXT_COLOR, UiTheme.SMALL_FONT_SIZE)
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(header)
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_headers.append(header)
+	# As on a printed sheet: the frame's number and, flush in the corner, the boxes for its balls.
 	var row: HBoxContainer = HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_theme_constant_override(&"separation", 2)
+	row.add_theme_constant_override(&"separation", 0)
+	row.add_child(header)
 	column.add_child(row)
 	var count: int = 3 if frame == Scoring.FRAME_COUNT else 2
 	for i: int in count:
@@ -103,13 +104,17 @@ func _build_cell(frame: int) -> PanelContainer:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.custom_minimum_size = Vector2(BOX_WIDTH, 0.0)
 		box.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var mark: StyleBoxFlat = StyleBoxFlat.new()
-		mark.bg_color = Color(UiTheme.TEXT_COLOR, 0.08)
-		mark.set_corner_radius_all(2)
+		var mark: InkBox = InkBox.new()
+		mark.bg_color = Color.TRANSPARENT
+		mark.border_color = UiTheme.PANEL_BORDER
+		mark.border = [1, 0, 0, 1]
 		box.add_theme_stylebox_override(&"normal", mark)
 		row.add_child(box)
 		_boxes.append(box)
-	var total: Label = UiTheme.label("", UiTheme.TEXT_COLOR, UiTheme.FONT_SIZE)
+	var total: Label = UiTheme.label("", UiTheme.TEXT_COLOR, 20)
+	total.add_theme_font_override(&"font", UiTheme.bold_font())
+	total.custom_minimum_size.y = 32.0
+	total.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	total.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(total)

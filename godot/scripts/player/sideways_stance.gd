@@ -1,11 +1,11 @@
 extends RefCounted
 ## A mechanic turns the shoulders parallel to the confined route. The camera
 ## can still look around. Dimensions are gameplay assumptions in metres.
-enum Mode { NORMAL, PASSAGE, CATWALK, PAIRED }
+enum Mode { NORMAL, CATWALK, PAIRED }
 const DEPTH: float = 0.30
 ## Elbows tucked in beside the shared drive. Keep full shoulder span,
 ## standing height, and the normal capsule outside the manual stance.
-const TUCKED_DEPTH: float = 0.25
+const TUCKED_DEPTH: float = 0.23
 const SHOULDERS: float = 0.52
 const SPEED: float = 1.05
 const CROUCHED_SPEED: float = 0.75
@@ -36,6 +36,21 @@ func shape_for(posture: Mode, height: float, step: int = -1) -> Shape3D:
 	var key: Vector3 = Vector3(step, height, depth)
 	if _shapes.has(key):
 		return _shapes[key]
+	if height == PlayerController.SweepCrossing.HEIGHT:
+		# Flatten the crawling profile over the sweep, with shoulders
+		# aligned to the plank even when the mechanic looks around.
+		var tucked := ConvexPolygonShape3D.new()
+		var rings := PackedVector3Array()
+		for row: int in range(-4, 5):
+			var angle := row * PI / 8.0
+			for column: int in 12:
+				var theta := column * TAU / 12.0
+				rings.append(Vector3(PlayerController.CRAWL_RADIUS * cos(angle) * cos(theta),
+					height * 0.5 * sin(angle), height * 0.5 * cos(angle) * sin(theta)))
+		tucked.margin = 0.002
+		tucked.points = rings
+		_shapes[key] = tucked
+		return tucked
 	if round_body:
 		var capsule: CapsuleShape3D = CapsuleShape3D.new()
 		capsule.radius = PlayerController.CRAWL_RADIUS if height <= PlayerController.CRAWL_HEIGHT else PlayerController.CAPSULE_RADIUS
@@ -95,7 +110,7 @@ func desired(deck: ServiceAisle.Catwalk, feet: Vector3, motion: Vector3) -> Mode
 			continue
 		# On approach to a junction, start turning while both profiles fit.
 		if feet.z < plate.front_z + DEPTH * 0.35 or (motion.z < -0.2 and absf(motion.z) > absf(motion.x)):
-			return Mode.PAIRED if plate.paired else Mode.PASSAGE
+			return Mode.PAIRED
 	if feet.z >= deck.REAR_Z:
 		return Mode.CATWALK
 	return Mode.NORMAL

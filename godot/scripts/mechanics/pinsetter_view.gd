@@ -5,8 +5,8 @@ extends Node3D
 ##
 ## - Instances assets/models/pinsetter.glb (it also holds the Nexgen controller; Track 2 asset
 ##   manifest) and registers every node by component_id (ComponentRegistry).
-## - Turns the collision bodies of every animated part into AnimatableBody3D so moving parts push
-##   pins (a moved StaticBody3D does not), then drives motions with a MotionDriver.
+## - Fits moving steel to the measured linkages through elastic bearings. The visible
+##   steel and its contact surfaces move together under Jolt forces and torques.
 ## - Shows the physical state the core holds as root conditions: a stuck object in the table
 ##   (table.swing_shaft obstruction) holds the swing shaft off horizontal with the J1 jam clips
 ##   (GS-TS p.6-12 J1 item 1); the TS1 jam mechanism out of adjustment sits the actuator arm high
@@ -26,12 +26,9 @@ extends Node3D
 ##     where the object would meet the distributor, the object is there once the table is low
 ##     enough, and the stroke's rise from that depth stops at the object; only then is the lever on
 ##     the switch (gameplay_assumption: the core reads TS2 made at once, the scene shows the jam
-##     form). Not shown: OSM bb_osm_47_902735_000 p.2-14 (PDF p.74, TS-2 Switch) says that when TS2
-##     closes "the table motor will reverse the table for 1.5 seconds or until the C switch is
-##     closed" before the machine shuts off; the page does not say where the reversed table stops
-##     against the object, and the core keeps TS2 made while the object is wedged, so the table is
-##     shown stopped on the object (TODO(UNVERIFIED): the table's place after the reversal). On a
-##     load or a new lane the hold is posed at once. Grabbing the object is
+##     form). This static exercise has no powered return to reverse. A live lift bind
+##     uses the drive and TS2 lever to back off until C or 1.5 s (OSM p. 2-14).
+##     Loading the staged obstruction sets its pose immediately. Grabbing the object is
 ##     clear_obstruction on table.assembly (HandGrab, the core decides). Once it is gone the spring
 ##     swings the lever back; the table stays where it stopped until the machine runs again, then
 ##     it rises home (a pausable motion) before the cycle may move it (table_blocked).
@@ -58,6 +55,7 @@ signal stuck_object_cleared(component_id: StringName, kind: String, layout: Stri
 ## when the player's own grab removed it.
 signal part_detached(component_id: StringName, part: Node3D)
 
+const Surfaces = preload("res://scripts/game/surface_library.gd")
 const ASSET: String = "pinsetter"
 const GLB_PATH: String = "res://assets/models/pinsetter.glb"
 const SIDECAR_PATH: String = "res://assets/models/pinsetter.components.json"
@@ -73,11 +71,12 @@ const JAM_HOLD_WINDOW: Vector2 = Vector2(10.0 / 30.0, 26.0 / 30.0)
 ## The motions the scene reports to the core as motion_completed (machine events, SPEC section 8):
 ## the cycle motions only. The jam pose is the visible result of a stuck object, not a commanded
 ## motion, so it is never reported.
-## Where J1's stuck object sits in the swing shaft's frame, and the interaction that removes it
-## (data/repair_procedures J1: clear_obstruction on table.swing_shaft). gameplay_assumption: the
-## place. It lies across the tray in front of the shaft toward the TS1 end (the left, where the
-## shaft's roller lifts the TS1 actuator arm), within a mechanic's reach from the service aisle.
+## Gameplay placement in the rear shaft's frame. A tool or bracket lies
+## on the tray. The pin's base bears on the shaft between holders 7 and 8,
+## with its head hanging through the 7 opening beside the standing pin.
 const J1_STUCK_OFFSET: Vector3 = Vector3(-0.2, 0.0, 0.0)
+const J1_PIN_BASE := Vector3(-0.254, -0.030, 0.010)
+const J1_PIN_AXIS := Vector3(-0.704, -0.670, 0.238)
 const J1_STUCK_INTERACTION: StringName = &"clear_obstruction"
 ## J2 (see the header). The table's held and rising motions (MotionDriver.MOTION_GROUPS); they are
 ## not in REPORTED_MOTIONS, so they never give the core an extra machine event.
@@ -120,6 +119,11 @@ const REPORTED_MOTIONS: PackedStringArray = [
 	"sweep.assembly__lower_guard", "sweep.assembly__sweep_once", "sweep.assembly__raise_waiting",
 ]
 
+var number: int = 1
+var manual_cycle: bool = false
+## A lower_guard attempt that stopped on a pin has sampled G, but its
+## physical stroke is unfinished. The cycle must still wait for the guard.
+var guard_held: bool = false
 var driver: MotionDriver = null
 var ts1: Ts1JamSensor = null
 var glb_root: Node3D = null
@@ -174,9 +178,15 @@ var _arm_rest: Transform3D = Transform3D.IDENTITY
 var _stuck: Dictionary = {}
 ## Sweep collision bodies -> their last global z (see _update_sweep_contact).
 var _sweep_bodies: Dictionary = {}
-## The convex pin-contact hull spans the space between the two gutter adapters.
-## A crawling mechanic uses the imported triangles instead, like the other lanes.
-var sweep_contact: PhysicsBody3D
+## The powered sweep uses a continuous solid surface to push fallen pins.
+## A stationary sweep exposes the actual opening between its legs.
+const Link := preload("res://scripts/mechanics/shaft_link.gd")
+var _links: Array[Link] = []
+var _board_rest_material: PhysicsMaterial
+var _board_push_material := PhysicsMaterial.new()
+var sweep_contact: RigidBody3D
+var guard_probe := preload("res://scripts/sensors/guard_contact.gd").new()
+var stroke_probe := preload("res://scripts/sensors/stroke_probe.gd").new()
 ## machine state id -> kind ("operating", "stopped", ...), from data/machine_states.json.
 var _state_kind: Dictionary = {}
 
@@ -184,8 +194,8 @@ var _state_kind: Dictionary = {}
 func _ready() -> void:
 	var packed: PackedScene = load(GLB_PATH) as PackedScene
 	glb_root = packed.instantiate() as Node3D
+	Surfaces.dress(glb_root)
 	add_child(glb_root)
-	preload("res://scripts/player/passage_fit.gd").apply(glb_root, 1)
 	var sidecar: Dictionary = _read_json(SIDECAR_PATH)
 	var player: AnimationPlayer = glb_root.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	driver = MotionDriver.new()
@@ -193,24 +203,46 @@ func _ready() -> void:
 	add_child(driver)
 	driver.setup(glb_root, player, sidecar)
 	ComponentRegistry.register_scene(glb_root, ASSET)
+	_bind_mechanics()
+
+
+## Each lane has its own rig, clock, switch reports and registered interaction
+## targets. Clip samples are identical across all instances of this GLB.
+func _bind_mechanics(reference: PinsetterView = null) -> void:
+	var lane := LaneController.find(get_tree())
 	_bind_mirrors()
 	# After registration and mirrors: every animated node is known; the swap copies the metadata.
 	_swap_moving_bodies()
 	_move_table_to_layer()
 	_collect_sweep_bodies()
+	guard_probe.setup(self, lane)
+	driver.guard_travel = guard_probe.limit
+	driver.drive_load = _payload_mass
+	driver.model_duty = lane.sim != null and lane.sim.mode in [Config.MODE_SANDBOX, Config.MODE_CENTER_OPERATIONS]
+	driver.drive_wear = func() -> float: return lane.machine(number).probabilities.drive_wear
 	# Mesh-only components (the wiring) get pick-only colliders (ComponentRegistry).
 	ComponentRegistry.add_pick_colliders(glb_root)
-	_arm = ComponentRegistry.node_of(Ts1JamSensor.ARM_ID)
+	_arm = _rig_node(Ts1JamSensor.ARM_ID)
 	_arm_rest = driver.rest_transform(_arm) if _arm != null else Transform3D.IDENTITY
 	ts1 = Ts1JamSensor.new()
 	ts1.setup(_arm, _arm_rest.origin.y, ComponentRegistry.pivot_of(Ts1JamSensor.ARM_ID))
 	# Before pose_applied is connected: scanning the clip must not report the switch.
-	jam_hold_time = _find_jam_hold_time()
-	_setup_j2()
+	if number != 1:
+		ts1.report = _report_ts1
+	jam_hold_time = _find_jam_hold_time() if reference == null else reference.jam_hold_time
+	_setup_j2(reference)
+	stroke_probe.setup(self)
+	driver.stroke_position = stroke_probe.position
+	driver.stroke_sample = _on_shaft_sample
+	driver.reverse_requested = _reverse_requested
+	driver.drive_stalled.connect(_on_drive_stalled)
 	elevator = ElevatorDrive.new()
 	elevator.name = "ElevatorDrive"
 	add_child(elevator)
-	elevator.setup(self)
+	if number == 1:
+		elevator.setup(self)
+	else:
+		elevator.follow_machine(lane, number, glb_root, self)
 	shark = SharkDrive.new()
 	shark.name = "SharkDrive"
 	add_child(shark)
@@ -218,9 +250,10 @@ func _ready() -> void:
 	rear_guard = ElevatorRearGuard.new()
 	add_child(rear_guard)
 	rear_guard.setup(self)
-	nexgen_cover = NexgenCover.new()
-	add_child(nexgen_cover)
-	nexgen_cover.setup()
+	if number % 2 == 1:
+		nexgen_cover = NexgenCover.new()
+		add_child(nexgen_cover)
+		nexgen_cover.setup(number)
 	code_visuals = MachineCodeVisuals.new()
 	code_visuals.name = "MachineCodeVisuals"
 	add_child(code_visuals)
@@ -230,8 +263,12 @@ func _ready() -> void:
 		_state_kind[str(entry["state_id"])] = str(entry.get("kind", ""))
 	driver.motion_finished.connect(_on_motion_finished)
 	driver.pose_applied.connect(_on_pose_applied)
-	EventBus.component_state_changed.connect(_on_component_state_changed)
-	EventBus.machine_state_changed.connect(_on_machine_state_changed)
+	if number == 1:
+		EventBus.component_state_changed.connect(_on_component_state_changed)
+		EventBus.machine_state_changed.connect(_on_machine_state_changed)
+	else:
+		lane.machine_component_changed.connect(_on_lane_condition)
+		lane.machine_phase_changed.connect(_on_lane_phase)
 	EventBus.lane_reset.connect(reset_from_core)
 	sync_from_core.call_deferred()
 
@@ -245,6 +282,7 @@ func machine_moves(state: StringName) -> bool:
 ## A new lane or a loaded save: the machine back at home, then the core's conditions shown again.
 func reset_from_core() -> void:
 	reset_started.emit()
+	guard_held = false
 	jammed = false
 	ts1_misadjusted = false
 	table_held = false
@@ -254,10 +292,16 @@ func reset_from_core() -> void:
 	_show_stuck_object("none")
 	remove_stuck_object(TABLE)
 	driver.reset_to_rest()
+	var lanes := LaneController.find(get_tree())
+	driver.model_duty = lanes != null and lanes.sim != null and lanes.sim.mode in [Config.MODE_SANDBOX, Config.MODE_CENTER_OPERATIONS]
+	stroke_probe.rotate_cam(0, false)
+	_reset_bearings()
+	guard_probe.reset()
 	_restore_sweep_contact()
 	elevator.reset()
 	shark.reset()
-	nexgen_cover.reset()
+	if nexgen_cover != null:
+		nexgen_cover.reset()
 	sync_from_core()
 	# A cycle still waiting for the table (aborted by reset_started) resumes and ends.
 	table_released.emit()
@@ -266,12 +310,17 @@ func reset_from_core() -> void:
 ## Re-reads the core: poses, pause and the TS1 report.
 func sync_from_core() -> void:
 	var lane: LaneController = LaneController.find(get_tree())
-	if lane == null or lane.physical_field(SWING_SHAFT, ComponentStore.FIELD_OBSTRUCTION) == null:
+	if lane == null or physical(SWING_SHAFT, ComponentStore.FIELD_OBSTRUCTION) == null:
 		return
-	driver.paused = not machine_moves(lane.machine_state())
-	ts1.last_reported = lane.reported_switch(Ts1JamSensor.SWITCH_ID)
-	var obstruction: String = str(lane.physical_field(SWING_SHAFT, ComponentStore.FIELD_OBSTRUCTION))
-	var mechanical: String = str(lane.physical_field(TS1_MECHANISM, ComponentStore.FIELD_MECHANICAL))
+	var service := lane.machine(number).service
+	if not service.changed.is_connected(_sample_supply):
+		service.changed.connect(_sample_supply)
+	_sample_supply()
+	driver.paused = not machine_moves(lane.machine(number).state())
+	_update_board_shape()
+	ts1.last_reported = str(lane.machine(number).sensors.snapshot().get(String(Ts1JamSensor.SWITCH_ID), ""))
+	var obstruction: String = str(physical(SWING_SHAFT, ComponentStore.FIELD_OBSTRUCTION))
+	var mechanical: String = str(physical(TS1_MECHANISM, ComponentStore.FIELD_MECHANICAL))
 	_set_jam(obstruction != "none", obstruction, true)
 	_set_misadjusted(mechanical == "out_of_adjustment")
 	ts1.update()
@@ -291,7 +340,7 @@ func table_blocked() -> bool:
 
 ## The table carriage's depth below home now (metres).
 func table_depth() -> float:
-	var pivot: Node3D = ComponentRegistry.pivot_node(TABLE)
+	var pivot: Node3D = _table_pivot()
 	if pivot == null:
 		return 0.0
 	return driver.rest_transform(pivot).origin.y - pivot.position.y
@@ -306,7 +355,7 @@ func ts2_lever_angle_deg() -> float:
 
 func _on_component_state_changed(id: StringName, field: StringName, value: Variant) -> void:
 	var cleared: Dictionary = {}
-	if field == ComponentStore.FIELD_OBSTRUCTION and str(value) == "none" and stuck_object(id) != null:
+	if field == ComponentStore.FIELD_OBSTRUCTION and str(value) == "none" and _stuck.has(id) and stuck_object(id) != null:
 		var stuck: Node3D = stuck_object(id)
 		cleared = {
 			"kind": str(stuck.get_meta(StuckObject.META_KIND, "object")),
@@ -315,7 +364,7 @@ func _on_component_state_changed(id: StringName, field: StringName, value: Varia
 		}
 	_apply_component_state(id, field, value)
 	if not cleared.is_empty() and stuck_object(id) == null:
-		stuck_object_cleared.emit(id, str(cleared["kind"]), cleared["layout"] as StringName, cleared["where"] as Transform3D)
+		stuck_object_cleared.emit(part_id(id), str(cleared["kind"]), cleared["layout"] as StringName, cleared["where"] as Transform3D)
 
 
 func _apply_component_state(id: StringName, field: StringName, value: Variant) -> void:
@@ -334,11 +383,83 @@ func _apply_component_state(id: StringName, field: StringName, value: Variant) -
 
 func _on_machine_state_changed(_from_state: StringName, to_state: StringName) -> void:
 	driver.paused = not machine_moves(to_state)
+	if not driver.paused and ts2_swung:
+		_update_j2(false)
+	_update_board_shape()
+
+
+## The controller still commands an interrupted motor. Only the shaft
+## sees a lost supply, and only position feedback can stop the cycle.
+func _sample_supply() -> void:
+	var lane := LaneController.find(get_tree())
+	if lane == null or lane.sim == null:
+		return
+	var circuit := lane.machine(number).service
+	driver.cpu = lane.machine(number).monitors.native
+	driver.table_condition.line_ok = circuit.conducts(&"table.motor")
+	driver.sweep_condition.line_ok = circuit.conducts(&"sweep.motor")
+	driver.distributor_condition.line_ok = circuit.conducts(&"distributor.motor")
+	driver.limiter_supply = circuit.conducts(&"table.stroke_limiter_solenoid")
+	driver.tong_supply = circuit.conducts(&"table.tong_solenoid")
+	if shark != null:
+		shark.sample_supply(lane)
+
+
+func _reverse_requested() -> bool:
+	var lane := LaneController.find(get_tree())
+	return lane != null and lane.sim != null and lane.machine(number).cycle.reversing()
+
+
+func _on_shaft_sample(motion: Dictionary, stalled: bool, lift_bind: bool = false) -> void:
+	var action: StringName = motion.action
+	var phase: int = driver.linkage.phase(motion.time, motion.from, motion.to) if driver.linkage != null else clampi(
+		roundi(1000.0 * (motion.time - motion.from) / maxf(0.0001, motion.to - motion.from)), 0, 1000)
+	var travel: int = motion.readings.endpoint
+	if motion.component_id == NexgenCycle.TABLE:
+		stroke_probe.rotate_cam(phase, action == &"lower_to_detect")
+	var lane := LaneController.find(get_tree())
+	if lane == null or lane.sim == null:
+		return
+	var cpu := lane.machine(number).monitors.native
+	var mask := NexgenCycle.ShaftContacts.contacts(cpu, NexgenCycle.ShaftContacts.axis(action), phase, travel)
+	var with_tongs: bool = not motion.timing.is_empty() and action in [&"lower_to_detect", &"respot"]
+	var tongs_open := with_tongs and stroke_probe.tongs_open()
+	var tong_edge: bool = with_tongs and motion.get("tong_open", not tongs_open) != tongs_open
+	var reverse := bool(motion.get("backing", false))
+	var ms := mini(1500, floori(float(motion.get("reverse_s", 0.0)) * 1000.0 + 1.0e-6))
+	var sample_time: bool = reverse and (ms >= 1500 or ms - int(motion.get("reported_ms", -50)) >= 50)
+	if not stalled and not lift_bind and not sample_time and not tong_edge and motion.get("last_contacts", -1) == mask:
+		return
+	motion.last_contacts = mask
+	var payload := {"component_id": motion.component_id, "action": action,
+		"phase": phase, "travel": travel, "stalled": stalled}
+	if with_tongs:
+		motion.tong_open = tongs_open
+		payload.tong_open = tongs_open
+	if action == &"lower_to_detect" and (mask & 2):
+		payload.fingers = stroke_probe.detector_mask()
+	if reverse:
+		payload.reverse_ms = ms
+		motion.reported_ms = ms
+	if lift_bind:
+		payload.lift_bind = true
+		_set_ts2_swung(true, true)
+	if action == &"lower_guard" and (mask & 32) and physical(NexgenCycle.SWEEP, ComponentStore.FIELD_OBSTRUCTION) == "none":
+		guard_held = false
+	lane.machine_input(number, &"motion_sampled", payload)
+	if reverse and ts2_swung and lane.machine(number).cycle.lift_bound and not lane.machine(number).cycle.lift_lever_loaded():
+		_set_ts2_swung(false, false)
+
+
+func _on_drive_stalled(component_id: StringName) -> void:
+	LaneController.find(get_tree()).machine_input(number, &"motion_blocked", {
+		"component_id": component_id, "blocker_id": &"", "drive_resisted": true,
+	})
 
 
 ## The core hears a motion first: a fault it raises on motion_completed stops the machine (and
 ## pauses the driver) before the cycle starts its next motion from motion_completed_local.
-func _on_motion_finished(component_id: StringName, action: StringName) -> void:
+func _on_motion_finished(component_id: StringName, action: StringName, readings: Dictionary) -> void:
 	if component_id == &"sweep.assembly":
 		_restore_sweep_contact()
 	if component_id == TABLE and action == TABLE_RISE:
@@ -350,11 +471,22 @@ func _on_motion_finished(component_id: StringName, action: StringName) -> void:
 		_set_stuck_hidden(stuck_object(TABLE), false)
 		driver.play(TABLE, TABLE_HELD, PackedStringArray(), _dip_rise_time, _held_time, true, false)
 	if REPORTED_MOTIONS.has("%s__%s" % [component_id, action]):
-		EventBus.motion_completed.emit(component_id, action)
+		var lane := LaneController.find(get_tree())
+		if manual_cycle or number != 1:
+			var payload := {"component_id": component_id, "action": action, "manual": manual_cycle}
+			payload.merge(readings)
+			lane.machine_input(number, &"motion_completed", payload)
+		else:
+			lane.report_playable_motion(component_id, action, readings)
+	if component_id == NexgenCycle.SWEEP and action == &"lower_guard":
+		guard_held = physical(component_id, ComponentStore.FIELD_OBSTRUCTION) == "pin"
+		if guard_held:
+			return
 	motion_completed_local.emit(component_id, action)
 
 
 func _on_pose_applied() -> void:
+	_update_board_shape()
 	_update_sweep_contact()
 	_stretch_ts2_spring()
 	if ts1_misadjusted and not jammed and _arm != null:
@@ -404,6 +536,7 @@ func _find_jam_hold_time() -> float:
 			best_time = t
 		t += 1.0 / 240.0
 	driver.reset_to_rest()
+	stroke_probe.rotate_cam(0, false)
 	if best_lift < ts1.makes_switch_at_m - Ts1JamSensor.EPSILON_M:
 		push_error("PinsetterView: the J1 jam clip lifts the TS1 arm %.5f m, below the make point %.5f m" % [best_lift, ts1.makes_switch_at_m])
 	return best_time
@@ -423,7 +556,10 @@ func _show_stuck_object(kind: String) -> void:
 	if kind == "none" or kind.is_empty():
 		remove_stuck_object(SWING_SHAFT)
 		return
-	show_stuck_object(SWING_SHAFT, kind, J1_STUCK_INTERACTION, Transform3D(Basis.IDENTITY, J1_STUCK_OFFSET))
+	var placement := Transform3D(Basis.IDENTITY, J1_STUCK_OFFSET)
+	if kind == "pin":
+		placement = Transform3D(Basis(Quaternion(Vector3.UP, J1_PIN_AXIS.normalized())), J1_PIN_BASE)
+	show_stuck_object(SWING_SHAFT, kind, J1_STUCK_INTERACTION, placement)
 
 
 ## Shows an object of `kind` stuck at a component (in the component node's frame, at `placement`);
@@ -433,10 +569,10 @@ func _show_stuck_object(kind: String) -> void:
 ## rides a moving part (J2's rides the table carriage); `layout` is StuckObject's.
 func show_stuck_object(component_id: StringName, kind: String, interaction: StringName, placement: Transform3D, parent: Node3D = null, layout: StringName = StuckObject.LAYOUT_TRAY) -> Node3D:
 	remove_stuck_object(component_id)
-	var node: Node3D = parent if parent != null else ComponentRegistry.node_of(component_id)
+	var node: Node3D = parent if parent != null else _rig_node(component_id)
 	if node == null:
 		return null
-	var stuck: Node3D = StuckObject.build(kind, component_id, interaction, layout)
+	var stuck: Node3D = StuckObject.build(kind, part_id(component_id), interaction, layout)
 	stuck.transform = placement
 	node.add_child(stuck)
 	_stuck[component_id] = stuck
@@ -465,6 +601,10 @@ func hands_part(component_id: StringName) -> Node:
 
 ## The object stuck at a component now, or null.
 func stuck_object(component_id: StringName) -> Node3D:
+	if deck != null and component_id in [&"elevator.assembly", &"elevator.top_bracket"]:
+		return deck.elevator_contact.jam_pin(component_id)
+	if shark != null and component_id in [SharkDrive.PIN_GUIDE, SharkDrive.LINKAGE]:
+		return shark.jam_pin(component_id)
 	var stuck: Variant = _stuck.get(component_id)
 	return stuck if stuck is Node3D and is_instance_valid(stuck) else null
 
@@ -475,13 +615,13 @@ func stuck_object(component_id: StringName) -> Node3D:
 ## a new lane (poses set at once), else a change seen while playing.
 func _update_j2(instant: bool) -> void:
 	var lane: LaneController = LaneController.find(get_tree())
-	if lane == null or lane.physical_field(TABLE, ComponentStore.FIELD_OBSTRUCTION) == null:
+	if lane == null or physical(TABLE, ComponentStore.FIELD_OBSTRUCTION) == null:
 		return
-	var obstruction: String = str(lane.physical_field(TABLE, ComponentStore.FIELD_OBSTRUCTION))
+	var obstruction: String = str(physical(TABLE, ComponentStore.FIELD_OBSTRUCTION))
 	var wedged: bool = obstruction != "none" and not obstruction.is_empty()
 	var lever: bool = wedged
 	for id: StringName in TS2_MECHANICAL:
-		if str(lane.physical_field(id, ComponentStore.FIELD_MECHANICAL)) == "out_of_adjustment":
+		if str(physical(id, ComponentStore.FIELD_MECHANICAL)) == "out_of_adjustment":
 			lever = true
 	_show_wedged_object(obstruction if wedged else "none")
 	_set_table_held(wedged, instant)
@@ -489,9 +629,9 @@ func _update_j2(instant: bool) -> void:
 	if wedged and table_held and jam_phase != JAM_HELD:
 		lever = false
 		for id: StringName in TS2_MECHANICAL:
-			if str(lane.physical_field(id, ComponentStore.FIELD_MECHANICAL)) == "out_of_adjustment":
+			if str(physical(id, ComponentStore.FIELD_MECHANICAL)) == "out_of_adjustment":
 				lever = true
-	_set_ts2_swung(lever, instant)
+	_set_ts2_swung(lever or lane.machine(number).cycle.lift_lever_loaded(), instant)
 
 
 func _physics_process(_delta: float) -> void:
@@ -508,17 +648,17 @@ func _show_wedged_object(kind: String) -> void:
 	if current != null and str(current.get_meta(StuckObject.META_KIND, "")) == kind:
 		return
 	_place_wedged_object()
-	show_stuck_object(TABLE, kind, J2_STUCK_INTERACTION, j2_placement, ComponentRegistry.pivot_node(TABLE), StuckObject.LAYOUT_WEDGED)
+	show_stuck_object(TABLE, kind, J2_STUCK_INTERACTION, j2_placement, _table_pivot(), StuckObject.LAYOUT_WEDGED)
 
 
 ## Where the wedged object rests now: on the pin in holder 7, else on the holder, under station 7;
 ## and the gap it fills at home (the carriage may be part way down a stroke).
 func _place_wedged_object() -> void:
-	var pivot: Node3D = ComponentRegistry.pivot_node(TABLE)
+	var pivot: Node3D = _table_pivot()
 	if pivot == null:
 		return
-	var holder: AABB = ComponentRegistry.world_aabb(J2_HOLDER)
-	var station: AABB = ComponentRegistry.world_aabb(J2_STATION)
+	var holder: AABB = bounds_of(J2_HOLDER)
+	var station: AABB = bounds_of(J2_STATION)
 	var support_y: float = holder.end.y
 	var loaded: Pin = deck.holder_pin(J2_HOLDER_POSITION) if deck != null else null
 	if loaded != null:
@@ -641,10 +781,13 @@ func _stretch_ts2_spring() -> void:
 
 ## Measured once with the machine at home (before the sensors listen to pose_applied): the set
 ## stroke's rise, the gap the wedged object fills, the lever's full swing and the spring's record.
-func _setup_j2() -> void:
-	var pivot: Node3D = ComponentRegistry.pivot_node(TABLE)
+func _setup_j2(reference: PinsetterView = null) -> void:
+	var pivot: Node3D = _table_pivot()
 	var clips: PackedStringArray = driver.clips_of_motion(TABLE, TABLE_HELD)
-	if pivot == null or clips.is_empty():
+	if reference != null:
+		_rise = reference._rise
+		_descent = reference._descent
+	elif pivot == null or clips.is_empty():
 		push_error("PinsetterView: no table carriage or set stroke; J2 cannot hold the table")
 	else:
 		var home_y: float = pivot.position.y
@@ -661,7 +804,8 @@ func _setup_j2() -> void:
 		_rise = samples.slice(deepest)
 		_descent = samples.slice(0, deepest + 1)
 		driver.reset_to_rest()
-	_lever = ComponentRegistry.node_of(TS2_LEVER)
+	stroke_probe.rotate_cam(0, false)
+	_lever = _rig_node(TS2_LEVER)
 	if _lever != null:
 		_lever_rest = driver.rest_transform(_lever)
 		var lever_clips: PackedStringArray = driver.clips_of_motion(TS2_LEVER, TS2_JAM)
@@ -676,7 +820,8 @@ func _setup_j2() -> void:
 				ts2_hold_time = time
 			time += 1.0 / 240.0
 		driver.reset_to_rest()
-	_spring = ComponentRegistry.node_of(TS2_SPRING)
+	stroke_probe.rotate_cam(0, false)
+	_spring = _rig_node(TS2_SPRING)
 	if _spring != null:
 		_spring_rest = _spring.transform
 		for body: Node in _spring.find_children("*", "CollisionObject3D", true, false):
@@ -719,16 +864,84 @@ func _rise_time_for(depth: float) -> float:
 
 
 func _swap_moving_bodies() -> void:
-	var seen: Dictionary = {}
-	for node: Node3D in driver.animated_nodes():
+	# Multiple animation tracks can cover the same subtree. Replacing a
+	# body frees the original and can retire another collider on tree exit.
+	# Keep stable keys and resolve each surviving body just before its swap.
+	# Machine components only collide with inventory, people and loose
+	# items. Avoid internal reaction pairs between bolted-together parts.
+	for body: StaticBody3D in glb_root.find_children("*", "StaticBody3D", true, false):
+		body.collision_mask &= ~PhysicsLayers.WORLD
+	var seen: Dictionary[int, bool] = {}
+	var moving := driver.animated_nodes()
+	# The damped hinges and solenoid have their own mechanical solver.
+	# Their contact bodies must transmit motion on both sides of a pair.
+	for part: StringName in [PairReturn.PIT_BOARD, &"ball_return.ball_door", &"ball_return.ball_door_solenoid",
+			&"switch_cluster.cam", &"switch_cluster.magnetic_activator", ElevatorRearGuard.COMPONENT, SharkDrive.LINKAGE]:
+		var mount := _rig_node(part)
+		if mount != null:
+			moving.append(mount)
+	for node: Node3D in moving:
 		for body: Node in node.find_children("*", "StaticBody3D", true, false):
-			seen[body] = true
-	for body: Variant in seen:
-		_to_animatable(body as StaticBody3D)
+			seen[body.get_instance_id()] = true
+	for id: int in seen:
+		var body := instance_from_id(id) as StaticBody3D
+		if body != null and body.get_parent() != null:
+			_links.append(_fit_link(body))
+
+
+func part_id(id: StringName) -> StringName:
+	return id if number == 1 else ComponentRegistry.instance_id(id, number)
+
+
+func physical(id: StringName, field: StringName) -> Variant:
+	return LaneController.find(get_tree()).physical_field(part_id(id), field)
+
+
+func bounds_of(id: StringName) -> AABB:
+	return ComponentRegistry.world_aabb(part_id(id))
+
+
+func _rig_node(id: StringName) -> Node3D:
+	return ComponentRegistry.node_of(part_id(id))
+
+
+func _table_pivot() -> Node3D:
+	return ComponentRegistry.pivot_node(part_id(TABLE))
+
+
+func _on_lane_condition(source: int, id: StringName, field: StringName, value: Variant) -> void:
+	if String(id).begins_with(LaneController.ACCELERATOR_PREFIX):
+		# The odd view hosts shared equipment even when the affected lane
+		# is the right machine. Never leave duplicate plugs or grab handles.
+		if number % 2 == 0 or source < number or source > number + 1:
+			return
+	elif source != number:
+		return
+	_on_component_state_changed(id, field, value)
+
+
+func _on_lane_phase(source: int, from: StringName, to: StringName) -> void:
+	if source == number:
+		_on_machine_state_changed(from, to)
+
+
+func _report_ts1(id: StringName, closed: bool) -> void:
+	LaneController.find(get_tree()).machine_input(number, &"switch_changed", {"component_id": id, "closed": closed})
+
+
+func _payload_mass(sweep: bool) -> float:
+	if sweep:
+		return guard_probe.swept_mass()
+	var kg := 0.0
+	if deck != null:
+		for pin: Pin in deck.pins:
+			if pin.state == Pin.State.HOLDER or pin.state == Pin.State.GRIPPED:
+				kg += pin.mass
+	return kg
 
 
 func _collect_sweep_bodies() -> void:
-	var sweep: Node3D = ComponentRegistry.node_of(&"sweep.assembly")
+	var sweep: Node3D = _rig_node(&"sweep.assembly")
 	if sweep == null:
 		push_error("PinsetterView: sweep.assembly not registered")
 		return
@@ -737,35 +950,26 @@ func _collect_sweep_bodies() -> void:
 	_solidify_board()
 
 
-## The sweep board's GLB collider is a one-sided trimesh shell: a lying pin that gets past its
-## lower edge passes through it from behind and is left on the deck. The board pushes pins as the
-## solid it is: its collider becomes the convex hull of the same faces (Track 2 geometry, no new
-## shape; gameplay_assumption that the hull's filled concavity never holds a pin).
+## Use the same open steelwork on a parked and a powered board.
 func _solidify_board() -> void:
-	var board: Node3D = ComponentRegistry.node_of(&"sweep.board")
-	if board == null:
-		push_error("PinsetterView: sweep.board not registered")
+	var board := _rig_node(&"sweep.board")
+	sweep_contact = board.get_node("sweep_board__col") as RigidBody3D
+	_board_rest_material = sweep_contact.physics_material_override
+	_board_push_material.absorbent = true
+	_board_push_material.bounce = Pin.BOUNCE
+	if _board_rest_material != null:
+		_board_push_material.friction = _board_rest_material.friction
+	sweep_contact.collision_layer |= PhysicsLayers.SWEEP_BOARD
+	_update_board_shape()
+
+
+func _update_board_shape() -> void:
+	if sweep_contact == null:
 		return
-	for shape_node: Node in board.find_children("*", "CollisionShape3D", true, false):
-		var holder: CollisionShape3D = shape_node as CollisionShape3D
-		var concave: ConcavePolygonShape3D = holder.shape as ConcavePolygonShape3D
-		if concave == null:
-			continue
-		sweep_contact = holder.get_parent() as PhysicsBody3D
-		var detail: AnimatableBody3D = AnimatableBody3D.new()
-		detail.name = "SweepWalkDetail"
-		detail.sync_to_physics = false
-		detail.collision_layer = PhysicsLayers.WALK_DETAIL
-		detail.collision_mask = 0
-		detail.transform = sweep_contact.transform
-		var surface: CollisionShape3D = CollisionShape3D.new()
-		surface.shape = concave
-		surface.transform = holder.transform
-		detail.add_child(surface)
-		sweep_contact.get_parent().add_child(detail)
-		var hull: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
-		hull.points = concave.get_faces()
-		holder.shape = hull
+	var powered := not driver.paused and driver.is_active(NexgenCycle.SWEEP, &"sweep_once")
+	var rubber := _board_push_material if powered else _board_rest_material
+	if sweep_contact.physics_material_override != rubber:
+		sweep_contact.physics_material_override = rubber
 
 
 ## The sweep pushes pins toward the pit on its back stroke. On the return stroke toward the foul
@@ -781,20 +985,29 @@ func _update_sweep_contact() -> void:
 		var z: float = node.global_position.z
 		var forward: bool = z > float(_sweep_bodies[body]) + 0.0001
 		_sweep_bodies[body] = z
-		node.collision_layer = PhysicsLayers.TABLE if forward else PhysicsLayers.WORLD
+		var layer := PhysicsLayers.TABLE if forward else PhysicsLayers.WORLD
+		node.collision_layer = layer | PhysicsLayers.SWEEP_BOARD if node == sweep_contact else layer
+
+
+## Only session and save placement may re-seat an entire mechanism.
+func _reset_bearings() -> void:
+	for link: Link in _links:
+		if is_instance_valid(link):
+			link.reset_bearing()
 
 
 ## A sweep at rest touches pins again (the guard stops pins and the ball).
 func _restore_sweep_contact() -> void:
+	_update_board_shape()
 	for body: Variant in _sweep_bodies:
 		var node: CollisionObject3D = body as CollisionObject3D
 		if is_instance_valid(node):
-			node.collision_layer = PhysicsLayers.WORLD
+			node.collision_layer = PhysicsLayers.WORLD | PhysicsLayers.SWEEP_BOARD if node == sweep_contact else PhysicsLayers.WORLD
 			_sweep_bodies[body] = node.global_position.z
 
 
 func _move_table_to_layer() -> void:
-	var table: Node3D = ComponentRegistry.node_of(&"table.assembly")
+	var table: Node3D = _rig_node(&"table.assembly")
 	if table == null:
 		push_error("PinsetterView: table.assembly not registered")
 		return
@@ -802,9 +1015,9 @@ func _move_table_to_layer() -> void:
 		(body as CollisionObject3D).collision_layer = PhysicsLayers.TABLE
 
 
-static func _to_animatable(body: StaticBody3D) -> AnimatableBody3D:
-	var replacement: AnimatableBody3D = AnimatableBody3D.new()
-	replacement.sync_to_physics = false
+static func _fit_link(body: StaticBody3D) -> Link:
+	var replacement := Link.new()
+	replacement.physics_material_override = body.physics_material_override
 	replacement.name = body.name
 	replacement.transform = body.transform
 	replacement.collision_layer = body.collision_layer
@@ -820,6 +1033,37 @@ static func _to_animatable(body: StaticBody3D) -> AnimatableBody3D:
 	body.free()
 	parent.add_child(replacement)
 	parent.move_child(replacement, index)
+	var component := String(ComponentRegistry.base_id(ComponentRegistry.component_of(replacement)))
+	var kg := 2.4
+	var moment := 0.048
+	if component == "elevator.rear_guard":
+		kg = ElevatorRearGuard.PANEL_KG
+		moment = 2.2
+	elif component == "sweep.board":
+		kg = 26.0
+		moment = 4.8
+	elif component == "ball_accelerator.front_pulley":
+		kg = 3.45
+		moment = 0.019
+	elif component == "ball_return.ball_cushion":
+		kg = 22.0
+		moment = 3.8
+	elif component == "shark.solenoid_linkage":
+		kg = 0.36
+		moment = 0.0018
+		replacement.lock_rotation = true
+		replacement.axis_lock_linear_y = true
+		replacement.axis_lock_linear_z = true
+	elif component == "ball_return.ball_door":
+		kg = 3.5
+		moment = 0.074
+	elif component.begins_with("table.pinholder.") or component.begins_with("table.spotting_tong."):
+		kg = 9.0
+		moment = 0.19
+	elif component.begins_with("sweep.") or component == "table.rack":
+		kg = 12.0
+		moment = 1.4
+	replacement.install(kg, moment, replacement.transform, true)
 	return replacement
 
 
@@ -831,12 +1075,12 @@ func _bind_mirrors() -> void:
 		var mirror: Variant = pivot.get("mirror")
 		if not (mirror is Dictionary):
 			continue
-		var owner_node: Node3D = ComponentRegistry.node_of(StringName(str(id)))
+		var owner_node: Node3D = _rig_node(StringName(str(id)))
 		if owner_node == null:
 			continue
 		var mirror_node: Node3D = null
 		for sibling: Node in owner_node.get_parent().get_children():
-			if sibling.get_meta(ComponentRegistry.META_ROLE, &"") == ComponentRegistry.ROLE_MIRROR and str(sibling.get_meta(ComponentRegistry.META_COMPONENT, "")) == str(id):
+			if sibling.get_meta(ComponentRegistry.META_ROLE, &"") == ComponentRegistry.ROLE_MIRROR and sibling.get_meta(ComponentRegistry.META_COMPONENT, "") == part_id(StringName(str(id))):
 				mirror_node = sibling as Node3D
 		if mirror_node == null:
 			push_error("PinsetterView: mirror arm of %s not found" % id)

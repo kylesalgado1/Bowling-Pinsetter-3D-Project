@@ -15,7 +15,7 @@ const STATE_OUT_OF_REACH: StringName = &"out_of_reach"
 const STATE_HOLDING: StringName = &"holding"
 const SIZE_PX: float = 32.0
 const IDLE_COLOR: Color = Color(1.0, 1.0, 1.0, 0.85)
-const INTERACT_COLOR: Color = Color(0.4, 0.8, 1.0, 1.0)
+const INTERACT_COLOR: Color = UiTheme.TEXT_COLOR
 const GRAB_COLOR: Color = Color(1.0, 0.72, 0.2, 1.0)
 const DIM_COLOR: Color = Color(1.0, 1.0, 1.0, 0.3)
 const SHADOW_COLOR: Color = Color(0.0, 0.0, 0.0, 0.55)
@@ -66,8 +66,8 @@ func has_ring() -> bool:
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	var radius: float = dot_radius()
-	draw_circle(center, radius + 1.2, SHADOW_COLOR)
-	draw_circle(center, radius, dot_color())
+	Ink.disc(self, center, radius + 1.2, SHADOW_COLOR)
+	Ink.disc(self, center, radius, dot_color())
 	if has_ring():
-		draw_arc(center, 11.0, 0.0, TAU, 40, SHADOW_COLOR, 3.5, true)
-		draw_arc(center, 11.0, 0.0, TAU, 40, dot_color(), 2.0, true)
+		Ink.ring(self, center, 11.0, SHADOW_COLOR, 3.5)
+		Ink.ring(self, center, 11.0, dot_color(), 2.0)

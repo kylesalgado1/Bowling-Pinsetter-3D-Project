@@ -22,7 +22,7 @@ const REACH_LEFT: Vector3 = Vector3(-0.2, -0.3, -0.5)
 const POSE_RATE: float = 10.0
 const GLOVE_COLOR: Color = Color(0.78, 0.5, 0.16)
 const CUFF_COLOR: Color = Color(0.22, 0.23, 0.25)
-const SLEEVE_COLOR: Color = Color(0.16, 0.24, 0.38)
+const SLEEVE_COLOR: Color = Color(0.29, 0.31, 0.27)
 
 ## True while the hand holds an item (HandGrab).
 var holding: bool = false
