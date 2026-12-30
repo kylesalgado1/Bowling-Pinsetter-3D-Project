@@ -15,6 +15,7 @@ extends Node3D
 enum Shown { OFF, FIRST_THROW, SECOND_THROW, MECHANIC }
 
 const Surfaces = preload("res://scripts/game/surface_library.gd")
+const RenderBudget = preload("res://scripts/game/render_budget.gd")
 const GLASS: Shader = preload("res://shaders/ball_light.gdshader")
 ## The meshes are turned four times as large and hung at this scale, so a glass is 9 cm wide.
 const SCALE: float = 0.26
@@ -103,6 +104,7 @@ func _hang(part: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = part
 	node.mesh = mesh
+	node.set_meta(RenderBudget.SIGNAL, true)
 	add_child(node)
 	node.position = at
 	node.scale = Vector3.ONE * SCALE

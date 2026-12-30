@@ -82,6 +82,16 @@ func test_every_lane_opens_with_the_left_lamp_and_the_glass_follows() -> void:
 		assert_lt(left.global_position.x, right.global_position.x, "left as the bowler sees it")
 
 
+## The render budget skips small parts from afar. On Low it once took the lit glass and left the plate.
+func test_the_bowler_sees_the_lamps_on_every_graphics_preset(preset: String = use_parameters(["low", "medium", "high", "ultra"])) -> void:
+	assert_true(hall.graphics.apply_preset(preset))
+	var eye: Vector3 = hall.get_viewport().get_camera_3d().global_position
+	for lamp: Node in lights.get_children():
+		var part := lamp as MeshInstance3D
+		var reach: float = part.visibility_range_end
+		assert_true(is_zero_approx(reach) or reach > part.global_position.distance_to(eye) + 2.0, "%s is drawn as far as %.1f m" % [part.name, reach])
+
+
 func test_the_lamps_count_the_throws_of_the_score_sheet() -> void:
 	var nine_strikes: Array[Dictionary] = []
 	for frame: int in 9:

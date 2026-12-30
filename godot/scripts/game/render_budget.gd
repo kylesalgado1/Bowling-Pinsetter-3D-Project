@@ -9,6 +9,8 @@ extends RefCounted
 ## small to draw from across the room can still be found, inspected and highlighted.
 
 const CASTS: StringName = &"casts_shadow"
+## A part with this mark is a signal, such as a lamp. It is drawn at any distance, however small it is.
+const SIGNAL: StringName = &"signal"
 ## Smallest part that casts a shadow, in metres, and the size in pixels below which a part is skipped.
 const SHADOW_FROM_M: Array[float] = [0.30, 0.20, 0.12, 0.03]
 const SKIP_BELOW_PX: Array[float] = [5.0, 3.5, 2.5, 1.5]
@@ -28,6 +30,7 @@ static func apply(root: Node, quality: int) -> void:
 		var own: GeometryInstance3D.ShadowCastingSetting = part.get_meta(CASTS)
 		part.cast_shadow = own if size >= SHADOW_FROM_M[quality] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var reach: float = size / (SKIP_BELOW_PX[quality] * PIXEL_RAD)
-		part.visibility_range_end = reach if reach < LONGEST_ROOM_M else 0.0
-		part.visibility_range_end_margin = reach * 0.08 if reach < LONGEST_ROOM_M else 0.0
+		var skipped: bool = reach < LONGEST_ROOM_M and not part.has_meta(SIGNAL)
+		part.visibility_range_end = reach if skipped else 0.0
+		part.visibility_range_end_margin = reach * 0.08 if skipped else 0.0
 
