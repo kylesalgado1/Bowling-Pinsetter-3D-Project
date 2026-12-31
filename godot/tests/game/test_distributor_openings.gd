@@ -1,14 +1,27 @@
 extends GutTest
-## Sweep the real pin hull from every parked bow to its matching holder.
-## The red supports must remain solid immediately beside the opening.
+## The way of the pins through the steel of the pin table: along the belts past the other slots,
+## and down through the frame into the holders. The steel beside each opening is solid, and
+## everything solid can be seen.
+const Pocket := preload("res://scripts/bowling/distributor_pocket.gd")
 const Overlap := preload("res://tests/game/pin_overlap.gd")
+const MID := Vector3.UP * Pin.HEIGHT_M * 0.5
+const STEEL := PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT
+const TOUCH_M := 0.003
+const SWING_M := 0.006
+const GRID_M := 0.002
 var previous: StringName
+var hall: BowlingLane
 
 
 func before_each() -> void:
 	previous = Config.game_mode
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
 	ComponentRegistry.clear()
+	hall = BowlingLane.new()
+	TestPhysicsWorld.mount(self, hall)
+	await wait_physics_frames(3)
+	TestPhysicsWorld.clear_band(hall)
+	hall.controller.clock_running = true
 
 
 func after_each() -> void:
@@ -16,143 +29,136 @@ func after_each() -> void:
 	ComponentRegistry.clear()
 
 
-func _hits_frame(pin: Pin, pose: Transform3D, frame: MeshInstance3D) -> bool:
+func _hits(pin: Pin, pose: Transform3D, body: PhysicsBody3D) -> bool:
 	var hull := pin.get_child(0) as CollisionShape3D
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = hull.shape
 	query.transform = pose * hull.transform
 	query.collision_mask = PhysicsLayers.WORLD
 	for hit: Dictionary in pin.get_world_3d().direct_space_state.intersect_shape(query, 128):
-		if hit.collider.get_parent() == frame:
+		if hit.collider == body:
 			return true
 	return false
 
 
-## A pin parked on a bow waits for the holder right below it (OSM 1-15), so
-## the one on bow 1 stays there. The spare for holder ten comes off the feed
-## and rides the belts and rollers across the frame to its own bow.
-func test_last_spare_crosses_the_frame_from_bow_one_to_holder_ten() -> void:
-	var hall := BowlingLane.new()
-	TestPhysicsWorld.mount(self, hall)
-	await wait_physics_frames(3)
-	var deck := hall.deck
-	if not deck.transfers.enabled():
-		return
-	deck.reset_all(0)
-	var parked: Pin = null
-	var spare: Pin = null
-	for pin: Pin in deck.pins:
-		if pin.state != Pin.State.DISTRIBUTOR:
-			continue
-		if pin.spot == 1:
-			parked = pin
-			continue
-		spare = pin
-		deck.take_carried_pin(pin)
-		pin.global_position += Vector3.UP * 3.0
-	assert_not_null(parked)
-	var departing := deck.holder_pin(10)
-	deck.take_carried_pin(departing)
-	departing.global_position += Vector3.UP * 3.0
-	var frame := deck._part(&"distributor.assembly") as MeshInstance3D
-	var own := deck._station_points[9]
-	var middle := Vector3.UP * Pin.HEIGHT_M * 0.5
-	# The pose and speed at which the right feed cords carry a pin in.
-	var lying := Basis(Vector3.RIGHT, -PI * 0.5)
-	var start := Vector3(deck._station_points[8].x, PinDeck.BELT_TOP + PinDeck.PIN_RADIUS_M, -19.42)
-	spare.spot = 0
-	spare.release_at(Transform3D(lying, start - lying * middle), Pin.State.DISTRIBUTOR)
-	spare.linear_velocity = Vector3.BACK * 1.1
-	var last_belly := spare.to_global(middle)
-	var low := INF
-	var step := 0.0
-	var overlap := false
-	for tick: int in 240:
-		await get_tree().physics_frame
-		var belly := spare.to_global(middle)
-		if absf(belly.x - own.x) > PinDeck.SPOT_SPACING_M * 0.25:
-			low = minf(low, belly.y)
-		step = maxf(step, belly.distance_to(last_belly))
-		last_belly = belly
-		overlap = overlap or _hits_frame(spare, spare.global_transform, frame)
-		if deck.holder_pin(10) == spare:
-			break
-	assert_same(deck.holder_pin(10), spare)
-	assert_false(overlap, "the belly must clear the crossmembers")
-	assert_gt(low, PinDeck.BELT_TOP + PinDeck.PIN_RADIUS_M * 0.5, "it rides over every other opening")
-	# From the cords down to the holder a pin falls 0.33 m, so its middle reaches 2.55 m/s.
-	assert_lt(step, 2.55 / Engine.physics_ticks_per_second, "it falls and does not jump")
-	assert_eq(parked.state, Pin.State.DISTRIBUTOR)
-	assert_eq(parked.spot, 1)
-	assert_true(deck.transfers._stations._bows[0].supported(parked))
+## Every part into which a pin has sunk deeper than Jolt leaves two solid bodies. A falling pin
+## moves 11 mm in a step and grazes the open bow, so bows and flaps may take a little more.
+func _measure(pin: Pin, sunk: Dictionary[NodePath, float]) -> void:
+	var depths := Overlap.depths(pin, STEEL, true)
+	for body: CollisionObject3D in depths:
+		var most := SWING_M if body is RigidBody3D else TOUCH_M
+		if not body is Pin and depths[body] > maxf(most, sunk.get(body.get_path(), 0.0)):
+			sunk[body.get_path()] = depths[body]
 
 
-func test_every_pin_clears_the_visible_and_solid_steel_on_all_lanes() -> void:
-	var hall := BowlingLane.new()
-	add_child_autofree(hall)
-	await wait_physics_frames(3)
-	var bows: Dictionary[Pin, RefCounted] = {}
-	for lane: int in 4:
-		var deck := hall.cycles[lane].deck
-		deck.driver.reset_to_rest()
-		deck.reset_all(0)
-		var frame := deck._part(&"distributor.assembly") as MeshInstance3D
-		var collider := frame.get_node("distributor_assembly__col/CollisionShape3D") as CollisionShape3D
-		var shell := collider.shape as ConcavePolygonShape3D
-		assert_true(shell.get_faces() == frame.mesh.get_faces())
-		for station: int in range(1, 11):
-			var pin := deck.pins[station - 1]
+func test_the_bar_below_each_row_opens_below_a_slot_and_is_solid_beside_it() -> void:
+	for view: PinsetterView in hall.views:
+		var deck := view.deck
+		var frame := deck._part(&"distributor.assembly").get_node("distributor_assembly__col") as StaticBody3D
+		for spot: int in range(1, 11):
+			var pin := deck.next_pin(spot)
+			var label := "lane %d slot %02d" % [deck._number, spot]
 			var parked := pin.global_transform
-			var target := deck._holders[station].global_transform * deck._holder_offsets[station]
-			var label := "Lane %d station %d" % [lane + 1, station]
-			var clear := true
+			var target := deck._holders[spot].global_transform * deck._holder_offsets[spot]
+			var hits := 0
 			for step: int in 49:
-				if _hits_frame(pin, parked.interpolate_with(target, step / 48.0), frame):
-					clear = false
-					break
-			assert_true(clear, label)
-			var beside := parked
-			beside.origin.y = frame.global_position.y + 0.040
-			beside.origin.x += PinDeck.SPOT_SPACING_M * 0.25
-			assert_true(_hits_frame(pin, beside, frame), label + " has a side support")
-			var departing := deck.holder_pin(station)
-			deck.take_carried_pin(departing)
-			departing.global_position += Vector3.UP * 3.0
-			if deck.transfers.enabled():
-				bows[pin] = deck.transfers._stations._bows[station - 1]
-	# Sweep tests alone would miss a fixed bow, bridge or belt that the
-	# drop passed through. Sample the loaded bodies every tick. A solid pin
-	# rests on its own two leaves until they open, and it may brush a rail
-	# or cord on the way down, but it never sinks into one.
+				if _hits(pin, parked.interpolate_with(target, step / 48.0), frame):
+					hits += 1
+			assert_eq(hits, 0, label + " opens to its holder")
+			var level := parked
+			level.origin.y += deck.transfers.opening(spot).y - pin.to_global(Vector3.UP * Pocket.BELLY).y
+			for side: float in [-1.0, 1.0]:
+				var beside := level
+				beside.origin.x = deck.transfers.opening(spot).x + side * PinDeck.SPOT_SPACING_M * 0.25
+				assert_true(_hits(pin, beside, frame), label + " has steel beside it")
+
+
+func test_a_rack_falls_from_the_slots_through_the_frame_without_sinking_into_steel() -> void:
+	await wait_physics_frames(60)
+	var bows: Dictionary[Pin, RefCounted] = {}
+	for view: PinsetterView in hall.views:
+		for spot: int in range(1, 11):
+			bows[view.deck.next_pin(spot)] = view.deck.transfers._stations._bows[spot - 1]
+		view.deck.receive_rack()
+	assert_eq(bows.size(), 40)
 	var opened := {}
-	var returned := {}
-	var overlaps := {}
-	for tick: int in 130:
+	var sunk: Dictionary[NodePath, float] = {}
+	for tick: int in 200:
 		await get_tree().physics_frame
 		for pin: Pin in bows:
-			for leaf: RigidBody3D in bows[pin].leaves:
-				if absf(leaf.rotation.z) > 1.5:
-					opened[leaf] = true
-				elif opened.has(leaf) and absf(leaf.rotation.z) < 0.0001:
-					returned[leaf] = true
-			if pin.state == Pin.State.HOLDER:
-				continue
-			# The slop is Jolt's, so measure the three sections that Jolt collides.
-			var depths := Overlap.depths(pin, PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT, true)
-			for body: CollisionObject3D in depths:
-				if body is RigidBody3D and body in bows[pin].leaves:
-					continue
-				if depths[body] > Overlap.allowed():
-					overlaps[body.get_path()] = [tick, depths[body]]
-	assert_true(overlaps.is_empty(), str(overlaps))
-	for bow: RefCounted in bows.values():
-		assert_true(bow.shut())
-		for leaf: RigidBody3D in bow.leaves:
-			assert_true(opened.has(leaf), "Opened " + leaf.name)
-			assert_true(returned.has(leaf), "Spring returned " + leaf.name)
-			# The spring rests within its dead band (split_bow.gd, step).
-			assert_almost_eq(leaf.rotation.z, 0.0, 0.0002, "Still shut " + leaf.name)
-	for lane: int in 4:
-		var deck := hall.cycles[lane].deck
-		for station: int in range(1, 11):
-			assert_same(deck.holder_pin(station), deck.pins[station - 1])
+			if not bows[pin].shut():
+				opened[bows[pin]] = true
+			if pin.state != Pin.State.HOLDER:
+				_measure(pin, sunk)
+	assert_eq(opened.size(), 40)
+	assert_true(sunk.is_empty(), str(sunk))
+	for pin: Pin in bows:
+		assert_eq(pin.state, Pin.State.HOLDER)
+		assert_true(bows[pin].shut(), "its spring has shut the bow again")
+
+
+func test_a_pin_rides_to_the_last_slot_of_a_side_without_sinking_into_steel() -> void:
+	var deck := hall.deck
+	var riders: Array[Pin] = []
+	for spot: int in [7, 10]:
+		riders.append(TestPhysicsWorld.open_slot(deck, spot))
+	await wait_physics_frames(60)
+	for i: int in 2:
+		TestPhysicsWorld.ride(deck, riders[i], 2 * i - 1)
+	var sunk: Dictionary[NodePath, float] = {}
+	for tick: int in 720:
+		await get_tree().physics_frame
+		for pin: Pin in riders:
+			_measure(pin, sunk)
+	assert_true(sunk.is_empty(), str(sunk))
+	assert_same(deck.next_pin(7), riders[0])
+	assert_same(deck.next_pin(10), riders[1])
+
+
+## Kyle's rule for the pin table: nothing invisible may hold back or lead a pin. A solid part has
+## its corners where the steel that is drawn has them. The cords are drawn rounder than they collide.
+func test_every_solid_part_of_the_pin_table_can_be_seen() -> void:
+	var seen := {}
+	for node: Node in hall.find_children("*", "MeshInstance3D", true, false):
+		var drawn := node as MeshInstance3D
+		if drawn.mesh != null and drawn.is_visible_in_tree() and drawn.layers != 0 and _of_table(drawn):
+			for corner: Vector3 in drawn.mesh.get_faces():
+				seen[Vector3i((drawn.global_transform * corner / GRID_M).round())] = true
+	var checked := 0
+	var hidden := {}
+	for node: Node in hall.find_children("*", "CollisionShape3D", true, false):
+		var solid := node as CollisionShape3D
+		var body := solid.get_parent() as PhysicsBody3D
+		if body == null or body.collision_layer & STEEL == 0 or not _of_table(body):
+			continue
+		var corners := PackedVector3Array()
+		if solid.shape is BoxShape3D:
+			var half := (solid.shape as BoxShape3D).size * 0.5
+			for i: int in 8:
+				corners.append(half * Vector3(-1 if i & 1 else 1, -1 if i & 2 else 1, -1 if i & 4 else 1))
+		elif solid.shape is ConvexPolygonShape3D:
+			corners = (solid.shape as ConvexPolygonShape3D).points
+		else:
+			corners = (solid.shape as ConcavePolygonShape3D).get_faces()
+		checked += 1
+		for corner: Vector3 in corners:
+			var at := Vector3i((solid.global_transform * corner / GRID_M).round())
+			var near := false
+			for i: int in 27:
+				near = near or seen.has(at + Vector3i(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1))
+			if not near:
+				hidden[body.get_path()] = solid.global_transform * corner
+	assert_gt(checked, 400)
+	assert_true(hidden.is_empty(), str(hidden))
+
+
+## Everything a pin can meet between the shark and the chutes, except the cords. The plates behind the
+## shark belong to the shark. A part without a component counts when it stands over the lanes.
+func _of_table(node: Node) -> bool:
+	var id := String(ComponentRegistry.component_of(node))
+	if id.is_empty():
+		var at := hall.deck.to_local((node as Node3D).global_position)
+		return at.y > 0.83 and at.y < 1.25 and at.z > -19.5 and at.z < -17.5
+	if id == "shark.assembly":
+		return node is MeshInstance3D or node.name == "shark_assembly__col"
+	return id.begins_with("distributor.") and not id.begins_with("distributor.belt@") and id != "distributor.belt"

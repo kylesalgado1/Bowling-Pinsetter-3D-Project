@@ -24,6 +24,8 @@ func test_a_real_delivery_can_pinch_two_rack_pins_and_recover_after_both_are_rem
 	var hall := BowlingLane.new()
 	TestPhysicsWorld.mount(self, hall)
 	await wait_physics_frames(3)
+	# Only the pins of this delivery are to come up.
+	TestPhysicsWorld.clear_band(hall)
 	var deck := hall.deck
 	if not deck.transfers.enabled():
 		return
@@ -33,7 +35,7 @@ func test_a_real_delivery_can_pinch_two_rack_pins_and_recover_after_both_are_rem
 	var lifted := {}
 	var last := {}
 	var pair: Array[Pin] = []
-	# The obstacle lies across the left run, 50 cm behind the guide. Its
+	# The obstacle lies across the left run, 40 cm behind the guide. Its
 	# place and the throw were found by trial.
 	var stuck := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -44,7 +46,7 @@ func test_a_real_delivery_can_pinch_two_rack_pins_and_recover_after_both_are_rem
 	stuck.collision_layer = PhysicsLayers.LOOSE
 	stuck.collision_mask = 0
 	hall.add_child(stuck)
-	stuck.global_position = deck._path_points[deck._shark_index] + Vector3(-0.05, 0.0, 0.50)
+	stuck.global_position = deck._path_points[deck._shark_index] + Vector3(-0.05, 0.0, 0.40)
 	lane.clock_running = true
 	hall.bowler.set_stance(0.020, 4.4)
 	hall.bowler.set_aim(0.0)
@@ -111,19 +113,24 @@ func test_a_real_delivery_can_pinch_two_rack_pins_and_recover_after_both_are_rem
 	var parked := deck.waiting_count()
 	lane.machine_input(1, &"stop_run_changed", {"run": true})
 	assert_true(lane.request_restart(1))
-	# Let the waiting pins through. A second stuck body would trigger EL again.
+	# Let the waiting pins through, and those that come up behind them.
+	# A second stuck body would trigger EL again.
+	var due := {}
 	for tick: int in 1800:
+		for pin: Pin in deck._on_path:
+			if not deck._on_path[pin].get("pulsed_shark", false):
+				due[pin] = true
 		await get_tree().physics_frame
 		if deck._on_path.is_empty() or not lane.displayed_code().is_empty():
 			break
 	assert_true(deck._on_path.is_empty())
-	assert_eq(hall.view.shark.pins_passed, passed + waiting.size())
+	assert_eq(hall.view.shark.pins_passed, passed + due.size(), "every pin is counted once")
 	for pin: Pin in waiting:
 		assert_true(lifted.has(pin), "waiting load came from this delivery")
 		assert_true(pin.state in [Pin.State.DISTRIBUTOR, Pin.State.HOLDER],
 			"%s reached %s at %s" % [pin.name, Pin.State.keys()[pin.state], pin.to_global(MID)])
 	# The strike used the rack from the holders. The next one waits above
-	# the empty table (ADR 0007), so these loads come to rest on the bows.
+	# the empty table (ADR 0007), so these loads come to rest in the slots.
 	assert_eq(lane.deliveries[0].after, 0)
 	assert_true(await wait_until(func() -> bool: return deck.waiting_count() > parked, 3.0))
 	assert_eq(deck.loaded_count(), 0)

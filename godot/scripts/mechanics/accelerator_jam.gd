@@ -1573,7 +1573,7 @@ func _restore_wedge(record: Dictionary) -> void:
 	var object: RigidBody3D
 	var kind := str(stuck_pin().get_meta(StuckObject.META_KIND, ""))
 	if record.source > 0 and kind == "pin":
-		object = _lane.views[int(record.source) - 1].deck.free_distributor_pin()
+		object = _lane.views[int(record.source) - 1].deck.spare_pin()
 	if object == null:
 		object = StuckObject.build_debris(kind)
 		_lane.add_child(object)
@@ -1614,7 +1614,7 @@ func _restore_prop(record: Dictionary) -> void:
 	_channel.open_by_hand(int(record.side))
 	var source := int(record.source)
 	if source != 0:
-		var pin := _lane.views[source - 1].deck.free_distributor_pin()
+		var pin := _lane.views[source - 1].deck.spare_pin()
 		if pin != null:
 			pin.grasp()
 			_set_prop(pin, record)

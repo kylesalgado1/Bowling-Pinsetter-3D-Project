@@ -3,6 +3,7 @@ extends RefCounted
 ## The visible loops use smooth profiles over these same shaft centres.
 const Profile := preload("res://scripts/bowling/belt_profile.gd")
 const CordLayout := preload("res://scripts/bowling/distributor_cords.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 var _surface: ArrayMesh
 var _rest: PackedVector3Array
 var _origin: Vector3
@@ -13,6 +14,8 @@ var cords: CordLayout
 var _runs: Array[StaticBody3D] = []
 var _directions := PackedVector3Array()
 var _samples := PackedVector3Array()
+var _wheels: Array[StaticBody3D] = [] # two per run
+var _returns: Array[StaticBody3D] = []
 
 
 # The drape and cushion block the room's key light. Approximate the
@@ -78,39 +81,90 @@ func mount(node: MeshInstance3D, band: bool, solver: RefCounted) -> void:
 	var wraps := ConcavePolygonShape3D.new()
 	wraps.set_faces(fixed_faces)
 	(body.get_child(0) as CollisionShape3D).shape = wraps
-	for run: int in range(0 if band else 1, 1 if band else 7):
-		var shape := ConcavePolygonShape3D.new()
-		shape.set_faces(_faces(solver, run))
-		_spans.append(shape)
-		var collider := CollisionShape3D.new()
-		collider.shape = shape
-		if band:
-			body.add_child(collider)
-		else:
-			# One material velocity per pair of cords. A single collider
-			# for all six runs would pull the return belts forwards too.
-			var contact := StaticBody3D.new()
-			contact.name = "CordRun%d" % run
-			contact.collision_layer = body.collision_layer
-			contact.collision_mask = body.collision_mask
-			contact.set_meta(ComponentRegistry.META_COMPONENT, ComponentRegistry.component_of(body))
-			var rubber := PhysicsMaterial.new()
-			rubber.friction = 0.8
-			rubber.rough = true
-			rubber.absorbent = true
-			rubber.bounce = 0.5
-			contact.physics_material_override = rubber
-			node.add_child(contact)
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(_faces(solver, 0))
+	_spans.append(shape)
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	body.add_child(collider)
+
+
+## The cords of the pin table. Each pair is one body with one surface velocity: a single body
+## for all six runs would pull the return belts forwards too. The wheels at its ends and the
+## slack side below move with it.
+func mount_cords(node: MeshInstance3D, center_x: float, solver: RefCounted, motor: RefCounted) -> void:
+	_origin = node.global_position
+	var source := node.get_child(0) as StaticBody3D
+	(source.get_child(0) as CollisionShape3D).disabled = true
+	for run: int in range(1, 7):
+		var ends := Layout.ends(run)
+		for k: int in 2:
+			ends[k].x += center_x
+		var along := ends[0].direction_to(ends[1])
+		var across := along.cross(Vector3.UP)
+		var r := Layout.radius(run)
+		var contact := _rubber_body(node, source, "CordRun%d" % run)
+		if solver != null:
+			var shape := ConcavePolygonShape3D.new()
+			shape.set_faces(_faces(solver, run))
+			_spans.append(shape)
+			var collider := CollisionShape3D.new()
+			collider.shape = shape
 			contact.add_child(collider)
-			var direction := Vector3.BACK if run < 3 else Vector3.FORWARD
-			if run >= 5:
-				var a := cords.inner_shaft
-				var b := cords.outer_shaft
-				direction = a.direction_to(b)
-				direction.x = absf(direction.x) * (-1.0 if run == 5 else 1.0)
-			_runs.append(contact)
-			_directions.append(direction)
-			_samples.append(node.to_global(shape.get_faces()[0]))
+		else:
+			for side: float in [-1.0, 1.0]:
+				_straight_cord(contact, ends, side * Layout.gap(run), Layout.CORD_R)
+		motor.mount(contact, along, 0.8, 5.0, 0.0, true)
+		_runs.append(contact)
+		_directions.append(along)
+		_samples.append(ends[0].lerp(ends[1], 0.5))
+		var slack := _rubber_body(node, source, "CordReturn%d" % run)
+		var tread := CylinderShape3D.new()
+		tread.radius = r
+		tread.height = 2.0 * Layout.CORD_R
+		tread.margin = 0.001
+		for k: int in 2:
+			var wheel := _rubber_body(node, source, "CordWheel%d%s" % [run, "A" if k == 0 else "B"])
+			wheel.global_position = ends[k] + Vector3.DOWN * r
+			for side: float in [-1.0, 1.0]:
+				var tyre := CollisionShape3D.new()
+				tyre.shape = tread
+				tyre.transform = Transform3D(Basis(Quaternion(Vector3.UP, across)), across * (side * Layout.gap(run)))
+				wheel.add_child(tyre)
+			motor.mount(wheel, Vector3.UP.cross(along), 0.8, 4.0, r, true)
+			_wheels.append(wheel)
+			_straight_cord(slack, ends, (2 * k - 1) * Layout.gap(run), 2.0 * r - Layout.CORD_R)
+		motor.mount(slack, -along, 0.8, 5.0, 0.0, true)
+		_returns.append(slack)
+
+
+## One cord that does not bend: the slack side, and the loaded side when the C++ library is missing.
+static func _straight_cord(body: StaticBody3D, ends: PackedVector3Array, offset: float, depth: float) -> void:
+	var along := ends[0].direction_to(ends[1])
+	var cord := BoxShape3D.new()
+	cord.size = Vector3(2.0 * Layout.CORD_R, 2.0 * Layout.CORD_R, ends[0].distance_to(ends[1]))
+	cord.margin = 0.001
+	var bar := CollisionShape3D.new()
+	bar.shape = cord
+	body.add_child(bar)
+	bar.global_transform = Transform3D(Basis.looking_at(along),
+		ends[0].lerp(ends[1], 0.5) + along.cross(Vector3.UP) * offset + Vector3.DOWN * depth)
+
+
+static func _rubber_body(node: MeshInstance3D, source: StaticBody3D, label: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.collision_layer = source.collision_layer
+	body.collision_mask = source.collision_mask
+	body.set_meta(ComponentRegistry.META_COMPONENT, ComponentRegistry.component_of(source))
+	var rubber := PhysicsMaterial.new()
+	rubber.friction = 0.8
+	rubber.rough = true
+	rubber.absorbent = true
+	rubber.bounce = 0.5
+	body.physics_material_override = rubber
+	node.add_child(body)
+	return body
 
 
 func draw(node: MeshInstance3D, deck: PinDeck, band: bool) -> void:
@@ -133,10 +187,7 @@ func draw(node: MeshInstance3D, deck: PinDeck, band: bool) -> void:
 
 
 func _faces(solver: RefCounted, run: int) -> PackedVector3Array:
-	var faces: PackedVector3Array = solver.collision_faces(run, _origin, _top)
-	if cords != null:
-		cords.route_faces(run, faces)
-	return faces
+	return solver.collision_faces(run, _origin, _top if run == 0 else Layout.top(run))
 
 
 func redraw(solver: RefCounted) -> void:
@@ -150,7 +201,11 @@ func redraw(solver: RefCounted) -> void:
 	_surface.surface_update_vertex_region(0, 0, bent.to_byte_array())
 
 
-func drive(solver: RefCounted, powered: bool, motor: RefCounted) -> void:
+## The drive turns the wheels at this speed, m/s. The belts can slip on them, and the solver knows by how much.
+func drive(solver: RefCounted, nominal: float, motor: RefCounted) -> void:
 	for i: int in _runs.size():
-		var speed: float = solver.reading(_samples[i], false).z if powered else 0.0
+		var speed: float = solver.reading(_samples[i], false).z if solver != null and nominal > 0.0 else nominal
 		motor.drive(_runs[i], speed)
+		motor.drive(_returns[i], speed)
+		motor.drive(_wheels[2 * i], speed)
+		motor.drive(_wheels[2 * i + 1], speed)

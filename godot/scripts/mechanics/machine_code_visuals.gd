@@ -523,10 +523,9 @@ func _show_obstruction(id: StringName, value: Variant) -> void:
 			_fit_guard_pin(pin)
 			return
 		_:
-			var station := _view.bounds_of(id)
-			at = station.get_center()
-			at.y = station.end.y + 0.045
-			basis = Basis(Vector3.UP, -0.5)
+			var jam := _view.deck.transfers.jam_pose(int(String(id).get_slice(".", 2)), kind)
+			at = jam.origin
+			basis = jam.basis
 	var placement: Transform3D = node.global_transform.affine_inverse() * Transform3D(basis, at)
 	_view.show_stuck_object(id, kind, &"clear_obstruction", placement, null, StuckObject.LAYOUT_CENTERED)
 

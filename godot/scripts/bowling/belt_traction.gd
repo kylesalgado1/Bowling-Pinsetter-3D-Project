@@ -2,7 +2,6 @@ extends RefCounted
 ## Finite-mass belt runs. Jolt provides the normal impulse and each
 ## contact point. Tangential impulse acts at that point on the load
 ## and in the opposite direction on the rubber and reflected pulley.
-const Rollers := preload("res://scripts/bowling/transfer_rollers.gd")
 
 class Run:
 	var axis: Vector3
@@ -14,18 +13,6 @@ class Run:
 	var speed := 0.0
 	var pull := 0.0
 	var demand := 0.0
-	# At the distributor the green roller belt also has driven cross
-	# rollers. Their inertia and the long drive are independent.
-	var crossover := false
-	var lateral := 0.0
-	var cross_demand := 0.0
-	var surface: ShaderMaterial
-	var travel := Vector2.ZERO
-	var period: Vector2
-
-	func paint() -> void:
-		surface.set_shader_parameter(&"advance_m", travel.y)
-		surface.set_shader_parameter(&"cross_m", travel.x)
 
 
 ## Angled roller banks flank a narrow straight strip at the comb.
@@ -123,23 +110,6 @@ func _facing_tangent(point: Vector3, normal: Vector3) -> Vector3:
 	return _along.slide(normal).normalized()
 
 
-func mount_transfer(body: PhysicsBody3D) -> void:
-	mount(body, Vector3.BACK, 0.88, 4.0, 0.0, true)
-	var run := runs[body.get_rid()]
-	run.crossover = true
-	if DisplayServer.get_name() == "headless":
-		return
-	run.surface = ShaderMaterial.new()
-	run.surface.shader = preload("res://shaders/distributor_tread.gdshader")
-	run.surface.set_shader_parameter(&"grain_map", preload("res://shaders/belt_grain.tres"))
-	for shape: Node in body.get_children():
-		if shape is CollisionShape3D:
-			for rubber: Node in shape.get_children():
-				if rubber is MeshInstance3D:
-					var circuit := Rollers.fit(rubber, shape, run.surface)
-					run.period = Vector2(TAU * Rollers.SLEEVE, circuit)
-
-
 func drive(body: PhysicsBody3D, speed: float) -> void:
 	var run := runs[body.get_rid()]
 	run.demand = maxf(0.0, speed) if run == _infeed else speed
@@ -156,11 +126,6 @@ func reset() -> void:
 		run.speed = 0.0
 		run.pull = 0.0
 		run.demand = 0.0
-		run.cross_demand = 0.0
-		run.lateral = 0.0
-		run.travel = Vector2.ZERO
-		if run.surface:
-			run.paint()
 
 
 func step(dt: float) -> void:
@@ -173,11 +138,6 @@ func step(dt: float) -> void:
 		run.speed += tractive * dt
 		if run == _infeed:
 			run.speed = maxf(0.0, run.speed)
-		if run.crossover:
-			run.lateral += clampf((run.cross_demand - run.lateral) * 65.0, -13.0, 13.0) * dt
-			if run.surface and (absf(run.speed) + absf(run.lateral)) > 0.00001:
-				run.travel = (run.travel + Vector2(run.lateral, run.speed) * dt).posmodv(run.period)
-				run.paint()
 		run.pull = 0.0
 
 
@@ -199,6 +159,10 @@ func _sheet_tangent(point: Vector3) -> Vector3:
 	return Vector3.FORWARD
 
 
+static func _manifold(state: PhysicsDirectBodyState3D, i: int) -> int:
+	return hash([state.get_contact_collider_id(i), state.get_contact_local_shape(i), state.get_contact_collider_shape(i)])
+
+
 func contact(body: RigidBody3D, dt: float) -> float:
 	on_cords = false
 	if body.freeze or body.get_contact_count() == 0:
@@ -211,6 +175,21 @@ func contact(body: RigidBody3D, dt: float) -> float:
 	var inverse := state.inverse_inertia_tensor
 	var v := body.linear_velocity
 	var spin := body.angular_velocity
+	# Jolt spreads the load of one manifold over its points as it likes, and a
+	# faceted barrel lists points that hang a few millimetres above the cord.
+	# Pool the load of each cord and hand it to the points that touch.
+	var pooled: Dictionary[int, Vector2] = {}
+	for i: int in state.get_contact_count():
+		var run: Run = runs.get(state.get_contact_collider(i))
+		if run == null or not run.cord:
+			continue
+		var key := _manifold(state, i)
+		var share: Vector2 = pooled.get(key, Vector2.ZERO)
+		var normal := state.get_contact_local_normal(i)
+		share.x += absf(state.get_contact_impulse(i).dot(normal))
+		if (state.get_contact_local_position(i) - state.get_contact_collider_position(i)).dot(normal) <= 0.001:
+			share.y += 1.0
+		pooled[key] = share
 	for i: int in state.get_contact_count():
 		var collider := state.get_contact_collider(i)
 		if collider == _guide:
@@ -241,6 +220,9 @@ func contact(body: RigidBody3D, dt: float) -> float:
 		# Most listed contacts only come near and carry nothing.
 		var normal := state.get_contact_local_normal(i)
 		var pressure := absf(state.get_contact_impulse(i).dot(normal))
+		if run.cord:
+			var share := pooled[_manifold(state, i)]
+			pressure = share.x / maxf(1.0, share.y)
 		if pressure <= 0.0:
 			continue
 		var point := state.get_contact_local_position(i)
@@ -267,26 +249,11 @@ func contact(body: RigidBody3D, dt: float) -> float:
 			tangent = run.axis.cross(point - run.center) / run.radius
 		tangent = tangent.slide(normal).normalized()
 		var arm := point - body.to_global(body.center_of_mass)
-		var surface := tangent * run.speed
-		var across := Vector3.ZERO
-		var hinge: RigidBody3D
-		if run.crossover:
-			hinge = state.get_contact_collider_object(i) as RigidBody3D
-			across = Vector3.RIGHT if hinge == null else hinge.global_basis.x
-			surface += across * run.lateral + state.get_contact_collider_velocity_at_position(i)
-		var slip := (surface - v - spin.cross(arm)).slide(normal)
+		var slip := (tangent * run.speed - v - spin.cross(arm)).slide(normal)
 		var direction := slip.normalized()
 		var lever := arm.cross(direction)
 		var ratio := direction.dot(tangent)
 		var mobility := state.inverse_mass + lever.dot(inverse * lever) + ratio * ratio / run.inertia
-		var axis_arm := Vector3.ZERO
-		if run.crossover:
-			var coupling := direction.dot(across)
-			mobility += coupling * coupling / run.inertia
-			if hinge != null:
-				axis_arm = point - hinge.global_position
-				var turn := axis_arm.cross(direction).z
-				mobility += turn * turn / hinge.inertia.z
 		var impulse := direction * minf(run.grip * pressure, slip.length() / mobility)
 		body.apply_impulse(impulse, point - body.global_position)
 		v += impulse * state.inverse_mass
@@ -297,10 +264,6 @@ func contact(body: RigidBody3D, dt: float) -> float:
 			# One-way bearing on the sheet pulley. The frame takes any
 			# excess stopping impulse before the next contact is solved.
 			run.speed = maxf(0.0, run.speed)
-		if run.crossover:
-			run.lateral -= impulse.dot(across) / run.inertia
-			if hinge != null:
-				hinge.apply_impulse(-impulse, axis_arm)
 		run.pull += reaction / dt
 		drag += maxf(reaction, 0.0) / dt
 	# Only the share of the pin's weight carried by the sheet loads

@@ -89,8 +89,8 @@ const TONG_LIMIT := 1.25
 const SUPPORT_MASK := FREE_MASK | PhysicsLayers.CARRIED_PIN | PhysicsLayers.LOOSE \
 	| PhysicsLayers.SHARK_ROD | PhysicsLayers.SHARK_FIN
 # Each rolled bead is a separate solid. Allow the elevator to report a side guide as well as
-# contacts along all eleven teeth. A pin at the gate of the distributor touches or nearly touches
-# about 37 points. A belt pulls only through a listed one, so a full list would stop the pin.
+# contacts along all eleven teeth. A pin on the cords beside a slot can touch or nearly touch dozens
+# of points. A belt pulls only through a listed one, so a full list would stop the pin.
 const CONTACTS := 56
 
 ## The gripper joint attaches here, in its carrier’s local space.

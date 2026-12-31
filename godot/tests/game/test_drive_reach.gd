@@ -175,7 +175,7 @@ func test_drive_reach(number: Variant = use_parameters([1, 2, 3, 4])) -> void:
 			await _walk(x + 0.15, -19.15)
 			Input.action_press(&"crouch")
 			await wait_physics_frames(40)
-			await _walk(x - 0.26, -19.13)
+			await _walk(x - 0.30, -19.22)
 			await _check(number)
 		else:
 			await _walk(ladder.center_x(), -18.85)

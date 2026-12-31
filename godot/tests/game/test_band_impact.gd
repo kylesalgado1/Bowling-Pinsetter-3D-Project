@@ -13,6 +13,7 @@ func before_each() -> void:
 	hall = BowlingLane.new()
 	TestPhysicsWorld.mount(self, hall)
 	await wait_physics_frames(5)
+	TestPhysicsWorld.clear_band(hall)
 	hall.controller.clock_running = true
 	deck = hall.deck
 	if OS.get_environment("BOWLINGSIM_CPP") == "0" or OS.get_environment("BOWLINGSIM_NATIVE") == "0":

@@ -1,6 +1,6 @@
 # Pin transfers in the GS-X simulator
 
-> See [Rigid-body machine](RIGID_MACHINE.md) for the current simulation. This document includes earlier guide models and benchmark results from before the transfer changes.
+> See [Rigid-body machine](RIGID_MACHINE.md) for the current simulation. This document includes earlier guide models and benchmark results from before the transfer changes. The pictures and the row about stations show the earlier pin table. [ADR 0015](adr/0015-the-belts-carry-every-pin.md) describes the current one.
 
 In Sandbox, select a lane with **F2** and open **F3**. A stalled distributor load is a useful first body to inspect. Select another with **F7** or point and press **F10**. Compare the pin speed with belt slip and pull. The belt can move while the load is stationary. A holder can be waiting even though there are two pins right above it.
 
@@ -67,7 +67,6 @@ Run from the repository root with the [native toolchain](ENVIRONMENT.md#native-t
 engine="$(godot/tools/setup.sh | tail -n1)"
 "$engine" --headless --fixed-fps 120 --path godot res://tools/benchmark_transfers.tscn
 "$engine" --headless --fixed-fps 120 --path godot res://tools/benchmark_hall.tscn
-"$engine" --windowed --resolution 1280x800 --fixed-fps 120 --path godot res://tools/capture_transfers.tscn -- "$PWD/godot/build/transfer-review"
 godot/tests/run_tests.sh -gselect=test_transfer
 godot/tests/run_tests.sh -gselect=test_native_pickup
 godot/tests/run_tests.sh -gselect=test_native_overflow

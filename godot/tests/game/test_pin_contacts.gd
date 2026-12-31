@@ -3,6 +3,8 @@ extends GutTest
 ## off the shark. Keep them outside PinDeck's inventory to observe full travel
 ## through Jolt without the powered conveyor taking custody at first contact.
 
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
+const Shark := preload("res://scripts/bowling/rigid_shark.gd")
 var hall: BowlingCenter
 
 
@@ -130,7 +132,7 @@ func test_shark_belts_are_level_with_distributor_and_preserve_the_center_gap() -
 		var distributor := ComponentRegistry.world_aabb(ComponentRegistry.mounted_id(&"distributor.belt", i + 1))
 		assert_almost_eq(distributor.end.y, PinDeck.BELT_TOP, 0.0005)
 		for offset: float in [-0.035, 0.0, 0.035]:
-			var above := Vector3(MachinePairAssembly.center(i) + offset, distributor.end.y + 0.04, -19.875)
+			var above := Vector3(MachinePairAssembly.center(i) + offset, distributor.end.y + 0.04, -19.94)
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
 				above, above + Vector3.DOWN * 0.23, PhysicsLayers.PIN_CONTACT))
 			if is_zero_approx(offset):
@@ -142,43 +144,51 @@ func test_shark_belts_are_level_with_distributor_and_preserve_the_center_gap() -
 					assert_almost_eq(hit.position.y, distributor.end.y, 0.0005, "same belt surface on lane %d" % (i + 1))
 
 
-func _inner_run(view: PinsetterView, side: float) -> StaticBody3D:
-	var belt := view.deck._part(&"distributor.belt")
-	var run := belt.get_node("CordRun1" if side < 0.0 else "CordRun2") as StaticBody3D
-	assert_eq(ComponentRegistry.component_of(run), ComponentRegistry.mounted_id(&"distributor.belt", view.number))
-	return run
-
-
-func test_both_sides_of_the_fin_have_live_support_before_the_rear_shaft() -> void:
+## Left the belts of the shark lead straight on to the inner lane. Right a short diagonal pair of
+## cords takes the pin across. The gap between two driven surfaces is much shorter than a pin.
+func test_both_ways_past_the_guide_run_on_driven_cords() -> void:
 	var space := hall.get_world_3d().direct_space_state
+	var probe := BoxShape3D.new()
+	probe.size = Vector3(0.060, 0.012, 0.010)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = probe
+	query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT
 	for view: PinsetterView in hall.lane.views:
-		var hinge := view.deck._part(&"shark.pin_guide").global_position
+		var driven := view.deck.belts.motor.runs
 		for side: float in [-1.0, 1.0]:
-			var run := _inner_run(view, side)
-			for x: float in [0.035, 0.075, 0.115, 0.165]:
-				var p := Vector3(hinge.x + x * side, PinDeck.BELT_TOP, hinge.z - 0.045)
-				var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.004,
-					p + Vector3.DOWN * 0.006, PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT)
-				var hit := space.intersect_ray(ray)
-				var where := "lane %d, fin offset %.3f" % [view.number, x * side]
-				if x < 0.1:
-					assert_eq(hit.get("collider").name if not hit.is_empty() else &"", MachinePairAssembly.SHARK_BELTS, where)
-				else:
-					assert_same(hit.get("collider"), run, where)
+			var last := -19.95
+			var gap := 0.0
+			var passed: Array[StringName] = []
+			for step: int in 66:
+				var z := -19.95 + step * 0.01
+				var x := Layout.LANES[1]
+				if side > 0.0:
+					x = clampf(Shark.FORK.x + (z - Shark.FORK.z) * tan(Shark.FORK_ANGLE), 0.040, Layout.LANES[2])
+				query.transform.origin = Vector3(MachinePairAssembly.center(view.number - 1) + x, PinDeck.BELT_TOP - 0.007, z)
+				for hit: Dictionary in space.intersect_shape(query):
+					if driven.has(hit.rid):
+						gap = maxf(gap, z - last)
+						last = z
+						if not passed.has(hit.collider.name):
+							passed.append(hit.collider.name)
+			var where := "lane %d, %s, over %s" % [view.number, "left" if side < 0.0 else "right", passed]
+			assert_gt(last, -19.31, where)
+			assert_lt(gap, 0.09, where)
+			assert_has(passed, StringName("CordRun1" if side < 0.0 else "CordRun2"), where)
 
 
-func test_loose_pins_can_rest_beside_the_fin_without_automatic_feeding() -> void:
+func test_loose_pins_beside_the_guide_ride_on_into_the_first_open_slots() -> void:
 	# These pins stay outside the inventory. The moving cords carry them
-	# from beside the fin to the retaining bows at stations 8 and 9.
+	# past the guide, and the ejector flaps push them into slots 8 and 9.
 	var supports: Dictionary[Pin, StringName] = {}
 	var landed: Dictionary[Pin, bool] = {}
 	var axis := Basis(Quaternion(Vector3.UP, Vector3.FORWARD))
 	for view: PinsetterView in hall.lane.views:
-		var hinge := view.deck._part(&"shark.pin_guide").global_position
 		for side: float in [-1.0, 1.0]:
 			var pin := Pin.create(90 + supports.size())
 			hall.add_child(pin)
-			var run := _inner_run(view, side)
+			var run := view.deck._part(&"distributor.belt").get_node("CordRun1" if side < 0.0 else "CordRun2")
+			assert_eq(ComponentRegistry.component_of(run), ComponentRegistry.mounted_id(&"distributor.belt", view.number))
 			var bow := &"distributor.retaining_bow.08" if side < 0.0 else &"distributor.retaining_bow.09"
 			supports[pin] = ComponentRegistry.mounted_id(bow, view.number)
 			pin.body_entered.connect(func(body: Node) -> void:
@@ -187,14 +197,14 @@ func test_loose_pins_can_rest_beside_the_fin_without_automatic_feeding() -> void
 			)
 			pin.shark_return = true
 			pin.hold()
-			var middle := Vector3(hinge.x + side * PinDeck.INNER_BELT_X, PinDeck.BELT_TOP + 0.09, hinge.z - 0.03)
+			var middle := Vector3(view.deck._center_x + Layout.LANES[1 if side < 0.0 else 2], PinDeck.BELT_TOP + 0.09, -19.42)
 			pin.release_at(Transform3D(axis, middle - axis.y * Pin.HEIGHT_M * 0.5))
-	await wait_physics_frames(120)
+	await wait_physics_frames(180)
 	for pin: Pin in supports:
 		var at := pin.to_global(pin.center_of_mass)
 		assert_has(landed, pin, "landed on the inner cords before reaching %s" % supports[pin])
 		assert_true(pin.is_free())
-		assert_between(at.y - PinDeck.BELT_TOP, 0.03, PinDeck.PIN_RADIUS_M + 0.005)
+		assert_between(at.y - PinDeck.BELT_TOP, -0.030, 0.0, "the pin lies below the top of the belts")
 		assert_true(pin.get_colliding_bodies().any(func(body: Node3D) -> bool:
 			return ComponentRegistry.component_of(body) == supports[pin]), "retaining bow supports the loose pin at %s" % at)
 		pin.queue_free()

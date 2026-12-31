@@ -8,6 +8,7 @@ using namespace godot;
 void GsBelt::_bind_methods() {
 #define BELT(method, ...) ClassDB::bind_method(D_METHOD(#method __VA_OPT__(,) __VA_ARGS__), &GsBelt::method)
     BELT(configure, "center", "lip", "back", "front", "middle", "rear", "idler", "inner", "outer");
+    BELT(route, "points", "widths", "rear");
     BELT(reset);
     BELT(fork_load, "slip", "left");
     BELT(deposit, "point", "pit", "weight", "drag");
@@ -37,6 +38,7 @@ void GsBelt::Run::mount(Vector3 a, Vector3 b, bool broad, bool short_run) {
     steps = short_run ? 4 : intervals;
     dx = length / steps;
     kg = dx * (broad ? 4.2 * width / strips : .135);
+    clearance = broad ? .002 : (short_run ? .008 : .001);
 }
 
 void GsBelt::configure(double center, double lip, double back, double front, double middle, double rear, double idler,
@@ -55,6 +57,26 @@ void GsBelt::configure(double center, double lip, double back, double front, dou
         runs[i + 3].mount({out_x, 0, real_t(front)}, {out_x, 0, real_t(rear)}, false, false);
         runs[i + 5].mount({real_t(center + side * inner.x), 0, inner.z},
                           {real_t(center + side * outer.x), 0, outer.z}, false, true);
+    }
+    ready = std::all_of(runs.begin(), runs.end(), [](const Run &r){ return r.dx >= .02; });
+}
+
+// Six cord pairs on any plan. Two points per run in its direction of
+// travel, and the spacing of its two cords. A run that passes over the
+// rear shaft rests on a roller there. Every pair lies on its own rail.
+void GsBelt::route(const PackedVector3Array &points, const PackedFloat32Array &widths, double rear) {
+    ready = false;
+    const int cords = int(runs.size()) - 1;
+    ERR_FAIL_COND(points.size() != 2 * cords || widths.size() != cords);
+    for (int i = 0; i < cords; ++i) {
+        Vector3 a = points[2 * i], b = points[2 * i + 1];
+        a.y = b.y = 0;
+        auto &r = runs[i + 1];
+        r.mount(a, b, false, a.distance_to(b) < .6);
+        r.width = widths[i];
+        r.clearance = .001;
+        if (a.z < rear && rear < b.z)
+            r.roller_cell = int((rear - a.z) / r.dx);
     }
     ready = std::all_of(runs.begin(), runs.end(), [](const Run &r){ return r.dx >= .02; });
 }
@@ -127,7 +149,6 @@ void GsBelt::Run::advance(double dt, double motor, double preload, double gravit
     // gains tension from its added arc length, with no compressive force.
     const double initial = (band() ? 80. : 30.) * preload;
     const double stiffness = band() ? 35000. : 4900.;  // axial rigidity EA in N
-    const double clearance = band() ? .002 : (steps < intervals ? .008 : .001);
     const double foundation = band() ? 17500. : 11000.;  // N/m after rail contact
     drive = motor;
     for (double left = dt; left > 1.e-9;) {

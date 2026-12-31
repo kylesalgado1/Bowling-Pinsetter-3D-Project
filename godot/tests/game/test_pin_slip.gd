@@ -3,6 +3,7 @@ extends GutTest
 ## real hinges, kickback, rollers, pit belt and Jolt contacts in the test.
 
 const STRIKE := {"before": LaneController.FULL_RACK, "after": 0, "foul": false}
+const HEAD_PIN_LEFT := {"before": LaneController.FULL_RACK, "after": 1, "foul": false}
 const Circuit := LaneSimulation.ServiceCircuit
 
 var hall: BowlingLane
@@ -49,17 +50,18 @@ func _expect_clear_return() -> void:
 	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["", ""]))
 
 
-## The coil of the door lock is open. This strike throws the ten pin against the button of the
-## door, and nothing holds the bolt down (OSM 1-9). The panel opens and the ball takes the pin
-## along. Only the coil and the bowler controls are inputs to this test.
-func test_a_live_strike_can_drive_its_own_ten_pin_through_the_gate() -> void:
+## The coil of the door lock is open. This ball from the right throws the ten pin against the
+## button of the door, and nothing holds the bolt down (OSM 1-9). The panel opens and the ball
+## takes the pin along. Only the coil and the bowler controls are inputs to this test. The throw
+## was found by trial.
+func test_a_live_ball_can_drive_the_ten_pin_through_the_gate() -> void:
 	var channel := hall.ball_return.channels[0]
 	var pin := hall.deck.pins[9]
 	var ball := hall.ball
 	var service := lane.accelerator
 	assert_eq(pin.spot, 10)
 	assert_eq(lane.machine(1).service.apply(Circuit.DOOR, "open_coil"), "")
-	_throw_at_ten(0.903, 0.082)
+	_throw_at_ten(0.805, 0.300)
 	if channel.solver == null:
 		# The script-only contact model scatters this rack differently.
 		# The same controls must not force a jam when the pin misses.
@@ -114,7 +116,7 @@ func test_a_live_strike_can_drive_its_own_ten_pin_through_the_gate() -> void:
 	assert_lt(ball.global_position.distance_to(stop), 0.002)
 	# A thermal trip can precede scoring while other pins roll on the belt.
 	assert_true(await wait_until(func() -> bool: return not lane.deliveries.is_empty(), 2.0))
-	assert_eq(lane.deliveries, [STRIKE])
+	assert_eq(lane.deliveries, [HEAD_PIN_LEFT])
 	assert_eq(hall.deck.pins.size(), PinDeck.PIN_COUNT)
 
 
@@ -122,7 +124,7 @@ func test_a_live_strike_can_drive_its_own_ten_pin_through_the_gate() -> void:
 ## the solenoid holds the bolt down.
 func test_the_door_lock_keeps_that_ten_pin_out_of_the_return() -> void:
 	var channel := hall.ball_return.channels[0]
-	_throw_at_ten(0.903, 0.082)
+	_throw_at_ten(0.805, 0.300)
 	var struck := false
 	for tick: int in 6 * Engine.physics_ticks_per_second:
 		await get_tree().physics_frame
@@ -133,7 +135,7 @@ func test_the_door_lock_keeps_that_ten_pin_out_of_the_return() -> void:
 		assert_true(struck, "the original ten pin hits the button")
 	await _expect_clear_return()
 	if channel.solver != null:
-		assert_eq(lane.deliveries, [STRIKE])
+		assert_eq(lane.deliveries, [HEAD_PIN_LEFT])
 
 
 func test_a_glancing_ten_pin_that_misses_the_gate_leaves_the_return_clear() -> void:
@@ -180,7 +182,7 @@ func test_free_pin_enters_before_the_next_ball_loads_the_drive(number: Variant =
 	var channel := hall.ball_return.channels[(first - 1) / 2]
 	var pair := lane.machine_pair(first)
 	await _open(channel, side)
-	var pin := _send(number, channel, side, 4.120, 0.850)
+	var pin := _send(number, channel, side, 4.100, 0.850)
 	var center := Vector3.UP * (Pin.HEIGHT_M * 0.5)
 	var previous := pin.to_global(center)
 	var longest_step := 0.0

@@ -1,6 +1,6 @@
 extends RefCounted
-## Moulded sheaves on the distributor's existing shafts. Centres come
-## from the belt routing, including the wider rear station openings.
+## Moulded sheaves on the distributor's shafts. Centres and sizes come
+## from the belt layout.
 ## Each shaft retains its registered mesh instance and rigid contacts.
 const PLASTIC := Color("d4d0bf")
 const EDGE := Color("e2dfd2")
@@ -13,10 +13,11 @@ static var _shared: Dictionary[int, ArrayMesh] = {}
 var _groups := {}
 
 
-func add(id: StringName, center: Vector3, axis := Vector3.RIGHT, drive := false) -> void:
+## `half` is half the width of the tread in mm, zero for the usual one.
+func add(id: StringName, center: Vector3, axis := Vector3.RIGHT, groove := 0.066, half := 0.0) -> void:
 	if not _groups.has(id):
 		_groups[id] = []
-	_groups[id].append([center, axis, drive])
+	_groups[id].append([center, axis, groove, half])
 
 
 func fit(deck: PinDeck, belt: MeshInstance3D) -> void:
@@ -31,7 +32,7 @@ func fit(deck: PinDeck, belt: MeshInstance3D) -> void:
 			var from_belt := node.global_transform.affine_inverse() * belt.global_transform
 			for match_data: Array in _groups[id]:
 				_wheel(tool, from_belt * (match_data[0] as Vector3),
-						from_belt.basis * (match_data[1] as Vector3), match_data[2])
+						from_belt.basis * (match_data[1] as Vector3), match_data[2], match_data[3])
 			tool.index()
 			var finish := StandardMaterial3D.new()
 			finish.vertex_color_use_as_albedo = true
@@ -43,21 +44,24 @@ func fit(deck: PinDeck, belt: MeshInstance3D) -> void:
 
 # Revolve one stepped section, with a recessed web, shaft bushing and
 # rolled flange on each side. Dimensions in the drawing below are mm.
-static func _wheel(tool: SurfaceTool, center: Vector3, axis: Vector3, drive: bool) -> void:
-	var radius := 81.0 if drive else 66.0
-	var half := 15.0 if drive else 10.0
-	var outside := radius * 1.12
+static func _wheel(tool: SurfaceTool, center: Vector3, axis: Vector3, groove: float, half: float) -> void:
+	var radius := groove * 1000.0
+	if half == 0.0:
+		half = 10.0 if radius > 40.0 else 8.0
+	var outside := radius * 1.12 if radius > 40.0 else radius + 5.0
 	var lip := half * 1.15
+	# The hub shrinks with a small wheel.
+	var hub := minf(1.0, (radius - 6.0) / 28.0)
 	var profile := [
 		[0.0, radius, GROOVE], [half * 0.76, radius, GROOVE],
 		[half * 0.85, radius + 1.8, WEB], [half * 0.85, outside - 0.9, PLASTIC],
 		[half * 0.94, outside, EDGE], [lip - 0.9, outside, PLASTIC],
 		[lip, outside - 0.9, EDGE], [lip, radius - 2.0, PLASTIC],
 		[lip - 1.1, radius - 3.4, WEB], [half * 0.55, radius - 4.0, GROOVE],
-		[half * 0.48, radius - 5.5, WEB], [half * 0.48, 26.0, PLASTIC],
-		[half * 0.65, 24.0, WEB], [lip, 23.0, BOSS], [lip + 1.25, 21.8, EDGE],
-		[lip + 1.25, 16.0, PLASTIC], [lip + 1.85, 15.0, SLEEVE],
-		[lip + 1.85, 8.0, SLEEVE],
+		[half * 0.48, radius - 5.5, WEB], [half * 0.48, 26.0 * hub, PLASTIC],
+		[half * 0.65, 24.0 * hub, WEB], [lip, 23.0 * hub, BOSS], [lip + 1.25, 21.8 * hub, EDGE],
+		[lip + 1.25, 16.0 * hub, PLASTIC], [lip + 1.85, 15.0 * hub, SLEEVE],
+		[lip + 1.85, minf(8.0, 14.0 * hub), SLEEVE],
 	]
 	var radial := PackedVector3Array()
 	var across := axis.cross(Vector3.UP)

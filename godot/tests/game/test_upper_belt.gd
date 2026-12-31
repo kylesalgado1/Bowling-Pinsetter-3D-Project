@@ -1,14 +1,13 @@
 extends GutTest
 ## The impulse between two free pins on the moving upper cords is a
 ## contact between their actual contour sections.
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const MID := Vector3.UP * Pin.HEIGHT_M * 0.5
 var deck: PinDeck
 var previous: StringName
 
 
 func before_each() -> void:
-	# The feed cords run on here. With a rack waiting they rest while a pin clears the head bow.
-	PinDeck.loads_early = true
 	previous = Config.game_mode
 	ComponentRegistry.clear()
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
@@ -20,15 +19,15 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	PinDeck.loads_early = false
 	Config.set_game_mode(previous)
 	ComponentRegistry.clear()
 
 
+## On the right inner lane. Every slot is taken, so all flaps are down.
 func _place(index: int, distance: float, speed: float, side: float) -> Pin:
 	var pin := deck.pins[index]
-	var center := deck._path_points[deck._shark_index] + Vector3(side, 0.0, distance)
-	var skew := -0.045 if side > PinDeck.INNER_BELT_X else 0.0
+	var center := Vector3(deck._center_x + Layout.LANES[2] + side, deck._path_points[deck._shark_index].y, Layout.REAR_Z + distance)
+	var skew := -0.045 if side > 0.0 else 0.0
 	var axis := Basis(Vector3.UP, skew) * Basis(Vector3.RIGHT, -PI * 0.5)
 	pin.spot = 0
 	pin.release_at(Transform3D(axis, center - axis * MID), Pin.State.DISTRIBUTOR)
@@ -52,8 +51,8 @@ func _meets(rear: Pin, front: Pin) -> bool:
 
 
 func test_follower_transfers_momentum_before_belt_traction_recovers() -> void:
-	var rear := _place(0, 0.175, 1.3, PinDeck.INNER_BELT_X)
-	var front := _place(1, 0.175 + Pin.HEIGHT_M + 0.009, 0.0, PinDeck.INNER_BELT_X)
+	var rear := _place(0, 0.175, 1.3, 0.0)
+	var front := _place(1, 0.175 + Pin.HEIGHT_M + 0.009, 0.0, 0.0)
 	assert_true(await _strike(rear, front))
 	assert_gt(front.linear_velocity.z, 0.4, "the stationary leader receives a forward impulse")
 	assert_lt(rear.linear_velocity.z, 0.9, "the follower loses speed")
@@ -66,8 +65,8 @@ func test_follower_transfers_momentum_before_belt_traction_recovers() -> void:
 
 
 func test_glancing_contact_changes_heading_and_lets_the_front_pin_pull_away() -> void:
-	var rear := _place(0, 0.175, 1.3, PinDeck.INNER_BELT_X)
-	var front := _place(1, 0.175 + Pin.HEIGHT_M + 0.009, 0.0, PinDeck.INNER_BELT_X + 0.015)
+	var rear := _place(0, 0.175, 1.3, 0.0)
+	var front := _place(1, 0.175 + Pin.HEIGHT_M + 0.009, 0.0, 0.015)
 	assert_true(await _strike(rear, front))
 	assert_gt(front.linear_velocity.z, 0.05)
 	var heading := front.global_basis.y
@@ -79,8 +78,8 @@ func test_glancing_contact_changes_heading_and_lets_the_front_pin_pull_away() ->
 
 
 func test_contact_while_approaching_the_distributor_still_pushes_another_belt_pin() -> void:
-	var rear := _place(0, 0.105, 1.3, PinDeck.INNER_BELT_X)
-	var front := _place(1, 0.105 + Pin.HEIGHT_M + 0.009, 0.0, PinDeck.INNER_BELT_X)
+	var rear := _place(0, 0.105, 1.3, 0.0)
+	var front := _place(1, 0.105 + Pin.HEIGHT_M + 0.009, 0.0, 0.0)
 	deck._queue_upper_return(rear, rear.to_global(MID), true)
 	assert_true(await _strike(rear, front))
 	assert_gt(front.linear_velocity.z, 0.25)
@@ -99,7 +98,7 @@ func test_contact_while_approaching_the_distributor_still_pushes_another_belt_pi
 
 
 func test_clearance_at_the_neck_does_not_jam_crossing_pins() -> void:
-	var rear := _place(0, 0.175, 1.3, PinDeck.INNER_BELT_X)
+	var rear := _place(0, 0.175, 1.3, 0.0)
 	# Clear the bows so the only possible impact is between these two pins.
 	rear.global_position += Vector3.UP * 0.65
 	var front := deck.pins[1]

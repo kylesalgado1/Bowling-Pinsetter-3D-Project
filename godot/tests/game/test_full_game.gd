@@ -24,6 +24,10 @@ var recorded: Array = []
 var ready_count: int = 0
 var gutters: int = 0
 var serviced_guide: bool = false
+## The sweep can ride over a pin that lies across the edge of the lane with its head in a gutter. The
+## pin then stays at the end of the lane until the next sweep takes it along (docs/adr/0015). A game
+## may leave one such pin. A second one, one that stays, or any other deadwood is still a fault.
+var ridden_over: Pin = null
 
 
 func _on_gutter(_side: StringName) -> void:
@@ -36,6 +40,7 @@ func before_each() -> void:
 	ComponentRegistry.clear()
 	recorded = []
 	ready_count = 0
+	ridden_over = null
 	EventBus.delivery_recorded.connect(_on_delivery_recorded)
 	EventBus.ready_to_bowl.connect(_on_ready_to_bowl)
 
@@ -126,10 +131,23 @@ func _check_deck(label: String) -> void:
 		var where: String = "%s %s state %d at %s" % [label, pin.name, pin.state, pin.global_position]
 		assert_gt(pin.global_position.y, -3.0, "%s: fell out of the world" % where)
 		if pin.state == Pin.State.DECK:
+			if ridden_over == null and _hangs_over_gutter(pin):
+				ridden_over = pin
+				gut.p("%s: the sweep rode over it" % where)
+				continue
 			assert_true(pin.spot > 0 and pin.is_upright(), "%s: deadwood left on the deck" % where)
 			standing += 1
 		assert_ne(pin.state, Pin.State.GRIPPED, "%s: still gripped" % where)
 	assert_eq(standing, _popcount(expected), "%s: free pins on the deck" % label)
+
+
+## A fallen pin at the end of the lane, no more than its own width from the pit, that reaches over
+## the side of the lane.
+func _hangs_over_gutter(pin: Pin) -> bool:
+	if pin.is_upright() or pin.global_position.z > lane.deck.pit_edge_z + 2.0 * PinDeck.PIN_RADIUS_M:
+		return false
+	var center := lane.deck._center_x
+	return maxf(absf(pin.global_position.x - center), absf(pin.to_global(Vector3.UP * Pin.HEIGHT_M).x - center)) > lane.ball.lane_half_width
 
 
 func test_full_game_with_varied_throws() -> void:

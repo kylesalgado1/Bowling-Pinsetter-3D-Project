@@ -1,11 +1,11 @@
 # ADR 0007: The next rack waits above the table
 
-- Status: accepted (Track 3, 2026-12-23)
+- Status: accepted (Track 3, 2026-12-23). Section 3 was replaced on 2026-12-31 by [ADR 0015](0015-the-belts-carry-every-pin.md): extra pins no longer queue, they ride on and go back down the chute.
 - Approval: Kyle, 2026-12-23: the next ten pins stay above the table, where they drop into it. They do not ride down with it.
 - Confirmed: Kyle, 2026-12-23, after seeing the old behaviour in a picture. The build already did this. `godot/tools/capture_waiting_rack.tscn` measures and films it: over seven two-ball frames everything that held the ten waiting pins belonged to the fixed distributor, and every drop happened with the table at home. In six frames the pins moved about 1 mm while the table was away. In the seventh, one pin hopped 14 mm just as the table set off. It touched only the belt rail and a retaining bow, both fixed, and stayed on top.
 - Provenance: `gameplay_assumption`. The manual describes the opposite order; see Context.
 - Sources: Operations & Service Manual 47-902735-000 (`bb_osm_47_902735_000`), pp. 1-15, 1-16, 1-19, 2-10, 3-25.
-- Code: `godot/scripts/bowling/pin_deck.gd`, `pin_transfer.gd`, `distributor_lane.gd`, `split_bow.gd`, `pin_belts.gd`, `rigid_shark.gd`; `godot/scripts/mechanics/pinsetter_cycle.gd`, `shark_drive.gd`, `elevator_drive.gd`; `godot/scripts/session/practice_traffic.gd`; `godot/scripts/core/nexgen_cycle.gd`, `lane_simulation.gd` (one new action, `holder_emptied`)
+- Code: `godot/scripts/bowling/pin_deck.gd`, `pin_transfer.gd`, `distributor_pocket.gd`, `rigid_shark.gd`; `godot/scripts/mechanics/pinsetter_cycle.gd`, `shark_drive.gd`; `godot/scripts/session/practice_traffic.gd`; `godot/scripts/core/nexgen_cycle.gd`, `lane_simulation.gd` (one new action, `holder_emptied`)
 - Tests: `godot/tests/game/test_waiting_rack.gd`
 
 ## Context
@@ -25,13 +25,15 @@ The simulator did the same. Kyle asked for the next rack to stay at the drop poi
 
 A lane that starts with ten pins standing has an empty table and ten pins above it. A lane started with a partial leave has its next rack in the holders, as after a respot. A saved game puts back exactly the pins its holder switches report (`PinDeck.restore_rack`). A station that was jammed while the table was loading keeps the pin that waited for it.
 
-`rack_ready()` counts an open bow as ready when a spare stands behind the gate for it: that bow fills while the sweep clears the deck.
+When the table asks, all the slots it needs let go together, and the table stays home until the last pin has landed ([ADR 0015](0015-the-belts-carry-every-pin.md), section 4).
 
 ### 2. The controller does not wait for a rack nobody asked for
 Emptying a holder used to start the holder's load timeout (codes 01-10). With the next pins held back on purpose, `holder_emptied` opens the holder contact without starting that clock. The clock starts when the table asks for the rack. The limits themselves (40 s, or 90 s in Manual timing) are unchanged.
 
-### 3. Pins that return while ten are waiting
-Ten bows are taken, so a returning pin has no station. The documented machine sends such a pin down the overflow chute (p.1-16). Here it queues:
+### 3. Pins that return while ten are waiting (until 31 December 2026)
+This section describes the earlier build. [ADR 0015](0015-the-belts-carry-every-pin.md) replaced it with the documented way: the pin rides past the ten slots and goes down the overflow chute (p.1-16).
+
+Ten bows are taken, so a returning pin has no station. It used to queue:
 - A gate at the head of each side drops behind every pin let in. One spare waits behind each gate.
 - The shark's guide picks the side with the shorter queue when a pin strikes the count rod, and keeps it until the next pin. It turns without a pin only when its side is full, the other side has room and nothing is passing.
 - When the place behind the gate is taken, the feed cords rest, and a loaded shovel waits at the top of the lift. The feed rests at most 4 s (EL trips at 5 s). The lift rests at most 3 s between two EC pulses, which come every 2.5 s (EJ trips at 6 s).
@@ -59,7 +61,7 @@ Ten bows are taken, so a returning pin has no station. The documented machine se
 
 ## Changes on 30 December 2026
 
-Kyle asked for the last failing game tests to be fixed and allowed changes to the physics for them ([report](../reports/GAME_SUITE_REPAIR.md)). Three of the changes touch this decision. The order itself stays: the next ten pins wait above the table.
+Kyle asked for the last failing game tests to be fixed and allowed changes to the physics for them ([report](../reports/GAME_SUITE_REPAIR.md)). Three of the changes touch this decision. The order itself stays: the next ten pins wait above the table. The first point no longer applies since 31 December 2026: [ADR 0015](0015-the-belts-carry-every-pin.md) removed the gates, and the lift and the cords no longer rest.
 
 - **The lift rests before the cords do.** §3 let the cords rest first, so loaded shovels went on tipping pins onto cords that stood still. Now a loaded shovel waits at the top while all ten bows and the place behind each gate are taken. The cords rest after that, for a pin that has already left its shovel. The limits are the same (3 s for the lift, 4 s for the cords).
 - **A pin on the cords feels all of them.** A belt pulls only through a contact that the pin reports, and a pin reported at most 16. At a gate it touches or almost touches about 37 points, so the pull of a cord could drop off the list and a spare lay still on a running belt. The list now holds 56.

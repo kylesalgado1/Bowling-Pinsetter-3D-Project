@@ -107,13 +107,17 @@ func _overlap() -> float:
 	return deepest
 
 
-## The solid turn wedges leave no room to lie above the opposite cord. This
-## load stands in the channel with its foot against the leading crown, and
-## both hulls stay outside the throat. Start pose found by trial.
-func _pair_at_opposite_cord() -> void:
+## The guide stands for the right side, where a slot is open. One load lies on the cords beyond it
+## with its crown raised, and the next stands in the entrance against that crown. Both hulls stay
+## outside the throat. Start pose found by trial.
+func _pair_beside_the_guide() -> void:
 	var gate := deck._path_points[deck._shark_index]
-	_lay(follower, gate + Vector3(-0.025, 0.175, -0.094), Vector3.UP)
-	_lay(leader, gate + Vector3(-0.100, 0.020, 0.115), Vector3(0.05, 0.10, -0.99))
+	TestPhysicsWorld.open_slot(deck, 9)
+	deck.set_physics_process(true)
+	await wait_physics_frames(90)
+	deck.set_physics_process(false)
+	_lay(follower, gate + Vector3(0.070, 0.150, -0.088), Vector3(0.17, 0.98, 0.0))
+	_lay(leader, gate + Vector3(0.152, 0.040, 0.118), Vector3(-0.09, 0.30, -1.0))
 	await wait_physics_frames(1)
 	_assert_clear_of_steel(leader)
 	_assert_clear_of_steel(follower)
@@ -198,8 +202,8 @@ func test_only_a_pin_protruding_into_the_feed_can_block_a_following_load() -> vo
 	assert_eq(lane.displayed_code(NUMBER), "")
 
 
-func test_a_pinch_at_the_opposite_inner_cord_can_break_free_before_timeout() -> void:
-	await _pair_at_opposite_cord()
+func test_a_pinch_beside_the_guide_can_break_free_before_timeout() -> void:
+	await _pair_beside_the_guide()
 	var throat := SharkDrive.throat_bounds(view.bounds_of(GUIDE))
 	for pin: Pin in [leader, follower]:
 		assert_false(throat.intersects(pin.global_transform * StuckObject.local_bounds(pin)))

@@ -1,5 +1,6 @@
 extends RefCounted
 const Link := preload("res://scripts/mechanics/shaft_link.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 ## One spring-loaded pair per holder. The red solenoid opens both arms.
 ## The pads squeeze independently on spring return. The carrier continues
 ## to support the pin on the saddle while the holder swings to plumb.
@@ -37,7 +38,7 @@ func jaw(position: int) -> RefCounted:
 func setup() -> void:
 	for spot: int in range(1, 11):
 		var holder := _deck._holders[spot] as MeshInstance3D
-		preload("res://scripts/bowling/holder_saddle.gd").mount(_deck, holder, _deck._holder_offsets[spot])
+		preload("res://scripts/bowling/holder_saddle.gd").mount(_deck, holder, _deck._holder_offsets[spot], Layout.SLOT_HAND[spot])
 		var pair := GsPhysics.create(&"GsJaws")
 		if pair == null:
 			continue
@@ -72,7 +73,7 @@ func loaded(spot: int, pin: Pin, initial: bool) -> void:
 		return
 	_attaching.erase(spot)
 	_loads[spot] = pin
-	_heights[spot] = pin.to_local(_deck._holders[spot].to_global(Vector3(0.0, POST.y, POST.z))).y
+	_heights[spot] = _pad_height(pin, spot)
 	if initial:
 		pair.reset(_radii[spot], 0.0)
 		_pose(spot)
@@ -130,6 +131,10 @@ func step(delta: float) -> void:
 				var outline := Pin.outline(height)
 				radius = outline.x
 				pin.neck_slope = outline.y
+			else:
+				# It can have landed a little along from its place, where the neck is thinner. The
+				# springs push it to the middle until both pads touch it there.
+				radius = Pin.outline(_pad_height(pin, spot)).x
 		if pair.advance(delta, opening, radius, offset, _checks[spot]):
 			_pose(spot)
 		if pin == null or opening:
@@ -152,6 +157,11 @@ func _pose(spot: int) -> void:
 	for side: int in 2:
 		var arm := _arms[(spot - 1) * 2 + side] as Link
 		arm.seat.basis = Basis(Vector3.UP, _pairs[spot].rotation(side))
+
+
+## How far above the sole of this pin the pads meet it.
+func _pad_height(pin: Pin, spot: int) -> float:
+	return pin.to_local(_deck._holders[spot].to_global(Vector3(0.0, POST.y, POST.z))).y
 
 
 func _neck(pin: Pin, spot: int) -> Vector3:

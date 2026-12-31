@@ -13,6 +13,7 @@ func before_each() -> void:
 	hall = BowlingLane.new()
 	add_child_autofree(hall)
 	await wait_physics_frames(4)
+	TestPhysicsWorld.clear_band(hall)
 
 
 func after_each() -> void:

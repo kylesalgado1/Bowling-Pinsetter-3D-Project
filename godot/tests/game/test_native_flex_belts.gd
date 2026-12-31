@@ -1,11 +1,11 @@
 extends GutTest
 ## Exercise the same grid used for traction and for the rendered upper runs.
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
+const Overlap := preload("res://tests/game/pin_overlap.gd")
 const DT := 1.0 / 120.0
 const BAND := Vector3(0.0, -0.32, -19.74143)
-const CORD := Vector3(-0.165, 1.013, -18.72252)
-## Same strip on the mounted machine, outboard of station 2's opening.
-const ROUTED_CORD := Vector3(-0.75 * PinDeck.SPOT_SPACING_M, CORD.y, CORD.z)
-const CROSSOVER := Vector3(0.24237, 1.013, -17.773115)
+## Outboard cord of the left inner lane, beside slot 5.
+const CORD := Vector3(Layout.LANES[1] - Layout.GAP, Layout.INNER_TOP, -18.72252)
 const MID := Vector3.UP * (Pin.HEIGHT_M * 0.5)
 
 var before: Array
@@ -19,14 +19,26 @@ func before_each() -> void:
 		assert_null(solver)
 		return
 	assert_not_null(solver)
-	solver.configure(0.0, -19.28534, -20.19752, -17.57752, -18.02752, -19.41752, -19.650175,
-			Vector3(0.19256, 0.0, -17.85283), Vector3(0.29218, 0.0, -17.6934))
+	var points := PackedVector3Array()
+	var widths := PackedFloat32Array()
+	for run: int in range(1, 7):
+		points.append_array(Layout.ends(run))
+		widths.append(2.0 * Layout.gap(run))
+	solver.configure(0.0, -19.28534, -20.19752, Layout.OUTER_FRONT, Layout.INNER_FRONT, Layout.REAR_Z, Layout.IDLER_Z,
+			points[10], points[11])
+	solver.route(points, widths, Layout.REAR_Z)
 
 
 func after_each() -> void:
 	Config.set_game_mode(before[0])
 	Config.set_assistance_level(before[1])
 	Config.rng_seed = before[2]
+
+
+## Middle of a front turn's outer cord.
+func _turn(run: int) -> Vector3:
+	var ends := Layout.ends(run)
+	return (ends[0] + ends[1]) * 0.5 + (ends[1] - ends[0]).normalized().cross(Vector3.UP) * Layout.TURN_GAP
 
 
 func _load(point: Vector3, pit: bool, force: float, drag := 0.0, tension := 2, hz := 120) -> Vector4:
@@ -39,12 +51,12 @@ func _load(point: Vector3, pit: bool, force: float, drag := 0.0, tension := 2, h
 func test_inner_cord_bears_the_turn_and_stays_on_both_rollers() -> void:
 	if solver == null:
 		return
-	var above_fin := Vector3(-0.115, 1.013, -19.54876)
+	var above_fin := Vector3(CORD.x, CORD.y, -19.54876)
 	var loaded := _load(above_fin, false, 16.0)
 	assert_gt(loaded.x, 0.001)
 	assert_almost_eq(loaded.z, 1.4, 0.001)
-	for z: float in [-19.650175, -19.41752]:
-		assert_almost_eq(solver.reading(Vector3(-0.115, 1.013, z), false).x, 0.0, 0.00001)
+	for z: float in [Layout.IDLER_Z, Layout.REAR_Z]:
+		assert_almost_eq(solver.reading(Vector3(CORD.x, CORD.y, z), false).x, 0.0, 0.00001)
 
 
 func test_sheet_spreads_weight_and_recovers_when_the_drive_is_stopped() -> void:
@@ -74,15 +86,15 @@ func test_individual_cords_and_crossover_stretch_with_load() -> void:
 	if solver == null:
 		return
 	var high := _load(CORD, false, 16.0)
-	var neighbour: Vector4 = solver.reading(CORD + Vector3.RIGHT * 0.05, false)
+	var neighbour: Vector4 = solver.reading(CORD + Vector3.RIGHT * 2.0 * Layout.GAP, false)
 	assert_gt(high.x, neighbour.x)
 	assert_gt(high.y, neighbour.y)
-	var sag := _load(CROSSOVER, false, 16.0)
+	var sag := _load(_turn(6), false, 16.0)
 	assert_gt(sag.x, high.x)
 	assert_gt(sag.y, high.y)
 	for hz: int in [60, 240]:
 		solver.reset()
-		var compared := _load(CROSSOVER, false, 16.0, 0.0, 2, hz)
+		var compared := _load(_turn(6), false, 16.0, 0.0, 2, hz)
 		assert_almost_eq(compared.x, sag.x, 0.00001)
 		assert_almost_eq(compared.y, sag.y, 0.01)
 
@@ -95,7 +107,7 @@ func test_a_slack_loaded_pair_slips_before_its_neighbour_and_must_spin_back_up()
 	assert_eq(stalled.z, 0.0)
 	assert_almost_eq(stalled.w, 1.4, 0.001)
 	assert_lt(solver.grip(CORD, false), 0.5)
-	assert_almost_eq(solver.reading(CORD + Vector3.RIGHT * 0.33, false).z, 1.4, 0.001)
+	assert_almost_eq(solver.reading(CORD + Vector3.RIGHT * (Layout.LANES[2] - Layout.LANES[1]), false).z, 1.4, 0.001)
 	assert_gt(solver.scroll_speed(), 0.0)
 	assert_lt(solver.scroll_speed(), 1.4)
 	solver.step(DT, 0.76, 1.4, 1, 0.0, 9.8)
@@ -114,7 +126,7 @@ func _drop_on_cord(deck: PinDeck, clearance: float) -> Pin:
 	cord.collision_layer |= CORD_LAYER
 	var pin := deck.pins[1]
 	var along := Basis(Vector3.RIGHT, -PI * 0.5)
-	var bearing := ROUTED_CORD + Vector3(deck._center_x, PinDeck.PIN_RADIUS_M + clearance, 0.0)
+	var bearing := CORD + Vector3(deck._center_x, PinDeck.PIN_RADIUS_M + clearance, 0.0)
 	pin.spot = 0
 	pin.release_at(Transform3D(along, bearing - along * MID), Pin.State.DISTRIBUTOR)
 	pin.collision_layer = 0
@@ -179,12 +191,12 @@ func test_a_flying_pin_only_loads_the_cord_when_its_lower_contour_touches() -> v
 	await wait_physics_frames(72)
 	var deck := hall.deck
 	var pin := _drop_on_cord(deck, 0.08)
-	var rest := deck.belts.reading(ROUTED_CORD, false)
+	var rest := deck.belts.reading(CORD, false)
 	var peak := rest.x
 	var seen := false
 	for tick: int in 36:
 		await get_tree().physics_frame
-		var loaded := deck.belts.reading(ROUTED_CORD, false)
+		var loaded := deck.belts.reading(CORD, false)
 		if not pin.get_colliding_bodies().is_empty():
 			seen = true
 		if not seen:
@@ -196,14 +208,14 @@ func test_a_flying_pin_only_loads_the_cord_when_its_lower_contour_touches() -> v
 	# The load has moved on, but after 36 ticks the tail of the 381 mm
 	# pin can still straddle the probe. Check the initial rebound now,
 	# then check full recovery as soon as the trailing end clears it.
-	var residual := deck.belts.reading(ROUTED_CORD, false).x - rest.x
+	var residual := deck.belts.reading(CORD, false).x - rest.x
 	assert_lt(absf(residual), 0.15 * (peak - rest.x), "the cord has rebounded at least 85%")
 	for tick: int in 12:
-		if pin.to_global(2.0 * MID).z > ROUTED_CORD.z:
+		if pin.to_global(2.0 * MID).z > CORD.z:
 			break
 		await get_tree().physics_frame
-	assert_gt(pin.to_global(2.0 * MID).z, ROUTED_CORD.z, "the pin must pass the probe")
-	assert_almost_eq(deck.belts.reading(ROUTED_CORD, false).x, rest.x, 0.00002, "the cord recovers behind the passing load")
+	assert_gt(pin.to_global(2.0 * MID).z, CORD.z, "the pin must pass the probe")
+	assert_almost_eq(deck.belts.reading(CORD, false).x, rest.x, 0.00002, "the cord recovers behind the passing load")
 	ComponentRegistry.clear()
 
 
@@ -264,22 +276,30 @@ func test_rendered_cords_and_their_rails_clear_the_falling_pin() -> void:
 		body.collision_layer = VISUALS
 		body.collision_mask = 0
 		var collider := CollisionShape3D.new()
-		collider.shape = part.mesh.create_trimesh_shape()
+		# Without a window the belt keeps its imported mesh. Build the drawn one.
+		var drawn: Mesh = part.mesh if id != &"distributor.belt" else deck.belts._feed_mesh.cords.profile(part, deck).build()
+		collider.shape = drawn.create_trimesh_shape()
 		body.add_child(collider)
 		hall.add_child(body)
 		body.global_transform = part.global_transform
-	await wait_physics_frames(2)
-	var pin := deck.pins[0]
+	await wait_physics_frames(60)
+	var falling: Array[Pin] = []
 	for n: int in range(1, 11):
-		var entry := deck._station_pose(pin, n)
-		var exit_pose: Transform3D = deck._holders[n].global_transform * deck._holder_offsets[n]
-		var clips: Array[StringName] = []
-		for step: int in 41:
-			var pose := entry.interpolate_with(exit_pose, step / 40.0)
-			for hit: Dictionary in pin.contacts_at(pose, VISUALS, 0.002):
-				if hit.collider.name not in clips:
-					clips.append(hit.collider.name)
-		assert_true(clips.is_empty(), "station %02d clips %s" % [n, clips])
+		falling.append(deck.next_pin(n))
+	var deepest: Array[float] = []
+	deepest.resize(10)
+	deepest.fill(0.0)
+	deck.receive_rack()
+	for tick: int in 120:
+		await get_tree().physics_frame
+		for i: int in 10:
+			for depth: float in Overlap.depths(falling[i], VISUALS, true).values():
+				deepest[i] = maxf(deepest[i], depth)
+		if deck.loaded_count() == 10:
+			break
+	assert_eq(deck.loaded_count(), 10)
+	for n: int in range(1, 11):
+		assert_lt(deepest[n - 1], Overlap.allowed(), "station %02d clears the drawn belts and rails as it falls" % n)
 	ComponentRegistry.clear()
 
 
@@ -291,11 +311,10 @@ func test_loaded_collision_and_recovery_on_each_mounted_run() -> void:
 	var hall := BowlingLane.new()
 	add_child_autofree(hall)
 	await wait_physics_frames(36)
-	var points: Array[Vector3] = [BAND]
-	for point: Vector3 in [ROUTED_CORD, Vector3(0.115, 1.013, -19.54876),
-			Vector3(0.435, 1.013, -18.49752), CROSSOVER + Vector3(-0.0212, 0.0, 0.01325)]:
-		points.append(point)
-		points.append(point * Vector3(-1, 1, 1))
+	var points: Array[Vector3] = [BAND, Vector3(CORD.x, CORD.y, -19.54876)]
+	for run: int in range(1, 7):
+		var ends := Layout.ends(run)
+		points.append(_turn(run) if run > 4 else ends[0].lerp(ends[1], 0.4) + Vector3.RIGHT * Layout.GAP)
 	# Apply known loads on alternate machines, then reverse them. The other
 	# side of the hall must see only self weight at the unloaded stations.
 	for parity: int in 2:
@@ -324,7 +343,7 @@ func test_loaded_collision_and_recovery_on_each_mounted_run() -> void:
 			assert_almost_eq(_hit(deck, between, true), deck.belts.reading(between, true).x, 0.00005)
 			var tangent := Vector3(deck._center_x, BAND.y, -19.28534)
 			assert_almost_eq(_hit(deck, tangent, true), 0.0, 0.00005)
-			var gap := ROUTED_CORD + Vector3.RIGHT * (deck._center_x + PinDeck.SPOT_SPACING_M * 0.25)
+			var gap := CORD + Vector3.RIGHT * (deck._center_x + Layout.GAP)
 			var ray := PhysicsRayQueryParameters3D.create(gap + Vector3.UP * 0.001,
 				gap + Vector3.DOWN * 0.005, PhysicsLayers.WORLD)
 			assert_true(deck.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(), "gap between cords")

@@ -192,8 +192,6 @@ func _command(lane: LaneController, struck := false, clear := false) -> float:
 		return 0.0
 	var sim := lane.machine(_view.number)
 	if struck or clear or PinDeck.loads_early:
-		if struck and _deck != null and _deck.transfers != null:
-			_deck.transfers.sent_side = 1 if _right else -1
 		_right = _choose(sim)
 		if _deck != null and _deck.transfers != null:
 			_deck.transfers.next_side = 1 if _right else -1
@@ -206,39 +204,24 @@ func _choose(sim: LaneSimulation) -> bool:
 	var right := sim.shark_right()
 	if _deck == null or _deck.transfers == null or not _deck.transfers.enabled():
 		return right
-	# A full receiving bow holds the diverter away from that branch.
-	# Release it as soon as the weight comes off the two leaves.
-	var left_waiting := _occupied(8)
-	var right_waiting := _occupied(9)
-	if not PinDeck.loads_early:
-		# Each side has room for one more pin behind its head bow, and none once both are taken.
-		var left_full := _deck.transfers.branches[0].full()
-		if left_full != _deck.transfers.branches[1].full():
-			return left_full
-		var left_queue := _deck.transfers.branches[0].queued()
-		var right_queue := _deck.transfers.branches[1].queued()
-		if left_queue != right_queue:
-			left_waiting = left_queue > right_queue
-			right_waiting = not left_waiting
-	return left_waiting if left_waiting != right_waiting else right
-
-
-func _occupied(spot: int) -> bool:
-	var branch := _deck.transfers.branches[0 if spot == 8 else 1]
-	if branch.busy():
-		return true
-	if _deck.holder_pin(spot) == null and _deck.receives(spot):
-		return false
-	for pin: Pin in _deck.pins:
-		if pin.state == Pin.State.DISTRIBUTOR and pin.spot == spot and _deck.transfers._stations._bows[spot - 1].supported(pin):
-			return true
-	return false
+	# With open slots on one side only, the pin goes there. With none left the pattern shares the
+	# extra pins between the two chutes. That also keeps a jammed side from getting all of them.
+	var left_full := _deck.transfers.room(-1) <= 0
+	var right_full := _deck.transfers.room(1) <= 0
+	if left_full != right_full:
+		return left_full
+	if left_full:
+		return right
+	# The slot of a holder that was emptied by hand may be the last one on its side. The pins go to
+	# that side first, so that one gets there before the load deadline.
+	var left_wanted := _deck.transfers.wanted(-1)
+	return not left_wanted if left_wanted != _deck.transfers.wanted(1) else right
 
 
 ## The side the guide has ready can take no other pin, and the opposite one can.
 func _side_full() -> bool:
-	var branches := _deck.transfers.branches
-	return branches.size() == 2 and branches[1 if _right else 0].full() and not branches[0 if _right else 1].full()
+	var ready := 1 if _right else -1
+	return _deck.transfers.enabled() and _deck.transfers.room(ready) <= 0 and _deck.transfers.room(-ready) > 0
 
 
 ## Between two pins the guide can still turn: the last one is off it, and the next has not come to
@@ -248,12 +231,10 @@ func _way_clear() -> bool:
 		return false
 	var guide := _deck._path_points[_deck._shark_index]
 	for pin: Pin in _deck.pins:
-		if pin.state not in _deck.transfers.Branch.FED or int(_deck._on_path.get(pin, {}).get("tray", -1)) >= 0:
-			continue
-		if _deck.transfers.waits(pin):
+		if pin.spot != 0 or pin.state not in _deck.transfers.FED or int(_deck._on_path.get(pin, {}).get("tray", -1)) >= 0:
 			continue
 		var center := pin.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5)
-		if center.y > guide.y - 0.3 and center.z < guide.z + 0.35:
+		if absf(center.x - guide.x) < 0.30 and center.y > guide.y - 0.3 and center.z < guide.z + 0.35:
 			return false
 	return true
 
@@ -295,7 +276,7 @@ func _physics_process(_delta: float) -> void:
 	if _blade == null:
 		return
 	if not PinDeck.loads_early and _deck != null and _side_full() and _way_clear():
-		# The bows can fill while the next pin rides up. It goes where there is still room.
+		# The slots can fill while the next pin rides up. It goes where there is still room.
 		_target = _command(LaneController.find(get_tree()), false, true)
 	_angle = atan2(_blade.global_basis.z.x, _blade.global_basis.z.z)
 	_pose_fin()
@@ -389,11 +370,11 @@ func _show_jam() -> void:
 			# approach. The next load bears on it from the elevator side.
 			# These rig offsets are relative to the inlet, mirrored with the fin.
 			if slot == 1:
-				lying = Basis(Vector3.UP, side * 0.63) * Basis(Vector3.BACK, -side * PI / 2.0)
-				center = gate + Vector3(-side * 0.075, 0.005, 0.049)
+				lying = Basis(Vector3.UP, -side * 0.60) * Basis(Vector3.RIGHT, 0.05 - PI / 2.0)
+				center = gate + Vector3(-side * 0.010, 0.004, 0.025)
 			else:
 				lying = Basis(Vector3.RIGHT, -PI / 2.0)
-				center = gate + Vector3(0.0, 0.092, -0.095)
+				center = gate + Vector3(0.0, 0.098, -0.095)
 				if _rod != null:
 					_rod.clear_for_load()
 			_trap(pin, lying, center)

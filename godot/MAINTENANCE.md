@@ -125,8 +125,9 @@ before release. In close-up, use **Q**.
 
 The pin stays part of its lane's supply of 22. Put it back on that lane's pit
 transport band or upper belts to return it to circulation. Once your pin clears
-an empty holder, a spare that waits right above it drops in. Without one, the
-number of the holder comes up as a code after 40 seconds (90 in Manual timing).
+an empty holder, the pin that waits in the slot right above it drops in. Without
+one, the number of the holder comes up as a code after 40 seconds (90 in Manual
+timing). The extra pins that ride round fill the first open slot on their way.
 Put the pin back and press **SET** or **RESET**. Standing pins that count toward
 the score stay on the deck.
 

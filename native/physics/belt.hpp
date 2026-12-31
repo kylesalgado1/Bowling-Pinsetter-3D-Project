@@ -1,5 +1,6 @@
 #pragma once
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
 #include <godot_cpp/variant/packed_vector2_array.hpp>
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/vector4.hpp>
@@ -21,6 +22,7 @@ class GsBelt : public RefCounted {
         Vector3 start, tangent, across;
         double length = 0, width = 0, dx = 0, kg = 0;
         double speed = 0, drag = 0, drive = 0, capacity = 0;
+        double clearance = .001; // free sag above the rail or boards, m
         int strips = 0, steps = 0;
         int roller_cell = -1;
         std::array<std::array<Node, intervals + 1>, columns> grid = {};
@@ -46,6 +48,7 @@ public:
     double fork_load(double slip, bool left);
     void configure(double center, double lip, double back, double front, double middle, double rear, double idler,
                    Vector3 inner, Vector3 outer);
+    void route(const PackedVector3Array &points, const PackedFloat32Array &widths, double rear);
     void reset();
     void deposit(Vector3 point, bool pit, double weight, double drag);
     void deposit_sliding(Vector3 point, double mass, double gravity, double friction, double belt, double speed);

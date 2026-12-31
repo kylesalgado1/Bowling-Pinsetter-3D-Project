@@ -366,7 +366,7 @@ func _j2_views() -> void:
 	await _seconds(0.5)
 	await _shot("23_stopped_J2")
 	player.set_role(PlayerController.ROLE_MECHANIC)
-	var station: AABB = ComponentRegistry.world_aabb(PinsetterView.J2_STATION)
+	var station: AABB = ComponentRegistry.world_aabb(&"distributor.pin_station.07")
 	var stuck: Node3D = view.stuck_object(&"table.assembly")
 	var stuck_at: Vector3 = stuck.global_transform * StuckObject.center_of(stuck) if stuck != null else station.get_center()
 	var side: Vector3 = aisle.table_side_spot()

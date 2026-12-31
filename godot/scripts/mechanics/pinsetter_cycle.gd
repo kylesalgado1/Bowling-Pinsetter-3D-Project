@@ -235,20 +235,23 @@ func run_cycle(next_mask: int, detect_first: bool = false, keep_full_rack: bool 
 		last_kind = "new_rack"
 		var wanted: int = next_mask if respot or view.manual_cycle else FULL_RACK
 		deck.receive_rack(wanted)
-		var missing: PackedInt32Array = deck.prepare_set(wanted)
-		for spot: int in missing:
-			deck.request_load(spot)
-		while not missing.is_empty():
+		while true:
+			var missing: PackedInt32Array = deck.prepare_set(wanted)
+			if missing.is_empty():
+				if not await _table_free(generation):
+					return
+				# Meanwhile a mechanic can have taken one of them out again.
+				missing = deck.prepare_set(wanted)
+				if missing.is_empty():
+					break
 			# Wait for the distributor to load the empty holders (pins travel from the pit). If pins
 			# are out of the machine, they may never come: waiting_for_pins / PinDeck.pins_short.
+			deck.await_loads(missing)
 			_waiting_holders = missing.size()
 			await deck.supply_changed
 			_waiting_holders = 0
 			if generation != _generation:
 				return
-			missing = deck.prepare_set(wanted)
-		if not await _table_free(generation):
-			return
 		deck.hold_rack()
 		if not await _motion(TABLE, &"lower_to_set", generation):
 			return
@@ -323,11 +326,16 @@ func _detect(mask: int, generation: int) -> bool:
 	return true
 
 
-## Waits until the view's table may move (PinsetterView.table_blocked, J2). False when the cycle
-## was aborted meanwhile.
+## Waits until the view's table may move (PinsetterView.table_blocked, J2) and no pin is falling
+## into it. False when the cycle was aborted meanwhile.
 func _table_free(generation: int) -> bool:
-	while generation == _generation and view.table_blocked():
-		await view.table_released
+	while generation == _generation:
+		if view.table_blocked():
+			await view.table_released
+		elif deck.rack_falls():
+			await deck.rack_landed
+		else:
+			break
 	return generation == _generation
 
 

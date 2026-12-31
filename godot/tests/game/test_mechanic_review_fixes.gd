@@ -442,15 +442,13 @@ func test_the_hud_says_the_machine_is_short_of_pins() -> void:
 	# holder another 40 seconds.
 	var controller := center.lane.controller
 	assert_true(await wait_until(controller.is_case_open, 41.0, "load timeout"))
-	# The guide and available bows now decide which holder remains open. Some of
-	# the nine pins can wait above a full holder. Then more than one is open, and
-	# the lowest number reports. The staged table of the next test has exactly one.
-	# Verify the fault against the physical vacancy, including on retry.
+	# The ten drop into the table together, so the nine still wait in their slots.
+	# The code names the holder below the slot that stayed empty.
 	var vacancies: Array[int] = []
 	for position: int in range(1, 11):
-		if deck.holder_pin(position) == null:
+		if deck.next_pin(position) == null:
 			vacancies.append(position)
-	assert_gt(vacancies.size(), 0)
+	assert_eq(vacancies.size(), 1)
 	var vacancy: int = vacancies.min()
 	assert_eq(controller.sensor_reading(NexgenCycle.holder(vacancy)), "open")
 	assert_eq(controller.displayed_code(), "%02d" % vacancy)
@@ -562,9 +560,8 @@ func test_j2_landing_with_the_table_at_home_shows_on_its_next_rise() -> void:
 	assert_almost_eq(view.table_depth(), view.table_short_m, 0.0005, "held where the object meets the distributor")
 	var stuck: Node3D = view.stuck_object(TABLE)
 	assert_not_null(stuck)
-	var box: AABB = stuck.global_transform * StuckObject.local_bounds(stuck)
-	var station: AABB = ComponentRegistry.world_aabb(PinsetterView.J2_STATION)
-	assert_almost_eq(box.end.y, station.position.y, 0.002, "its top meets the distributor's pin station")
+	var slot := view.deck.transfers.opening(PinsetterView.J2_HOLDER_POSITION)
+	assert_almost_eq(stuck.global_position.y + StuckObject.wedge_height(stuck), slot.y, 0.002, "it meets the frame of the distributor")
 	assert_almost_eq(view.ts2_lever_angle_deg(), 3.0, 0.05, "the lever is on TS2 once the table is stopped")
 
 

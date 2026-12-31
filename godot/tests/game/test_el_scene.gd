@@ -244,7 +244,7 @@ func test_a_loose_pin_dropped_on_the_fin_without_a_follower_does_not_jam() -> vo
 	assert_true(reached_fin, "the loose pin made contact with the blade")
 	# The upper feed takes a loose pin over on contact (MAINTENANCE.md, "Free a
 	# shark jam"). It is a live pin on its way, not a jammed one.
-	assert_eq(pin.state, Pin.State.PATH)
+	assert_true(pin.state in [Pin.State.PATH, Pin.State.DISTRIBUTOR], "it is on its way to a slot")
 	assert_false(pin.freeze)
 	assert_false(pin.has_meta(StuckObject.META_GRAB_INTERACTION))
 	assert_eq(pulses, 0)
@@ -281,13 +281,13 @@ func _assert_inlet_queue(leader: Pin, follower: Pin) -> void:
 	var rear := _center_of(follower)
 	var crown := leader.to_global(Vector3.UP * Pin.PROFILE[14].x)
 	assert_lt(crown.z, gate.z - PinDeck.FEED_STEP_M, "the head protrudes upstream from the blade")
-	assert_lt(absf(crown.x - gate.x), PinDeck.INNER_BELT_X, "the head crosses the feed")
+	assert_lt(absf(crown.x - gate.x), PinDeck.INLET_HALF_M, "the head crosses the feed")
 	assert_between(crown.y, PinDeck.BELT_TOP, gate.y + PinDeck.PIN_RADIUS_M)
 	assert_lt(rear.z, front.z - PinDeck.PIN_RADIUS_M, "the next pin is behind the leader")
 	assert_lt(absf(front.y - rear.y), front.z - rear.z, "the pins press together along the feed")
 	assert_lt(front.y, gate.y + PinDeck.PIN_RADIUS_M, "the leader obstructs the belt")
 	assert_lt(absf(front.x - gate.x), Pin.HEIGHT_M * 0.5)
-	assert_gt(absf(leader.global_basis.y.x), 0.7, "the trapped pin lies across the entrance")
+	assert_gt(absf(leader.global_basis.y.x), 0.5, "the trapped pin lies askew in the entrance")
 	# Jolt reports contact points on the moving body and on the opposing
 	# surface. Allow a little penetration at rest on each convex section.
 	var state := PhysicsServer3D.body_get_direct_state(follower.get_rid())
@@ -594,12 +594,12 @@ func test_a_blocked_guide_backs_up_the_feed_to_the_shovel_without_overlap() -> v
 	var first := deck.pins[0]
 	var next := deck.pins[1]
 	_at_shovel_tip(first)
-	await wait_physics_frames(45)
-	_at_shovel_tip(next)
-	# The next pan rolls off slightly higher on its cam. Leave room
+	# The next pan arrives 1.2 s later and rolls off slightly higher on its cam. That leaves room
 	# for the crown of the stopped pin to swing past the follower.
+	await wait_physics_frames(144)
+	_at_shovel_tip(next)
 	next.place(next.global_transform.translated(Vector3.UP * 0.010))
-	await wait_physics_frames(45)
+	await wait_physics_frames(60)
 	assert_true(jam.any(func(pin: Pin) -> bool: return _touches(first, pin, 0.003)), "leader reaches the actual jam")
 	assert_true(_touches(next, first, 0.02), "follower queues at the leader")
 	assert_true((jam + [first]).any(func(pin: Pin) -> bool: return _touches(next, pin, 0.003)), "follower rests on the pins before it")
@@ -675,7 +675,7 @@ func test_a_blocked_guide_backs_up_the_feed_to_the_shovel_without_overlap() -> v
 	assert_eq(center.controls.operate(OperatorControls.SET_PINS), "")
 	assert_eq(lane.machine_state(), &"running")
 	# The following pan tips one EC pulse (OSM p. 1-10) after this one. The queue has to be gone by
-	# then. The feed may rest for a crowded branch (PinTransfer.FEED_HOLD_S), but none is crowded here.
+	# then.
 	var limit := ((deck._tip_at - drive.shovel_s(tray)) / drive._pitch + 1.0) * ElevatorDrive.PULSE_INTERVAL_S
 	var gone := func() -> bool:
 		return queue.all(func(pin: Pin) -> bool: return pin.state in [Pin.State.DISTRIBUTOR, Pin.State.HOLDER])
@@ -714,26 +714,29 @@ func test_a_blocked_guide_backs_up_the_feed_to_the_shovel_without_overlap() -> v
 	assert_gte(reported, pulses, "no count without a closing that the controller sees")
 
 
-## A loaded bow turns its own follower through the spring coupling.
-## Pulling the pin by hand removes that load, even on a stopped belt.
-func test_shark_feed_depresses_the_ejectors_on_its_own_belt() -> void:
+## The flap of an open slot stands up between the cords, and the weight of the pin in the slot
+## turns it down (OSM 1-15). Pulling the pin by hand lets it up again, even on a stopped belt.
+func test_a_pin_in_its_slot_holds_down_the_ejector_of_that_slot_only() -> void:
 	var deck := center.lane.deck
+	TestPhysicsWorld.load_tables(center.lane)
+	await wait_physics_frames(60)
 	for spot: int in [8, 9]:
 		var pin := deck.pins[spot]
-		deck._park_in_distributor(pin, spot)
 		var bow := deck.transfers._stations._bows[spot - 1]
 		var opposite := deck.transfers._stations._bows[16 - spot]
+		assert_gt(absf(bow.feeler.rotation_degrees.x), 10.0, "slot %d is open" % spot)
+		deck._park_in_distributor(pin, spot)
 		await wait_physics_frames(55)
 		assert_true(bow.supported(pin))
 		assert_false(bow.feeler.freeze)
-		assert_gt(bow.feeler.rotation_degrees.x, 3.0)
-		assert_almost_eq(opposite.feeler.rotation_degrees.x, 0.0, 0.1)
+		assert_almost_eq(bow.feeler.rotation_degrees.x, 0.0, 0.5, "the pin holds the flap level")
+		assert_gt(absf(opposite.feeler.rotation_degrees.x), 10.0, "the slot across the lane stays open")
 		var before := bow.feeler.rotation.x
 		deck.take_carried_pin(pin)
 		pin.global_position += Vector3.UP * 2.0
 		assert_eq(bow.feeler.rotation.x, before, "removing the load cannot set the shaft angle")
-		await wait_physics_frames(48)
-		assert_almost_eq(bow.feeler.rotation_degrees.x, 0.0, 0.1)
+		await wait_physics_frames(60)
+		assert_gt(absf(bow.feeler.rotation_degrees.x), 10.0, "the empty slot %d opens again" % spot)
 
 
 ## Observe the pin midpoint past the fin. Its base swings as it turns on the belt.
@@ -880,6 +883,37 @@ func test_el_pin_jam_at_shark_guides_cleared_by_hand() -> void:
 	await _jam_cleared_by_hand("pin_jam_at_shark_guides", GUIDE)
 
 
+## The staged jam starts from a fixed pose. For both positions of the guide it lies between the side
+## plates without crossing the steel, and stays there with the count rod pressed.
+func test_a_staged_guide_jam_lies_clear_of_the_steel_on_either_side(right: Variant = use_parameters([false, true])) -> void:
+	var lane := center.lane.controller
+	lane.clock_running = false
+	var deck := center.lane.deck
+	var shark := center.lane.view.shark
+	shark._right = right
+	shark._target = deg_to_rad(shark._flip_deg) if right else 0.0
+	await wait_physics_frames(60)
+	assert_almost_eq(shark.fin_angle_deg(), 24.0 if right else 0.0, 1.0)
+	assert_true(lane.inject_variant("EL", "pin_jam_at_shark_guides"))
+	await wait_physics_frames(1)
+	var pair := deck.shark_pins()
+	assert_eq(pair.size(), 2)
+	var from: Dictionary[Pin, Vector3] = {}
+	for pin: Pin in pair:
+		from[pin] = pin.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5)
+		var deepest := 0.0
+		for depth: float in Overlap.depths(pin, PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT | PhysicsLayers.SHARK_FIN, true).values():
+			deepest = maxf(deepest, depth)
+		assert_lt(deepest, Overlap.allowed(), "%s starts inside a solid part" % pin.name)
+	var released := 0
+	for tick: int in 600:
+		await wait_physics_frames(1)
+		released += int(not deck.count_rod.pressed)
+	assert_lt(released, 5)
+	for pin: Pin in pair:
+		assert_lt(pin.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5).distance_to(from[pin]), 0.012)
+
+
 func test_set_after_rear_stop_and_both_pins_removed_by_hand() -> void:
 	await _jam_cleared_by_hand("pin_jam_at_shark_guides", GUIDE, true)
 
@@ -897,6 +931,10 @@ func test_two_released_shark_pins_collide_independently() -> void:
 	assert_eq(pair.size(), 2)
 	if pair.size() != 2:
 		return
+	# A body keeps the contacts of its last place for one step, here those with its bow.
+	for i: int in pair.size():
+		pair[i].release_at(Transform3D(Basis.IDENTITY, Vector3(0.0, 2.0, -10.0 - i * 0.36)), Pin.State.SHARK)
+	await wait_physics_frames(2)
 	for i: int in pair.size():
 		pair[i].hold()
 		pair[i].release_at(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.0, -10.0 - i * 0.36)))

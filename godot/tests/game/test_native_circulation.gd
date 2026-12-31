@@ -3,6 +3,7 @@ extends GutTest
 ## including service and recovery, without bypassing the lane controls.
 
 const Station := preload("res://scripts/interaction/field_station.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const EC := &"elevator.switch_ec"
 var hall: BowlingCenter
 var lanes: LaneController
@@ -357,18 +358,27 @@ func test_slipping_transmission_delays_ec_on_one_machine_and_runs_out_the_watchd
 	assert_eq(lanes.displayed_code(4), "")
 
 
-## Probe the actual running surfaces under the moving centre of gravity.
+## Probe the actual running surfaces under the moving centre of gravity, or under both halves of
+## the pin where it crosses from one pair of belts onto the next.
+func _over_belts(pin: Pin) -> bool:
+	const HALF := Vector3.UP * 0.10
+	return _over_cord(pin, pin.center_of_mass) or (_over_cord(pin, pin.center_of_mass - HALF) and
+			_over_cord(pin, pin.center_of_mass + HALF))
+
+
 ## Allow the slot between a lane's two 12 mm cords (19 mm each side).
-func _over_cord(pin: Pin) -> bool:
+func _over_cord(pin: Pin, point: Vector3) -> bool:
 	var space := pin.get_world_3d().direct_space_state
-	var load_point := pin.to_global(pin.center_of_mass)
+	var load_point := pin.to_global(point)
 	load_point.y = PinDeck.BELT_TOP
 	for dx: int in [0, -10, 10, -20, 20]:
 		var p := load_point + Vector3.RIGHT * float(dx) * 0.001
 		var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.003,
 			p + Vector3.DOWN * 0.006, PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT)
 		var hit := space.intersect_ray(ray)
+		# The pair to the right runs on two wheels of its own.
 		if not hit.is_empty() and (hit.collider.name == MachinePairAssembly.SHARK_BELTS or
+				String(hit.collider.name).begins_with("Fork") or
 				ComponentRegistry.component_of(hit.collider) == &"distributor.belt"):
 			return true
 	return false
@@ -395,7 +405,7 @@ func test_fin_steers_the_base_onto_the_rear_pulley_before_the_crown_follows() ->
 		var unsupported := PackedVector3Array()
 		var contacts := {}
 		var crossed := false
-		var run := fork.x + side * PinDeck.INNER_BELT_X
+		var run := deck._center_x + Layout.LANES[1 if side < 0.0 else 2]
 		var lowest := INF
 		var highest := -INF
 		for tick: int in 240:
@@ -410,7 +420,7 @@ func test_fin_steers_the_base_onto_the_rear_pulley_before_the_crown_follows() ->
 			# A rocking pin has different heights at the base and crown.
 			# Check support under the widest contour during the transfer.
 			if middle.z >= fork.z and middle.z <= fork.z + 0.32:
-				if absf(pin.to_global(pin.center_of_mass).x - fork.x) >= 0.035 and not _over_cord(pin):
+				if absf(pin.to_global(pin.center_of_mass).x - fork.x) >= 0.035 and not _over_belts(pin):
 					unsupported.append(middle)
 				var belly := pin.to_global(Vector3.UP * Pin.PROFILE[5].x)
 				lowest = minf(lowest, belly.y)
@@ -420,7 +430,7 @@ func test_fin_steers_the_base_onto_the_rear_pulley_before_the_crown_follows() ->
 				assert_almost_eq(pose.origin.x, run, PinDeck.PIN_RADIUS_M, "the base crosses the selected pair")
 				assert_lt(absf((pose * (2 * MID)).x - fork.x), 0.09, "the crown trails the turn")
 			last = pose
-			if (pose * (2 * MID)).z >= shaft.z:
+			if middle.z >= shaft.z:
 				break
 		assert_true(crossed)
 		assert_true(unsupported.is_empty(), "missing support during turn at %s" % unsupported.slice(0, 2))
@@ -430,9 +440,8 @@ func test_fin_steers_the_base_onto_the_rear_pulley_before_the_crown_follows() ->
 		assert_has(contacts, view.shark._blade.name)
 		assert_has(contacts, MachinePairAssembly.SHARK_BELTS)
 		assert_has(contacts, &"CordRun2" if side > 0.0 else &"CordRun1")
-		var gap := preload("res://scripts/bowling/distributor_cords.gd").HALF_GAP
-		assert_gte((last * (2 * MID)).z, shaft.z)
-		assert_lt(absf((last * MID).x - run), gap)
+		assert_gte((last * MID).z, shaft.z)
+		assert_lt(absf((last * MID).x - run), Layout.GAP, "it lies between the two cords")
 		assert_gt(last.basis.y.dot(Vector3.FORWARD), 0.90)
 		assert_false(pin.freeze)
 		assert_eq(view.shark.pins_passed, i + 1)

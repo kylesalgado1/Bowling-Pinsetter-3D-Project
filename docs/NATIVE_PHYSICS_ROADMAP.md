@@ -46,7 +46,7 @@ Use **STOP on both associated lanes** before grabbing any stationary ball inside
 
 [The four-lane pit test](NATIVE_INTAKE.md#verification) tracks the original 40 rack pins through the guides and elevator and checks all 88 identities at every tick. Free pins now receive native forces in the pit. The powered guides start at the measured arrival speed. Each receiver needs both jaws to close. All four lanes reached a full rack and ten loaded holders within 4,608 ticks (38.40 simulated seconds). The largest midpoint step at intake fell from 931.91 mm to 8.37 mm. F3 shows sag, tension, drive slip, jaw travel and squeeze force for the selected pin outside Expert. [Earlier transfer results](NATIVE_TRANSFERS.md) predate the independent arms.
 
-The [lift benchmark](NATIVE_CIRCULATION.md#verification-and-performance) sampled each of the 56 shovel shafts at 896 positions. At the measured precision, every shaft stayed on its roller through both wraps. The [belt checks](NATIVE_INTAKE.md#verification) compare Jolt hits with native sag under alternating loads on every lane. On Metal the mounted cord and Jolt surface both deflected 1.698 mm under a pin and recovered to 1.011 mm under self-weight.
+The [lift benchmark](NATIVE_CIRCULATION.md#verification-and-performance) sampled each of the 56 shovel shafts at 896 positions. At the measured precision, every shaft stayed on its roller through both wraps. The [belt checks](NATIVE_INTAKE.md#verification) compare Jolt hits with native sag under alternating loads on every lane. On Metal the mounted cord and Jolt surface both sagged 1.222 mm beside a rolling pin and 1.014 mm after it had passed.
 
 ### Rendered verification
 
@@ -78,7 +78,6 @@ engine="$(godot/tools/setup.sh | tail -n1)"
 "$engine" --headless --fixed-fps 120 --path godot res://tools/benchmark_circulation.tscn
 "$engine" --windowed --resolution 1280x800 --fixed-fps 120 --path godot res://tools/capture_belts.tscn -- "$PWD/godot/build/physics-review/belts"
 "$engine" --windowed --resolution 1280x800 --fixed-fps 120 --path godot res://tools/capture_elevator_links.tscn -- "$PWD/godot/build/physics-review/links"
-"$engine" --windowed --resolution 1280x800 --fixed-fps 120 --path godot res://tools/capture_transfers.tscn -- "$PWD/godot/build/transfer-review"
 "$engine" --windowed --resolution 1280x800 --path godot res://tools/benchmark_rendered.tscn
 "$engine" --windowed --resolution 1280x800 --fixed-fps 120 --path godot res://tools/capture_field.tscn -- "$PWD/godot/build/review"
 "$engine" --windowed --resolution 1280x800 --fixed-fps 120 --path godot res://tools/capture_physics.tscn -- "$PWD/godot/build/review"

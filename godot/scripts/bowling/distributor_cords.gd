@@ -1,245 +1,151 @@
 extends RefCounted
-## Lead the longitudinal cord pairs around the open station throats on
-## both runs of each loop. Keep the original pulleys and crossover belts.
+## The six cord pairs of the pin table on their shafts. Moves the imported shafts under the
+## ends of the lanes, lays a plain rail under each loaded cord and draws the loops.
 const Profile := preload("res://scripts/bowling/belt_profile.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
+const Metal := preload("res://scripts/bowling/sheet_metal.gd")
 const STEPS := 16 # GsBelt::intervals
-const TIE := PinDeck.SPOT_SPACING_M * 0.25
-const HALF_GAP := 0.025
-const RAIL_HALF := 0.0105
-const SLOT_HALF := 0.068
-static var _meshes := {}
-var inner_shaft: Vector3
-var outer_shaft: Vector3
-var _inner: Vector4
-var _outer: Vector4
-var _xs: Dictionary[int, PackedFloat32Array] = {}
-var _tangent: Dictionary[int, PackedInt32Array] = {}
+const RAIL_HALF := 0.008
+const RAIL := Color("26282a")
+## The short belt from the front shaft, which the motor turns, to the middle shaft.
+const DRIVE_X := 0.0762
+const DRIVE_PITCH := 0.050
+const IDLER_GEAR := Vector3(0.0, 0.9050, -17.6570) # in mesh with the front gear, below the plates
+static var _rails := {}
 
 
-func mount(deck: PinDeck, belt: MeshInstance3D) -> void:
-	inner_shaft = deck._part(&"distributor.crossover_shaft.03").global_position
-	outer_shaft = deck._part(&"distributor.crossover_shaft.04").global_position
+func mount(deck: PinDeck, _belt: MeshInstance3D) -> void:
+	_move(deck, &"distributor.middle_shaft", Vector3(DRIVE_X, NAN, Layout.INNER_FRONT), Vector3.RIGHT)
+	for run: int in [5, 6]:
+		var ends := Layout.ends(run)
+		var across := ends[0].direction_to(ends[1]).cross(Vector3.UP)
+		for k: int in 2:
+			var id := StringName("distributor.crossover_shaft.%02d" % ((run - 5) * 2 + k + 1))
+			var at := ends[k]
+			at.y -= Layout.TURN_R
+			_move(deck, id, at, across)
+	# The idler gear ran above the front shaft, in the way of a pin that turns there.
+	_move(deck, &"distributor.idler_gear", IDLER_GEAR, Vector3.RIGHT)
+	_lay_rails(deck)
+
+
+## The shafts were drawn along x before their own turn, so aim x along the new axis.
+static func _move(deck: PinDeck, id: StringName, at: Vector3, axis: Vector3) -> void:
+	var shaft := deck._part(id)
+	if is_nan(at.y):
+		at.y = shaft.global_position.y
+	at.x += deck._center_x
+	var home := shaft.get_parent_node_3d().global_transform.affine_inverse() * at
+	deck.driver.mount_hinge(shaft, home)
+	if axis != Vector3.RIGHT:
+		_aim(shaft as MeshInstance3D, axis if axis.x > 0.0 else -axis)
+
+
+## Turn the steel, not the node. The shaft is centred on its origin, so the mean of one half lies on its axis.
+static func _aim(shaft: MeshInstance3D, axis: Vector3) -> void:
+	var old := Vector3.ZERO
+	for p: Vector3 in shaft.mesh.get_faces():
+		if p.x > 0.0:
+			old += p
+	old.y = 0.0
+	var turn := Basis(Quaternion(old.normalized(), axis))
+	var data := shaft.mesh.surface_get_arrays(0)
+	for channel: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+		var rows: PackedVector3Array = data[channel]
+		for i: int in rows.size():
+			rows[i] = turn * rows[i]
+		data[channel] = rows
+	data[Mesh.ARRAY_TANGENT] = null
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	mesh.surface_set_material(0, shaft.mesh.surface_get_material(0))
+	shaft.mesh = mesh
+	for node: Node in shaft.find_children("*", "CollisionShape3D", true, false):
+		var solid := node as CollisionShape3D
+		var hull := solid.shape as ConvexPolygonShape3D
+		if hull != null:
+			var turned := ConvexPolygonShape3D.new()
+			turned.points = Transform3D(turn, Vector3.ZERO) * hull.points
+			solid.shape = turned
+
+
+func _lay_rails(deck: PinDeck) -> void:
 	var rail := deck._part(&"distributor.belt_rail") as MeshInstance3D
-	var middle := belt.to_local(deck._part(&"distributor.middle_shaft").global_position).z
-	var rear := belt.to_local(deck._part(&"distributor.rear_shaft").global_position).z
-	var front := belt.to_local(deck._part(&"distributor.pulley").global_position).z
-	var idler := belt.get_aabb().position.z + belt.get_aabb().size.y * 0.5
-	# Pin each bend to a node of the tension grid. The inner pair
-	# clears rows two and four and the outer pair only opens at row four.
-	var dx := (middle - idler) / STEPS
-	_inner = Vector4(idler + 2 * dx, idler + 4 * dx, middle - 3 * dx, middle)
-	dx = (front - rear) / STEPS
-	_outer = Vector4(rear - 0.065, rear + dx - 0.065, front - 11 * dx, front - 9 * dx)
-	for part: MeshInstance3D in [belt, rail]:
-		var id := part.mesh.get_instance_id()
-		if not _meshes.has(id):
-			var routed := _route(part.mesh, part == rail)
-			_meshes[id] = [routed, routed.create_trimesh_shape()]
-		var finish := part.get_surface_override_material(0)
-		part.mesh = _meshes[id][0]
-		part.set_surface_override_material(0, finish)
-		var collider := part.get_child(0).get_child(0) as CollisionShape3D
-		collider.shape = _meshes[id][1]
+	var body := rail.get_child(0) as StaticBody3D
+	var key := rail.mesh.get_instance_id()
+	if not _rails.has(key):
+		var metal := Metal.new()
+		var origin := rail.global_position - Vector3.RIGHT * deck._center_x
+		for run: int in range(1, 7):
+			var ends := Layout.ends(run)
+			var along := ends[0].direction_to(ends[1])
+			var across := along.cross(Vector3.UP)
+			var trim := Layout.radius(run) * 0.75
+			var a := ends[0] + along * trim - origin
+			var b := ends[1] - along * trim - origin
+			for side: float in [-1.0, 1.0]:
+				var shift := across * (side * Layout.gap(run))
+				metal.wall(a + shift, b + shift, a.y - 0.026, a.y - 0.0135, RAIL, 2.0 * RAIL_HALF)
+			# Ties under both rails hold their spacing.
+			var length := a.distance_to(b)
+			var ties := maxi(2, roundi(length / 0.22))
+			for i: int in ties:
+				var p := a.lerp(b, (i + 0.5) / ties) + Vector3.DOWN * 0.031
+				metal.box(p, Vector3(2.0 * (Layout.gap(run) + RAIL_HALF), 0.010, 0.016), RAIL, Basis.looking_at(along))
+		_rails[key] = [metal.finish(null, 0.0, 0.72), metal.shapes]
+	rail.mesh = _rails[key][0]
+	rail.set_surface_override_material(0, null)
+	for old: Node in body.get_children():
+		if old is CollisionShape3D:
+			old.free()
+	var pieces := Metal.new()
+	pieces.shapes = _rails[key][1]
+	pieces.mount(body)
 
 
-## Reconstruct paired centre lines on the same idlers and at the same
-## grid points as the contact strips, on both sides of each station.
+## Paired centre lines on the shafts, at the same grid points as the contact strips.
 func profile(belt: MeshInstance3D, deck: PinDeck) -> Profile:
 	var result := Profile.new()
 	var wheels := preload("res://scripts/bowling/belt_pulleys.gd").new()
-	var box := belt.get_aabb()
-	var pitch := box.size.y * 0.5 - Profile.CORD_R
-	var y := box.get_center().y
-	var front := belt.to_local(deck._part(&"distributor.pulley").global_position).z
-	var rear := belt.to_local(deck._part(&"distributor.rear_shaft").global_position).z
-	var middle := belt.to_local(deck._part(&"distributor.middle_shaft").global_position).z
-	var idler := box.position.z + box.size.y * 0.5
+	var origin := belt.global_position - Vector3.RIGHT * deck._center_x
+	var y := Layout.INNER_TOP - Layout.INNER_R - origin.y
+	var rear := Layout.REAR_Z - origin.z
 	var drive := belt.to_local(deck._part(&"distributor.transport_drive").global_position)
-	wheels.add(&"distributor.rear_shaft", Vector3(drive.x, y, rear), Vector3.RIGHT, true)
-	wheels.add(&"distributor.middle_shaft", Vector3(0.05, y, middle))
-	for side: int in [-1, 1]:
-		var a := belt.to_local(inner_shaft)
-		var b := belt.to_local(outer_shaft)
-		a.x = absf(a.x) * side
-		b.x = absf(b.x) * side
-		var across := a.direction_to(b).cross(Vector3.UP)
-		for offset: float in [-HALF_GAP, HALF_GAP]:
-			var inner := _pair_cord(side * (PinDeck.INNER_BELT_X + offset), y, idler, middle)
-			var outer := _pair_cord(side * (0.410 + offset), y, front, rear)
-			result.cord(inner, pitch)
-			result.cord(outer, pitch)
-			wheels.add(&"distributor.assembly", inner[0])
-			wheels.add(&"distributor.middle_shaft", inner[-1])
-			wheels.add(&"distributor.rear_shaft", Vector3(inner[0].x, y, rear))
-			wheels.add(&"distributor.rear_shaft", outer[-1])
-			wheels.add(&"distributor.pulley", outer[0])
-			var crossover := PackedVector3Array()
-			for j: int in 5:
-				crossover.append(a.lerp(b, j / 4.0) + across * offset)
-			result.cord(crossover, pitch)
-			var first := 1 if side < 0 else 3
-			wheels.add("distributor.crossover_shaft.%02d" % first, crossover[0], across)
-			wheels.add("distributor.crossover_shaft.%02d" % (first + 1), crossover[-1], across)
+	wheels.add(&"distributor.rear_shaft", Vector3(drive.x, y, rear), Vector3.RIGHT, 0.081, 15.0)
+	for run: int in range(1, 7):
+		var ends := Layout.ends(run)
+		var along := ends[0].direction_to(ends[1])
+		var across := along.cross(Vector3.UP)
+		var pitch := Layout.radius(run) - Profile.CORD_R
+		var down := Vector3.DOWN * Layout.radius(run) - origin
+		for side: float in [-1.0, 1.0]:
+			var shift := down + across * (side * Layout.gap(run))
+			var path := PackedVector3Array()
+			for i: int in STEPS + 1:
+				path.append(ends[0].lerp(ends[1], float(i) / STEPS) + shift)
+			result.cord(path, pitch)
+			var groove := pitch - Profile.CORD_R
+			match run:
+				1:
+					# The idlers run between the cords of the shark.
+					wheels.add(&"distributor.assembly", path[0], Vector3.RIGHT, groove, 6.5)
+					wheels.add(&"distributor.rear_shaft", Vector3(path[0].x, y, rear), Vector3.RIGHT, groove)
+					wheels.add(&"distributor.middle_shaft", path[-1], Vector3.RIGHT, groove)
+				2:
+					wheels.add(&"distributor.rear_shaft", path[0], Vector3.RIGHT, groove)
+					wheels.add(&"distributor.middle_shaft", path[-1], Vector3.RIGHT, groove)
+				3, 4:
+					wheels.add(&"distributor.assembly", path[0], Vector3.RIGHT, groove)
+					wheels.add(&"distributor.rear_shaft", path[-1], Vector3.RIGHT, groove)
+				_:
+					var first := (run - 5) * 2 + 1
+					wheels.add(StringName("distributor.crossover_shaft.%02d" % first), path[0], across, groove)
+					wheels.add(StringName("distributor.crossover_shaft.%02d" % (first + 1)), path[-1], across, groove)
+	var front := Vector3(DRIVE_X, y, belt.to_local(deck._part(&"distributor.pulley").global_position).z)
+	var middle := Vector3(DRIVE_X, y, Layout.INNER_FRONT - origin.z)
+	var link := PackedVector3Array([middle, front])
+	result.cord(link, DRIVE_PITCH)
+	wheels.add(&"distributor.pulley", front, Vector3.RIGHT, DRIVE_PITCH - Profile.CORD_R)
+	wheels.add(&"distributor.middle_shaft", middle, Vector3.RIGHT, DRIVE_PITCH - Profile.CORD_R)
 	wheels.fit(deck, belt)
 	return result
-
-
-func _pair_cord(x: float, y: float, start: float, finish: float) -> PackedVector3Array:
-	var path := PackedVector3Array()
-	for i: int in STEPS + 1:
-		var p := Vector3(x, y, lerpf(start, finish, float(i) / STEPS))
-		p.x = _x(p, false)
-		if _at_roller(p):
-			p.z = _outer.x
-		path.append(p)
-	# Ease the corners within the guide groove. Limit the departure from
-	# the physical centre line to 1 mm. Approach the wheel square to its
-	# axle so the cord sits in the groove throughout the return arc.
-	var fitted := PackedVector3Array([path[0]])
-	for i: int in range(1, STEPS):
-		var incoming := path[i - 1].direction_to(path[i])
-		var outgoing := path[i].direction_to(path[i + 1])
-		var turn := incoming.distance_to(outgoing)
-		if turn < 0.01:
-			fitted.append(path[i])
-			continue
-		var trim := minf(0.017, 0.004 / turn)
-		var a := path[i] - incoming * trim
-		var b := path[i] + outgoing * trim
-		for j: int in 5:
-			var u := j * 0.25
-			fitted.append(a.lerp(path[i], u).lerp(path[i].lerp(b, u), u))
-	var approach := path[-2].direction_to(path[-1])
-	if absf(approach.x) > 0.001:
-		var straight := Vector3.BACK * signf(approach.z)
-		var lead := minf(0.014, 0.003 / absf(approach.x))
-		var end := path[-1]
-		var a := end - approach * (lead * 2.0)
-		for j: int in 4:
-			fitted.append(a.bezier_interpolate(end - approach * lead, end - straight * lead, end, j * 0.25))
-		fitted.append(end - straight * 0.0008)
-	fitted.append(path[-1])
-	return fitted
-
-
-func _x(p: Vector3, rail: bool) -> float:
-	var x := absf(p.x)
-	var inner := x < PinDeck.SPOT_SPACING_M
-	var lane := PinDeck.INNER_BELT_X if inner else 0.410
-	var side := signf(x - lane)
-	var old := lane + side * HALF_GAP
-	var target := TIE * ((2 if inner else 6) + side)
-	var bend := _inner if inner else _outer
-	var u := clampf(minf(inverse_lerp(bend.x, bend.y, p.z), inverse_lerp(bend.w, bend.z, p.z)), 0.0, 1.0)
-	# The grooved rail sits on the narrow tie. Keep its lips just
-	# outside the 12 mm cord and inside the edge of the opening.
-	var offset := x - old
-	if rail:
-		offset = signf(offset) * remap(absf(offset), 0.0075, RAIL_HALF, 0.0065, TIE - SLOT_HALF)
-	return signf(p.x) * lerpf(x, target + offset, u)
-
-
-## The solver pins both rows of the grid cell above the rear pulley.
-## Keep the incoming cords together until the tangent at the shaft.
-func _at_roller(p: Vector3) -> bool:
-	return absf(p.x) < PinDeck.SPOT_SPACING_M and absf(p.z - _inner.x) < 0.0001
-
-
-## The solver updates sag, leaving the axial grid and cross-section
-## unchanged. Cache the lateral coordinate once per moving span.
-func route_faces(run: int, faces: PackedVector3Array) -> void:
-	if run > 4 or faces.is_empty():
-		return
-	if not _xs.has(run):
-		var lateral := PackedFloat32Array()
-		var tangent := PackedInt32Array()
-		for p: Vector3 in faces:
-			if _at_roller(p):
-				tangent.append(lateral.size())
-			lateral.append(_x(p, false))
-		_xs[run] = lateral
-		_tangent[run] = tangent
-	var xs := _xs[run]
-	for i: int in faces.size():
-		faces[i].x = xs[i]
-	for i: int in _tangent[run]:
-		faces[i].z = _outer.x
-
-
-func _route(source: Mesh, rail: bool) -> ArrayMesh:
-	var data := source.surface_get_arrays(0)
-	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-	var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
-	var uv := PackedVector2Array()
-	if rail:
-		uv.resize(points.size())
-	else:
-		uv = data[Mesh.ARRAY_TEX_UV]
-	var mesh := SurfaceTool.new()
-	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	mesh.set_smooth_group(-1)
-	for i: int in range(0, indices.size(), 3):
-		var a := indices[i]
-		var b := indices[i + 1]
-		var c := indices[i + 2]
-		var dz := maxf(absf(points[a].z - points[b].z), absf(points[a].z - points[c].z))
-		if dz < 1.0:
-			# Only the end caps on the rails move. The short crossover
-			# spans and the existing pulley wraps keep their original UVs.
-			for j: int in [a, b, c]:
-				_vertex(mesh, points[j], uv[j], rail, rail)
-			continue
-		# Start at the lone vertex on one end of each long triangle.
-		if is_equal_approx(points[a].z, points[b].z):
-			a = indices[i + 2]
-			b = indices[i]
-			c = indices[i + 1]
-		elif is_equal_approx(points[a].z, points[c].z):
-			a = indices[i + 1]
-			b = indices[i + 2]
-			c = indices[i]
-		var cuts := PackedFloat32Array()
-		if rail:
-			var bends := _inner if absf(points[a].x) < PinDeck.SPOT_SPACING_M else _outer
-			for k: int in 4:
-				var u := inverse_lerp(points[a].z, points[b].z, bends[k])
-				if u > 0.0 and u < 1.0:
-					cuts.append(u)
-			cuts.sort()
-		else:
-			for k: int in range(1, STEPS):
-				cuts.append(float(k) / STEPS)
-		cuts.append(1.0)
-		var left := points[a]
-		var right := left
-		var ul := uv[a]
-		var ur := ul
-		for u: float in cuts:
-			var l := points[a].lerp(points[b], u)
-			var r := points[a].lerp(points[c], u)
-			var vl := uv[a].lerp(uv[b], u)
-			var vr := uv[a].lerp(uv[c], u)
-			_vertex(mesh, left, ul, rail)
-			_vertex(mesh, l, vl, rail)
-			_vertex(mesh, r, vr, rail)
-			if left != right:
-				_vertex(mesh, left, ul, rail)
-				_vertex(mesh, r, vr, rail)
-				_vertex(mesh, right, ur, rail)
-			left = l
-			right = r
-			ul = vl
-			ur = vr
-	mesh.generate_normals()
-	mesh.index()
-	mesh.set_material(source.surface_get_material(0))
-	return mesh.commit()
-
-
-func _vertex(mesh: SurfaceTool, p: Vector3, uv: Vector2, rail: bool, route := true) -> void:
-	if route:
-		p.x = _x(p, rail)
-		if _at_roller(p):
-			p.z = _outer.x
-	mesh.set_uv(uv)
-	mesh.add_vertex(p)

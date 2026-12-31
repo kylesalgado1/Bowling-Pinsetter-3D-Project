@@ -7,7 +7,8 @@ const MAIN := preload("res://scenes/bowling_center/main.tscn")
 const HZ := 120
 const SEED_VALUE := 431
 const MID := Vector3.UP * Pin.HEIGHT_M * 0.5
-const MAX_STEP := 0.045 # m per tick, above free fall from the highest bow
+const MAX_STEP := 0.045 # m per tick, above free fall from the highest slot
+const MAX_SUNK := 0.006 # m, as in test_overflow_return.gd
 
 class Trial:
 	var number: int
@@ -42,6 +43,9 @@ func _ready() -> void:
 	UiRoot.find(get_tree()).close_all()
 	lanes = hall.lane.controller
 	lanes.configure_probabilities(FaultProfiles.factory(FaultProfiles.CUSTOM), SEED_VALUE)
+	# Ten pins in the holders, and the spares in the first slots above them.
+	for view: PinsetterView in hall.lane.views:
+		view.deck.reset_all(PinDeck.FULL_RACK, true)
 	for i: int in 12:
 		await get_tree().physics_frame
 	_check(Engine.physics_ticks_per_second == HZ, "expected 120 Hz")
@@ -136,15 +140,25 @@ func _observe(t: Trial, tick: int, obstruct: bool) -> void:
 		if obstruct and t.inserted < 0 and progress > 0.01:
 			_insert(t, tick)
 		elif is_instance_valid(t.obstacle):
-			var collisions := t.source.contacts_at(t.source.global_transform, t.obstacle.collision_layer)
-			_check(not collisions.any(func(hit: Dictionary) -> bool: return hit.collider == t.obstacle), "pin overlaps barrier" + suffix)
+			_check(_sunk(t.source, t.obstacle) < MAX_SUNK, "pin overlaps barrier" + suffix)
 			t.stopped = t.stopped + 1 if step < 0.0001 else 0
 			t.longest_stop = maxi(t.longest_stop, t.stopped)
 			# Independent clearance times expose shared transfer state.
-			if tick - t.inserted >= 90 + 15 * t.number:
+			if tick - t.inserted >= 210 + 15 * t.number:
 				t.obstacle.free()
 				t.cleared = tick
 	t.previous = current
+
+
+## How deep the pin is in the barrier. A pin that lands on it goes in a little before it stops.
+func _sunk(pin: Pin, barrier: Node3D) -> float:
+	var depth := 0.0
+	var state := PhysicsServer3D.body_get_direct_state(pin.get_rid())
+	for i: int in state.get_contact_count():
+		if state.get_contact_collider_object(i) == barrier:
+			var gap := state.get_contact_local_position(i) - state.get_contact_collider_position(i)
+			depth = maxf(depth, -gap.dot(state.get_contact_local_normal(i)))
+	return depth
 
 
 func _insert(t: Trial, tick: int) -> void:

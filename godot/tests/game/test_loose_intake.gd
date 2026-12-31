@@ -71,6 +71,7 @@ func test_loose_stack_leaves_the_red_face_and_rides_separate_shovels() -> void:
 	# A defined start: a physics space of its own and a loaded table, which leaves room upstairs
 	# (ADR 0007). From some other starts two of the pins share a shovel for a moment.
 	TestPhysicsWorld.load_tables(hall)
+	TestPhysicsWorld.clear_band(hall)
 	hall.controller.clock_running = true
 	var pins := deck.pins.slice(0, 5)
 	var base: Pin = pins[0]
@@ -159,6 +160,7 @@ func test_aligned_arrivals_keep_their_sideways_momentum_on_the_open_sheet() -> v
 	if deck._pickup == null:
 		assert_null(deck._pickup)
 		return
+	TestPhysicsWorld.clear_band(hall)
 	hall.controller.clock_running = true
 	# Start in the two former guide columns, with equal outward impulses.
 	# There is no rail or other pin in contact to take that momentum.
@@ -202,6 +204,7 @@ func test_pin_behind_the_right_flare_leaves_the_open_sheet_feeding(pose: Variant
 	if deck._pickup == null:
 		assert_null(deck._pickup)
 		return
+	TestPhysicsWorld.clear_band(hall)
 	hall.controller.clock_running = true
 	# The chain starts where the first shovel comes after the pins have lain down on the comb.
 	var lift := deck._lift

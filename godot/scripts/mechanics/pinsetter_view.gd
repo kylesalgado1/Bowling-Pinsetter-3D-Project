@@ -16,9 +16,9 @@ extends Node3D
 ##   raising to its home position"). The poses follow the core's root conditions; TS2's reading is
 ##   the core's (SensorModel's mechanism rules), and the scene never reports TS2 (no switch_changed:
 ##   a reported "closed" would latch in the core and could raise J2 again on the restart):
-##   - wedged_object (item 1, table.assembly obstruction): the object stands on the table under a
-##     distributor pin station and the table is held short of home by its height (the table's
-##     place: the set stroke's lift held where the object meets the distributor); the TS-2 lever
+##   - wedged_object (item 1, table.assembly obstruction): the object lies on the table across the
+##     open slot of a pin station and the frame beside the slot stops it, so the table is held
+##     short of home (the set stroke's lift held where the object meets the frame); the TS-2 lever
 ##     is swung onto its switch (Track 2's tower.ts2_lever__swing_on_jam, OSM p.2-14: the chain's
 ##     extra pull on a jam turns the sprocket shaft against the spring). The table never jumps: a
 ##     fault that lands with the table at home (an evaluation event such as ball_detected) is shown
@@ -91,14 +91,13 @@ const TS2_JAM: StringName = &"swing_on_jam"
 const TS2_SPRING: StringName = &"tower.ts2_spring"
 ## Components whose mechanical_condition out_of_adjustment swings the lever (items 2 and 3).
 const TS2_MECHANICAL: Array[StringName] = [&"table.height_adjustment", &"table.angle_adjustment.01", &"table.angle_adjustment.02", &"tower.ts2_spring"]
-## Where J2's object is wedged: on pin holder 7 (on the pin lying in it, when it holds one) under
-## distributor pin station 7, the station nearest the service aisle at the rear
+## Where J2's object is wedged: on pin holder 7 (on the pin lying in it, when it holds one) across
+## the slot of distributor pin station 7, the station nearest the service aisle at the rear
 ## (gameplay_assumption: the place; it is within a crouching mechanic's reach from the ramp beside
-## the table, test_j2_scene). A loaded pin stands above its holder's top and all but touches the
-## station at home, so an object there rests on the pin.
+## the table, test_j2_scene). A loaded pin stands above its holder's top, so an object there rests
+## on the pin.
 const J2_HOLDER_POSITION: int = 7
 const J2_HOLDER: StringName = &"table.pinholder.07"
-const J2_STATION: StringName = &"distributor.pin_station.07"
 const J2_STUCK_INTERACTION: StringName = &"clear_obstruction"
 ## Least distance the table is held short of home (an object no taller than the gap would not
 ## wedge; the core says it is wedged).
@@ -651,24 +650,22 @@ func _show_wedged_object(kind: String) -> void:
 	show_stuck_object(TABLE, kind, J2_STUCK_INTERACTION, j2_placement, _table_pivot(), StuckObject.LAYOUT_WEDGED)
 
 
-## Where the wedged object rests now: on the pin in holder 7, else on the holder, under station 7;
-## and the gap it fills at home (the carriage may be part way down a stroke).
+## Where the wedged object rests now: on the pin in holder 7, else on the holder, below the slot of
+## station 7; and the gap to the frame at home (the carriage may be part way down a stroke).
 func _place_wedged_object() -> void:
 	var pivot: Node3D = _table_pivot()
-	if pivot == null:
+	if pivot == null or deck == null:
 		return
-	var holder: AABB = bounds_of(J2_HOLDER)
-	var station: AABB = bounds_of(J2_STATION)
-	var support_y: float = holder.end.y
-	var loaded: Pin = deck.holder_pin(J2_HOLDER_POSITION) if deck != null else null
+	var slot: Vector3 = deck.transfers.opening(J2_HOLDER_POSITION)
+	var support_y: float = bounds_of(J2_HOLDER).end.y
+	var loaded: Pin = deck.holder_pin(J2_HOLDER_POSITION)
 	if loaded != null:
 		var pin_box: AABB = _mesh_bounds(loaded)
 		if pin_box.size != Vector3.ZERO:
 			support_y = pin_box.end.y
 	var depth: float = driver.rest_transform(pivot).origin.y - pivot.position.y
-	# Signed: a loaded pin all but touches the station at home (Track 2 geometry).
-	j2_gap_m = station.position.y - (support_y + depth)
-	var spot: Vector3 = Vector3(station.get_center().x, support_y, holder.get_center().z)
+	j2_gap_m = slot.y - (support_y + depth)
+	var spot: Vector3 = Vector3(slot.x, support_y, slot.z)
 	j2_placement = Transform3D(pivot.global_basis.inverse(), pivot.global_transform.affine_inverse() * spot)
 
 
@@ -686,7 +683,7 @@ static func _mesh_bounds(root: Node3D) -> AABB:
 
 
 ## The wedged object keeps the table short of home by its height less the gap at home, so it is
-## pressed between the table's top and the distributor's pin station.
+## pressed between the table's top and the frame of the distributor.
 func _set_table_held(on: bool, instant: bool) -> void:
 	if on == table_held:
 		return
@@ -694,7 +691,7 @@ func _set_table_held(on: bool, instant: bool) -> void:
 		if _table_stroke_active():
 			return
 		var stuck: Node3D = stuck_object(TABLE)
-		var height: float = StuckObject.local_bounds(stuck).size.y if stuck != null else 0.0
+		var height: float = StuckObject.wedge_height(stuck) if stuck != null else 0.0
 		table_short_m = maxf(height - j2_gap_m, J2_MIN_SHORT_M)
 		_held_time = _rise_time_for(table_short_m)
 		table_held = true

@@ -124,14 +124,18 @@ func test_jammed_station_prevents_reload_until_repaired() -> void:
 	assert_not_null(machine.view.stuck_object(target))
 	assert_null(machine.deck.holder_pin(4))
 	assert_eq(machine.deck.loaded_count(), 9)
-	# A pin only reaches station 4 from the gate at the head of its own lane (ADR 0007). The one
-	# taken out of the holder and the two spares lie on bows, so queue the spares there instead.
-	var branch := machine.deck.transfers.branches[0]
-	var passing := machine.deck.pins[21]
-	branch.queue_spare(passing)
-	assert_true(await wait_until(func() -> bool: return passing.spot > 0, 3.0, "the next pin of this lane finds a bow"))
-	assert_ne(passing.spot, 4, "but not at the jammed station")
-	assert_null(machine.deck.holder_pin(4), "the jammed station lets no pin through")
+	# The two spares lie in slots 01 and 02. Fill the two before them as well, so that the belts of
+	# this side carry the next pin past station 4.
+	var deck := machine.deck
+	for i: int in 2:
+		deck.take_carried_pin(deck.pins[i])
+		deck._park_in_distributor(deck.pins[i], [8, 5][i])
+	var passing := deck.pins[2]
+	deck.take_carried_pin(passing)
+	TestPhysicsWorld.ride(deck, passing, -1)
+	assert_true(await wait_until(func() -> bool: return passing.spot > 0, 6.0, "the next pin of this side finds a slot"))
+	assert_eq(passing.spot, 7, "it rides past the jammed station")
+	assert_null(deck.holder_pin(4), "which lets no pin through")
 	for i: int in 8:
 		lane.pair.advance_time_ms(4999)
 		for number: int in [1, 2]:
@@ -139,12 +143,14 @@ func test_jammed_station_prevents_reload_until_repaired() -> void:
 	assert_eq(lane.displayed_code(), "")
 	lane.pair.advance_time_ms(8)
 	assert_eq(lane.displayed_code(), "04")
-	var spare := machine.deck.pins[20]
-	branch.queue_spare(spare)
 	_service(target)
-	assert_null(machine.deck.holder_pin(4))
-	assert_true(await wait_until(func() -> bool: return machine.deck.holder_pin(4) != null, 3.0, "released station refills holder 4"))
-	assert_same(machine.deck.holder_pin(4), spare, "with the pin that waited in its lane")
+	assert_null(deck.holder_pin(4))
+	await wait_physics_frames(60)
+	var spare := deck.pins[3]
+	deck.take_carried_pin(spare)
+	TestPhysicsWorld.ride(deck, spare, -1)
+	assert_true(await wait_until(func() -> bool: return deck.holder_pin(4) != null, 6.0, "released station refills holder 4"))
+	assert_same(deck.holder_pin(4), spare, "with the next pin that came along")
 	assert_null(machine.view.stuck_object(target))
 	assert_not_null(machine.deck.holder_pin(4))
 	assert_eq(machine.deck.loaded_count(), 10)
@@ -418,7 +424,7 @@ func test_a_pin_landing_on_the_band_travels_to_the_queue_before_rolling_in_place
 func test_a_swept_rack_queues_without_crossing_other_pins_on_the_band() -> void:
 	lane.clock_running = true
 	# Found by trial. About every second starting tick gives a scatter with an overlap.
-	await wait_physics_frames(2)
+	await wait_physics_frames(4)
 	assert_eq(hall.controls.operate(OperatorControls.SET_PINS), "")
 	var deck := machine.deck
 	var peak := 0
@@ -543,7 +549,7 @@ func test_each_rising_pin_follows_one_real_shovel_and_stops_with_its_drive() -> 
 	# that exact reservation until contact before measuring seat slip.
 	# Ten swept pins compete for the shovels. A second pin on a shovel soon falls off again
 	# (OSM 1-10), so wait for two shovels with one pin each. In 52 racks the second pin was on
-	# its way after 3.4 to 13.5 s.
+	# its way after 3.4 to 13.5 s. The restart below needs a finished SET cycle.
 	var deck := machine.deck
 	var drive := machine.view.elevator
 	var used: Dictionary = {}
@@ -555,7 +561,7 @@ func test_each_rising_pin_follows_one_real_shovel_and_stops_with_its_drive() -> 
 			if tray > 0:
 				used[tray] = pin
 				riding += 1
-		return used.size() >= 2 and riding == used.size(),
+		return used.size() >= 2 and riding == used.size() and not machine.cycle.running,
 		16.0, "two shovels have one pin each"))
 	if used.size() < 2:
 		return

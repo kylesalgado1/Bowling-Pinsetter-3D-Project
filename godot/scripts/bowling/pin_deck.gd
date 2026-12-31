@@ -4,15 +4,17 @@ extends Node3D
 ## -> elevator -> distributor -> setting table -> deck).
 ##
 ## - 22 pins: a GS machine holds 22 pins (GS-TS p.6-19). At start ten stand on the deck, ten wait
-##   on the distributor's bows, with a spare queued behind each side (loads_early: ten in the
-##   table's holders and the two spares on bows).
+##   in the slots of the distributor and two are on their way through the machine (loads_early:
+##   ten in the table's holders).
 ## - The deck (free rigid bodies) reports pins_settled(standing_mask) once per delivery, when the
 ##   ball has left the deck and every pin is still. Bit i = pin i+1 standing (docs/EVENTS.md).
 ## - Free pins ride the pit belt and rising shovel as rigid bodies. The
-##   same bodies contact the turn wedges, shark, cord pairs and bows
-##   (pin_passed_shark: SharkDrive checks the count contact and requests a guide position) -> distributor -> an
-##   empty pin holder (pin_loaded(position)). Holders load only while the table is home, and only
-##   when its next stroke sets that rack (receive_rack). Until then the rack stays up. The EC
+##   same bodies contact the turn wedges, shark, belts, flaps and bows
+##   (pin_passed_shark: SharkDrive checks the count contact and requests a guide position). A flap
+##   pushes a pin off the belts beside an open slot, and it falls in. From there it falls into the
+##   empty pin holder below (pin_loaded(position)). Without an open slot it rides on into the
+##   overflow chute, back to the pit. Holders load only while the table is home, and only when its
+##   next stroke sets that rack (receive_rack). Until then the rack stays up. The EC
 ##   switch is pulsed by the elevator's shovels, not by pins (ElevatorDrive, 2026-12-11).
 ## - On the set stroke the holders swing the loaded pins down to the deck and release them on
 ##   their spots. The closed spotting tongs retain the pickup position of
@@ -26,6 +28,8 @@ signal pins_settled_local(standing_mask: int)
 signal holder_loaded(position: int)
 ## Wake a waiting set stroke on both arrivals and manual removals.
 signal supply_changed()
+## No pin falls from the slots to the table any more (rack_falls).
+signal rack_landed()
 ## A pin on the path passed the shark's pin count switch (SharkDrive).
 signal pin_passed_shark()
 ## The rack was rebuilt. SharkDrive can now restore a saved obstruction.
@@ -56,12 +60,13 @@ const ElevatorExit := preload("res://scripts/bowling/elevator_exit.gd")
 const ShovelLoad := preload("res://scripts/bowling/shovel_load.gd")
 const OverflowReturn := preload("res://scripts/bowling/overflow_return.gd")
 const BandRoll := preload("res://scripts/bowling/band_roll.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const FEED_MASK := PhysicsLayers.PINS | PhysicsLayers.CARRIED_PIN | PhysicsLayers.HELD_PIN | PhysicsLayers.BALL | PhysicsLayers.LOOSE
 ## Physical obstacles included in service clearance tests.
 const BAND_MASK := FEED_MASK | PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT
 const GUIDE := &"shark.pin_guide"
-## Inner distributor belt pair, measured from the lane center in the rig.
-const INNER_BELT_X := 0.140
+## Half the opening between the side plates at the shark guide.
+const INLET_HALF_M := 0.140
 const BELT_TOP := 1.013
 ## Gameplay assumption. Reject a brief bounce before latching an actual
 ## wedge. Only the controller times the resulting held switch.
@@ -115,10 +120,6 @@ var _tip_at: float
 var _shark_index: int = 0
 var _gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 var _station_points: Array[Vector3] = []
-var _station_positions := PackedVector3Array()
-var _flaps: Array[MeshInstance3D] = []
-var _flap_bodies: Array[RID] = []
-var _flap_angle := 0.0
 var _pit_box: AABB = AABB()
 var _band_y: float
 var belts := preload("res://scripts/bowling/pin_belts.gd").new(self)
@@ -166,6 +167,8 @@ var _blocked: Dictionary[int, bool] = {}
 var _waiting_on_station: Dictionary[int, Pin] = {}
 ## Holder positions that may take a pin now (bit i = position i+1).
 var _receiving := FULL_RACK
+var _awaited := 0 # positions the next stroke cannot start without, the same way
+var _table_waits := false # a stroke is held up by a falling pin (rack_falls)
 var transfers := preload("res://scripts/bowling/pin_transfer.gd").new(self)
 var jaws := preload("res://scripts/bowling/holder_jaws.gd").new(self)
 
@@ -204,8 +207,8 @@ func setup(motion_driver: MotionDriver, bowling_ball: BowlingBall, lift: Elevato
 	EventBus.ball_released.connect(func(_ball_id: StringName, _weight: float) -> void: begin_delivery())
 
 
-## Every pin to a start place: the spots of `standing` stand on the deck, the next ten wait on
-## the bows, and the rest are in the machine (behind the bows, then on the pin path).
+## Every pin to a start place: the spots of `standing` stand on the deck, the next ten wait in
+## the slots of the pin table, and the rest are in the machine, on the pin path.
 ## `loaded` starts with those ten in the table's holders, as after a respot. A lane with fewer
 ## than ten pins standing is always in that state: its next stroke is a set.
 func reset_all(standing: int = FULL_RACK, loaded: bool = false) -> void:
@@ -230,6 +233,7 @@ func _rebuild(standing: int, table: int) -> void:
 	transfers.reset()
 	jaws.reset()
 	_waiting_on_station.clear()
+	_awaited = 0
 	_on_path.clear()
 	_loose_strikes.clear()
 	_pressed_at_guide.clear()
@@ -252,12 +256,12 @@ func _rebuild(standing: int, table: int) -> void:
 			_load_holder(pin, i - 9, false)
 		else:
 			in_machine.append(pin)
-	# A restored rack is at rest. Keep the spares queued for the next stroke.
+	# A restored rack is at rest. The spares lie on the band and come up from there.
 	# Vacate the previous rack's parking spots before assigning the first one.
 	for pin: Pin in in_machine:
 		pin.spot = 0
-	# A table saved with an open holder still waits for that pin. A bow feeds only
-	# the holder right below it (OSM 1-15), so the bows above those fill first.
+	# A table saved with an open holder still waits for that pin. A slot feeds only
+	# the holder below it (OSM 1-15), so the slots above those fill first.
 	var wanted: Array[int] = []
 	for spot: int in range(1, 11):
 		if table != 0 and (table & (1 << (spot - 1))) == 0:
@@ -266,13 +270,9 @@ func _rebuild(standing: int, table: int) -> void:
 		var pin := in_machine[n]
 		if n < _station_points.size():
 			_park_in_distributor(pin, wanted[n] if n < wanted.size() else 0)
-		elif table == 0 and n < _station_points.size() + transfers.branches.size():
-			transfers.branches[n - _station_points.size()].queue_spare(pin)
 		else:
 			pin.spot = 0
-			var slot := n - _station_points.size()
-			var axis := Basis(Vector3.BACK, PI / 2.0)
-			pin.release_at(Transform3D(axis, _band_slot(slot) - axis.y * (Pin.HEIGHT_M * 0.5)), Pin.State.PIT)
+			pin.release_at(_band_pose(n - _station_points.size()), Pin.State.PIT)
 
 	var controller := LaneController.find(get_tree())
 	if controller != null and controller.sim != null:
@@ -329,34 +329,98 @@ func receive_rack(mask: int = FULL_RACK) -> void:
 		return
 	for spot: int in range(1, 11):
 		if (asked & (1 << (spot - 1))) != 0 and _pin_in_holder(spot) == null:
-			request_load(spot)
+			_awaited |= 1 << (spot - 1)
 
 
-## The table leaves for the lane. The rack after this one waits on its bows.
+## The table leaves for the lane. The rack after this one waits in its slots.
 func hold_rack() -> void:
+	_awaited = 0
 	if not loads_early:
 		_receiving = 0
+
+
+## The next stroke waits for these holders.
+func await_loads(missing: PackedInt32Array) -> void:
+	for spot: int in missing:
+		_awaited |= 1 << (spot - 1)
+	expect_loads()
+
+
+## The table cannot leave from under a falling pin. One that never arrives runs into the load
+## deadline of its holder.
+func rack_falls() -> bool:
+	var falling := transfers.falling()
+	for spot: int in falling:
+		_expect_load(spot)
+	_table_waits = not falling.is_empty()
+	return _table_waits
+
+
+## The rack drops together. A slot that gave its pin away early would catch the next one again,
+## and the last slots of the lane would wait for pins that lie in the first ones. A stroke that
+## sets fewer pins waits for those only. A holder emptied by hand has its own deadline and holds
+## up no other.
+func rack_complete() -> bool:
+	if loads_early:
+		return true
+	for spot: int in range(1, 11):
+		var bit := 1 << (spot - 1)
+		if (_receiving & bit) == 0 or _blocked.has(spot):
+			continue
+		if (_awaited & bit) == 0 and (_awaited != 0 or _load_requested(spot)):
+			continue
+		if next_pin(spot) == null:
+			return false
+	return true
+
+
+## Starts the load deadlines that are due. Until the rack is complete that is the one of the slot
+## that fills last on each side. So a code names a holder that really has no pin, not one whose
+## pin only waits for the others.
+func expect_loads() -> void:
+	if _awaited == 0:
+		return
+	var complete := rack_complete()
+	for side: Array in [Layout.LEFT, Layout.RIGHT]:
+		var last := 0
+		for spot: int in side:
+			var bit := 1 << (spot - 1)
+			if (_awaited & bit) == 0:
+				continue
+			if _pin_in_holder(spot) != null:
+				_awaited &= ~bit
+			elif complete or _blocked.has(spot):
+				_expect_load(spot)
+			elif next_pin(spot) == null:
+				last = spot
+		if last > 0:
+			_expect_load(last)
+
+
+func _expect_load(spot: int) -> void:
+	if not _load_requested(spot):
+		request_load(spot)
+
+
+func _load_requested(spot: int) -> bool:
+	return _controller != null and _controller.machine(_number).monitors.load_requested(spot)
 
 
 ## A holder the controller is already waiting for (a service retest, a pin taken out by hand)
 ## takes its pin at once, like every holder named by receive_rack.
 func receives(position: int) -> bool:
-	if (_receiving & (1 << (position - 1))) != 0:
-		return true
-	return _controller != null and _controller.machine(_number).monitors.load_requested(position)
+	return (_receiving & (1 << (position - 1))) != 0 or _load_requested(position)
 
 
-## True when every position has its next pin, in the holder or on the bow above it. A pin parked
-## at the head of a side closes the way to an open bow further on. That bow counts too when a spare
-## waits for it: it fills while the sweep clears the deck.
+## True when every position has its next pin, in the holder or in the slot above it.
 func rack_ready() -> bool:
 	for position: int in range(1, 11):
-		if next_pin(position) == null and not transfers.spare_waits(position):
+		if next_pin(position) == null:
 			return false
 	return true
 
 
-## The pin that the next set puts on this spot: in the table already, or still on its bow.
+## The pin that the next set puts on this spot: in the table already, or still in its slot.
 func next_pin(position: int) -> Pin:
 	var held := _pin_in_holder(position)
 	if held != null or loads_early:
@@ -367,13 +431,26 @@ func next_pin(position: int) -> Pin:
 	return null
 
 
+## A body for a staged or saved jam. The pins in the pit come before the rack that waits in the
+## slots, so that rack stays complete. The one nearest to the lift would go up next.
+func spare_pin() -> Pin:
+	var nearest: Pin = null
+	if not loads_early:
+		for pin: Pin in pins:
+			if pin.state != Pin.State.PIT or pin.shark_return or pin == _incoming_guide:
+				continue
+			if nearest == null or pin.global_position.z < nearest.global_position.z:
+				nearest = pin
+	return free_distributor_pin() if nearest == null else nearest
+
+
 func free_distributor_pin() -> Pin:
 	var free := _free_distributor_pins()
 	return null if free.is_empty() else free[0]
 
 
-## A pin waiting for its blocked station already belongs to that transfer. The spares queued behind
-## the gates come before the rack that waits on the bows, so that rack stays complete.
+## A pin waiting for its blocked station already belongs to that transfer. Pins still riding the
+## belts come before the rack that waits in the slots, so that rack stays complete.
 func _free_distributor_pins() -> Array[Pin]:
 	var queued: Array[Pin] = []
 	var others: Array[Pin] = []
@@ -435,10 +512,10 @@ func _blocks_inlet(leader: Pin, follower: Pin) -> bool:
 	var gate := _path_points[_shark_index]
 	var rear := follower.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5)
 	var front := leader.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5)
-	if rear.z >= gate.z or rear.z >= front.z or absf(rear.x - gate.x) > INNER_BELT_X:
+	if rear.z >= gate.z or rear.z >= front.z or absf(rear.x - gate.x) > INLET_HALF_M:
 		return false
 	var opening := BoxShape3D.new()
-	opening.size = Vector3(2.0 * INNER_BELT_X, 2.0 * PIN_RADIUS_M, PIN_RADIUS_M)
+	opening.size = Vector3(2.0 * INLET_HALF_M, 2.0 * PIN_RADIUS_M, PIN_RADIUS_M)
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = opening
 	query.transform.origin = gate + Vector3.FORWARD * (FEED_STEP_M + PIN_RADIUS_M * 0.5)
@@ -498,13 +575,20 @@ func _guide_candidates() -> Array[Pin]:
 	for pin: Pin in _on_path:
 		if pin != _incoming_guide and _on_path[pin].tray < 0:
 			available.append(pin)
-	available.append_array(_free_distributor_pins())
+	# The pins in the slots come last, so that the next rack stays complete.
+	var racked: Array[Pin] = []
+	for pin: Pin in _free_distributor_pins():
+		if pin.spot > 0 and not loads_early:
+			racked.append(pin)
+		else:
+			available.append(pin)
 	for pin: Pin in _on_path:
 		if _on_path[pin].tray >= 0:
 			available.append(pin)
 	for pin: Pin in pins:
 		if pin != _incoming_guide and pin.state == Pin.State.PIT and not pin.shark_return:
 			available.append(pin)
+	available.append_array(racked)
 	return available
 
 
@@ -746,9 +830,10 @@ func _open_gripper(position: int) -> bool:
 
 
 func carried_mass() -> float:
-	var total := transfers.resisting_mass()
-	for pin: Pin in _on_path:
-		total += pin.mass
+	var total := 0.0
+	for pin: Pin in pins:
+		if _on_path.has(pin) or (pin.state == Pin.State.DISTRIBUTOR and pin.spot == 0):
+			total += pin.mass
 	return total
 
 
@@ -830,6 +915,9 @@ func _physics_process(delta: float) -> void:
 	_update_count_contact()
 	transfers.step(delta)
 	_load_waiting_holders(delta)
+	if _table_waits and transfers.falling().is_empty():
+		_table_waits = false
+		rack_landed.emit()
 	_watch_delivery(delta)
 
 
@@ -1022,11 +1110,11 @@ func _collect_service_pin(pin: Pin) -> void:
 			_queue_upper_return(pin, center, center.z >= fork.position.z)
 			return
 		elif id == ComponentRegistry.mounted_id(&"distributor.belt", _number):
-			var belt := ComponentRegistry.world_aabb(id)
-			# The same collider includes the lower return flight. Accept only
-			# the top run or a pin bridging the rear pulley from the shark.
-			var bridging := center.z < belt.position.z and center.y >= belt.get_center().y
-			if absf(center.x - _center_x) <= belt.size.x * 0.5 + PIN_RADIUS_M and (center.y >= belt.end.y or bridging):
+			# The same component includes the slack side below. Accept only
+			# the top runs or a pin bridging the rear wheels from the shark.
+			var x := center.x - _center_x
+			var bridging := center.z < Layout.REAR_Z - Layout.INNER_R and center.y >= Layout.INNER_TOP - Layout.INNER_R
+			if x >= Layout.LANES[0] - Layout.SLOT and x <= Layout.LANES[3] + Layout.SLOT and (center.y >= Layout.OUTER_TOP or bridging):
 				_queue_upper_return(pin, center, true)
 				return
 
@@ -1043,6 +1131,8 @@ func _queue_upper_return(pin: Pin, center: Vector3, downstream: bool) -> void:
 	if downstream:
 		entry.landed = true
 	entry.pulsed_shark = downstream or _loose_strikes.has(pin)
+	if entry.pulsed_shark:
+		entry.side = (1 if center.x > _center_x else -1) if downstream else transfers.next_side
 	_leave_shovel(pin, entry)
 
 
@@ -1329,36 +1419,32 @@ func _park_in_distributor(pin: Pin, station: int = 0) -> void:
 		while occupied.has(station):
 			station += 1
 	if station > _station_points.size():
-		# Replay may restore more stock than there are free bows.
-		var rest := _band_slot(station - _station_points.size() - 1)
-		var across := Basis(Vector3.BACK, PI * 0.5)
+		# Replay may restore more stock than there are free slots. The spares already lie on the band.
+		var place := 0
+		while _band_taken(_band_pose(place), pin):
+			place += 1
 		pin.spot = 0
-		pin.release_at(Transform3D(across, rest - across.y * Pin.HEIGHT_M * 0.5), Pin.State.PIT)
+		pin.release_at(_band_pose(place), Pin.State.PIT)
 		return
 	pin.spot = station
-	pin.release_at(_station_pose(pin, station), Pin.State.DISTRIBUTOR)
+	pin.release_at(transfers.rest_pose(station), Pin.State.DISTRIBUTOR)
 
 
-func _station_pose(pin: Pin, station: int) -> Transform3D:
-	var point := _station_points[station - 1]
-	var bow_y := preload("res://scripts/bowling/distributor_stations.gd").PARK_Y
-	# A station's model origin is inside its housing. Lower the pin's
-	# actual hull onto the top run so it can be lifted out by hand.
-	var axis := Basis(Vector3.RIGHT, -PI / 2.0)
-	point.y = BELT_TOP + Pin.HEIGHT_M * 0.5
-	var pose := Transform3D(axis, point - axis.y * (Pin.HEIGHT_M * 0.5))
-	var hull := pin.get_child(0) as CollisionShape3D
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = hull.shape
-	query.transform = pose * hull.transform
-	query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT
-	# A spring-loaded feeler is free to yield as a pin settles on the bow.
-	query.exclude = _flap_bodies
-	query.motion = Vector3.DOWN * Pin.HEIGHT_M
-	var sweep := get_world_3d().direct_space_state.cast_motion(query)
-	pose.origin += query.motion * (sweep[0] if not sweep.is_empty() else 1.0)
-	pose.origin.y = maxf(pose.origin.y, bow_y)
-	return pose
+## A pin that lies across the band in this place.
+func _band_pose(place: int) -> Transform3D:
+	var across := Basis(Vector3.BACK, PI * 0.5)
+	return Transform3D(across, _band_slot(place) - across.y * Pin.HEIGHT_M * 0.5)
+
+
+func _band_taken(pose: Transform3D, except: Pin) -> bool:
+	var tip := Vector3.UP * Pin.HEIGHT_M
+	for pin: Pin in pins:
+		if pin == except or pin.state != Pin.State.PIT:
+			continue
+		var near := Geometry3D.get_closest_points_between_segments(pose.origin, pose * tip, pin.global_position, pin.to_global(tip))
+		if near[0].distance_to(near[1]) < 2.0 * PIN_RADIUS_M:
+			return true
+	return false
 
 
 func _part(id: StringName) -> Node3D:
@@ -1420,24 +1506,14 @@ func _build_path() -> void:
 		var receiver := distributor.global_position
 		receiver.y = fork.y
 		_path_points.append(receiver)
+	# The stations take their places beside the belts when the transfers are mounted.
 	_station_points = []
-	_flaps.clear()
-	_flap_bodies.clear()
 	for station: int in range(1, 11):
 		var node: Node3D = _part(StringName("distributor.pin_station.%02d" % station))
 		if node != null:
 			_station_points.append(node.global_position)
-		var id := StringName("distributor.ejector_flap.%02d" % station)
-		var flap := _part(id) as MeshInstance3D
-		if flap != null:
-			_flaps.append(flap)
-			for body: CollisionObject3D in flap.find_children("*", "CollisionObject3D", true, false):
-				_flap_bodies.append(body.get_rid())
-			if _flap_angle == 0.0:
-				_flap_angle = deg_to_rad(float(ComponentRegistry.pivot_of(id).travel.max))
 	if _station_points.is_empty():
 		_station_points.append(_path_points[_path_points.size() - 1])
-	_station_positions = PackedVector3Array(_station_points)
 
 
 func _path_length(index: int) -> float:

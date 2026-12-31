@@ -16,6 +16,7 @@ func before_each() -> void:
 	ComponentRegistry.clear()
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
 	Config.set_assistance_level(&"beginner")
+	TestPhysicsWorld.renew(self)
 	hall = (load(SCENE) as PackedScene).instantiate() as BowlingCenter
 	add_child_autofree(hall)
 	TestPhysicsWorld.load_tables(hall.lane)
@@ -313,6 +314,8 @@ func test_lid_off_does_not_hide_an_actual_stall() -> void:
 
 func test_same_pin_returns_from_the_ej_grip_to_the_band_after_a_stop() -> void:
 	await _remove_lid(&"beginner", true)
+	TestPhysicsWorld.clear_band(hall.lane)
+	TestPhysicsWorld.open_slot(deck, 1)
 	var hand := HandGrab.find(get_tree())
 	var pin := hand.held as Pin
 	# Put the grip just above the stopped band. From the release onward
@@ -328,14 +331,16 @@ func test_same_pin_returns_from_the_ej_grip_to_the_band_after_a_stop() -> void:
 	assert_true(lane.request_restart(1))
 	lane.clock_running = true
 	var passed_lift := false
-	for tick: int in 2400:
+	# Now and then a pin leaves the shark on the other side. That one comes round once more.
+	for tick: int in 7200:
 		await get_tree().physics_frame
 		if pin.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5).y > 0.80:
 			passed_lift = true
-		if pin.state in [Pin.State.DISTRIBUTOR, Pin.State.HOLDER] or lane.displayed_code() != "":
+		if pin.spot > 0 or lane.displayed_code() != "":
 			break
 	assert_true(passed_lift)
-	assert_true(pin.state in [Pin.State.DISTRIBUTOR, Pin.State.HOLDER], "same pin reaches a slot at %s, path %s" % [pin.global_position, deck._on_path.get(pin)])
+	assert_eq(pin.state, Pin.State.DISTRIBUTOR)
+	assert_eq(pin.spot, 1, "the belts bring it to the only open slot")
 	assert_gt(lift.pulses_sent, 1)
 	assert_eq(lane.displayed_code(), "")
 	assert_eq(lane.verification_status(), &"passed")

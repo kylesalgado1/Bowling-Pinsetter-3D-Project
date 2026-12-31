@@ -3,6 +3,7 @@ extends GutTest
 ## as is pair 03/04, which has independent power and drive state.
 
 const MAIN: String = "res://scenes/bowling_center/main.tscn"
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const PAIR_PARTS: Array[String] = [
 	"ball_accelerator_assembly", "ball_accelerator_box", "ball_accelerator_motor",
 	"ball_accelerator_flat_belt", "ball_accelerator_as_cable", "wiring_ball_lift_cable",
@@ -65,9 +66,12 @@ func test_paired_frame_faces_close_without_displacing_lane_mechanisms() -> void:
 		var pit: MeshInstance3D = lane.find_child("lane_pit", true, false) as MeshInstance3D
 		pits.append(pit.global_transform * pit.get_aabb())
 		assert_almost_eq((approach.global_transform * approach.get_aabb()).get_center().x, pivot_x, 0.0001, "approach stays aligned")
-		for part: String in ["pinsetter_assembly", "table_pinholder_01", "sweep_board", "distributor_pin_station_01"]:
+		# Slot 01 lies beside its belt, a little to the right of the lane's middle.
+		var parts: Dictionary[String, float] = {"pinsetter_assembly": 0.0, "table_pinholder_01": 0.0,
+			"sweep_board": 0.0, "distributor_pin_station_01": Layout.slot_x(1)}
+		for part: String in parts:
 			var node: Node3D = machine.find_child(part, true, false) as Node3D
-			assert_almost_eq(node.global_position.x, pivot_x, 0.0001, "lane %d %s" % [i + 1, part])
+			assert_almost_eq(node.global_position.x, pivot_x + parts[part], 0.0001, "lane %d %s" % [i + 1, part])
 		var mesh: MeshInstance3D = machine.find_child("pinsetter_assembly", true, false) as MeshInstance3D
 		var frame: AABB = mesh.global_transform * mesh.get_aabb()
 		frames.append(frame)

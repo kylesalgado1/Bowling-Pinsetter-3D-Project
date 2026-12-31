@@ -37,8 +37,6 @@ extends Node
 ## Match the extended lift in the build record at paths["elevator.chain"].
 const PATH_ID: String = "elevator.chain"
 const PULSE_INTERVAL_S: float = 2.5
-## Longest rest between two EC pulses. With one pitch of travel it stays inside EJ's 6 s.
-const REST_S := 3.0
 const FALLBACK_LENGTH_M: float = 4.0005
 const FALLBACK_PITCH_M: float = 0.28575
 const FALLBACK_LINKS_PER_PITCH := 18
@@ -161,7 +159,6 @@ var belt_speed := PinDeck.PATH_SPEED
 var chain_tension := 2
 var chain_wear := 0.0
 var _ratio := 1.0
-var _rested_s := 0.0
 var feed_clutch := FeedClutch.new()
 var _pan_load_kg := 0.0
 
@@ -332,20 +329,6 @@ func loaded_at_cam() -> bool:
 	return false
 
 
-## A loaded pan waits at the cam while every place upstairs is taken (PinTransfer.full) and while
-## the feed cords rest (feed_held). After that the cords can still hold the pin that has left it.
-func _rests(seconds: float) -> bool:
-	if _view == null or _view.deck == null:
-		return false
-	var transfers := _view.deck.transfers
-	if not transfers.full() and not transfers.feed_held():
-		return false
-	if _rested_s >= REST_S or not loaded_at_cam():
-		return false
-	_rested_s += seconds
-	return true
-
-
 ## The chain advance at which shovel `index` (1..14) is at s (metres).
 func shovel_s(index: int) -> float:
 	if index < 1 or index > _shovels.size():
@@ -415,7 +398,6 @@ func _move(metres: float) -> void:
 
 func _send_pulse() -> void:
 	pulses_sent += 1
-	_rested_s = 0.0
 	if _number == 1:
 		EventBus.elevator_pulsed.emit()
 	else:
@@ -559,7 +541,7 @@ func on_game_time(seconds: float) -> void:
 		motor_rpm = 1800.0 if _status(DISTRIBUTOR_MOTOR) == "running" else 0.0
 	belt_speed = PinDeck.PATH_SPEED * _ratio if motor_rpm > 0.0 else 0.0
 	var traction := 1.0 - Flight.clutch_slip(deflection)
-	var ratio := _ratio * traction * feed_clutch.ratio if is_turning() and not _rests(seconds) else 0.0
+	var ratio := _ratio * traction * feed_clutch.ratio if is_turning() else 0.0
 	var distance: float
 	if physics != null:
 		distance = physics.chain_travel(seconds, ratio, chain_tension)

@@ -3,6 +3,8 @@ extends RefCounted
 ## Reusing Jolt body slots from a previous rack changes contact order.
 ## Give tests that depend on a particular scatter their own physics space.
 
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
+
 
 static func mount(test: GutTest, scene: Node) -> void:
 	var viewport := SubViewport.new()
@@ -14,16 +16,45 @@ static func mount(test: GutTest, scene: Node) -> void:
 ## The same for a test that sends its input through the main window. The window lets go of the old
 ## space first, so it has to live until then.
 static func renew(test: GutTest) -> void:
-	var window := test.get_tree().root
+	replace_space(test.get_tree().root)
+
+
+static func replace_space(window: Window) -> void:
 	var _old := window.world_3d
 	window.world_3d = World3D.new()
 
 
 ## Start a test of the table, jaws or bows as after a respot: ten pins stand, the next ten are in
-## the holders and two spares wait on bows 01 and 02. A new lane waits with an empty table.
+## the holders and two spares lie in slots 01 and 02. A new lane waits with an empty table.
 static func load_tables(lane: BowlingLane) -> void:
 	for cycle: PinsetterCycle in lane.cycles:
 		cycle.deck.reset_all(PinDeck.FULL_RACK, true)
+
+
+## A new lane has its two spares on the pit band. Take them away for a test that lays its own pins there.
+static func clear_band(lane: BowlingLane) -> void:
+	for cycle: PinsetterCycle in lane.cycles:
+		for spare: Pin in cycle.deck.pins.slice(20):
+			spare.hold()
+
+
+## Lay a pin on the inner belts of one side as the shark leaves it, its base ahead.
+static func ride(deck: PinDeck, pin: Pin, side: int, z := -19.42, speed := 1.1) -> Vector3:
+	var axis := Basis(Vector3.RIGHT, -PI / 2.0)
+	var at := Vector3(deck._center_x + Layout.LANES[1 if side < 0 else 2], PinDeck.BELT_TOP + PinDeck.PIN_RADIUS_M, z)
+	pin.spot = 0
+	pin.shark_return = false
+	pin.release_at(Transform3D(axis, at - axis.y * Pin.HEIGHT_M * 0.5), Pin.State.DISTRIBUTOR)
+	pin.linear_velocity = Vector3.BACK * speed
+	return at
+
+
+## Take the pin out of a slot of the pin table and hold it above the machine.
+static func open_slot(deck: PinDeck, spot: int) -> Pin:
+	var pin := deck.next_pin(spot)
+	deck.take_carried_pin(pin)
+	pin.place(pin.global_transform.translated(Vector3.UP * 2.0))
+	return pin
 
 
 ## Take a jammed pair out of the guide by hand, the rear pin first, and lay it behind the machine.

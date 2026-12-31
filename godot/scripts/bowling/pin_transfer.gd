@@ -1,17 +1,15 @@
 extends RefCounted
-## Contact reporting and the station interlock. Neither the choice of
-## station nor a holder request can move a pin. Only the driven rubber,
-## hinged bows and fixed guides transmit the load.
-const Branch := preload("res://scripts/bowling/distributor_lane.gd")
-var branches: Array[Branch] = []
-var belt := preload("res://scripts/bowling/belt_traction.gd").new()
-var rubber := StandardMaterial3D.new()
+## Contact reporting and the station interlock. Neither the choice of a side nor a holder request
+## can move a pin. The driven belts carry it, a flap pushes it off beside an open slot, and gravity
+## takes it from the belts into the slot and from there into the pinholder. A pin that finds every
+## slot taken rides on into the overflow chute (OSM 47-902735-000 pp. 1-15 and 1-16).
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
+const Frame := preload("res://scripts/bowling/distributor_frame.gd")
 const MID := Vector3.UP * Pin.HEIGHT_M * 0.5
-const FEED_HOLD_S := 4.0 # a longer hold is a jam, which the EL and EJ watchdogs must be free to show
-var _held_s := 0.0
-## The side the shark's guide has ready for the next pin, and where it sent the last one.
+## Loose states between the shark and the slots.
+const FED: Array[Pin.State] = [Pin.State.PATH, Pin.State.SHARK, Pin.State.DISTRIBUTOR]
+## The side for which the shark's guide stands.
 var next_side := 0
-var sent_side := 0
 var _deck: PinDeck
 var _targets: Dictionary[int, Pin] = {}
 var losses := 0
@@ -24,57 +22,84 @@ func _init(deck: PinDeck) -> void:
 
 
 func mount() -> void:
-	preload("res://scripts/bowling/distributor_frame.gd").mount(_deck)
-	rubber.albedo_color = Color("238352")
-	rubber.roughness = 0.68
+	Frame.mount(_deck)
 	_stations.mount(_deck)
-	if _deck._station_points.size() == 10:
-		for side: int in [-1, 1]:
-			branches.append(Branch.new(_deck, side))
 
 
 func enabled() -> bool:
-	return not branches.is_empty()
+	return not _stations._bows.is_empty()
+
+
+## Where a pin lies that has come to rest in this slot.
+func rest_pose(spot: int) -> Transform3D:
+	return _stations._bows[spot - 1].rest_pose()
+
+
+## Where an object of this kind is stuck in the slot (StuckObject.LAYOUT_CENTERED).
+func jam_pose(spot: int, kind: String) -> Transform3D:
+	return _stations._bows[spot - 1].jam_pose(kind)
+
+
+## Middle of the opening below this slot, at the lower face of the frame.
+func opening(spot: int) -> Vector3:
+	return Frame.opening(_deck, spot)
 
 
 func contains(pin: Pin) -> bool:
-	if _targets.find_key(pin) != null:
-		return true
-	for branch: Branch in branches:
-		if branch.load == pin:
-			return true
-	return false
-
-
-## A spare stands by for this position. The way to its bow opens when the head bow empties.
-func spare_waits(position: int) -> bool:
-	for branch: Branch in branches:
-		if branch.serves(position) and _deck.pins.any(branch.waits):
-			return true
-	return false
-
-
-func waits(pin: Pin) -> bool:
-	for branch: Branch in branches:
-		if branch.waits(pin):
-			return true
-	return false
-
-
-## The lift and the feed cords rest while a load clears the head of its branch with another pin
-## on its tail, and while the place behind the waiting rack is taken.
-func feed_held() -> bool:
-	return _held_s > 0.0 and _held_s < FEED_HOLD_S
-
-
-## Ten pins wait on the bows and one behind each gate. The next one has no place to go to until
-## the table asks for the rack.
-func full() -> bool:
-	return not PinDeck.loads_early and not branches.is_empty() and branches.all(func(branch: Branch) -> bool: return branch.full())
+	return _targets.find_key(pin) != null
 
 
 func incoming(spot: int) -> Pin:
 	return _targets.get(spot)
+
+
+## The slots that have let go of a pin that is not in its holder yet.
+func falling() -> PackedInt32Array:
+	var spots := PackedInt32Array()
+	for spot: int in _targets:
+		if _stations._bows[spot - 1].opening:
+			spots.append(spot)
+	return spots
+
+
+## Open slots on this side (-1 left, 1 right), less the pins already bound for one of them.
+func room(side: int) -> int:
+	var open := 0
+	for spot: int in (Layout.LEFT if side < 0 else Layout.RIGHT):
+		if _stations._bows[spot - 1].empty() and not _deck._blocked.has(spot):
+			open += 1
+	for pin: Pin in _deck.pins:
+		if pin.spot == 0 and pin.state in FED and _side_of(pin) == side:
+			open -= 1
+	return open
+
+
+## A load deadline runs for a holder on this side whose slot is still open.
+func wanted(side: int) -> bool:
+	for spot: int in (Layout.LEFT if side < 0 else Layout.RIGHT):
+		if _deck._load_requested(spot) and _deck.next_pin(spot) == null and not _deck._blocked.has(spot):
+			return true
+	return false
+
+
+## The side of a pin that is past the elevator and has not reached a slot. Zero for any other.
+func _side_of(pin: Pin) -> int:
+	var entry: Dictionary = _deck._on_path.get(pin, {})
+	if int(entry.get("tray", -1)) >= 0:
+		return 0
+	var mid := pin.to_global(MID)
+	var x := mid.x - _deck._center_x
+	if mid.y < PinDeck.BELT_TOP - 0.05:
+		return 0
+	if pin.state == Pin.State.DISTRIBUTOR:
+		# Only the last slot of a lane is still ahead of a pin that runs back.
+		if x < Layout.LANES[0] + 0.06 and mid.z < _stations._bows[6].center.z - 0.1:
+			return 0
+		if x > Layout.LANES[3] - 0.06 and mid.z < _stations._bows[9].center.z - 0.1:
+			return 0
+		return -1 if x < (Layout.LANES[1] + Layout.LANES[2]) * 0.5 else 1
+	# The guide turns as a pin strikes the count rod, before that pin falls to its blade.
+	return int(entry.get("side", 0)) if entry.get("pulsed_shark", false) else next_side
 
 
 func stalled_pin() -> Pin:
@@ -99,19 +124,12 @@ func blocking_body(pin: Pin) -> String:
 func reset() -> void:
 	_targets.clear()
 	_stalled.clear()
-	belt.reset()
 	_stations.reset()
-	for branch: Branch in branches:
-		branch.reset()
 	losses = 0
-	_held_s = 0.0
 
 
 func cancel(pin: Pin) -> void:
 	_stalled.erase(pin)
-	for branch: Branch in branches:
-		if branch.load == pin:
-			branch.release()
 	var key: Variant = _targets.find_key(pin)
 	if key != null:
 		_stations._bows[int(key) - 1].opening = false
@@ -119,26 +137,17 @@ func cancel(pin: Pin) -> void:
 
 
 func step(delta: float) -> void:
-	_stations.step(delta)
+	_stations.step(delta, _deck._blocked)
 	var clutch := _deck.driver.distributor_condition
 	var powered := (not _deck.driver.paused and _deck._drive_runs(PinDeck.DISTRIBUTOR_MOTOR)
 			and clutch.available(false) and not clutch.locked() and not clutch.constrained()
 			and not clutch.uncoupled())
-	for run: RefCounted in belt.runs.values():
-		run.demand = 0.0
-		run.cross_demand = 0.0
-	var crowded := false
-	for branch: Branch in branches:
-		branch.step(delta, powered)
-		crowded = crowded or (not PinDeck.loads_early and (branch.crowded() or branch.backed_up()))
-	_held_s = _held_s + delta if crowded and powered else 0.0
-	belt.step(delta)
-	for body: RigidBody3D in _deck.belts.upper_contacts:
-		belt.contact(body, delta)
 	for pin: Pin in _deck.pins:
 		if pin.state != Pin.State.DISTRIBUTOR:
 			continue
-		if powered and (pin.spot == 0 or contains(pin)) and pin.is_still() and not waits(pin):
+		if pin.spot == 0:
+			_settle(pin)
+		if powered and (pin.spot == 0 or contains(pin)) and pin.is_still():
 			_stalled[pin] = _stalled.get(pin, 0.0) + delta
 		else:
 			_stalled.erase(pin)
@@ -150,13 +159,31 @@ func step(delta: float) -> void:
 				pin.spot = 0
 				bow.opening = false
 		if center.y < 0.58:
-			losses += 1
+			if not _in_chute(center):
+				losses += 1
 			cancel(pin)
 			pin.spot = 0
 			pin.detach(Pin.State.PIT)
 
 
+## A pin takes the place of the bow on which it came to rest.
+func _settle(pin: Pin) -> void:
+	var center := pin.to_global(MID)
+	for bow: RefCounted in _stations._bows:
+		if absf(center.x - bow.center.x) > 0.04 or absf(center.z - bow.center.z) > 0.06 or center.y > bow.center.y + 0.03:
+			continue
+		if bow.supported(pin) and pin.linear_velocity.length() < 0.10:
+			pin.spot = bow.spot
+		return
+
+
+## The sock at the end of each outer lane takes the pins that found no slot.
+func _in_chute(center: Vector3) -> bool:
+	return center.z < Layout.REAR_Z
+
+
 func load_at_home(_delta: float) -> void:
+	_deck.expect_loads()
 	for pin: Pin in _deck.pins:
 		var spot := pin.spot
 		if pin.state != Pin.State.DISTRIBUTOR or spot <= 0:
@@ -177,7 +204,7 @@ func load_at_home(_delta: float) -> void:
 		if not _deck._can_load_holder(pin, spot):
 			continue
 		if not _targets.has(spot):
-			if not bow.supported(pin):
+			if not bow.supported(pin) or not _deck.rack_complete():
 				continue
 			if _deck._controller != null:
 				_deck._controller.opportunity(_deck._number, &"load", {"position": spot})
@@ -191,11 +218,3 @@ func load_at_home(_delta: float) -> void:
 		_deck.jaws.energize(spot)
 		if pair == null or pair.clear():
 			bow.opening = true
-
-
-func resisting_mass() -> float:
-	var kg := 0.0
-	for branch: Branch in branches:
-		if is_instance_valid(branch.load):
-			kg += branch.load.mass
-	return kg

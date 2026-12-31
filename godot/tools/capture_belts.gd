@@ -2,6 +2,7 @@ extends Node
 ## Render the actual top run at unit aspect. Isolate the cord by cropping
 ## the view in X and hiding the rest of the machine, including the pin.
 ## Run with a renderer and pass the destination directory after --.
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const LAYER := 1 << 19
 const HEIGHT := 0.06
 var folder := "user://belt_review"
@@ -31,10 +32,9 @@ func _run() -> void:
 		push_error("Belt review needs native physics and a rendering device")
 		get_tree().quit(1)
 		return
-	# Measure the actual tangent on the outboard cord of the first run.
-	# Its path bends around the station openings on the mounted machine.
+	# Measure the actual tangent on the outboard cord of the first run, the left inner lane.
 	var mesh := deck._part(&"distributor.belt") as MeshInstance3D
-	var target := Vector3(-0.75 * PinDeck.SPOT_SPACING_M, PinDeck.BELT_TOP, -18.72)
+	var target := Vector3(Layout.LANES[1] - Layout.GAP, PinDeck.BELT_TOP, -18.72)
 	var point := target
 	var best := INF
 	for p: Vector3 in deck.belts._feed_mesh._rest:

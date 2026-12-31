@@ -1,17 +1,27 @@
 extends RefCounted
-## Mount the fixed station hardware on the edges of the drop slots.
-## The original cross bridges, slider and lip were all in the pin's path.
-## The retaining bow still spans the opening, but swings down to release.
-const TIE := PinDeck.SPOT_SPACING_M * 0.25
-const HINGE_X := 0.0645 # spindle in the gap between pin and green belt rail
-# The 8 mm wide bar is 87 mm from its pivot (distributor.py).
-# Its inner corner touches the belly a little to one side of center.
-const CONTACT_X := 0.087 - 0.004 - HINGE_X
-const PARK_Y := PinDeck.BELT_TOP + sqrt(PinDeck.PIN_RADIUS_M ** 2 - CONTACT_X ** 2)
-const HINGE_Y := PinDeck.BELT_TOP - 0.003
+## Housings of the ten pin stations beside the belt lanes. Each one holds the rod of its
+## retaining bow, the stop for the arriving pin and the side plate behind it. Base first the
+## sole meets the stop, head first the crown does. The pin lies in
+## the open slot above the pinholder. Shapes and sizes are estimates.
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
+const Metal := preload("res://scripts/bowling/sheet_metal.gd")
+const Pocket := preload("res://scripts/bowling/distributor_pocket.gd")
+const BLACK := Color("1d1f20")
+const WHITE := Color("d9d7cc")
+const SHELF := 0.850 # upper face of the frame's cross bars
+const SIDE := PinDeck.PIN_RADIUS_M + 0.006 # plate behind the pin, from the middle of the slot
+const POST := 0.0775 # upright plate outside the bow's rod
+const STOP_LOW := 0.955
+const STOP_HIGH := 1.110
+const NEAR := -0.042 # edge of the stop next to the belts
+const HEAD_STOP := -0.391
+const HEAD_LOW := 0.885 # a crown can dip below the sole of its pin
+const LEVER := 0.101
+const SHARED := 0.047 # outer edge of the stop of station 8
+const POST_AHEAD := 0.012 # front post of an outer station, ahead of the sole
+const CHEEK := 0.040
 static var _parts := {}
-const SplitBow := preload("res://scripts/bowling/split_bow.gd")
-var _bows: Array[SplitBow] = []
+var _bows: Array[Pocket] = []
 
 
 func mount(deck: PinDeck) -> void:
@@ -19,89 +29,133 @@ func mount(deck: PinDeck) -> void:
 		return
 	for spot: int in range(1, 11):
 		var station := deck._part(StringName("distributor.pin_station.%02d" % spot)) as MeshInstance3D
-		var bow := deck._part(StringName("distributor.retaining_bow.%02d" % spot)) as MeshInstance3D
 		var lever := deck._part(StringName("table.pin_release_lever.%02d" % spot))
-		var flap := deck._flaps[spot - 1]
-		var hand := signf(bow.position.x)
-		var feed := signf(flap.position.x)
-		_fit(station, &"housing", hand)
-		_fit(flap, &"flap", feed * (2.0 * TIE - HINGE_X) - flap.position.x)
-		_fit(bow, &"bow", 0.0)
-		deck.driver.mount_hinge(bow, Vector3(hand * HINGE_X, HINGE_Y - station.global_position.y, bow.position.z))
-		deck.driver.mount_hinge(lever, Vector3(hand * (TIE - 0.007), lever.position.y, lever.position.z))
-		_bows.append(SplitBow.new(deck, spot, bow, flap))
-	for id: StringName in [&"distributor.guide_tab", &"distributor.pin_slider"]:
-		_fit(deck._part(id) as MeshInstance3D, id, TIE)
+		station.global_position.x = deck._center_x + Layout.slot_x(spot)
+		# On the side of the belts, where the pins of the next row do not fall past it.
+		deck.driver.mount_hinge(lever, Vector3(-Layout.SLOT_HAND[spot] * LEVER, lever.position.y, lever.position.z))
+		_fit(deck, station, _housing.bind(deck, spot))
+		_bows.append(Pocket.new(deck, spot))
+		deck._station_points[spot - 1] = _bows[-1].center
+	_fit(deck, deck._part(&"distributor.guide_tab") as MeshInstance3D, _tabs.bind(deck))
+	_fit(deck, deck._part(&"distributor.pin_slider") as MeshInstance3D, _sliders.bind(deck))
 
 
 func reset() -> void:
-	for bow: SplitBow in _bows:
+	for bow: Pocket in _bows:
 		bow.reset()
 
 
-func step(delta: float) -> void:
-	for bow: SplitBow in _bows:
-		bow.step(delta)
+func step(delta: float, jammed: Dictionary[int, bool]) -> void:
+	for bow: Pocket in _bows:
+		bow.step(delta, jammed.has(bow.spot))
 
 
-## Share the revised mesh and its matching triangle collider across lanes.
-static func _fit(part: MeshInstance3D, kind: StringName, offset: float) -> void:
-	var shell := part.get_node(NodePath(String(part.name) + "__col")).get_child(0) as CollisionShape3D
-	var id := [part.mesh.get_instance_id(), roundi(offset * 10000.0)]
-	if not _parts.has(id):
-		var mesh := _housing(offset, HINGE_Y - part.global_position.y) if kind == &"housing" else _side_mount(part.mesh, kind, offset)
-		mesh.surface_set_material(0, part.mesh.surface_get_material(0))
-		var shape := mesh.create_trimesh_shape()
-		shape.backface_collision = (shell.shape as ConcavePolygonShape3D).backface_collision
-		_parts[id] = [mesh, shape]
-	part.mesh = _parts[id][0]
-	shell.shape = _parts[id][1]
+## The four lanes share each mesh and its collision shapes.
+static func _fit(deck: PinDeck, part: MeshInstance3D, build: Callable) -> void:
+	var body := part.get_node(NodePath(String(part.name) + "__col")) as StaticBody3D
+	var key := String(part.name)
+	if not _parts.has(key):
+		var metal := Metal.new()
+		metal.origin = part.global_position - Vector3.RIGHT * deck._center_x
+		build.call(metal)
+		_parts[key] = [metal.finish(), metal.shapes]
+	part.mesh = _parts[key][0]
+	part.set_surface_override_material(0, null)
+	for old: Node in body.get_children():
+		if old is CollisionShape3D:
+			old.free()
+	var pieces := Metal.new()
+	pieces.shapes = _parts[key][1]
+	pieces.mount(body)
+	var steel := PhysicsMaterial.new()
+	steel.friction = 0.10
+	steel.bounce = 0.5
+	steel.absorbent = true
+	body.physics_material_override = steel
 
 
-## The two rails replace the closed box, with the original length, lower
-## edge and center. Keep the spindle supported at both ends of the bow.
-static func _housing(hand: float, height: float) -> ArrayMesh:
-	var steel := SurfaceTool.new()
-	steel.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for side: int in [-1, 1]:
-		var x := side * (TIE - 0.006)
-		_box(steel, Vector3(x, -0.0175, 0), Vector3(0.008, 0.035, 0.38))
-		for z: float in [-0.134, 0.13]:
-			_box(steel, Vector3(x, 0.0, z), Vector3(0.012, 0.012, 0.030))
-	for z: float in [-0.15, 0.17]:
-		_box(steel, Vector3(hand * TIE, height * 0.5, z), Vector3(0.014, height, 0.010))
-		_box(steel, Vector3(hand * (HINGE_X + 0.004), height, z), Vector3(0.012, 0.006, 0.014))
-	return steel.commit()
+## Middle of the slot at the sole of its pin, in the plan of the table.
+static func _place(deck: PinDeck, spot: int) -> Vector3:
+	return Vector3(Layout.slot_x(spot), -Layout.drop(spot), deck.spots[spot].origin.z + Layout.SOLE)
 
 
-static func _box(steel: SurfaceTool, center: Vector3, size: Vector3) -> void:
-	var box := BoxMesh.new()
-	box.size = size
-	steel.append_from(box, 0, Transform3D(Basis.IDENTITY, center))
+## An axis-aligned plate. x is measured from the slot, positive away from the belts.
+static func _slab(metal: Metal, at: Vector3, hand: float, low: Vector3, high: Vector3, tint := BLACK) -> void:
+	var middle := (low + high) * 0.5
+	metal.box(at + Vector3(hand * middle.x, middle.y, middle.z), high - low, tint)
 
 
-## All ten tabs share one mesh, as do the sliders. Shift each to its
-## respective side rail. The ejector still rotates about the original
-## transverse shaft, with its outboard length trimmed to the new post.
-static func _side_mount(source: Mesh, kind: StringName, offset: float) -> ArrayMesh:
-	var data := source.surface_get_arrays(0)
-	var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-	for i: int in vertices.size():
-		var x := vertices[i].x
-		if kind == &"flap":
-			vertices[i].x = offset + clampf(x, -0.012, 0.012) * 0.25
-		elif kind == &"bow":
-			# Fit the spindle and bevel gear within the 7.5 mm slot
-			# without changing the reach of either arm or the short flap.
-			if absf(x) < 0.012:
-				var factor := 0.26 if absf(vertices[i].z + 0.121) < 0.004 else 0.5
-				vertices[i].x *= factor
-				vertices[i].y *= factor
-		else:
-			var axis := snappedf(x, PinDeck.SPOT_SPACING_M * 0.5)
-			var scale_x := 0.35 if kind == &"distributor.guide_tab" else 0.75
-			vertices[i].x = axis + offset + (x - axis) * scale_x
-	data[Mesh.ARRAY_VERTEX] = vertices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-	return mesh
+static func _sheet(metal: Metal, at: Vector3, hand: float, face: Array[Vector3], through: Vector3) -> void:
+	var points := PackedVector3Array()
+	for p: Vector3 in face:
+		points.append(at + Vector3(hand * p.x, p.y, p.z))
+	metal.panel(points, Vector3(hand * through.x, through.y, through.z), BLACK)
+
+
+static func _housing(metal: Metal, deck: PinDeck, spot: int) -> void:
+	var at := _place(deck, spot)
+	var hand := float(Layout.SLOT_HAND[spot])
+	var foot := SHELF - at.y
+	var head := Layout.head_first(spot)
+	var far := HEAD_STOP - 0.002 if head and spot != 4 else -0.250
+	_slab(metal, at, hand, Vector3(POST - 0.002, foot, far), Vector3(POST + 0.002, foot + 0.034, 0.005))
+	# Pins on their way into slots 4 and 10 pass close behind stations 2 and 6.
+	var rear := -0.150 if spot in [2, 6] else -0.2435
+	# The crown of the pin in slot 4 lies right beside the sole of the pin in slot 8. The stop
+	# of station 8 is therefore fixed to the side plate of station 4, without a post of its own.
+	var shared := spot == 8
+	# Head first the bow holds the pin further back. Its rod reaches out behind the second post.
+	for z: float in ([rear] if shared else [-0.010, -0.176 if head else rear]):
+		_slab(metal, at, hand, Vector3(0.060, foot, z - 0.002), Vector3(POST + 0.002, 0.975, z + 0.002))
+	var front := -0.050 if shared else -0.010
+	_slab(metal, at, hand, Vector3(SIDE - 0.0015, 0.965, rear + 0.0015), Vector3(SIDE + 0.0015, 1.075, front))
+	if shared:
+		metal.wall(at + Vector3(hand * SIDE, 0.0, front), at + Vector3(hand * SHARED, 0.0, 0.0), at.y + 0.965, at.y + 1.075, BLACK, 0.003)
+		_slab(metal, at, hand, Vector3(NEAR, STOP_LOW, 0.0), Vector3(SHARED, STOP_HIGH, 0.004))
+		return
+	if spot == 4:
+		var next := _place(deck, 8)
+		var bend := Vector3(at.x + hand * SIDE, 0.0, at.z - 0.208)
+		var plate := Vector3(next.x + Layout.SLOT_HAND[8] * SHARED, 0.0, next.z + 0.002)
+		_slab(metal, at, hand, Vector3(SIDE - 0.0015, 0.965, next.z + 0.004 - at.z), Vector3(SIDE + 0.0015, 1.075, rear + 0.0015))
+		metal.wall(bend, plate, at.y + STOP_LOW, at.y + 1.075, BLACK, 0.003)
+	if not head:
+		_slab(metal, at, hand, Vector3(NEAR, STOP_LOW, 0.0), Vector3(0.0685, STOP_HIGH, 0.004))
+		_slab(metal, at, hand, Vector3(0.0685, foot, 0.0), Vector3(POST + 0.002, 1.020, 0.004))
+		return
+	_slab(metal, at, hand, Vector3(0.0685, foot, POST_AHEAD), Vector3(POST + 0.002, 0.975, POST_AHEAD + 0.004))
+	# The stop reaches in beside the cords, just outside the bellies that ride past, and below
+	# them, where a crown can dip under its lane.
+	var face := HEAD_STOP - 0.002
+	_sheet(metal, at, hand, [Vector3(NEAR, 1.048, face), Vector3(-0.072, 1.012, face),
+		Vector3(-0.072, HEAD_LOW + 0.012, face), Vector3(NEAR, HEAD_LOW + 0.012, face)], Vector3(0.0, 0.0, 0.004))
+	_slab(metal, at, hand, Vector3(-0.112, HEAD_LOW + 0.012, face), Vector3(-0.072, 0.960, HEAD_STOP + 0.002))
+	if spot == 4:
+		# The side plate of station 8 stands where this stop would go on.
+		var edge := Layout.slot_x(8) + Layout.SLOT_HAND[8] * (SIDE + 0.0015) - at.x
+		_slab(metal, at, hand, Vector3(NEAR, HEAD_LOW, HEAD_STOP - 0.002), Vector3(edge, STOP_HIGH, HEAD_STOP + 0.002))
+		return
+	_slab(metal, at, hand, Vector3(NEAR, HEAD_LOW, HEAD_STOP - 0.002), Vector3(0.0685, STOP_HIGH, HEAD_STOP + 0.002))
+	_slab(metal, at, hand, Vector3(0.0685, foot, HEAD_STOP - 0.002), Vector3(POST + 0.002, 1.020, HEAD_STOP + 0.002))
+	# The side plate bends in towards the stop, so that the crown cannot slide off along it.
+	metal.wall(at + Vector3(hand * SIDE, 0.0, -0.2435), at + Vector3(hand * CHEEK, 0.0, HEAD_STOP), at.y + 0.935, at.y + 1.045, BLACK, 0.003)
+
+
+## Bent upper edges of the side plates.
+static func _tabs(metal: Metal, deck: PinDeck) -> void:
+	for spot: int in range(1, 11):
+		var at := _place(deck, spot)
+		var hand := float(Layout.SLOT_HAND[spot])
+		var top := PackedVector3Array()
+		var rear := -0.125 if spot in [2, 6] else -0.200
+		for p: Vector3 in [Vector3(SIDE, 1.075, -0.060), Vector3(SIDE, 1.075, rear),
+				Vector3(SIDE + 0.010, 1.089, rear + 0.010), Vector3(SIDE + 0.010, 1.089, -0.070)]:
+			top.append(at + Vector3(hand * p.x, p.y, p.z))
+		metal.plate(top, 0.003, BLACK)
+
+
+static func _sliders(metal: Metal, deck: PinDeck) -> void:
+	for spot: int in range(1, 11):
+		var at := _place(deck, spot)
+		_slab(metal, at, float(Layout.SLOT_HAND[spot]), Vector3(POST + 0.002, SHELF - at.y + 0.006, -0.150),
+			Vector3(POST + 0.008, SHELF - at.y + 0.026, -0.110), WHITE)

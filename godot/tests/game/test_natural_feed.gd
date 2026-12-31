@@ -1,5 +1,6 @@
 extends GutTest
 ## The feed runs use the original 22-pin inventory and real passing shovels.
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const MID := Vector3.UP * (Pin.HEIGHT_M * 0.5)
 var previous: StringName
 
@@ -71,10 +72,10 @@ func test_pins_in_the_accelerator_cannot_count_as_lifts() -> void:
 	var original := deck.pins.duplicate()
 	var rack := deck.pins.slice(0, 10)
 	var lifted := {}
-	# The coil of the door lock is open, and this is the strike from test_pin_slip that sends a
+	# The coil of the door lock is open, and this is the throw from test_pin_slip that sends a
 	# pin through the ball door. A sound lock keeps falling pins out of the return (OSM 1-9).
 	assert_eq(hall.controller.machine(1).service.apply(LaneSimulation.ServiceCircuit.DOOR, "open_coil"), "")
-	_deliver(hall, 0.082, 0.903)
+	_deliver(hall, 0.300, 0.805)
 	for tick: int in 6500:
 		await get_tree().physics_frame
 		_note_lifts(deck, rack, lifted)
@@ -122,7 +123,7 @@ func test_mixed_headings_meet_on_a_blocked_upper_run() -> void:
 	stop.collision_layer = PhysicsLayers.LOOSE
 	stop.collision_mask = 0
 	hall.add_child(stop)
-	stop.global_position = deck._path_points[deck._shark_index] + Vector3(PinDeck.INNER_BELT_X, 0, 0.42)
+	stop.global_position = deck._path_points[deck._shark_index] + Vector3(Layout.LANES[2], 0, 0.42)
 	var rack := deck.pins.slice(0, 3)
 	for i: int in rack.size():
 		var pin: Pin = rack[i]

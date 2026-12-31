@@ -2043,7 +2043,8 @@ func test_fetching_scored_ball_keeps_propped_door_open_and_saveable() -> void:
 	assert_eq(_hand().grab({"collider": belt.ball}), "", "a separate pickup is possible only outside the door")
 	assert_same(_hand().held, belt.ball)
 	_player().set_look(PI / 2.0, -0.15)
-	await wait_physics_frames(30)
+	# From some places on the band the ball first has to come up over the ball cushion.
+	assert_true(await wait_until(func() -> bool: return belt.ball.global_position.distance_to(_hand().hold_transform().origin) < 0.1, 3.0, "the ball is in the hand"))
 	await _press(&"toss")
 	assert_false(_hand().is_holding(), _hand().last_refusal)
 	assert_gt(belt.ball.linear_velocity.dot(-_player().eye.global_basis.z), 1.5)

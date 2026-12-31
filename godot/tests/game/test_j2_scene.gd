@@ -212,8 +212,9 @@ func _assert_rack_steel_covers(at: Vector3, kind: String) -> void:
 			var c := rack.to_global(faces[i + 2])
 			var steel := (a + b + c) / 3.0
 			var out := at.direction_to(steel)
-			# Leave out the far side and triangles seen edge on.
-			if steel.distance_to(at) > 0.3 or absf((b - a).cross(c - a).normalized().dot(out)) < 0.1:
+			var face := (b - a).cross(c - a)
+			# Leave out the far side, triangles seen edge on and slivers on the rim of a bolt head.
+			if steel.distance_to(at) > 0.3 or absf(face.normalized().dot(out)) < 0.1 or face.length() < 4e-6:
 				continue
 			var hit := _interaction().pick(steel + out * 0.3, -out)
 			if hit.get("component_id") == &"table.rack":
@@ -294,16 +295,45 @@ func test_other_j2_causes_show_and_repair() -> void:
 
 # --- Helpers ------------------------------------------------------------------------------------
 
-## The object rests on what is under it and touches distributor pin station 7: the table is held
-## exactly the object's overlap with the gap short of home.
+## The object rests on what is under it and lies across the slot of station 7, against the frame on
+## both sides: the table is held exactly the object's overlap with the gap short of home.
 func _assert_wedged(view: PinsetterView, stuck: Node3D, label: String) -> void:
 	assert_true(view.table_held, "%s: the table is held" % label)
 	assert_gt(view.table_short_m, 0.02, "%s: visibly short of home" % label)
 	assert_almost_eq(view.table_depth(), view.table_short_m, 0.0005, "%s: the carriage is where the object stops it" % label)
 	var box: AABB = stuck.global_transform * StuckObject.local_bounds(stuck)
-	var station: AABB = ComponentRegistry.world_aabb(PinsetterView.J2_STATION)
-	assert_almost_eq(box.end.y, station.position.y, 0.002, "%s: its top meets the distributor's pin station" % label)
-	assert_true(box.position.x < station.end.x and box.end.x > station.position.x and box.position.z < station.end.z and box.end.z > station.position.z, "%s: under the station" % label)
+	var slot: Vector3 = view.deck.transfers.opening(PinsetterView.J2_HOLDER_POSITION)
+	assert_true(box.position.x < slot.x and box.end.x > slot.x and box.position.z < slot.z and box.end.z > slot.z, "%s: across the slot" % label)
+	assert_eq(_frame_sides(stuck, slot, 0.003), [true, true], "%s: a little higher and the frame is in the way on both sides" % label)
+	assert_eq(_frame_sides(stuck, slot, -0.003), [false, false], "%s: a little lower and it is free" % label)
+
+
+## Would the frame of the distributor touch the object on the left and the right of the slot, if the
+## object lay this much higher?
+func _frame_sides(stuck: Node3D, slot: Vector3, higher: float) -> Array[bool]:
+	var parts: Dictionary[Shape3D, Transform3D] = {}
+	if str(stuck.get_meta(StuckObject.META_KIND)) == "pin":
+		# The solid sections of a pin. One hull around it would fill in the neck.
+		for section: Shape3D in center.lane.deck.pins[0]._contact_shapes:
+			parts[section] = (stuck.get_child(0) as Node3D).global_transform
+	else:
+		for mesh: MeshInstance3D in stuck.find_children("*", "MeshInstance3D", true, false):
+			parts[mesh.mesh.create_convex_shape()] = mesh.global_transform
+	var sides: Array[bool] = [false, false]
+	var space := center.get_world_3d().direct_space_state
+	for shape: Shape3D in parts:
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = shape
+		query.transform = parts[shape].translated(Vector3.UP * higher)
+		query.collision_mask = 0xffffffff
+		var others: Array[RID] = []
+		for hit: Dictionary in space.intersect_shape(query, 1024):
+			if ComponentRegistry.component_of(hit.collider as Node) != &"distributor.assembly":
+				others.append(hit.rid)
+		query.exclude = others
+		for contact: Vector3 in space.collide_shape(query, 32):
+			sides[int(contact.x > slot.x)] = true
+	return sides
 
 
 ## The restart by the player: the rear stop switch on (E on it from the walkway, perform_by_player),

@@ -8,9 +8,9 @@ extends RefCounted
 ##
 ## Two layouts of the same kinds (the frame the meshes are built in):
 ## - LAYOUT_TRAY (J1): PinsetterView positions the object in the rear swing shaft's frame.
-## - LAYOUT_WEDGED (J2): standing on the table's top, its origin at the bottom of the part that is
-##   wedged under the distributor, the rest of it reaching toward -X (the service aisle's side).
-##   Its height is what keeps the table short of home (PinsetterView).
+## - LAYOUT_WEDGED (J2): on the table's top and across the open slot of a pin station, its origin
+##   below the middle of the slot. Both ends come up against the frame beside the slot, and that
+##   keeps the table short of home (wedge_height, PinsetterView).
 ##
 ## Generic for later codes: build(kind, component_id, interaction) makes the object belong to the
 ## component (ComponentRegistry.META_COMPONENT) and gives it a grab handle, a collider on
@@ -48,8 +48,12 @@ const META_WORK: StringName = &"grab_in_place"
 const BALL_DIAMETER_M: float = 0.216
 const BALL_MASS_KG: float = 6.35
 ## Where the pin's widest part is along it, from its base (metres; read off the pin model's
-## outline, gameplay_assumption): the wedged pin bears on the distributor there.
+## outline, gameplay_assumption): the wedged pin bears on the table there.
 const PIN_WIDEST_FROM_BASE_M: float = 0.114
+## Height of the wedged tool and bracket. They span the slot below the frame.
+const WEDGE_HEIGHT_M: float = 0.105
+## A wedged pin rises into the slot. Its base and its neck meet the two edges at this height.
+const WEDGED_PIN_CONTACT_M: float = 0.1015
 ## Masses of loose objects other than pins (kg, gameplay_assumption).
 const DEBRIS_MASS_KG: Dictionary = {"tool": 0.25, "ball": BALL_MASS_KG}
 const DEBRIS_MASS_DEFAULT_KG: float = 0.12
@@ -191,9 +195,14 @@ static func _visual(kind: String, layout: StringName = LAYOUT_TRAY) -> Node3D:
 	return root
 
 
-## J2: the object wedged between the table and the distributor (LAYOUT_WEDGED). The part that bears
-## on the distributor stands over the origin; the rest reaches toward -X, the side the mechanic
-## reaches in from. Everything rests on the origin's plane (the table's top).
+## How far above the table's top a wedged object meets the frame of the distributor.
+static func wedge_height(stuck: Node3D) -> float:
+	return WEDGED_PIN_CONTACT_M if str(stuck.get_meta(META_KIND, "")) == "pin" else local_bounds(stuck).size.y
+
+
+## J2: the object wedged between the table and the distributor (LAYOUT_WEDGED). It lies across the
+## slot, and the longer end reaches toward -X, the side the mechanic reaches in from. Everything
+## rests on the origin's plane (the table's top).
 static func _wedged_visual(kind: String) -> Node3D:
 	var root: Node3D = Node3D.new()
 	# Brighter than J1's: these stand against the distributor's dark underside.
@@ -208,14 +217,15 @@ static func _wedged_visual(kind: String) -> Node3D:
 			pin.position = Vector3(PIN_WIDEST_FROM_BASE_M, 0.0, 0.0)
 			root.add_child(pin)
 		"tool":
-			# A socket wrench: the socket stands under the distributor, the handle lies toward the aisle.
-			root.add_child(_part(Vector3(0.045, 0.07, 0.045), Vector3(0.0, 0.035, 0.0), steel, 0.25))
-			root.add_child(_part(Vector3(0.26, 0.022, 0.03), Vector3(-0.15, 0.011, 0.0), Color(0.9, 0.38, 0.08), 0.5))
+			# A socket wrench with a T-handle: the socket stands on the table, the handle spans the slot.
+			var grip := 0.022
+			root.add_child(_part(Vector3(0.045, WEDGE_HEIGHT_M - grip, 0.045), Vector3(0.0, (WEDGE_HEIGHT_M - grip) * 0.5, 0.0), steel, 0.25))
+			root.add_child(_part(Vector3(0.30, grip, 0.03), Vector3(-0.05, WEDGE_HEIGHT_M - grip * 0.5, 0.0), Color(0.9, 0.38, 0.08), 0.5))
 		_:
-			# broken_part, foreign_object: a bent bracket, its bent leg standing under the distributor.
+			# broken_part, foreign_object: a bent bracket, its leg standing on the table.
 			var bare: Color = Color(0.72, 0.66, 0.52)
-			root.add_child(_part(Vector3(0.006, 0.072, 0.05), Vector3(0.0, 0.036, 0.0), bare, 0.6))
-			root.add_child(_part(Vector3(0.17, 0.006, 0.05), Vector3(-0.085, 0.003, 0.0), bare, 0.6))
+			root.add_child(_part(Vector3(0.006, WEDGE_HEIGHT_M, 0.05), Vector3(0.083, WEDGE_HEIGHT_M * 0.5, 0.0), bare, 0.6))
+			root.add_child(_part(Vector3(0.27, 0.006, 0.05), Vector3(-0.049, WEDGE_HEIGHT_M - 0.003, 0.0), bare, 0.6))
 	# Rest on the origin's plane.
 	var bottom: float = local_bounds(root).position.y
 	for child: Node in root.get_children():

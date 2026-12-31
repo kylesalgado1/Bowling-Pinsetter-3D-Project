@@ -1,6 +1,6 @@
 # Pin circulation and lift service
 
-> See [Rigid-body machine](RIGID_MACHINE.md) for the current simulation. This document includes earlier guide models and benchmark results from before the transfer changes.
+> See [Rigid-body machine](RIGID_MACHINE.md) for the current simulation. This document includes earlier guide models and benchmark results from before the transfer changes. Steps 4 and 5 below describe the earlier pin table. [ADR 0015](adr/0015-the-belts-carry-every-pin.md) describes the current one.
 
 This is a virtual exercise in BowlingSim2027. The controls, interlocks, service steps and numerical estimates below apply only to the game.
 

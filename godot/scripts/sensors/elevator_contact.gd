@@ -102,7 +102,7 @@ func observe(id: StringName, value: String) -> void:
 		if _id != id:
 			_report(id, false)
 		return
-	var spare := _arrival if _arrival != null else _deck.free_distributor_pin()
+	var spare := _arrival if _arrival != null else _deck.spare_pin()
 	if spare == null:
 		# A staged failure cannot take a pin out of the player's hands
 		# or another transport. Withdraw the load when no body exists.

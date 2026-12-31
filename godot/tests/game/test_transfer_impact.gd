@@ -46,12 +46,12 @@ func _projectile(pin: Pin, kg: float, speed := 3.6) -> RigidBody3D:
 	shot.contact_monitor = true
 	hall.add_child(shot)
 	var belly := pin.global_transform * (Vector3.UP * Pin.HOLDER_GRIP)
-	shot.global_position = belly + Vector3.LEFT * 0.15 + Vector3.DOWN * 0.012
+	shot.global_position = belly + Vector3.LEFT * 0.12 + Vector3.DOWN * 0.012
 	shot.linear_velocity = Vector3.RIGHT * speed
 	return shot
 
 
-func _moving_spare(number: int) -> Pin:
+func _moving_spare(number: int, fall := 0.012) -> Pin:
 	var deck := lanes.machine_view(number).deck
 	var pin := deck.free_distributor_pin()
 	var spot := pin.spot
@@ -61,9 +61,9 @@ func _moving_spare(number: int) -> Pin:
 	original.global_position += Vector3.UP * 3.0
 	for tick: int in 120:
 		await get_tree().physics_frame
-		if start.distance_to(pin.global_transform * MID) > 0.012:
+		if start.distance_to(pin.global_transform * MID) > fall:
 			break
-	assert_gt(start.distance_to(pin.global_transform * MID), 0.012)
+	assert_gt(start.distance_to(pin.global_transform * MID), fall)
 	assert_eq(pin.state, Pin.State.DISTRIBUTOR)
 	assert_null(deck.holder_pin(spot))
 	assert_eq(lanes.sensor_reading(NexgenCycle.holder(spot), number), "open")
@@ -96,13 +96,15 @@ func test_jaws_capture_the_actual_print_rotation_after_a_drop() -> void:
 	assert_gt(pin.global_basis.x.angle_to(deck._holders[spot].global_basis.x), 0.18)
 
 
+## Mass and speed of the shot, and how far the pin has already fallen. The plates of the station
+## guide it on the first 150 mm. Only below them can a strike throw it out.
 func test_different_transverse_impulses_retain_or_eject_the_real_transfer_pin(
-		impact: Variant = use_parameters([Vector2(0.02, 3.6), Vector2(1.0, 3.6), Vector2(1.0, 5.4)])) -> void:
+		impact: Variant = use_parameters([Vector3(0.02, 3.6, 0.10), Vector3(1.0, 3.6, 0.14), Vector3(1.0, 5.4, 0.19)])) -> void:
 	var heavy: bool = impact.x > 0.5
 	var number := 4 if heavy else 1
 	var deck := lanes.machine_view(number).deck
 	var original := deck.holder_pin(deck.free_distributor_pin().spot)
-	var pin := await _moving_spare(number)
+	var pin := await _moving_spare(number, impact.z)
 	var spot := pin.spot
 	var contact := NexgenCycle.holder(spot)
 	var shot := _projectile(pin, impact.x, impact.y)
@@ -203,23 +205,17 @@ func test_withdrawal_during_transfer_frees_the_reservation_for_the_next_pin() ->
 	assert_eq(deck.pins_out_of_machine(), 2)
 
 
-func test_an_approaching_pin_has_priority_over_stock_at_its_reserved_station() -> void:
+func test_an_approaching_pin_has_priority_over_stock_in_another_slot() -> void:
 	var deck := lanes.machine_view(1).deck
 	var incoming := deck.free_distributor_pin()
 	deck.take_carried_pin(incoming)
 	var stock := deck.free_distributor_pin()
-	var axis := Basis(Vector3.RIGHT, -PI / 2)
-	var point := deck._station_points[8]
-	point.y = 1.073
-	point.z = -19.42
-	incoming.release_at(Transform3D(axis, point - axis * MID), Pin.State.DISTRIBUTOR)
-	incoming.linear_velocity = Vector3.BACK * 1.1
-	var branch := deck.transfers.branches[1]
-	assert_true(await wait_until(func() -> bool: return branch.load == incoming, 1.5))
-	var spot := branch.target
-	assert_gt(spot, 0)
+	TestPhysicsWorld.ride(deck, incoming, 1)
+	assert_true(await wait_until(func() -> bool: return incoming.spot > 0, 4.0, "it falls into the first open slot of its side"))
+	var spot := incoming.spot
 	if spot <= 0:
 		return
+	assert_same(deck.next_pin(spot), deck.holder_pin(spot), "the holder below is still loaded")
 	var departing := deck.holder_pin(spot)
 	deck.take_carried_pin(departing)
 	departing.global_position += Vector3.UP * 3.0
@@ -228,7 +224,7 @@ func test_an_approaching_pin_has_priority_over_stock_at_its_reserved_station() -
 	assert_eq(lanes.sensor_reading(NexgenCycle.holder(spot), 1), "closed")
 
 
-func test_a_second_pin_on_top_falls_when_the_first_is_pulled_by_hand() -> void:
+func test_a_second_pin_on_top_falls_into_the_slot_when_the_first_is_taken_away() -> void:
 	var deck := lanes.machine_view(2).deck
 	var lower := deck.pins[20]
 	var upper := deck.pins[21]
@@ -242,14 +238,11 @@ func test_a_second_pin_on_top_falls_when_the_first_is_pulled_by_hand() -> void:
 	assert_true(hits.has(lower))
 	assert_false(lower.freeze or upper.freeze)
 	var held := upper.to_global(MID)
-	var hand := HandGrab.find(get_tree())
-	assert_eq(PlayerController.find(get_tree()).set_role(PlayerController.ROLE_MECHANIC), "")
-	var hit := {"collider": lower, "prop_id": &"pin", "position": lower.to_global(MID)}
-	assert_eq(hand.grab(hit), "")
-	assert_same(hand.held, lower)
+	deck.take_carried_pin(lower)
+	lower.global_position += Vector3.UP * 2.0
 	await wait_physics_frames(60)
 	assert_lt(upper.to_global(MID).y, held.y - 0.06)
 	assert_false(upper.freeze)
-	assert_same(hand.held, lower)
+	assert_eq(upper.spot, spot)
 	assert_ne(deck.holder_pin(spot), lower)
 	assert_eq(deck.pins.size(), 22)

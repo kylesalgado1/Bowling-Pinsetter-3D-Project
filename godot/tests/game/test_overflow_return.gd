@@ -1,15 +1,19 @@
 extends GutTest
-## Ten bows are taken while the next rack waits above the table. A pin that comes back then queues
-## behind the gate at the head of its side (docs/adr/0007, section 3). Let go by hand past the last
-## station, it goes down the sock to the band (docs/PHYSICS.md, "Pin overflow").
+## Ten slots are taken while the next rack waits above the table. A pin that comes back then rides
+## past all of them. The belts end above the overflow chutes, and it falls down a sock to the band
+## (OSM 47-902735-000 p. 1-16; docs/adr/0015; docs/PHYSICS.md, "Pin overflow").
 
-## How far a loose body that waits may stir. As for the braked rollers in test_rigid_transfers.gd.
+## How far a loose body that waits may stir. As for the belts that stand still in test_rigid_transfers.gd.
 const REST_M := 0.006
 ## Bodies that touch overlap a little. More than this is too deep, as for two pins in test_el_scene.gd.
 const SUNK_M := 0.006
-## The limit for one delivery in test_rigid_transfers.gd.
-const DELIVERY := 420
+## How far a pin may turn aside as it tips into the chute. In trials it was 7 degrees on the left and
+## 3 on the right. A right chute that stood 11 cm beside the end of its lane swung it round by 33.
+const SWING_DEG := 15.0
+## The longest way over the table, from the shark round the front to the last slot of a side.
+const RIDE := 720
 const Overlap := preload("res://tests/game/pin_overlap.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 var hall: BowlingCenter
 var lane: LaneController
 
@@ -17,6 +21,7 @@ var lane: LaneController
 func before_each() -> void:
 	ComponentRegistry.clear()
 	Config.set_game_mode(Config.MODE_FREE_BOWLING)
+	TestPhysicsWorld.renew(self)
 	hall = (load("res://scenes/bowling_center/main.tscn") as PackedScene).instantiate()
 	add_child_autofree(hall)
 	TestPhysicsWorld.load_tables(hall.lane)
@@ -34,18 +39,12 @@ func _center(pin: Pin) -> Vector3:
 	return pin.global_transform * (Vector3.UP * (Pin.HEIGHT_M * 0.5))
 
 
-## Leave space on only the other side. The committed feed cannot cross
-## through the shark to get there. Start just beyond the moving fin.
-func _miss(deck: PinDeck, side: int) -> Pin:
+## All ten slots and holders are taken. Lay the spare on the inner belts of one side as the shark
+## leaves it, the base ahead.
+func _extra(deck: PinDeck, side: int) -> Pin:
 	deck.reset_all(1)
-	for other: Pin in deck.pins:
-		if other.state == Pin.State.DISTRIBUTOR and other.spot == (1 if side > 0 else 3):
-			deck.take_carried_pin(other)
 	var pin := deck.pins.back() as Pin
-	var axis := Basis(Vector3.RIGHT, -PI / 2.0)
-	var start := Vector3(deck.spots[1].origin.x + 0.14 * side, 1.08, -19.57)
-	pin.place(Transform3D(axis, start - axis.y * Pin.HEIGHT_M * 0.5))
-	deck._queue_upper_return(pin, start, true)
+	TestPhysicsWorld.ride(deck, pin, side)
 	return pin
 
 
@@ -76,31 +75,11 @@ func _lodge(deck: PinDeck, jam: Pin, depth: float) -> void:
 	jam.collision_layer = PhysicsLayers.HELD_PIN
 
 
-## A pin leaves the shark on the right with its base ahead. Stations 06 and 09 are open. With 03
-## taken, 10 is next (docs/adr/0007, section 3). Start pose of the inlet from test_rigid_transfers.gd.
-func _arrive_for_ten(deck: PinDeck) -> Pin:
-	deck.reset_all(1)
-	for spot: int in [6, 9]:
-		deck.take_carried_pin(_parked(deck, spot))
-	var pin := deck.pins.back() as Pin
-	var axis := Basis(Vector3.RIGHT, -PI / 2.0)
-	var start := deck._station_points[8]
-	start.y = 1.073
-	start.z = -19.42
-	pin.release_at(Transform3D(axis, start - axis.y * Pin.HEIGHT_M * 0.5), Pin.State.DISTRIBUTOR)
-	pin.linear_velocity = Vector3.BACK * 1.1
-	return pin
-
-
 func _parked(deck: PinDeck, spot: int) -> Pin:
 	for pin: Pin in deck.pins:
 		if pin.state == Pin.State.DISTRIBUTOR and pin.spot == spot:
 			return pin
 	return null
-
-
-func _side(deck: PinDeck, side: int) -> RefCounted:
-	return deck.transfers.branches[0 if side < 0 else 1]
 
 
 ## The cloth of one sock. Chute and socks are one component, but each sock has its own body.
@@ -126,69 +105,75 @@ func _touched(pin: Pin) -> Array[StringName]:
 	return ids
 
 
-func test_full_side_returns_the_same_pin_to_the_elevator(side: Variant = use_parameters([-1, 1])) -> void:
+func test_a_full_table_lets_the_extra_pin_ride_past_and_down_its_chute(side: Variant = use_parameters([-1, 1])) -> void:
 	var deck := hall.lane.deck
-	var pin := _miss(deck, side)
-	var crossed := false
+	var pin := _extra(deck, side)
+	pin.hold()
+	await wait_physics_frames(60)
+	var waiting: Dictionary[Pin, Vector3] = {}
+	for spot: int in range(1, 11):
+		waiting[_parked(deck, spot)] = _center(_parked(deck, spot))
+	TestPhysicsWorld.ride(deck, pin, side)
 	var previous := pin.global_transform
 	var largest := 0.0
 	var sunk := 0.0
-	for tick: int in 360:
-		await get_tree().physics_frame
-		crossed = crossed or (_center(pin).x - deck.spots[1].origin.x) * side < 0.0
-		largest = maxf(largest, previous.origin.distance_to(pin.global_position))
-		sunk = maxf(sunk, _sunk(pin))
-		previous = pin.global_transform
-	assert_false(crossed, "it stays on its own side of the shark")
-	assert_true(_side(deck, side).full())
-	assert_true(_side(deck, side).waits(pin), "one spare waits behind the gate")
-	assert_eq(pin.state, Pin.State.DISTRIBUTOR)
-	assert_eq(pin.spot, 0)
-	assert_null(_parked(deck, 1 if side > 0 else 3), "the open bow is on the other side")
-	await _let_go_past_the_last_station(deck, pin, side)
-	previous = pin.global_transform
-	var passed := false
+	var slowest := INF
+	var crossed := false
+	var fell := -1
+	var swing := 0.0
 	var lined := false
-	var on_band := false
-	var rolling_on_belt := false
 	var strangers := {}
-	for tick: int in 1100:
+	for tick: int in 1500:
 		await get_tree().physics_frame
 		var center := _center(pin)
-		var local_x: float = (center.x - deck.spots[1].origin.x) * side
-		passed = passed or (local_x > 0.3 and center.y < 0.5 and center.y > 0.2 and center.z < -19.8)
-		on_band = on_band or center.y < -0.18
-		if not on_band:
+		largest = maxf(largest, previous.origin.distance_to(pin.global_position))
+		# Below that it lands on the band, at up to 4 m/s.
+		if center.y > 0.0:
+			sunk = maxf(sunk, _sunk(pin))
+		previous = pin.global_transform
+		if fell < 0:
+			crossed = crossed or (center.x - deck._center_x - 0.0762) * side < 0.0
+			# Over a tenth of a second on the belts. A pin rocks as it turns at the front.
+			if tick % 12 == 0:
+				if tick > 12 and center.y > PinDeck.BELT_TOP:
+					slowest = minf(slowest, center.distance_to(pin.get_meta(&"was")) / 0.1)
+				pin.set_meta(&"was", center)
+			# From the last pulleys until it points steeply down.
+			var axis := pin.global_basis.y
+			if center.z < Layout.REAR_Z and center.y > 0.75 and absf(axis.y) < 0.85:
+				swing = maxf(swing, rad_to_deg(axis.slide(Vector3.UP).angle_to(Vector3.FORWARD)))
+			if center.y < 0.60:
+				fell = tick
+				assert_lt(axis.y, -0.8, "crown first")
+		elif center.y > -0.18:
+			lined = lined or pin.get_colliding_bodies().has(_sock(deck, side))
 			for id: StringName in _touched(pin):
 				if id not in [&"distributor.overflow_chute", &"ball_return.ball_cushion", &"ball_return.transport_band"]:
 					strangers[id] = tick
-		largest = maxf(largest, previous.origin.distance_to(pin.global_position))
-		sunk = maxf(sunk, _sunk(pin))
-		previous = pin.global_transform
-		lined = lined or pin.get_colliding_bodies().has(_sock(deck, side))
-		rolling_on_belt = rolling_on_belt or _touched(pin).has(&"ball_return.transport_band")
-		if on_band and center.y > 0.05:
+		else:
 			break
-	assert_true(passed)
+	assert_between(fell, 300, 480, "it rides round without a stop")
+	assert_gt(slowest, 0.2, "nothing holds it back on the way")
+	assert_false(crossed, "it stays on its own side of the shark")
+	assert_lt(swing, SWING_DEG, "it tips straight off its belts into the chute")
 	assert_true(lined, "the sock guides the fall")
 	assert_true(strangers.is_empty(), "down to the band, nothing but the sock, the cushion and the band: %s" % strangers)
-	assert_true(on_band)
 	assert_lt(largest, 0.06)
 	assert_lt(sunk, SUNK_M, "it touches the machine, but nothing gets into it")
+	for other: Pin in waiting:
+		assert_lt(_center(other).distance_to(waiting[other]), 0.01, "%s stays in its slot" % other.name)
+		assert_true(other.spot > 0)
 	assert_eq(deck.pins.size(), 22)
-	assert_eq(pin.state, Pin.State.PATH)
-	assert_gt(int(deck._on_path.get(pin, {}).get("tray", 0)), 0)
-	assert_true(rolling_on_belt)
-	assert_true(deck._on_path.get(pin, {}).has("lift_s"))
+	assert_true(await wait_until(func() -> bool: return _center(pin).y > 0.05 and deck._on_path.get(pin, {}).has("lift_s"), 15.0, "the elevator takes the same pin again"))
 
 
-func test_a_pin_arriving_from_the_shovel_uses_the_actual_fin_and_overflows() -> void:
+func test_a_pin_from_the_shovel_goes_on_after_a_stop_and_the_next_one_follows_it_down() -> void:
 	var deck := hall.lane.deck
 	deck.reset_all(1)
 	var pin := deck.pins.back() as Pin
 	TestPhysicsWorld.roll_off(deck, pin)
 	watch_signals(deck)
-	# STOP catches it on the shark, behind the fin and short of the queue. The tick is from a trial.
+	# STOP catches it between the shark and the first slots. The tick is from a trial.
 	await wait_physics_frames(75)
 	assert_signal_emit_count(deck, "pin_passed_shark", 1)
 	hall.controls.set_stop_run(false)
@@ -196,36 +181,35 @@ func test_a_pin_arriving_from_the_shovel_uses_the_actual_fin_and_overflows() -> 
 	var stopped := _center(pin)
 	await wait_physics_frames(30)
 	assert_lt(_center(pin).distance_to(stopped), REST_M)
-	assert_false(deck.transfers.waits(pin), "nothing carries it on to the queue")
 	hall.controls.set_stop_run(true)
 	assert_true(lane.request_restart(1))
-	await wait_physics_frames(125)
-	var side := 1 if _center(pin).x > deck.spots[1].origin.x else -1
-	assert_true(_side(deck, side).waits(pin), "all ten bows are taken")
-	# Once its tail has left the fin it must not stall the opposite run. The next arrival is the pin
-	# from the deck. free_distributor_pin() would hand out the one that waits.
+	await wait_physics_frames(60)
+	assert_gt(_center(pin).z, stopped.z + 0.2, "the belts carry it on")
+	# The next arrival is the pin from the deck.
 	var next := deck.pins[0]
 	assert_eq(next.state, Pin.State.DECK)
 	deck.take_carried_pin(next)
 	TestPhysicsWorld.roll_off(deck, next)
-	await wait_physics_frames(125)
+	var down: Dictionary[Pin, bool] = {}
+	for tick: int in 900:
+		await get_tree().physics_frame
+		for rider: Pin in [pin, next]:
+			if _center(rider).y < 0.25 and _center(rider).z < -19.6:
+				down[rider] = true
 	assert_signal_emit_count(deck, "pin_passed_shark", 2)
-	assert_true(_side(deck, side).waits(pin), "the first keeps its place")
-	assert_true(_side(deck, -side).waits(next), "the guide sends the second to the shorter queue")
-	assert_true(_side(deck, side).full() and _side(deck, -side).full())
-	await _let_go_past_the_last_station(deck, pin, side)
-	await wait_physics_frames(275)
-	assert_lt(_center(pin).y, 0.25)
+	assert_eq(down.size(), 2, "no slot is open, so both come down a chute")
+	for spot: int in range(1, 11):
+		assert_not_null(_parked(deck, spot), "slot %02d keeps its pin" % spot)
 
 
 func test_lodged_body_backs_up_the_sock_and_the_waiting_holder_times_out() -> void:
 	var deck := hall.lane.deck
 	lane.clock_running = false
-	var pin := _miss(deck, 1)
+	var pin := _extra(deck, 1)
 	var jam := Pin.create(23)
 	hall.add_child(jam)
-	_lodge(deck, jam, 0.11)
-	# Crown first, as the outer run carries it over the lip. Base first it could end up standing on
+	_lodge(deck, jam, 0.12)
+	# Crown first, as the outer belts carry it over the lip. Base first it could end up standing on
 	# the stopped band.
 	deck.take_carried_pin(pin)
 	pin.release_at(Transform3D(Basis(Vector3.RIGHT, PI), deck.sock_entry(1.0).origin + Vector3.UP * Pin.HEIGHT_M), Pin.State.PIT)
@@ -283,7 +267,7 @@ func test_missed_outer_ejector_does_not_pull_the_pin_back_upstream() -> void:
 	assert_eq(pin.state, Pin.State.PIT)
 
 
-func test_session_reset_reparks_spares_without_launching_the_new_rack() -> void:
+func test_session_reset_puts_the_spares_back_without_launching_the_new_rack() -> void:
 	var deck := hall.lane.views[1].deck
 	# The last spare stood on spot ten at the end of a previous SET.
 	deck.take_carried_pin(deck.pins[9])
@@ -295,70 +279,62 @@ func test_session_reset_reparks_spares_without_launching_the_new_rack() -> void:
 	await wait_physics_frames(3)
 	assert_eq(deck.standing_mask(), 1023)
 	assert_true(deck.pins[9].is_still())
-	assert_eq(last.state, Pin.State.DISTRIBUTOR)
+	assert_eq(last.state, Pin.State.PIT, "two spares lie on the band")
+	for spot: int in range(1, 11):
+		assert_not_null(_parked(deck, spot), "the next ten wait in the slots")
 
 
-func test_last_empty_station_with_a_physical_blocker_sends_pin_down_sock() -> void:
+func test_a_body_that_lies_in_the_last_slot_lets_the_pin_ride_on_to_the_chute() -> void:
 	var deck := hall.lane.deck
-	hall.controls.set_stop_run(false)
-	var pin := _arrive_for_ten(deck)
-	# The switch has no parked pin, but the previous body still lies
-	# across the last retaining bow. There is an empty slot on the left.
-	deck.take_carried_pin(_parked(deck, 1))
-	var blocker := _parked(deck, 10)
-	blocker.carry(null, Transform3D.IDENTITY, Pin.State.PATH)
-	blocker.spot = 0
-	await wait_physics_frames(3)
-	hall.controls.set_stop_run(true)
-	assert_true(lane.request_restart(1))
-	await wait_physics_frames(125)
-	assert_eq(_side(deck, 1).target, 10)
-	await wait_physics_frames(335)
-	assert_true(pin.get_colliding_bodies().has(blocker), "a pin lodged before the end holds up the line")
-	assert_eq(pin.spot, 0, "no delivery without a place on the bow")
-	assert_lt(_center(pin).x, _center(blocker).x)
-	# By hand it can still pass the last station.
-	await _let_go_past_the_last_station(deck, pin, 1)
-	await wait_physics_frames(335)
-	assert_lt(_center(pin).y, 0.25)
+	var pin := _extra(deck, 1)
+	pin.hold()
+	# The count says slot 10 is open, but a strange body lies on its bow. Slot 08 on the other
+	# side is open too, and the pin cannot get there.
+	var place := _parked(deck, 10).global_transform
+	for spot: int in [8, 10]:
+		deck.take_carried_pin(_parked(deck, spot))
+	(deck.pins.filter(func(other: Pin) -> bool: return other.state == Pin.State.HELD) as Array).map(
+		func(other: Pin) -> void: other.place(other.global_transform.translated(Vector3.UP * 2.0)))
+	var blocker := Pin.create(23)
+	hall.add_child(blocker)
+	blocker.release_at(place, Pin.State.PIT)
+	await wait_physics_frames(60)
+	assert_null(_parked(deck, 10))
+	var lies := _center(blocker)
+	TestPhysicsWorld.ride(deck, pin, 1)
+	var down := false
+	for tick: int in RIDE:
+		await get_tree().physics_frame
+		down = down or (_center(pin).y < 0.25 and _center(pin).z < -19.6)
+	assert_true(down)
+	assert_eq(pin.spot, 0)
+	assert_null(_parked(deck, 8))
+	assert_lt(_center(blocker).distance_to(lies), 0.01, "its weight holds bow and flap down")
 
 
-func test_committed_outer_run_cannot_jump_back_to_an_inner_station() -> void:
+func test_a_slot_that_opens_behind_a_pin_waits_for_the_next_one() -> void:
 	var deck := hall.lane.deck
-	var pin := _arrive_for_ten(deck)
+	var pin := _extra(deck, 1)
 	deck.take_carried_pin(_parked(deck, 10))
-	var guide: RigidBody3D = _side(deck, 1)._cross[1]
-	var previous := _center(pin)
-	var step := 0.0
-	var crossed_steel := {}
-	var lifted := 0.0
-	var clear := 0.0
+	# Slot 03 is the last one of the inner belts. It opens as the pin turns at the front.
 	var opened := -1
-	for tick: int in DELIVERY:
+	var step := 0.0
+	var previous := _center(pin)
+	for tick: int in RIDE:
 		await get_tree().physics_frame
 		var center := _center(pin)
 		step = maxf(step, center.distance_to(previous))
 		previous = center
-		for hit: Dictionary in pin.contacts_at(pin.global_transform, PhysicsLayers.WORLD):
-			if ComponentRegistry.component_of(hit.collider) == &"distributor.assembly":
-				crossed_steel[tick] = center
-		if opened < 0 and center.x > guide.global_position.x:
-			# Station 03 comes first in the order of this side. It opens too late for this pin.
-			deck.take_carried_pin(_parked(deck, 3))
+		if opened < 0 and center.z > Layout.INNER_FRONT:
+			var other := _parked(deck, 3)
+			deck.take_carried_pin(other)
+			other.place(other.global_transform.translated(Vector3.UP * 2.0))
 			opened = tick
-			lifted = guide.global_position.y - float(guide.get("rest_y"))
-			var bar := (guide.get_child(0) as CollisionShape3D).shape as BoxShape3D
-			clear = guide.global_position.y - bar.size.y * 0.5 - (center.y + PinDeck.PIN_RADIUS_M)
-		if pin.spot > 0:
-			break
 	assert_gt(opened, 0)
-	# The pin no longer climbs a rail. The guide goes up and lets it through (docs/RIGID_MACHINE.md).
-	assert_gt(lifted, 0.04)
-	assert_gt(clear, 0.0, "the bar of the guide is above the lying pin when it goes under")
 	assert_lt(step, 0.025)
-	assert_true(crossed_steel.is_empty(), str(crossed_steel))
 	assert_eq(pin.state, Pin.State.DISTRIBUTOR)
 	assert_eq(pin.spot, 10)
+	assert_null(_parked(deck, 3))
 
 
 func test_manual_sock_feed_falls_under_gravity_and_rejoins_the_band() -> void:

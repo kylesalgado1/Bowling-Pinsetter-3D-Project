@@ -3,6 +3,7 @@ extends RefCounted
 ## All displacements and belt velocities come from the same per-lane solver.
 const MID := Vector3.UP * (Pin.HEIGHT_M * 0.5)
 const Surface := preload("res://scripts/bowling/belt_surface.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const Ramp := preload("res://scripts/bowling/elevator_pan.gd")
 # Use the rolling contact tolerance against the current surface, including
 # the 1 mm clearance maintained by the pin guides.
@@ -29,7 +30,6 @@ var _deck: PinDeck
 var _pit: AABB
 var _sheet: StaticBody3D
 var motor := preload("res://scripts/bowling/belt_traction.gd").new()
-var upper_contacts: Array[RigidBody3D] = []
 var _loaded := false
 var _position := 0.0 # last drive position, m
 var _load := 0.0
@@ -153,27 +153,23 @@ func mount() -> void:
 	motor.mount(_sheet, Vector3.FORWARD, BAND_FRICTION, 18.0)
 	if solver == null:
 		(_sheet.get_child(0) as CollisionShape3D).shape = band.mesh.create_trimesh_shape()
+		_feed_mesh.mount_cords(feed, _deck._center_x, null, motor)
 		_dress(band, feed)
 		return
-	var inner := _deck._part(&"distributor.crossover_shaft.03").global_position
-	var outer := _deck._part(&"distributor.crossover_shaft.04").global_position
-	inner.x -= _deck._center_x
-	outer.x -= _deck._center_x
 	# Outer radius of each roller including the belt, measured on the rig.
 	var r := _pit.size.y * 0.5
-	# The inner cords wrap around idlers beside the fin. Only the outer
-	# cords turn back at the rear shaft. Use the actual belt envelope so
-	# the flexible collision mesh reaches the same tangent as the model.
-	var loops := feed.global_transform * feed.get_aabb()
-	var idler_z := loops.position.z + loops.size.y * 0.5
-	solver.configure(_deck._center_x, _pit.end.z - r, _pit.position.z + r,
-		_deck._part(&"distributor.pulley").global_position.z,
-		_deck._part(&"distributor.middle_shaft").global_position.z,
-		_deck._part(&"distributor.rear_shaft").global_position.z, idler_z, inner, outer)
+	var points := PackedVector3Array()
+	var widths := PackedFloat32Array()
+	for run: int in range(1, 7):
+		var ends := Layout.ends(run)
+		for p: Vector3 in ends:
+			points.append(p + Vector3.RIGHT * _deck._center_x)
+		widths.append(2.0 * Layout.gap(run))
+	solver.configure(_deck._center_x, _pit.end.z - r, _pit.position.z + r, Layout.OUTER_FRONT, Layout.INNER_FRONT,
+		Layout.REAR_Z, Layout.IDLER_Z, Layout.ends(6)[0], Layout.ends(6)[1])
+	solver.route(points, widths, Layout.REAR_Z)
 	_band_mesh.mount(band, true, solver)
-	_feed_mesh.mount(feed, false, solver)
-	for i: int in _feed_mesh._runs.size():
-		motor.mount(_feed_mesh._runs[i], _feed_mesh._directions[i], 0.8, 5.0, 0.0, true)
+	_feed_mesh.mount_cords(feed, _deck._center_x, solver, motor)
 	_dress(band, feed)
 
 
@@ -270,7 +266,6 @@ static func _refit(part: MeshInstance3D, data: Array, points: PackedVector3Array
 
 
 func reset() -> void:
-	upper_contacts.clear()
 	_loaded = false
 	_load = 0.0
 	_clutch_m = 0.0
@@ -280,7 +275,7 @@ func reset() -> void:
 	motor.feeler_z = _pit.position.z + REST_SPAN
 	if solver != null:
 		solver.reset()
-		_feed_mesh.drive(solver, false, motor)
+		_feed_mesh.drive(solver, 0.0, motor)
 		_band_mesh.redraw(solver)
 		_feed_mesh.redraw(solver)
 
@@ -299,17 +294,12 @@ func band_speed(nominal: float) -> float:
 	return motor.runs[_sheet.get_rid()].speed if _sheet != null else nominal
 
 
-# A service pin or ball can touch a different lane's distributor.
-# Reuse the bodies already collected for the upper feed in this tick.
 func _contact(body: RigidBody3D, delta: float) -> float:
 	_band_mesh.shade(body, _pit)
-	if body.global_position.y >= PinDeck.BELT_TOP - Pin.HEIGHT_M and body.get_contact_count() > 0:
-		upper_contacts.append(body)
 	return motor.contact(body, delta)
 
 
 func step(delta: float) -> void:
-	upper_contacts.clear()
 	if solver == null and _sheet == null:
 		return
 	motor.infeed_engaged = _deck._lift.feed_clutch.engaged
@@ -318,6 +308,7 @@ func step(delta: float) -> void:
 	var running := not _deck.driver.paused and not drive.uncoupled()
 	var ratio := _deck._lift.drive_ratio() if running else 0.0
 	var lower := BallReturn.BAND_M_S * ratio if _deck._drive_runs(PinDeck.ELEVATOR) else 0.0
+	var upper := PinDeck.PATH_SPEED * ratio if _deck._drive_runs(PinDeck.DISTRIBUTOR_MOTOR) else 0.0
 	_watch_balls(delta if lower > 0.0 else 0.0)
 	if solver == null:
 		motor.step(delta)
@@ -327,9 +318,9 @@ func step(delta: float) -> void:
 			_contact(ball, delta)
 		_band_mesh.shade_end()
 		_drive_sheet(lower, lower)
+		_feed_mesh.drive(null, upper, motor)
 		return
 	motor.step(delta)
-	var upper := PinDeck.PATH_SPEED * ratio if _deck._drive_runs(PinDeck.DISTRIBUTOR_MOTOR) and not _deck.transfers.feed_held() else 0.0
 	for pin: Pin in _nearby_pins():
 		var resistance := _contact(pin, delta)
 		var on_cords := motor.on_cords
@@ -343,12 +334,12 @@ func step(delta: float) -> void:
 			var gap := center.y - _deck._band_support(pin.global_basis.y, center)
 			if absf(gap) <= CONTACT_M:
 				solver.deposit(load_point, true, pin.mass * _deck._gravity, resistance)
-		if center.y < PinDeck.BELT_TOP or center.y > PinDeck.BELT_TOP + 0.16:
+		if center.y < Layout.OUTER_TOP or center.y > PinDeck.BELT_TOP + 0.16:
 			continue
 		# A pin passing above the cords adds no load until the lowest
 		# contour ring reaches the local cord pair.
 		var height := _deck._band_support(pin.global_basis.y) - _deck._band_y
-		var top := PinDeck.BELT_TOP - reading(load_point, false).x
+		var top := Layout.height(load_point.x - _deck._center_x, load_point.z) - reading(load_point, false).x
 		if absf(center.y - height - top) > CONTACT_M:
 			continue
 		if on_cords:
@@ -369,7 +360,7 @@ func step(delta: float) -> void:
 		_drive_sheet(lower, solver.reading(_pit.get_center(), true).z)
 	_band_mesh.redraw(solver)
 	_feed_mesh.redraw(solver)
-	_feed_mesh.drive(solver, upper > 0.0, motor)
+	_feed_mesh.drive(solver, upper, motor)
 	_loaded = true
 
 

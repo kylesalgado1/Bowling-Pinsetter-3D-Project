@@ -290,7 +290,7 @@ func test_centered_prop_can_be_fed_and_stays_out_of_inventory() -> void:
 	Input.parse_input_event(button)
 	assert_true(await wait_until(func() -> bool: return not hand.is_holding(), 2.0), hand.last_refusal)
 	assert_true(await wait_until(func() -> bool: return not body.freeze, 2.0))
-	assert_lt(absf(body.global_position.x - deck.spots[1].origin.x), 0.5)
+	assert_almost_eq(body.global_position.x, deck.sock_entry(1.0).origin.x, 0.02, "over the near sock")
 	assert_true(await wait_until(func() -> bool: return body.global_position.y < 0.0, 1.5))
 	assert_eq(deck.pins.size(), 22)
 	assert_eq(body.collision_layer, PhysicsLayers.LOOSE)

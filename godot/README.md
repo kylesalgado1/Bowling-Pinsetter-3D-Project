@@ -425,13 +425,13 @@ so it is off by default.
 4. `PinsetterCycle` lowers the guard and follows the selected stroke sequence.
    The sweep pushes deadwood off the deck. Each pin waits for a free shovel,
    rides that shovel until the turn wedges and passes the shark switch once.
-   The next ten pins wait on the distributor's bows, above the table. They drop into
+   The green belts carry it over the pin table to the first open slot.
+   The next ten pins wait in these slots, above the table. They drop into
    the holders when the table is home and its next stroke sets them, so they never ride
    along while the table detects or respots the pins in play. A real GS loads the
    holders earlier. See [the waiting rack](../docs/adr/0007-the-next-rack-waits-above-the-table.md).
-   While all ten bows are taken, one more pin waits behind the gate of each side and
-   a loaded shovel waits at the top of the lift, for up to 3 seconds. The overflow socks take only pins
-   that you feed into them by hand.
+   While all ten slots are taken, an extra pin rides on, falls down an overflow sock
+   to the pit band and comes up again. See [the pin table](../docs/adr/0015-the-belts-carry-every-pin.md).
 5. `BallReturn` selects the struck lane's pit, waits for the detector lock,
    opens one door and runs the ball onto that pair's track and rack. A loose ball
    on a running band or the accelerator rods joins the return without scoring.

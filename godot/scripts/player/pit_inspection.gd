@@ -2,7 +2,8 @@ extends "res://scripts/player/machine_inspection.gd"
 ## Look through either opening between the elevator and the side frame.
 ## All clearances are measured from the cushion pivot, in metres.
 const ENTRY := 0.78
-const SLOT_X := 0.595
+const SLOT_LEFT := 0.595
+const SLOT_RIGHT := 0.650 # past the sock of the right chute, which hangs further out
 const HEAD_RADIUS := 0.075
 const RIM_DEPTH := 0.48
 
@@ -46,7 +47,7 @@ func clearance(eye: Camera3D, at: Vector3) -> float:
 func _apply(eye: Camera3D, _delta: float) -> void:
 	var origin := eye.get_parent_node_3d().global_transform * home
 	# Duck under the crossbar before going over the top of the rubber.
-	var rim := _board.global_position + Vector3(_side * SLOT_X, -0.16, -0.12)
+	var rim := _board.global_position + Vector3(-SLOT_LEFT if _side < 0.0 else SLOT_RIGHT, -0.16, -0.12)
 	var approach := minf(depth / RIM_DEPTH, 1.0)
 	# Lower the head and line up with the slot before passing the controls.
 	var at := rim.lerp(origin.origin, (1.0 - approach) * (1.0 - approach))

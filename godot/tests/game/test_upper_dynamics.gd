@@ -1,4 +1,5 @@
 extends GutTest
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 const MID := Vector3.UP * Pin.HEIGHT_M * 0.5
 const DT := 1.0 / 120.0
 const CORD := 1 << 30
@@ -30,8 +31,7 @@ func after_each() -> void:
 ## Start with the actual mass center offset from the travel line.
 func _load(clearance: float, velocity: Vector3, yaw_rate: float, tilt := 0.0) -> Pin:
 	var pin := deck.pins[0]
-	var level := deck._path_points[deck._shark_index]
-	var center := level + Vector3(PinDeck.INNER_BELT_X - 0.025, clearance, 0.32)
+	var center := Vector3(deck._center_x + Layout.LANES[2] - Layout.GAP, deck._path_points[deck._shark_index].y + clearance, Layout.REAR_Z + 0.32)
 	var axis := Basis(Vector3.UP, 0.04 if tilt == 0.0 else 0.0) * Basis(Vector3.RIGHT, -PI * 0.5 - tilt)
 	pin.spot = 0
 	# Remove air drag to compare the first free steps with ballistic motion.

@@ -1,5 +1,5 @@
 extends GutTest
-## The next ten wait on the distributor's bows. They drop into the table only when its next stroke
+## The next ten wait in the distributor's slots. They drop into the table only when its next stroke
 ## sets them, so a detection or a respot carries none of them (gameplay_assumption, PinDeck.loads_early).
 
 const FULL := PinsetterCycle.FULL_RACK
@@ -36,12 +36,12 @@ func _parked(deck: PinDeck) -> int:
 	return mask
 
 
-## Lowest height of any pin that belongs to a waiting or loaded rack, while the table is moving.
+## Height above its own slot of the lowest pin that belongs to the waiting or the loaded rack.
 func _lowest_waiting(deck: PinDeck) -> float:
 	var lowest := INF
 	for pin: Pin in deck.pins:
 		if pin.state == Pin.State.HOLDER or (pin.state == Pin.State.DISTRIBUTOR and pin.spot > 0):
-			lowest = minf(lowest, pin.global_position.y)
+			lowest = minf(lowest, pin.global_position.y - deck.transfers.rest_pose(pin.spot).origin.y)
 	return lowest
 
 
@@ -55,6 +55,20 @@ func test_a_new_lane_starts_with_an_empty_table_and_ten_pins_above_it() -> void:
 	for cycle: PinsetterCycle in floor_rig.cycles:
 		assert_eq(cycle.deck.loaded_mask(), 0, "nothing drops into a table that is only waiting")
 		assert_eq(_parked(cycle.deck), FULL)
+
+
+## A staged fault takes its pins from the pit first, and lays the pin of a jammed slot back there. The
+## other slots stay full, and no two pins start in the same place.
+func test_a_staged_fault_leaves_the_waiting_rack_whole_and_gives_every_pin_its_own_place(code: Variant = use_parameters(["EL", "EJ", "01", "04", "07", "10"])) -> void:
+	assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 180, code), "")
+	var deck := floor_rig.deck
+	var jammed := 0 if code in ["EL", "EJ"] else int(code)
+	assert_eq(_parked(deck), FULL if jammed == 0 else FULL & ~(1 << (jammed - 1)))
+	var middle := Vector3.UP * Pin.HEIGHT_M * 0.5
+	for i: int in deck.pins.size():
+		for j: int in i:
+			var gap := deck.pins[i].to_global(middle).distance_to(deck.pins[j].to_global(middle))
+			assert_gt(gap, 0.10, "pins %d and %d" % [j + 1, i + 1])
 
 
 func test_the_waiting_ten_stay_up_through_detection_and_respot_then_drop_for_their_own_set() -> void:
@@ -77,7 +91,7 @@ func test_the_waiting_ten_stay_up_through_detection_and_respot_then_drop_for_the
 		if not busy:
 			break
 	assert_eq(strokes.size(), 8, "each machine detected and respotted")
-	assert_gt(lowest, PinDeck.BELT_TOP - 0.02, "no waiting pin left its bow while the table was away")
+	assert_gt(lowest, -0.02, "no waiting pin left its slot while the table was away")
 	assert_false(loaded_early)
 	for cycle: PinsetterCycle in floor_rig.cycles:
 		assert_eq(cycle.last_kind, "respot")
@@ -96,10 +110,10 @@ func test_the_waiting_ten_stay_up_through_detection_and_respot_then_drop_for_the
 			if cycle.view.driver.is_active(TABLE, &"lower_to_set"):
 				for pin: Pin in cycle.deck.pins:
 					if pin.state == Pin.State.DISTRIBUTOR and pin.spot > 0:
-						lowest = minf(lowest, pin.global_position.y)
+						lowest = minf(lowest, pin.global_position.y - cycle.deck.transfers.rest_pose(pin.spot).origin.y)
 		if not busy:
 			break
-	assert_gt(lowest, PinDeck.BELT_TOP - 0.02)
+	assert_gt(lowest, -0.02)
 	for cycle: PinsetterCycle in floor_rig.cycles:
 		assert_eq(cycle.last_kind, "new_rack")
 		assert_eq(cycle.deck.standing_mask(), FULL)
@@ -155,7 +169,7 @@ func test_a_partial_set_takes_down_only_its_own_pins_and_then_makes_room_for_the
 		await wait_physics_frames(1)
 		if cycle.view.driver.is_active(TABLE, &"lower_to_set"):
 			down |= deck.loaded_mask()
-			assert_eq(_parked(deck) & ~wanted, FULL & ~wanted, "the other eight are on their bows")
+			assert_eq(_parked(deck) & ~wanted, FULL & ~wanted, "the other eight are in their slots")
 	assert_eq(down, wanted)
 	assert_eq(deck.standing_mask(), wanted)
 	# Twenty pins are in the machine now. Ten go into the table and ten wait above it.
@@ -166,6 +180,38 @@ func test_a_partial_set_takes_down_only_its_own_pins_and_then_makes_room_for_the
 
 func _count(mask: int) -> int:
 	return range(1, 11).filter(func(spot: int) -> bool: return (mask & (1 << (spot - 1))) != 0).size()
+
+
+func test_the_table_waits_for_a_pin_that_is_still_falling_even_if_the_set_leaves_it_out() -> void:
+	# All ten slots let go. This set needs nine of the pins, and a board holds up the tenth below its slot.
+	var cycle := floor_rig.cycles[1]
+	var deck := cycle.deck
+	var wanted := FULL & ~(1 << 7)
+	var late := deck.next_pin(8)
+	var board := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.10, 0.02, 0.30)
+	shape.shape = box
+	board.add_child(shape)
+	board.collision_layer = PhysicsLayers.PIN_CONTACT
+	board.collision_mask = PhysicsLayers.PINS
+	floor_rig.add_child(board)
+	board.global_position = late.to_global(Vector3.UP * Pin.HEIGHT_M * 0.5) + Vector3.DOWN * 0.13
+	_strike(deck)
+	deck.receive_rack()
+	cycle.set_pattern(wanted)
+	var left_early := false
+	for tick: int in 120 * 8:
+		await wait_physics_frames(1)
+		left_early = left_early or cycle.view.driver.is_active(TABLE, &"lower_to_set")
+	assert_eq(deck.loaded_mask(), wanted, "nine are in the table")
+	assert_false(left_early, "the tenth is still on its way")
+	board.free()
+	assert_true(await wait_until(cycle.is_ready, 10.0))
+	assert_eq(deck.standing_mask(), wanted)
+	assert_same(deck.holder_pin(8), late, "it rode down and up again in its holder")
+	assert_eq(lane.displayed_code(2), "")
 
 
 func test_manual_timing_starts_the_load_deadline_when_the_table_asks_for_the_rack() -> void:
@@ -190,7 +236,7 @@ func test_manual_timing_starts_the_load_deadline_when_the_table_asks_for_the_rac
 		assert_false(machine.sensors.position_closed(NexgenCycle.holder(spot)))
 
 
-func test_a_waiting_pin_taken_by_hand_is_replaced_during_the_next_sweep() -> void:
+func test_a_waiting_pin_taken_by_hand_is_replaced_by_the_next_pin_that_comes_round() -> void:
 	var cycle := floor_rig.cycles[3]
 	var deck := cycle.deck
 	var taken: Pin = null
@@ -203,26 +249,91 @@ func test_a_waiting_pin_taken_by_hand_is_replaced_during_the_next_sweep() -> voi
 	await wait_physics_frames(2)
 	assert_eq(_parked(deck), FULL & ~(1 << 5))
 	assert_eq(deck.loaded_mask(), 0)
-	assert_true(deck.rack_ready(), "the spare on that side stands by for the open bow")
+	assert_false(deck.rack_ready(), "no pin stands by, the spares go round")
 	cycle.run_cycle(FULL)
-	assert_true(await wait_until(cycle.is_ready, 12.0), "the spare reaches bow 06 in time for the set")
+	var dropped_early := false
+	var ticks := 0
+	while cycle.running and ticks < 120 * 38:
+		await wait_physics_frames(1)
+		ticks += 1
+		dropped_early = dropped_early or (deck.loaded_mask() != 0 and deck.next_pin(6) == null)
+	assert_true(cycle.is_ready(), "a pin reaches slot 06 before the load deadline")
+	assert_false(dropped_early, "the other nine wait for it, and the ten drop together")
 	assert_eq(deck.standing_mask(), FULL)
 	assert_eq(lane.displayed_code(4), "")
 
 
+func test_a_pin_on_its_way_keeps_the_side_its_own_strike_chose() -> void:
+	var deck := floor_rig.deck
+	var pin := deck.pins.back() as Pin
+	for spot: int in [8, 9]:
+		TestPhysicsWorld.open_slot(deck, spot)
+	await wait_physics_frames(60)
+	TestPhysicsWorld.roll_off(deck, pin)
+	assert_true(await wait_until(func() -> bool: return deck._on_path.get(pin, {}).get("pulsed_shark", false), 2.0))
+	var side := deck.transfers.next_side
+	for ready: int in [side, -side]:
+		# The next strike turns the guide for the pin behind this one.
+		deck.transfers.next_side = ready
+		assert_eq(deck.transfers.room(side), 0, "this pin takes the open slot on its side")
+		assert_eq(deck.transfers.room(-side), 1)
+	var spot := 8 if side < 0 else 9
+	assert_true(await wait_until(func() -> bool: return deck.next_pin(spot) == pin, 4.0))
+
+
 func test_the_guide_sends_the_last_returning_pin_to_the_side_with_room() -> void:
-	# One spare is missing. Whatever the guide had ready, the next pin belongs on that side.
+	# One slot is open. Whatever the guide had ready, the next pin belongs on that side.
 	for i: int in 4:
 		var cycle := floor_rig.cycles[i]
-		var deck := cycle.deck
-		var side := -1 if i < 2 else 1
-		var spare: Pin = deck.pins.filter(func(pin: Pin) -> bool:
-			return deck.transfers.branches[0 if side < 0 else 1].waits(pin))[0]
-		deck.take_carried_pin(spare)
-		spare.global_position += Vector3.UP * 3.0
-		cycle.view.shark._right = side < 0
+		TestPhysicsWorld.open_slot(cycle.deck, 4 if i < 2 else 10)
+		cycle.view.shark._right = i < 2
 	await wait_physics_frames(90)
 	for i: int in 4:
 		var guide := floor_rig.cycles[i].view.shark
 		assert_eq(guide._right, i >= 2, "lane %02d" % (i + 1))
 		assert_almost_eq(guide.fin_angle_deg(), 24.0 if i >= 2 else 0.0, 1.0, "the blade has turned there")
+
+
+func test_the_guide_serves_the_side_of_an_empty_holder_first() -> void:
+	# Both sides have an open slot. The load deadline runs for the left holder on two lanes and for
+	# the right one on the others, and the pattern has the same side ready on all four.
+	var riders: Array[Pin] = []
+	for cycle: PinsetterCycle in floor_rig.cycles:
+		for spot: int in [8, 9]:
+			TestPhysicsWorld.open_slot(cycle.deck, spot)
+		riders.append(cycle.deck.pins.back())
+	await wait_physics_frames(60)
+	for i: int in 4:
+		var deck := floor_rig.cycles[i].deck
+		deck.request_load(8 if i < 2 else 9)
+		assert_eq(deck.transfers.wanted(-1), i < 2)
+		assert_eq(deck.transfers.wanted(1), i >= 2)
+		TestPhysicsWorld.roll_off(deck, riders[i])
+	for i: int in 4:
+		var deck := floor_rig.cycles[i].deck
+		var spot := 8 if i < 2 else 9
+		assert_true(await wait_until(func() -> bool: return deck.holder_pin(spot) == riders[i], 6.0), "lane %02d" % (i + 1))
+		assert_false(deck.transfers.wanted(-1) or deck.transfers.wanted(1))
+
+
+func test_a_jammed_side_does_not_draw_all_the_extra_pins() -> void:
+	# The machine waits for slot 7. A pin on that side is bound for it, or stuck before it, and every
+	# other slot is taken. The pins behind it find no slot, so the pattern shares them.
+	var cycle := floor_rig.cycles[1]
+	var deck := cycle.deck
+	var pin := deck.pins.back() as Pin
+	TestPhysicsWorld.open_slot(deck, 7)
+	await wait_physics_frames(60)
+	deck.request_load(7)
+	TestPhysicsWorld.ride(deck, pin, -1)
+	await wait_physics_frames(2)
+	assert_true(deck.transfers.wanted(-1))
+	assert_eq([deck.transfers.room(-1), deck.transfers.room(1)], [0, 0])
+	var sim := lane.machine(2)
+	var to_the_right := 0
+	for i: int in 5:
+		var right := cycle.view.shark._choose(sim)
+		assert_eq(right, sim.shark_right())
+		to_the_right += int(right)
+		lane.machine_input(2, &"pin_count_pulsed")
+	assert_eq(to_the_right, 2, "L R L L R (OSM 1-14)")

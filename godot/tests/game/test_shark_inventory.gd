@@ -4,6 +4,7 @@ extends GutTest
 const SCENE := "res://scenes/bowling_center/main.tscn"
 const Overlap := preload("res://tests/game/pin_overlap.gd")
 const BeltProfile := preload("res://scripts/bowling/belt_profile.gd")
+const Layout := preload("res://scripts/bowling/distributor_layout.gd")
 var hall: BowlingCenter
 var deck: PinDeck
 var control: LaneController
@@ -78,6 +79,13 @@ func test_guide_reservation_repeated_notifications_programmatic_clear_and_rack_r
 	await _release_onto_the_belts(last[0])
 	assert_eq(last[0].state, Pin.State.DISTRIBUTOR)
 	_assert_full_rack()
+
+
+## Out of its slot and free in the air for a moment. A frozen pin still lists the belts it touched.
+func _lift_out(pin: Pin) -> void:
+	pin.hold()
+	pin.release_at(pin.global_transform.translated(Vector3.UP), Pin.State.HELD)
+	await wait_physics_frames(2)
 
 
 func _drop(pin: Pin, point: Vector3, axis: Basis = Basis.IDENTITY) -> void:
@@ -160,7 +168,7 @@ func test_after_the_switch_both_the_fork_and_side_belt_feed_without_a_count() ->
 	_pause_respot()
 	watch_signals(deck)
 	var lying := Basis(Vector3.RIGHT, -PI / 2.0)
-	_drop(pair[0], Vector3(x + 0.41, 1.12, -19.38), lying)
+	_drop(pair[0], Vector3(x + Layout.LANES[2], 1.12, -19.20), lying)
 	# Center the pin on the left round belt (BELT_X in pinsetter/shark.py).
 	_drop(pair[1], Vector3(x - 0.035, PinDeck.BELT_TOP + 0.31, -19.71), lying)
 	deck.release_shark_pins()
@@ -182,9 +190,9 @@ func test_after_the_switch_both_the_fork_and_side_belt_feed_without_a_count() ->
 	for pin: Pin in pair:
 		assert_false(pin.shark_return)
 	# A pin may touch fixed steel and the other pin, but not sink into them.
-	# Belts flex under load (RIGID_MACHINE.md), bow leaves and gates give way.
-	# Cords and leaves are 12 mm thick, the gates 16 mm. A pin that presses in
-	# by more than half a cord would be going through them. The belt model
+	# Belts flex under load (RIGID_MACHINE.md), flaps and bows give way.
+	# Cords are 12 mm thick. A pin that presses in by more than half a cord
+	# would be going through them. The belt model
 	# uses the same 6 mm to decide that a pin lies on a belt (pin_belts.gd).
 	var overlaps := {}
 	var mask := PhysicsLayers.WORLD | PhysicsLayers.PIN_CONTACT | PhysicsLayers.PINS | PhysicsLayers.CARRIED_PIN
@@ -193,7 +201,7 @@ func test_after_the_switch_both_the_fork_and_side_belt_feed_without_a_count() ->
 		for pin: Pin in pair:
 			var depths := Overlap.depths(pin, mask, true)
 			for body: CollisionObject3D in depths:
-				var driven: bool = deck.belts.motor.runs.has(body.get_rid()) or deck.transfers.belt.runs.has(body.get_rid())
+				var driven: bool = deck.belts.motor.runs.has(body.get_rid())
 				var gives := driven or (body is RigidBody3D and not body is Pin)
 				if depths[body] > (BeltProfile.CORD_R if gives else Overlap.allowed()):
 					overlaps[body.name] = [frame, depths[body]]
@@ -210,16 +218,17 @@ func test_after_the_switch_both_the_fork_and_side_belt_feed_without_a_count() ->
 func test_wrong_lane_and_outer_guide_rails_cannot_capture_a_service_pin() -> void:
 	var pair := deck.reserve_shark_pins()
 	_drop(pair[0], Vector3(hall.lane.views[0].deck.spots[1].origin.x, -0.15, -19.65), Basis(Vector3.BACK, PI / 2.0))
+	await _lift_out(pair[1])
 	await wait_physics_frames(20)
 	# The rails do not hold a solid pin for good: it slides over them and on
 	# to the running shark belt. Up to that contact the pin stays loose.
-	_drop(pair[1], Vector3(deck.spots[1].origin.x, PinDeck.BELT_TOP + 0.32, -19.87), Basis(Vector3.BACK, PI / 2.0))
+	_drop(pair[1], Vector3(deck.spots[1].origin.x, PinDeck.BELT_TOP + 0.32, -19.68), Basis(Vector3.BACK, PI / 2.0))
 	deck.release_shark_pins()
 	var on_rails := 0
 	for tick: int in 65:
 		await get_tree().physics_frame
 		var touched := pair[1].get_colliding_bodies().map(func(body: Node3D) -> StringName: return body.name)
-		if touched.has(MachinePairAssembly.SHARK_BELTS):
+		if touched.has(MachinePairAssembly.SHARK_BELTS) or touched.has(&"ForkRun"):
 			break
 		if touched.has(&"shark_assembly__col"):
 			on_rails += 1
@@ -264,6 +273,7 @@ func test_incoming_pin_can_jam_at_guide_without_double_travel_or_a_phantom_count
 	control.configure_probabilities(profile, 182)
 	var pair := deck.reserve_shark_pins()
 	var incoming := pair[0]
+	await _lift_out(incoming)
 	_drop(incoming, Vector3(deck.spots[1].origin.x, PinDeck.BELT_TOP + 0.31, -19.90))
 	deck.release_shark_pins()
 	watch_signals(deck)

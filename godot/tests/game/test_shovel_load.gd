@@ -16,6 +16,8 @@ func before_each() -> void:
 	TestPhysicsWorld.mount(self, hall)
 	await wait_physics_frames(3)
 	deck = hall.deck
+	# Each test lays its own pins at the elevator.
+	TestPhysicsWorld.clear_band(hall)
 	hall.controller.clock_running = true
 
 
@@ -164,15 +166,11 @@ func test_a_rising_pin_responds_to_a_small_lateral_impulse_on_its_shovel() -> vo
 	if deck._pickup == null:
 		assert_null(deck._pickup)
 		return
-	# Take a spare from behind its gate. While ten bows and both spares fill every place
-	# upstairs, a loaded shovel rests at the cam (ADR 0007). One free place keeps it moving.
-	var pin := deck.free_distributor_pin()
-	assert_eq(pin.spot, 0, "a spare, none of the ten on the bows")
+	var pin := deck.pins[20]
 	var tray := await _feed(pin)
 	assert_gt(tray, 0)
 	if tray <= 0:
 		return
-	assert_false(deck.transfers.full(), "one place upstairs is free")
 	var height := 0.0
 	for tick: int in 350:
 		await get_tree().physics_frame
