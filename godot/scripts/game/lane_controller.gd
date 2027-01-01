@@ -1208,6 +1208,8 @@ func load_save(save: Dictionary, data_override: CoreData = null) -> bool:
 			chain.restore_ec_phase_ms(_ec_since_ms[i] if i < 2 else _second_ec[i - 2])
 			if save.has("lifts"):
 				chain.restore_checkpoint(save.lifts[i])
+			if machine_view(i + 1) != null and machine_view(i + 1).deck != null:
+				machine_view(i + 1).deck.elevator_contact.refit()
 	return true
 
 

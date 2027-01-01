@@ -94,7 +94,7 @@ The assistant's backend is optional. Without it the game answers from its own da
 | R / D-pad right, K / D-pad up, H | | operate a switch, button or mini door or [kick a red elevator plate](MAINTENANCE.md#kick-a-red-elevator-plate), toggle lockout on the main switch, show or hide detailed panels |
 | F / left stick press | | action menu including mounted parts, interactions, close-up and exploded view |
 | T / G | | next / previous tool |
-| V / right stick press | | [look over the cushion](MAINTENANCE.md#look-over-the-ball-cushion) at either rear opening, inspect an open return or toggle close-up. W / S lean in or back out. E grabs or releases a loose item. |
+| V / right stick press | | [look over the cushion](MAINTENANCE.md#look-over-the-ball-cushion) at either rear opening, inspect an open return or toggle close-up. W / S lean in or back out. Left click grabs a loose pin or ball over the cushion, E releases it. |
 | N | Nexgen panel: display (dark without power; PF explained), trouble light, STOP/RUN, SET, RESET, the rear mechanic's stop switch, lane 2's state read-only | same |
 | F1 (configurable) or 9 | [assistant](#the-assistant) | same |
 | 1 to 8, 0 | show or hide an instrument of the [workstation](#the-workstation) | same |
@@ -457,7 +457,9 @@ unscored cycles, a detector test and the session history. See the
 and the difference between a jam and an overload.
 
 For an elevator jam, choose **Mechanic Training** and **EJ**. Either start
-button stages a pin in the lower elevator without a throw. Press **F3** to
+button stages a stuck pin without a throw, underneath the elevator or at
+the top. Each new start switches the place. See [how to free
+it](MAINTENANCE.md#free-a-pin-stuck-in-the-elevator). Press **F3** to
 see the EC timer. After six seconds without an EC pulse under drive,
 EJ stops the lane and switches off the pin light. The sweep stays in place.
 

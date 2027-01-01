@@ -90,9 +90,9 @@ func _assert_local(number: int, id: StringName) -> void:
 func test_shark_and_elevator_jams_are_lane_local_and_watchdog_driven() -> void:
 	var elevator := controller.machine_view(4).elevator
 	var neighbor := controller.machine_view(3).elevator
-	var phase := elevator.advance
 	var moving_phase := neighbor.advance
 	_sample(4, "EJ")
+	var phase := elevator.advance
 	_sample(2, "EL")
 	_assert_local(4, &"elevator.assembly")
 	_assert_local(2, &"shark.pin_guide")

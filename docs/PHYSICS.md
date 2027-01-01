@@ -34,7 +34,11 @@ Use **Shift+F3** for the ten-channel switch trace. **F2** selects the machine. I
 
 ## Pin motion and jam detection
 
-**EJ** monitors elevator motion. Both Mechanic Training start buttons now stage a physical pin immediately. Previously EJ could wait for a delivery while the menu explained EL. The test takes a spare from that lane's 22 pins. A practice failure at pickup uses the arriving pin. The lower pin settles under gravity between the actual shovels. The upper exercise uses a compliant grip near the bracket that leaves the pin free to rotate. Its stiffness of 3,100 N/m, damping of 100 N·s/m, 58 N force limit and 60 mm release distance are estimates.
+**EJ** monitors elevator motion. A pin brings it up in two places: stuck underneath the elevator, or wedged by a shovel against the structure on top. The drive feels a pin that holds a shovel back anywhere on the loop ([ADR 0016](adr/0016-a-stuck-pin-stops-the-elevator.md)).
+
+Both Mechanic Training start buttons stage a physical pin immediately, and each new start switches between the two places. The test takes a spare from that lane's 22 pins. The pin lies where loose pins got stuck in trials, and a shovel bears on it. At the top a compliant grip near the bracket helps to hold it and leaves it free to rotate. Its stiffness of 3,100 N/m, damping of 100 N·s/m, 58 N force limit and 60 mm release distance are estimates. A practice failure at pickup uses the arriving pin. There the chain stops by rule, with the pin lying on the shovel.
+
+A clamped pin comes out by hand. While the pull meets a shovel, it turns the stopped elevator back at 12 cm/s, up to 20 cm. A pin below the top bracket has no way out past the frame. It drops onto the next shovel once it is let go and rides up after the restart. The speed and the distance are estimates.
 
 At the entry corner the sheet can carry a pin back to a later shovel. The [intake](RIGID_MACHINE.md) registers a load from upward contact on the actual pan. The chain pulls on each axle through a spring and damper. A heavy load or a pin pressed against the frame can tip the pan, slow the drive or stop the chain. With the drive stopped a loaded pin still responds to gravity and contact.
 

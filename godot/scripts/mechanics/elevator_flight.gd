@@ -116,6 +116,12 @@ func initialize(pose: Transform3D) -> void:
 	sleeping = false
 
 
+## The pose in which a wedged pin holds this shovel back: turned to this
+## angle, the hub this far from its bearing.
+func lean_on(angle: float, offset: Vector3) -> void:
+	global_transform = Transform3D(Basis(Vector3.RIGHT, angle), _bearing + offset)
+
+
 func drive_axle(point: Vector3) -> void:
 	_bearing = point
 
@@ -126,6 +132,11 @@ func extension() -> float:
 	if get_contact_count() == 0:
 		return 0.0
 	return _bearing.y - global_position.y
+
+
+## The same lag past the top of the lifting run, along the chain's travel.
+func lag(travel: Vector3) -> float:
+	return (_bearing - global_position).dot(travel) if get_contact_count() > 0 else 0.0
 
 
 func _pull(delta: float) -> void:

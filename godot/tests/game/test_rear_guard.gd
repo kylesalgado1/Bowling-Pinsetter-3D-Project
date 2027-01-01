@@ -222,7 +222,10 @@ func test_parked_lid_is_reachable_standing_after_elevator_restart() -> void:
 	assert_eq(states.state_of(GUARD), ComponentStateView.STATE_REMOVED)
 	assert_true(await wait_until(guard.at_rest, 1.5, "sheet lies flat"))
 	var middle := guard.world_box().get_center()
+	var pin := lane.machine_view(1).stuck_object(ELEVATOR) as Pin
 	assert_true(lane.interact(ELEVATOR, &"clear_obstruction").validated)
+	# The pin has to come off the shovel as well, or it stops the restart.
+	pin.release_at(lane.machine_view(1).deck.spots[2])
 	assert_true(lane.request_restart(1))
 	lane.advance_clock(8.0)
 	assert_false(lane.is_case_open(1))

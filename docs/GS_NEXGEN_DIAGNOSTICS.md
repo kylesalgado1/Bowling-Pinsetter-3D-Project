@@ -78,7 +78,7 @@ The game uses the project identifier P0 with a zero. The description on 6-8, the
 
 ### Pin timers and fault stops in the simulator
 
-**EJ** uses the EC watchdog. An attempted pin exercise with no available pin releases its load immediately. When a player removes the obstruction, the previous stop can remain on the LCD until a start key is pressed. Expert requires the rear guard to be refitted before the test. In assisted play, a retry with the cover set aside waits for an actual shovel pulse. A successful pulse verifies elevator motion while the cover remains a separate service item. The cover position never supplies a missed pulse.
+**EJ** uses the EC watchdog. A real pin that holds a shovel back stops the chain: one stuck underneath the elevator, or one wedged against the structure on top ([ADR 0016](adr/0016-a-stuck-pin-stops-the-elevator.md)). An attempted pin exercise with no available pin releases its load immediately. When a player removes the obstruction, the previous stop can remain on the LCD until a start key is pressed. Expert requires the rear guard to be refitted before the test. In assisted play, a retry with the cover set aside waits for an actual shovel pulse. A successful pulse verifies elevator motion while the cover remains a separate service item. The cover position never supplies a missed pulse.
 
 **EL** uses the pin-count switch. A loose pin resting on the guide or switch, or wedged against an incoming pin at the shark inlet, can hold that switch without a random fault. The simulator requires 0.2 seconds of stable contact to ignore a bounce. The controller then times five continuous seconds of closure. An ordinary passage produces one pulse and leaves the switch open.
 

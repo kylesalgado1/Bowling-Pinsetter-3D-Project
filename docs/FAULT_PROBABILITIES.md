@@ -26,9 +26,9 @@ At timeout the display shows **09**, the pinsetter stops and its pin light goes 
 
 ## Checking EJ
 
-Choose **Mechanic Training** and **EJ**. Either start button puts a pin between the lower elevator flights immediately. No throw is needed. Press **F3** to follow the EC timer. Beginner and Intermediate also locate the pin automatically. The count switch at the shark remains open.
+Choose **Mechanic Training** and **EJ**. Either start button puts a stuck pin into the elevator immediately, the first time underneath it and the next time at the top, between a shovel and the gray bracket. Each new start switches the place. No throw is needed. Press **F3** to follow the EC timer. Beginner and Intermediate also locate the pin automatically. The count switch at the shark remains open. [Free a pin stuck in the elevator](../godot/MAINTENANCE.md#free-a-pin-stuck-in-the-elevator) explains how to take it out.
 
-After **6 seconds** without an elevator pulse under drive, the controller displays **EJ**, stops that lane and turns off its pin light. The sweep stays in place. In assisted practice the player can pull the pin clear before the timer expires. After a shutdown, restoring power leaves the lane idle until **SET** or **RESET**. If a pin still blocks travel the controller can detect EJ again. With **F6**, the exercise waits for a pickup opportunity during play.
+After **6 seconds** without an elevator pulse under drive, the controller displays **EJ**, stops that lane and turns off its pin light. The sweep stays in place. In assisted practice the player can pull the pin clear before the timer expires. After a shutdown, restoring power leaves the lane idle until **SET** or **RESET**. If a pin still blocks travel the controller can detect EJ again. With **F6**, the exercise waits for a pickup opportunity during play. It stops the chain as a pin arrives at the lower shovel, so that pin lies on the shovel and is not wedged.
 
 In the simulator, aim at the rear elevator cover during EJ and press **E**. The whole panel responds. Face an open patch of the rear floor and press **E** to set it down. To refit it, pick up the cover, aim at the empty mount until the prompt says **Reinstall**, then press **E**. Beginner and Intermediate allow standing pickup of a nearby cover. In Expert, crouch to reach it.
 
@@ -91,7 +91,7 @@ The modeled controller is GS-X Nexgen with advanced guarding. [Brunswick GS-Seri
 
 | Mechanism | Simulated observation |
 |---|---|
-| EJ | The caught pin stops the shovels. The controller waits for 6 seconds without an EC pulse under drive. This interval starts at the last pulse. |
+| EJ | The caught pin stops the shovels, from underneath or against the structure on top. The controller waits for 6 seconds without an EC pulse under drive. This interval starts at the last pulse. |
 | EL | The pin guide blocks the path and holds the count switch for 5 seconds. |
 | 01–10 | A holder waits 40 seconds in Training or 90 seconds in Manual (p. 6-8). |
 | 50–59 | Training allows 40 seconds after a diagnostic miss. Manual checks at the sample, an inferred timing. |

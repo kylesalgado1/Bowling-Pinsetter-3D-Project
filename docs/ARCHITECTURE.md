@@ -122,5 +122,6 @@ Without a model, steps 1 to 4 still work and the matching records and pages are 
 | [0013](adr/0013-switch-readings-are-remembered-between-changes.md) | The one change inside the sensor code |
 | [0014](adr/0014-claude-answers-or-looks-things-up.md) | Claude writes the answers and may look things up first |
 | [0015](adr/0015-the-belts-carry-every-pin.md) | The belts carry every pin over the table, without barriers |
+| [0016](adr/0016-a-stuck-pin-stops-the-elevator.md) | A pin stuck underneath or at the top stops the elevator (EJ) |
 
 The contracts between the parts are in [ASSET_CONTRACT.md](ASSET_CONTRACT.md), [EVENTS.md](EVENTS.md), [MACHINE_STATES.md](MACHINE_STATES.md) and `data/schemas/`. [API.md](API.md) describes the routes and [DEPLOYMENT.md](DEPLOYMENT.md) how to start everything.

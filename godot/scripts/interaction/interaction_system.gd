@@ -73,6 +73,9 @@ const KICK_REACH_M := 0.95
 const KICK := &"kick"
 ## In practice the mechanic can lean over a carrier while standing.
 const MACHINE_PIN_REACH_M := 2.15
+## How far behind the fingers of a shovel a clamped pin is still in the grip (metres). The pin
+## tapers toward both ends, so its neck and base lie deeper than its belly.
+const FINGER_REACH_M := 0.10
 ## Left mouse held on a pin in the return: draw it out instead of taking it.
 const DRAG := &"drag"
 const OUT_OF_REACH: StringName = &"out_of_reach"
@@ -470,6 +473,7 @@ func pick(origin: Vector3, direction: Vector3, length: float = POINT_RANGE_M) ->
 		left_behind.append(body.get_rid())
 	query.exclude = left_behind
 	var hit: Dictionary = viewport.world_3d.direct_space_state.intersect_ray(query)
+	var solid := hit
 	# Some parts have a small working collider and a larger visible mount.
 	# Test the mount's exact triangles only up to the nearest obstruction.
 	var end: Vector3 = hit.get("position", query.to)
@@ -485,6 +489,8 @@ func pick(origin: Vector3, direction: Vector3, length: float = POINT_RANGE_M) ->
 		if not contact.is_empty():
 			end = mount.to_global(contact.position)
 			hit = {"collider": mount, "position": end}
+	if _is_clamping_shovel(hit, solid):
+		hit = solid
 	if not exploded_hit.is_empty():
 		var exploded_distance: float = origin.distance_to(exploded_hit["position"] as Vector3)
 		if hit.is_empty() or exploded_distance <= origin.distance_to(hit["position"] as Vector3):
@@ -537,6 +543,25 @@ func pick(origin: Vector3, direction: Vector3, length: float = POINT_RANGE_M) ->
 			if not doorway.is_empty():
 				return doorway
 	return direct
+
+
+## The shovel that clamps a pin covers most of it from behind and leaves only the narrow gaps
+## between its fingers. The hand reaches in around them, so the comb right in front of the pin
+## does not take the aim. The other shovels and a mounted rear guard still do.
+func _is_clamping_shovel(front: Dictionary, solid: Dictionary) -> bool:
+	var shovel := front.get("collider") as MeshInstance3D
+	if shovel == null or not solid.get("collider") is Pin \
+			or (front.position as Vector3).distance_to(solid.position) > FINGER_REACH_M:
+		return false
+	var part := StringName(str(shovel.get_meta(ComponentRegistry.META_PICK_AS, "")))
+	if ComponentRegistry.base_id(part) != ElevatorDrive.SHOVEL:
+		return false
+	if HandGrab.kind_of(solid) == HandGrab.KIND_STUCK:
+		return true
+	# Let go halfway it is an ordinary pin again, but it still lies under the shovel.
+	var lane := LaneController.find(get_tree())
+	var view := lane.machine_view(maxi(1, ComponentRegistry.instance_lane(part))) if lane != null else null
+	return view != null and not view.elevator.is_turning() and view.elevator.touches(solid.collider as Pin)
 
 
 ## The rack collides as one hull per machined solid. The hull of a side frame closes the opening
@@ -736,6 +761,9 @@ func _operate_aimed(lockout: bool, mouse: bool) -> bool:
 			return _use_accelerator(hit, hand, DRAG)
 		if access == null and _drag_stray(hit, hand):
 			return true
+		if click_grabs(hit):
+			activate_by_player(hit)
+			return true
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			return false
 	if not lockout and hand != null:
@@ -770,6 +798,14 @@ func try_grip_behind_pin(hand: HandGrab) -> bool:
 	if not hand.is_holding() and access.door_propped():
 		_use_accelerator(hit, hand)
 	return true
+
+
+## Over the ball cushion a left click takes the pin or ball under the dot (Kyle, 2026-12-31).
+## Everywhere else the click keeps its other jobs and only the interact key grabs.
+func click_grabs(hit: Dictionary) -> bool:
+	var player := PlayerController.find(get_tree())
+	return player != null and player.inspection is PlayerController.PitInspection \
+			and HandGrab.kind_of(hit) in [HandGrab.KIND_PIN, HandGrab.KIND_BALL, HandGrab.KIND_LOOSE, HandGrab.KIND_STUCK]
 
 
 ## A loose pin in a return comes out on the mouse like a recorded jam.

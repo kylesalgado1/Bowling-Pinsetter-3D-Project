@@ -50,7 +50,12 @@ func test_an_elevator_exercise_uses_one_responsive_pin_from_inventory(top: Varia
 	assert_eq(lane.sensor_reading(GUIDE), "open")
 	await wait_physics_frames(100)
 	var at := caught.global_transform * caught.center_of_mass
-	caught.apply_central_impulse(Vector3.RIGHT * 0.36)
+	if not top:
+		# A shovel clamps the lower pin. A nudge is not enough to shift it.
+		caught.apply_central_impulse(Vector3.RIGHT * 0.36)
+		await wait_physics_frames(4)
+		assert_lt((caught.global_transform * caught.center_of_mass).distance_to(at), 0.0005)
+	caught.apply_central_impulse(Vector3.RIGHT * (0.36 if top else 1.5))
 	await wait_physics_frames(4)
 	var deflected := caught.global_transform * caught.center_of_mass
 	assert_gt(deflected.x - at.x, 0.0005, "a real impulse moves a constrained pin")
@@ -271,6 +276,9 @@ func _remove_lid(level: StringName, take_pin: bool) -> void:
 		assert_null(rig.stuck_object(LIFT))
 		assert_eq(lane.physical_field(LIFT, &"obstruction"), "none")
 		assert_eq(lane.physical_field(BRACKET, &"obstruction"), "none")
+		# Out through the open back. In the hand alone it still holds the shovel.
+		TestPhysicsWorld.stage_grip(hand, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.19, 0.3, -21.0)))
+		await wait_physics_frames(30)
 	assert_eq(hall.controls.operate(OperatorControls.MECHANIC_STOP), "")
 	assert_false(lift.is_turning())
 
@@ -325,6 +333,8 @@ func test_same_pin_returns_from_the_ej_grip_to_the_band_after_a_stop() -> void:
 	hand._pulling_pin = true
 	assert_true(hand.drop(), hand.last_refusal)
 	assert_false(hand.is_holding())
+	# The guard goes back on first. Without it the raised shutter can catch the pin.
+	assert_true(lane.interact(LID, &"reinstall").validated)
 	await wait_physics_frames(90)
 	assert_true(pin.is_free())
 	assert_false(lift.is_turning())

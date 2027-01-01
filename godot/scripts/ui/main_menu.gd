@@ -780,7 +780,7 @@ func _update_picker_rows() -> void:
 				else:
 					_mode_note.text = "A ball stalls the accelerator. The motor overheats after 4 seconds under power and BA appears. No throw needed."
 			elif selected_scenario() == "EJ":
-				_mode_note.text = "A pin jams the bottom of the elevator. EJ appears after 6 seconds without an EC pulse. No throw needed."
+				_mode_note.text = "A pin is stuck underneath the elevator or against the structure on top. Each new start switches the place. EJ appears after 6 seconds without an EC pulse. No throw needed."
 			elif selected_scenario() == "EL":
 				_mode_note.text = "A pin sticks out in front of the shark fin and blocks the next pin. EL appears after 5 seconds. No throw needed."
 			elif selected_scenario() == "J1":

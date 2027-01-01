@@ -67,6 +67,9 @@ func sync(delta: float, force: bool, sock: Dictionary, enabled: bool, focus := 1
 		_next_check = RECHECK_S
 		if is_instance_valid(_lane) and is_instance_valid(_service):
 			targets = _service.locate_faults(_lane)
+			for item: Dictionary in targets:
+				if item.node is Pin:
+					item.anchor = _in_sight(item.node as Pin, item.anchor)
 			var hand := HandGrab.find(get_tree())
 			coach = Coach.current(_lane, focus, targets, hand)
 			_bin = null
@@ -77,6 +80,21 @@ func sync(delta: float, force: bool, sock: Dictionary, enabled: bool, focus := 1
 					_bin = shelf.part(part)
 	if had_cues or not targets.is_empty() or not _sock.is_empty() or _doors != null:
 		queue_redraw()
+
+
+## The head shaft of the elevator can hide the middle of a stuck pin. Put the
+## ring on the part beside it, where the dot takes the pin.
+func _in_sight(pin: Pin, anchor: Vector3) -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	var action := InteractionSystem.find(get_tree())
+	if camera == null or action == null:
+		return anchor
+	var eye := camera.global_position
+	for lift: float in [0.0, 0.035, -0.035]:
+		var at := pin.to_global(anchor) + camera.global_basis.y * lift
+		if action.pick(eye, at - eye).get("collider") == pin:
+			return pin.to_local(at)
+	return anchor
 
 
 func _draw() -> void:

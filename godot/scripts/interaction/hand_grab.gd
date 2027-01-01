@@ -151,6 +151,14 @@ var _pulling_pin := false
 var _pit_pin := false
 var _between_shovels := false
 var _opening_z := INF
+## The stopped elevator gives way to a pull that a shovel blocks, at the
+## pace of a hand (estimated). Half the distance between two shovels makes
+## the most room. Going on would bring the next one down on the pin.
+const TURN_BACK_M_S := 0.12
+const TURN_BACK_M := 0.20
+var _clamping: ElevatorDrive = null
+var _turned_back_m := 0.0
+var _yielding := false
 var _pin_button := false
 var _pin_dragging := false
 var _pin_turn_pending := false
@@ -308,7 +316,11 @@ func grab(hit: Dictionary) -> String:
 					_take(part, KIND_CARRY, 0.3, 0, 0)
 			KIND_PIN:
 				var channel := AcceleratorJam.for_stray(node)
-				take_pin(node as Pin)
+				var elevator := _elevator_on(node as Pin)
+				if elevator != null:
+					take_elevator_pin(node as Pin, elevator)
+				else:
+					take_pin(node as Pin)
 				_pull_out_of(channel)
 			KIND_BALL:
 				var ball: BowlingBall = node as BowlingBall
@@ -767,6 +779,8 @@ func _physics_process(delta: float) -> void:
 			# Start from the real grip. A rail may have stopped the pin well
 			# short of the usual carrying pose. Share one hand speed limit.
 			next = _pivot_pin(current, goal.basis.y, delta) if turning else current
+			if turning and next == current and current.basis.y.angle_to(goal.basis.y) > 0.01:
+				_turn_elevator_back()
 			_pin_turn_pending = next.basis != current.basis and next.basis.y.angle_to(goal.basis.y) > 0.0001
 			if not is_zero_approx(_scroll_reach):
 				var remaining := PIN_SPEED_M_S * delta - next.origin.distance_to(current.origin)
@@ -958,7 +972,8 @@ func _scroll_grip(current: Transform3D, eye: Vector3, remaining: float, delta: f
 	_pin_reach = clampf(reached, PIN_MIN_REACH_M, InteractionSystem.HAND_REACH_M)
 	# Sliding along a flight spends part of the stroke lifting over the sill.
 	var sliding := _between_shovels and (reached - distance) * step > 0.0000001
-	if is_equal_approx(reached, _scroll_reach) or (not sliding and absf(reached - distance - step) > 0.00001):
+	# While the elevator still gives way, the pull goes on.
+	if is_equal_approx(reached, _scroll_reach) or (not sliding and not _yielding and absf(reached - distance - step) > 0.00001):
 		_scroll_reach = 0.0
 	return next
 
@@ -1061,13 +1076,39 @@ func _ease_pin(current: Transform3D, motion: Vector3, shift: Vector3, limit: flo
 ## can lever its head into the upper pan. Try a flatter pull over the sill
 ## when the complete pin fits. This only steers the hand force.
 func _pull_through(current: Transform3D, motion: Vector3, limit: float) -> Transform3D:
+	_yielding = false
 	if _between_shovels and current.origin.z > _opening_z and motion.z < 0.0:
 		var flat := motion
 		flat.y = minf(flat.y, 0.10 * limit)
 		var level := _guide_pin(current, flat.normalized() * motion.length(), limit)
 		if level.origin.z < current.origin.z - 0.001:
 			return level
-	return _guide_pin(current, motion, limit)
+	var next := _guide_pin(current, motion, limit)
+	if _between_shovels and (next.origin - current.origin).dot(motion.normalized()) < minf(0.0005, motion.length() * 0.5):
+		_yielding = _turn_elevator_back()
+	return next
+
+
+## A shovel still bears on the pin. Turn the elevator back with the pull
+## until the pin has room to come out.
+func _turn_elevator_back() -> bool:
+	if not is_instance_valid(_clamping) or _clamping.is_turning() or _turned_back_m >= TURN_BACK_M:
+		return false
+	var step := TURN_BACK_M_S * get_physics_process_delta_time()
+	_turned_back_m += step
+	_clamping.turn_back(step)
+	return true
+
+
+## The stopped elevator whose shovel still holds a pin that was let go
+## halfway out, or null.
+func _elevator_on(pin: Pin) -> ElevatorDrive:
+	if not pin.is_free() or not pin.shark_return:
+		return null
+	for view: PinsetterView in _lane().views:
+		if view.elevator != null and not view.elevator.is_turning() and view.elevator.touches(pin):
+			return view.elevator
+	return null
 
 
 ## The elevator mouth can require lifting the pin first, then sliding
@@ -1413,8 +1454,10 @@ func leave_pin() -> RigidBody3D:
 	return pin
 
 
-func take_elevator_pin(pin: Pin) -> void:
+func take_elevator_pin(pin: Pin, lift: ElevatorDrive = null) -> void:
 	take_pin(pin)
+	_clamping = lift
+	_turned_back_m = 0.0
 	var deck := pin.get_parent() as PinDeck
 	_between_shovels = _pulling_pin and deck != null
 	if _between_shovels:
@@ -1700,6 +1743,7 @@ func _forget() -> void:
 	_pulling_pin = false
 	_pit_pin = false
 	_between_shovels = false
+	_clamping = null
 	_end_pin_turn()
 	_pin_turn_pending = false
 	_pin_reach = HOLD_OFFSET.length()

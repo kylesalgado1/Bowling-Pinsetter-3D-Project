@@ -61,6 +61,8 @@ At each wall the last 60 mm of belt width senses load over the full 520 mm gathe
 
 The [shovel follower](../godot/scripts/mechanics/elevator_flight.gd) yields as the axle bushing takes load. A short impact can tip the pan and let a second pin fall away. Under sustained pressure a second spring increases the available torque on the straight guide. Its roller engages 15 mm past the end of the lower ramp. A folded pan or an axle with 7 mm of overtravel above the lower sprocket can also press the cushion linkage. Neither spring moves a pin directly. The aligners retain the original opening, with 0.4 mm of rounding on the contact edges.
 
+Past the lifting run a shovel carries nothing. If a body holds it back there, the drive measures how far it lags behind its bearing on the chain. The clutch starts to slip at 3.2 mm and lets go at 6 mm, the same values as for a load on the way up. A pin under the elevator or in the top rear corner therefore stops the chain, and the controller misses the EC pulse ([ADR 0016](adr/0016-a-stuck-pin-stops-the-elevator.md)). The last eighth of the lower bend belongs to the next pickup and is left out.
+
 The spring rates, grip, guide dimensions and motor limits are estimates. The pit board has four degrees of travel each way and a 32 N·s kick. The full machine can still jam. Explicit resets, staged service faults and restored saves can place inventory. Picking surfaces for the mouse are separate from the physical contacts.
 
 ## Verification

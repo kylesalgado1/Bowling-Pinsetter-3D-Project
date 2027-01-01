@@ -75,3 +75,18 @@ func test_ej_training_stalls_the_elevator_and_trips_after_six_seconds(as_mechani
 	assert_false(lights[0].is_visible_in_tree())
 	assert_true(lights[1].is_visible_in_tree())
 	assert_eq(lane.machine_state(2), &"running")
+
+
+func test_each_new_start_puts_the_pin_in_the_other_place() -> void:
+	var lane := center.lane.controller
+	UiRoot.find(get_tree()).close_all()
+	for id: StringName in [&"elevator.assembly", &"elevator.top_bracket", &"elevator.assembly"]:
+		assert_eq(center.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 20261211, "EJ", true), "")
+		await wait_physics_frames(60)
+		var pin := center.lane.view.stuck_object(id) as Pin
+		assert_not_null(pin, String(id))
+		if pin == null:
+			return
+		assert_true(center.lane.view.elevator.touches(pin), "a shovel presses on it")
+		assert_false(lane.elevator_turning())
+		assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "EJ", 8.0))

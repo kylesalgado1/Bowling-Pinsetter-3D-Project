@@ -1267,7 +1267,7 @@ func _leave_shovel(pin: Pin, entry: Dictionary) -> void:
 func _lift_pin(pin: Pin, entry: Dictionary, delta: float) -> bool:
 	if not entry.has("lift_s"):
 		return false
-	var travel := _lift.pickup_travel(entry.tray) if entry.lift_s < 0.0 else _lift.shovel_s(entry.tray)
+	var travel := _lift.pickup_travel(entry.tray)
 	ShovelLoad.ride(self, pin, entry, travel, delta)
 	return entry.tray < 0
 

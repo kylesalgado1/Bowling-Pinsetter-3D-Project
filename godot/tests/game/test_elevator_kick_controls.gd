@@ -372,6 +372,38 @@ func test_over_cushion_view_picks_up_and_releases_the_same_rigid_body(is_ball: V
 	assert_null(player.inspection)
 
 
+func _click() -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.pressed = true
+	get_viewport().push_input(event)
+	event = event.duplicate() as InputEventMouseButton
+	event.button_mask = 0
+	event.pressed = false
+	get_viewport().push_input(event)
+
+
+## Kyle, 2026-12-31: over the cushion the left button takes a pin. From the grating it does not.
+func test_left_click_grabs_over_the_cushion_and_only_there(is_ball: Variant = use_parameters([false, true])) -> void:
+	await _aim_board(1)
+	assert_eq(hall.controls.operate(OperatorControls.STOP_RUN), "")
+	var pivot := hall.lane.ball_return.channels[0]._cushions[0].global_position
+	var item := _place_pit_item(is_ball, -0.21, pivot.z + (0.21 if is_ball else 0.24))
+	assert_false(interaction.click_grabs({"collider": item}), "Standing on the grating")
+	await _press(&"close_up")
+	await wait_physics_frames(80)
+	assert_not_null(player.inspection)
+	assert_same(interaction.hovered_hit.get("collider"), item)
+	assert_string_starts_with(str(hud.crosshair_view().prompt), "[Click] ")
+	_click()
+	assert_same(hand.held, item)
+	await wait_physics_frames(30)
+	assert_same(hand.held, item, "Letting the button go keeps the grip")
+	_send_action(&"interact")
+	assert_null(hand.held, "E puts it down")
+
+
 # One trial per lane, object and side. Reset the pair before the next pickup.
 func test_over_cushion_view_can_pull_a_stopped_delivery_or_pin_back_over_the_lip(sample: Variant = use_parameters([
 		[1, true, -1], [1, true, 1], [1, false, -1], [1, false, 1],

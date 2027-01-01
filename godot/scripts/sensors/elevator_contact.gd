@@ -12,6 +12,16 @@ const MASK := PhysicsLayers.PINS | PhysicsLayers.HELD_PIN | PhysicsLayers.PIN_CO
 ## sections. Keep the opposing bracket in the sample while pinched.
 const PINCH_CONTACTS := 48
 const MIN_PROJECTION := 0.1
+## Where loose pins wedged for good on all four lanes, as an exercise shows
+## them. Underneath, a pin lies on the lower shaft and a returning shovel
+## comes down on it. At the top, a rising shovel presses it to the bracket.
+## Head to one side and hanging down, in radians. Metres from the shaft or
+## from the lower front edge of the bracket.
+const UNDER := Vector3(0.0, 0.039, -0.0398)
+const UNDER_TILT := 0.157
+const ABOVE := Vector3(0.0, -0.070, 0.0285)
+const ABOVE_TILT := 0.150
+const ABOVE_YAW := 0.086
 const TAGS: Array[StringName] = [ComponentRegistry.META_COMPONENT, StuckObject.META_GRAB_COMPONENT,
 	StuckObject.META_GRAB_INTERACTION, StuckObject.META_KIND]
 
@@ -109,6 +119,8 @@ func observe(id: StringName, value: String) -> void:
 		_report(id, false)
 		return
 	_deck._on_path.erase(spare)
+	if spare != _arrival:
+		_deck._lift.stand_at(_stall_at(id))
 	if spare == _arrival:
 		# A live obstruction keeps the measured pickup pose and momentum.
 		spare.detach(Pin.State.ELEVATOR)
@@ -122,6 +134,24 @@ func observe(id: StringName, value: String) -> void:
 	_mark(spare, id)
 
 
+## The point of the chain where a shovel stalled on those wedged pins:
+## 9 mm past the lifting run, or 106 mm above the lower bend.
+func _stall_at(id: StringName) -> float:
+	var lift := _deck._lift
+	var bend := PI * lift._radius
+	return lift._length * 0.5 - bend + 0.0092 if id == BRACKET else lift._length - bend - 0.1057
+
+
+## A loaded game puts the chain back after the pins. Fit the pin to the
+## shovels where they stand now.
+func refit() -> void:
+	if not is_instance_valid(_pin) or _pusher != null or _in_throat:
+		return
+	var pose := _fitted_pose(_pin, _id)
+	_pin.release_at(pose, Pin.State.ELEVATOR)
+	_grip = pose * _pin.center_of_mass
+
+
 ## Find clearance between the actual flights at the current chain phase.
 ## Only the initial exercise pose is selected. Gravity, the shovels and
 ## the housing determine the pin's final tilt and reaction to impacts.
@@ -130,6 +160,19 @@ func _fitted_pose(pin: Pin, id: StringName) -> Transform3D:
 	var lift := _deck._lift
 	var tangent := lift.pin_center(0.0)
 	var bracket := ComponentRegistry.world_aabb(ComponentRegistry.mounted_id(BRACKET, _deck._number))
+	var shovel := lift.flight_at(_stall_at(id))
+	if shovel != null:
+		var lying := Basis(Vector3.UP, ABOVE_YAW if top else 0.0) * Basis(HORIZONTAL, PI * 0.5 + (ABOVE_TILT if top else UNDER_TILT))
+		var middle := Vector3(tangent.x, lift._lower_centre.y, -lift._lower_centre.x) + UNDER
+		if top:
+			middle = Vector3(tangent.x, bracket.position.y, bracket.position.z) + ABOVE
+		var wedged := Transform3D(lying, middle - lying.y * HALF)
+		if pin.contacts_at(wedged, PhysicsLayers.PINS).is_empty():
+			if top:
+				shovel.lean_on(deg_to_rad(3.0), Vector3(0.0, -0.0040, -0.0015))
+			else:
+				shovel.lean_on(deg_to_rad(152.0), Vector3(0.0, 0.0053, -0.0025))
+			return wedged
 	var at := Vector3(tangent.x, tangent.y + 0.146, tangent.z - 0.097)
 	if top:
 		at = Vector3(tangent.x, bracket.position.y - 0.062, bracket.position.z - 0.003)
@@ -272,9 +315,23 @@ static func _opposed(flights: PackedVector3Array, surfaces: PackedVector3Array) 
 	return false
 
 
+## A pin that fell in by itself counts only once a shovel bears on it so
+## hard that the drive slips. Until then it may still roll clear.
+func _stalls(pin: Pin) -> bool:
+	var shovel := _deck._lift.held_flight
+	if shovel == null or not pin.is_free():
+		return false
+	var state := PhysicsServer3D.body_get_direct_state(pin.get_rid())
+	for i: int in state.get_contact_count():
+		if state.get_contact_collider_object(i) == shovel:
+			return true
+	return false
+
+
 func _sample_flights() -> void:
 	for pin: Pin in _deck.pins:
-		if pin.freeze or (not pin._riding and not (pin.shark_return and pin.is_free())) or pin.get_contact_count() < 2:
+		var watched := pin._riding or (pin.shark_return and pin.is_free()) or _stalls(pin)
+		if pin.freeze or not watched or pin.get_contact_count() < 2:
 			_compression.erase(pin)
 			continue
 		var housing := _pinch(pin)
@@ -373,5 +430,5 @@ func take_pin(pin: Pin, tool: StringName, hand: HandGrab) -> InteractionResult:
 	var result := _deck._controller.interact(ComponentRegistry.mounted_id(_id, _deck._number), &"clear_obstruction", tool, 0, true)
 	_taking = false
 	if result.allowed:
-		hand.take_elevator_pin(pin)
+		hand.take_elevator_pin(pin, _deck._lift)
 	return result

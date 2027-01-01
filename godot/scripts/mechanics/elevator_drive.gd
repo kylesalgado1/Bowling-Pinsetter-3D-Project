@@ -30,6 +30,11 @@ extends Node
 ##   the elevator in the reverse direction" to bring the flipped shovel where it can be turned back:
 ##   the core has no such step (only adjust on elevator.shovel), so turning the elevator by hand is
 ##   modelled separately as an isolated EC field action on an unblocked chain.
+## - EJ item 2 (pin_caught): a pin that holds back a shovel anywhere past the lifting run makes the
+##   clutch slip just as a load on the way up does. So a real pin underneath the elevator, or one
+##   wedged against the structure on top, stops the chain (Kyle, 2026-12-31). A hand that pulls on
+##   the clamped pin turns the stopped elevator back (turn_back, HandGrab). The manual names that
+##   step for a flipped shovel only. For a pin it is a gameplay_assumption.
 ## - The distributor belt and the accelerator's flat belt scroll while their motors run (the core's
 ##   distributor.motor / ball_accelerator.motor operational_status); their speeds are
 ##   gameplay_assumption (TODO(UNVERIFIED): no belt speed is printed).
@@ -154,6 +159,11 @@ var motor_rpm := 0.0
 var torque_nm := 0.0
 var slip := 0.0
 var deflection := 0.0
+## Lag of a shovel that a body holds back beyond the lifting run, and that
+## shovel once the clutch has lost nearly all of its drive to it.
+const STALLED := 0.9
+var obstruction_m := 0.0
+var held_flight: Flight = null
 var chain_speed := 0.0
 var belt_speed := PinDeck.PATH_SPEED
 var chain_tension := 2
@@ -329,6 +339,36 @@ func loaded_at_cam() -> bool:
 	return false
 
 
+## The shovel within 6 mm of this point of the chain, or null.
+func flight_at(s: float) -> Flight:
+	for i: int in _flights.size():
+		if absf(shovel_s(i + 1) - s) < 0.006:
+			return _flights[i]
+	return null
+
+
+## True while one of the shovels touches this pin.
+func touches(pin: Pin) -> bool:
+	var state := PhysicsServer3D.body_get_direct_state(pin.get_rid())
+	for i: int in state.get_contact_count():
+		var shovel := state.get_contact_collider_object(i) as Flight
+		if shovel != null and _flights.has(shovel):
+			return true
+	return false
+
+
+## Sets the nearest shovel to this point of the chain, for an exercise that
+## starts with a wedged pin. The pin appears in the same instant. Without a
+## load on the shovels. No EC pulse comes from it.
+func stand_at(s: float) -> void:
+	if _flights.is_empty() or _pan_load_kg > 0.0:
+		return
+	var step := fposmod(s - shovel_s(1), _pitch)
+	advance = fposmod(advance + step - (_pitch if step > _pitch * 0.5 and advance >= _pitch else 0.0), _length * TOOTH_PERIOD)
+	_in_window = _window_has(advance)
+	_pose_chain()
+
+
 ## The chain advance at which shovel `index` (1..14) is at s (metres).
 func shovel_s(index: int) -> float:
 	if index < 1 or index > _shovels.size():
@@ -396,6 +436,17 @@ func _move(metres: float) -> void:
 	_pose_chain(false)
 
 
+## The mechanic turns the stopped elevator back by hand, as GS-X OM p.38
+## step 4 does for a flipped shovel. The shovel comes off the pin it
+## clamps. The EC contact follows, and an unpowered machine counts nothing.
+func turn_back(metres: float) -> void:
+	if is_turning():
+		return
+	advance = fposmod(advance - metres, _length * TOOTH_PERIOD)
+	_in_window = _window_has(advance)
+	_pose_chain(false)
+
+
 func _send_pulse() -> void:
 	pulses_sent += 1
 	if _number == 1:
@@ -410,9 +461,22 @@ func _physics_process(delta: float) -> void:
 	# Measure extension once per solve. The game clock may emit
 	# several slices before the physics server advances the steel.
 	deflection = 0.0
+	obstruction_m = 0.0
+	held_flight = null
 	for i: int in _flights.size():
-		if shovel_s(i + 1) < _length * 0.5 - PI * _radius:
+		var s := shovel_s(i + 1)
+		if s < _length * 0.5 - PI * _radius:
 			deflection = maxf(deflection, _flights[i].extension())
+			continue
+		# Over the top, on the way down and around the foot a shovel carries
+		# nothing. Only a body in its way holds it back, and the same strands
+		# feel it. The last eighth of a turn already belongs to the pickup.
+		if s > _length - PI * _radius * 0.25:
+			continue
+		var lag := _flights[i].lag(_travel(s))
+		if lag > obstruction_m:
+			obstruction_m = lag
+			held_flight = _flights[i] if Flight.clutch_slip(lag) > STALLED else null
 	var preload_fraction := feed_clutch.takeup()
 	for i: int in _flights.size():
 		_flights[i].preload_fraction = preload_fraction
@@ -540,7 +604,7 @@ func on_game_time(seconds: float) -> void:
 		_ratio = 1.0
 		motor_rpm = 1800.0 if _status(DISTRIBUTOR_MOTOR) == "running" else 0.0
 	belt_speed = PinDeck.PATH_SPEED * _ratio if motor_rpm > 0.0 else 0.0
-	var traction := 1.0 - Flight.clutch_slip(deflection)
+	var traction := 1.0 - Flight.clutch_slip(maxf(deflection, obstruction_m))
 	var ratio := _ratio * traction * feed_clutch.ratio if is_turning() else 0.0
 	var distance: float
 	if physics != null:
@@ -695,6 +759,12 @@ func path_point(s_value: float) -> Vector2:
 			"lower_gear":
 				return Vector2(_lower_centre.x + _radius * cos(a), _lower_centre.y - _radius * sin(a))
 	return Vector2(_lower_centre.x - _radius, _lower_centre.y)
+
+
+## Direction of the chain at s.
+func _travel(s: float) -> Vector3:
+	var step := path_point(s + 0.0005) - path_point(s - 0.0005)
+	return Vector3(0.0, step.y, -step.x).normalized()
 
 
 ## Reference angle for initial placements and calibration. The working

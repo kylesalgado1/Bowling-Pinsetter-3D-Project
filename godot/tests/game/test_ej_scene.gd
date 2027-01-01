@@ -387,6 +387,123 @@ func test_wheel_extraction_on_each_elevator(number: Variant = use_parameters([1,
 	await _maneuver_lower_pin(lane.machine_view(number), true)
 
 
+## A shovel clamps the pin, underneath or against the top bracket. The hand
+## that pulls turns the stopped elevator back until the pin has room. From
+## the front the frame keeps the upper pin inside. It drops onto the
+## shovel once the hand lets go, and rides up after the restart.
+func test_a_clamped_pin_comes_free_as_the_pull_turns_the_elevator_back(where: Variant = use_parameters([
+		[2, ELEVATOR, true], [1, BRACKET, false], [4, BRACKET, true]])) -> void:
+	var number: int = where[0]
+	var id: StringName = where[1]
+	var view := await _stop_with_clamped_pin(number, id)
+	var pin := view.stuck_object(id) as Pin
+	var found := await _find_spot_behind(pin) if where[2] else await _find_spot_inside(pin, view.deck._center_x)
+	assert_true(found)
+	var before := view.elevator.advance
+	var pulses := view.elevator.pulses_sent
+	await _press(&"interact")
+	assert_same(_hand().held, pin)
+	await wait_physics_frames(230)
+	assert_between(_hand()._turned_back_m, 0.05, HandGrab.TURN_BACK_M + 0.001)
+	assert_ne(view.elevator.advance, before)
+	assert_eq(view.elevator.pulses_sent, pulses, "nothing counts on a stopped machine")
+	if id == ELEVATOR:
+		assert_lt(pin.to_global(Vector3.UP * (Pin.HEIGHT_M * 0.5)).z, view.rear_guard.mount_aabb().position.z, "out through the rear opening")
+	await _let_go_and_start(number)
+	assert_true(pin.is_free() or pin.is_machine_carried())
+
+
+## From behind, the fingers of the shovel cover most of the pin. They do not keep
+## the hand off it. A shovel that hangs clear of the pin takes the aim itself.
+func test_the_shovel_does_not_hide_the_clamped_pin_from_the_hand() -> void:
+	var view := await _stop_with_clamped_pin(2, ELEVATOR)
+	var pin := view.stuck_object(ELEVATOR) as Pin
+	var opening := view.rear_guard.mount_aabb()
+	var floor_y := ComponentRegistry.world_aabb(&"lane.mechanic_walkway").end.y
+	for height: float in [0.9, 1.5]:
+		var eye := Vector3(opening.get_center().x, floor_y + height, opening.position.z - 0.55)
+		for along: float in [0.05, 0.12, 0.19, 0.26, 0.33]:
+			var hit := _interaction().pick(eye, pin.to_global(Vector3.UP * along) - eye)
+			assert_same(hit.get("collider"), pin, "%.2f m along the pin from %.1f m" % [along, height])
+			assert_eq(HandGrab.kind_of(hit), HandGrab.KIND_STUCK)
+		var clear := 0
+		for index: int in range(1, 15):
+			var rod := ComponentRegistry.node_of(ComponentRegistry.mounted_id(StringName("elevator.shovel.%02d" % index), 2)).global_position
+			if rod.z < pin.global_position.z and rod.y > pin.global_position.y + 0.2 and rod.y < opening.end.y:
+				assert_eq(_interaction().pick(eye, rod - eye).get("component_id"), ComponentRegistry.mounted_id(SHOVEL, 2))
+				clear += 1
+		assert_gt(clear, 2)
+
+
+## Straight behind the machine the head shaft covers the middle of the pin at
+## the top. The ring moves to the part beside the shaft, and aiming there takes it.
+func test_the_ring_on_the_upper_pin_sits_where_the_hand_can_take_it() -> void:
+	var view := await _stop_with_clamped_pin(1, BRACKET)
+	var pin := view.stuck_object(BRACKET) as Pin
+	var back := _center_of(pin).z - view.rear_guard.mount_aabb().position.z + 0.6
+	await _stand_facing(_center_of(pin), back)
+	await _look_at(_center_of(pin))
+	assert_ne(_interaction().pick_from_camera().get("collider"), pin, "the shaft is in front")
+	await wait_physics_frames(30)
+	var marked := (get_tree().root.find_child("MachineMarkers", true, false).get("targets") as Array).filter(func(item: Dictionary) -> bool: return item.node == pin)
+	assert_eq(marked.size(), 1)
+	if marked.is_empty():
+		return
+	await _look_at(pin.to_global(marked[0].anchor))
+	assert_same(_interaction().pick_from_camera().get("collider"), pin)
+	await _press(&"interact")
+	assert_same(_hand().held, pin)
+
+
+## Letting go halfway leaves the pin under the shovel. The next grip has
+## to turn the elevator back as well.
+func test_a_clamped_pin_let_go_halfway_can_be_taken_again() -> void:
+	var view := await _stop_with_clamped_pin(3, ELEVATOR)
+	var pin := view.stuck_object(ELEVATOR) as Pin
+	assert_true(await _find_spot_behind(pin))
+	await _press(&"interact")
+	assert_same(_hand().held, pin)
+	await wait_physics_frames(20)
+	await _press(&"interact")
+	assert_false(_hand().is_holding())
+	await wait_physics_frames(30)
+	assert_true(view.elevator.touches(pin), "still under the shovel")
+	await _aim_at_stuck(pin)
+	await _press(&"interact")
+	assert_same(_hand().held, pin)
+	await wait_physics_frames(230)
+	assert_lt(pin.to_global(Vector3.UP * (Pin.HEIGHT_M * 0.5)).z, view.rear_guard.mount_aabb().position.z)
+	await _let_go_and_start(3)
+
+
+func _stop_with_clamped_pin(number: int, id: StringName) -> PinsetterView:
+	var lane: LaneController = center.lane.controller
+	EventBus.lane_reset.emit()
+	assert_true(lane.machine_pair(number).inject_variant((number - 1) % 2, "EJ", "pin_at_bottom" if id == ELEVATOR else "pin_at_top_bracket"))
+	assert_true(await wait_until(func() -> bool: return lane.displayed_code(number) == "EJ", 20.0))
+	assert_eq(_player().set_role(PlayerController.ROLE_MECHANIC), "")
+	lane.machine_pair(number).set_run((number - 1) % 2, false)
+	assert_true(lane.interact(ComponentRegistry.mounted_id(GUARD, number), &"remove").validated)
+	await wait_physics_frames(130)
+	return lane.machine_view(number)
+
+
+func _let_go_and_start(number: int) -> void:
+	var lane: LaneController = center.lane.controller
+	_player().set_look(_player().eye.global_rotation.y, -0.6)
+	await wait_physics_frames(45)
+	await _press(&"interact")
+	assert_false(_hand().is_holding(), _hand().last_refusal)
+	await wait_physics_frames(60)
+	assert_true(lane.interact(ComponentRegistry.mounted_id(GUARD, number), &"reinstall").validated)
+	lane.machine_pair(number).set_run((number - 1) % 2, true)
+	if lane.machine_state(number) != &"running":
+		assert_true(lane.request_restart(number))
+	await wait_physics_frames(1000)
+	assert_eq(lane.displayed_code(number), "")
+	assert_eq(lane.verification_status(number), &"passed")
+
+
 func _maneuver_lower_pin(view: PinsetterView, wheel: bool) -> void:
 	var pin := view.stuck_object(ELEVATOR) as Pin
 	assert_not_null(pin)
@@ -420,6 +537,9 @@ func _maneuver_lower_pin(view: PinsetterView, wheel: bool) -> void:
 		var opening := view.rear_guard.mount_aabb()
 		assert_gt(start.z, opening.end.z, "the pin starts inside the elevator")
 		await _scroll_pin(MOUSE_BUTTON_WHEEL_DOWN, 8)
+		# The pull goes on while the elevator turns back off the pin.
+		await wait_until(func() -> bool: return is_zero_approx(_hand()._scroll_reach), 4.0)
+		assert_between(_hand()._turned_back_m, 0.05, HandGrab.TURN_BACK_M, "the shovel made room")
 		var near := pin.to_global(mid)
 		assert_lt(eye.distance_to(near), eye.distance_to(start) - 0.30, "scroll down pulls the grip closer during a turn")
 		assert_lt(near.z, opening.position.z, "the pin comes out through the rear opening")
@@ -429,7 +549,8 @@ func _maneuver_lower_pin(view: PinsetterView, wheel: bool) -> void:
 		assert_almost_eq(eye.distance_to(pin.to_global(mid)), eye.distance_to(near) + 0.12, 0.01, "two clicks away in clear air")
 		assert_same(_hand().held, pin)
 	else:
-		await wait_physics_frames(18)
+		# The shovel on the pin has to give way before it can turn.
+		await wait_until(func() -> bool: return initial.angle_to(pin.global_basis.y) > 0.2, 4.0)
 		assert_gt(initial.angle_to(pin.global_basis.y), 0.2)
 	mouse.pressed = false
 	get_viewport().push_input(mouse)
@@ -750,9 +871,9 @@ func _find_handle_behind(handle: Node3D, component: StringName) -> bool:
 
 ## Spots on the distributor inside the stopped machine, crouched, until the stuck object is under
 ## the dot within arm's reach. Returns true when found.
-func _find_spot_inside(stuck: Node3D) -> bool:
+func _find_spot_inside(stuck: Node3D, lane_x := 0.0) -> bool:
 	for spot: Vector2 in [Vector2(0.0, -19.6), Vector2(0.0, -19.75), Vector2(0.15, -19.7), Vector2(-0.15, -19.7), Vector2(0.25, -19.5), Vector2(-0.25, -19.5)]:
-		await _crouch_inside(spot, _center_of(stuck))
+		await _crouch_inside(spot + Vector2(lane_x, 0.0), _center_of(stuck))
 		# The mechanic can still be sliding off a moving pin. Keep the
 		# handle under the dot through the next input frame before pressing E.
 		for attempt: int in 3:

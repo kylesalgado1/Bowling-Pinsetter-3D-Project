@@ -159,13 +159,14 @@ feeding. A pin already caught behind the board may need a separate
 2. Press **V** or click the right stick. Look around with the mouse or
    right stick. **W** leans farther in and **S** backs out. Your feet
    stay on the grating.
-3. Aim at an exposed pin or ball and press **E** or controller **A**.
+3. Aim at an exposed pin or ball and **left click**, or press controller **A**.
+   **E** works too.
    For a ball already moving through the shared return, set **both lanes
    to STOP** and let the ball settle. Use the mini door for a ball inside
    the accelerator.
 4. Let the item lift clear of the belt, then hold **S** to bring it back
    over the board. If it catches, adjust your aim or lean forward to
-   reposition it. Press **E** again to let go. Back out all the way or
+   reposition it. Press **E** to let go, or **left click** again to toss it. Back out all the way or
    press **V** to leave the view.
 
 ![Looking down over the cushion with the crosshair on a loose pin on the gray belt](../docs/images/gs-pit-reach.png)
@@ -205,6 +206,22 @@ Look from the elevator toward the entrance to the shark fin. In a guide jam, a p
 3. Return each pin to the same lane's pit transport band or upper belts. A stopped belt leaves the pin loose. A pin resting against a rail can be picked up again. The switch stays closed until both pins are clear. On Beginner and Intermediate, pulling both pins before the five seconds expire prevents the stop. If EL has already appeared, leave the machine and [restart the lane](#restart-a-stopped-lane) with **SET** or **RESET**.
 
 The two jammed pins come from the lane's 22. A running belt takes over on physical contact and guides the pin along the machine path. Returning a pin downstream of the count switch skips that switch. The pit curtain absorbs impacts as a fixed surface. Saving during a repair preserves which pin remains jammed. As with the other loose lane pins, loading rebuilds the rack and circulation inventory without replaying a throw in flight.
+
+## Free a pin stuck in the elevator
+
+**EJ** comes up when a pin keeps the elevator from moving for six seconds. Look in two places:
+
+- **Underneath.** A pin lies across the lower shaft, and a shovel coming down the back presses on it.
+- **At the top.** A rising shovel presses a pin against the gray bracket. A pin can also hang in the corner behind it.
+
+1. Set the lane to **STOP**. Expert requires it.
+2. Take off the [rear elevator guard](#select-and-service-a-part) with **E** and put it down on clear floor.
+3. Aim at the pin and press **E**. The shovel that holds it covers most of it from behind. You can aim straight through its fingers. Pull with the mouse or with the wheel, and turn it with the right mouse button. If a shovel holds it, the elevator turns back a little while you pull.
+4. A pin from underneath comes out through the rear opening. A pin under the top bracket cannot pass the frame. Once it is loose, let go with **E**. It drops onto the next shovel and rides up after the restart.
+5. Refit the guard first. With the guard off, a pin that you put back can catch under the raised shutter.
+6. Set the lane to **RUN** and press **SET** or **RESET**. A restart alone does not free a stuck pin.
+
+The manual has the mechanic turn the elevator back for a flipped shovel (`bb_om_47_902005_gbr`, p. 38). That it also loosens a stuck pin is a gameplay assumption.
 
 ## Walk the route
 

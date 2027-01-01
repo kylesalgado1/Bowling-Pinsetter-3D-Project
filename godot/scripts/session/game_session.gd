@@ -66,6 +66,9 @@ var _scenario: String = ""
 ## BA training. 1/2 are individual entries, 3 the common channel,
 ## 4 a pin trapping a delivery, 5 two balls, and 0 the seeded exercise.
 var ba_target: int = 1
+## Kyle: a pin stops the elevator from underneath or against the structure
+## on top. Each new start of the EJ exercise shows the other place.
+var _ej_at_top := false
 ## Bumped on every start/restore so a deferred incident of an older session is dropped.
 var _generation: int = 0
 
@@ -170,8 +173,9 @@ func start(new_mode: StringName, new_level: StringName, new_seed: int, scenario:
 				lane.block_return(2 if ba_target == 2 else 1, "ball", ba_target != 3)
 		elif mode == Config.MODE_MECHANIC_TRAINING and _scenario == "EJ":
 			# Stop the chain immediately and let the controller detect the missing EC pulses.
-			if not lane.inject_variant("EJ", "pin_at_bottom"):
+			if not lane.inject_variant("EJ", "pin_at_top_bracket" if _ej_at_top else "pin_at_bottom"):
 				return "the controller refused the elevator jam exercise"
+			_ej_at_top = not _ej_at_top
 		elif mode == Config.MODE_MECHANIC_TRAINING and _scenario == "EL":
 			# Start with a physical jam. The held switch still has to
 			# time out on the controller, including across a saved game.

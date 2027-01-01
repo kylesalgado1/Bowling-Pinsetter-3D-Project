@@ -220,7 +220,8 @@ func test_guard_and_jammed_pin_belong_to_machine_four() -> void:
 	await _press(&"interact")
 	assert_false(hand.is_holding(), hand.last_refusal)
 	var box := jam.global_transform * StuckObject.local_bounds(jam)
-	player.global_position = Vector3(box.get_center().x, ground + 0.015, box.get_center().z - 0.80)
+	# Close to the opening. The dropped guard is still settling farther back.
+	player.global_position = Vector3(box.get_center().x, ground + 0.015, guard.mount_aabb().position.z - 0.53)
 	Input.action_press(&"crouch")
 	await wait_physics_frames(55)
 	for offset: float in [0.0, -0.12, 0.12]:

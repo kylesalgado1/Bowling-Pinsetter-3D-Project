@@ -549,7 +549,7 @@ func crosshair_view() -> Dictionary:
 	var grabbable: bool = hand != null and hand.is_grabbable(hit)
 	if mechanic != null and mechanic.inspection is PlayerController.PitInspection and not grabbable \
 			and ComponentRegistry.base_id(component) in [&"ball_return.transport_band", &"lane.pit", PairReturn.PIT_BOARD]:
-		return {"state": CrosshairDot.STATE_IDLE, "prompt": "Aim at a loose ball or pin   [%s] Grab" % interact_key}
+		return {"state": CrosshairDot.STATE_IDLE, "prompt": "Aim at a loose ball or pin   [Click] Grab"}
 	var tool: StringName = InteractionSystem.tool_of_prop(prop)
 	if not grabbable and component.is_empty() and tool == InteractionSystem.NO_TOOL:
 		return {"state": CrosshairDot.STATE_IDLE, "prompt": ""}
@@ -571,6 +571,8 @@ func crosshair_view() -> Dictionary:
 		return {"state": CrosshairDot.STATE_GRAB, "jam": true, "prompt": sweep.sweep_prompt(hit)}
 	if grabbable:
 		var verb: String = "Pick up" if HandGrab.kind_of(hit) == HandGrab.KIND_TOOL else "Grab"
+		if _interaction.click_grabs(hit):
+			interact_key = "Click"
 		var prompt: String = "[%s] %s %s" % [interact_key, verb, HandGrab.item_name(hit)]
 		var part: Node3D = HandGrab.carriable_of(hit.get("collider") as Node)
 		var stray := AcceleratorJam.for_stray(hit.get("collider") as Node)
