@@ -79,14 +79,19 @@ func test_ej_training_stalls_the_elevator_and_trips_after_six_seconds(as_mechani
 
 func test_each_new_start_puts_the_pin_in_the_other_place() -> void:
 	var lane := center.lane.controller
-	UiRoot.find(get_tree()).close_all()
-	for id: StringName in [&"elevator.assembly", &"elevator.top_bracket", &"elevator.assembly"]:
+	var view := center.lane.view
+	for id: StringName in [&"elevator.assembly", &"elevator.top_bracket", &"elevator.assembly", &"elevator.top_bracket"]:
+		# The exercise follows a game in which a pin was riding up.
+		assert_eq(center.session.start(Config.MODE_FREE_BOWLING, &"beginner", 20261211), "")
+		UiRoot.find(get_tree()).close_all()
+		assert_true(await wait_until(func() -> bool: return view.elevator._pan_load_kg > 0.0, 10.0), "a pin rides up")
 		assert_eq(center.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 20261211, "EJ", true), "")
 		await wait_physics_frames(60)
-		var pin := center.lane.view.stuck_object(id) as Pin
+		var pin := view.stuck_object(id) as Pin
 		assert_not_null(pin, String(id))
 		if pin == null:
 			return
-		assert_true(center.lane.view.elevator.touches(pin), "a shovel presses on it")
+		assert_true(view.elevator.touches(pin), "a shovel presses on it")
+		assert_gt(view.elevator.obstruction_m, 0.0015, "and the pin holds it back")
 		assert_false(lane.elevator_turning())
 		assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "EJ", 8.0))

@@ -12,7 +12,7 @@ The chain felt a load only on its way up. A real pin that lay underneath the ele
 ## Decision
 1. **The whole loop feels a pin.** Past the lifting run the drive measures how far a shovel in contact lags behind its place on the chain. The clutch slips from 3.2 mm and lets go at 6 mm, as it already did for a load on the way up. The controller then misses the EC pulse and shows EJ after six seconds. No timer and no error rule changed.
 2. **The pin that stops the chain is the jam.** A pin that fell in by itself counts only once a shovel bears on it so hard that the drive slips. A pin that merely touches a shovel stays an ordinary pin.
-3. **The exercise starts with a wedged pin.** It lies where loose pins got stuck, with a shovel pressing on it. In Mechanic Training each new start switches between underneath and the top.
+3. **The exercise starts with a wedged pin.** It lies where loose pins got stuck, with a shovel pressing on it. In Mechanic Training each new start switches between underneath and the top, also when pins were riding up in the game before.
 4. **A clamped pin comes out by hand.** While the pull meets a shovel, it turns the stopped elevator back at 12 cm/s, up to 20 cm. A machine without power counts no pulse from that. From behind, the shovel covers about three quarters of the pin. Its fingers do not take the aim off a pin that lies right behind them. At the top the head shaft hides the middle of the pin, so the yellow ring moves to the part beside it.
 5. **A saved game keeps the jam.** The pin and the shovel are fitted to each other again after loading.
 
@@ -21,10 +21,12 @@ The chain felt a load only on its way up. A real pin that lay underneath the ele
 - 16 pins dropped down the back: all 16 ended up stuck underneath.
 - 48 pins in the corner of the band and at the ball door: the chain never stopped.
 - 528 random throws with the same seeds before and after: identical results and no EJ.
+- 68 starts of the exercise at random moments of a running game: the pin was wedged every time, and EJ came after 6.0 seconds.
 - Pulled out with the real controls on all four lanes: the elevator turned back 13 to 18 cm underneath and 15 to 20 cm at the top. Before, a pin at the top was stuck again after the restart.
 
 ## Known
 - A pin that hangs loosely under the bracket by itself does not stay there. The shovel pushed it past in 16 of 16 tries. At the bracket a pin gets stuck when a hand put it back into the elevator, or in the exercise. In the corner behind the bracket any loose pin can get stuck.
 - A random EJ (**F6**) stops the chain as a pin arrives at the lower shovel. That pin lies on the shovel and is not wedged.
+- A random EJ that starts while pins ride up can rarely wedge its pin, because the loaded chain may not jump. In 52 of 55 tries the pin lay loose, and in 2 of them it rolled away before the code came.
 - After loading a saved game, a pin from the corner at the top is shown underneath.
 - When the machine runs with the rear guard off, about one in five pins that a hand put back catches under the raised shutter. That was so before.

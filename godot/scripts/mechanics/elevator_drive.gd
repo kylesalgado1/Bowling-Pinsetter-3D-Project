@@ -359,8 +359,10 @@ func touches(pin: Pin) -> bool:
 
 ## Sets the nearest shovel to this point of the chain, for an exercise that
 ## starts with a wedged pin. The pin appears in the same instant. Without a
-## load on the shovels. No EC pulse comes from it.
+## load on the shovels: weigh them again, the last reading is from the game
+## before the restart. No EC pulse comes from it.
 func stand_at(s: float) -> void:
+	_update_payloads()
 	if _flights.is_empty() or _pan_load_kg > 0.0:
 		return
 	var step := fposmod(s - shovel_s(1), _pitch)
