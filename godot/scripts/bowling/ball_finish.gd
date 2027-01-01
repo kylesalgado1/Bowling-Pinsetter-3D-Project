@@ -96,6 +96,12 @@ func follow(ball: BowlingBall, fraction: float = 1.0) -> void:
 	_shade.global_transform = Transform3D(Basis.IDENTITY, pose.origin + Vector3.DOWN * _shade.size.y * 0.5)
 
 
+## A ball that is held still, such as one under the sweep, keeps its shadow without a render clock.
+func rest() -> void:
+	_shade.top_level = false
+	_shade.transform = _rest.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3.DOWN * _shade.size.y * 0.5)
+
+
 static func _shade_texture() -> ImageTexture:
 	if _shade_picture == null:
 		const SIDE := 128

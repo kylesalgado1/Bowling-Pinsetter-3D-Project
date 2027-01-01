@@ -141,12 +141,15 @@ func _show_stopped_mechanisms(code: String, restoring: bool = false) -> void:
 			return
 		if _view.stuck_object(SWEEP) != null:
 			driver.pose(clips, guard_contact_time())
-		elif restoring and state.guard_resisted:
+			return
+		if restoring and state.guard_resisted:
 			# The ball inventory is restored after the linkage. Wait for
 			# physics before finding the actual body and the contact pose.
 			_saved_drop = true
 			set_physics_process(true)
-		return
+			return
+		# A break in the "G" wiring hides a guard that did come down. It lies there like after
+		# any other stop. Without the release it is still up, and nothing is left to show.
 	if not state.guard_down or (not restoring and code == "EJ"):
 		return
 	if driver.is_active(SWEEP, &"sweep_once") or driver.is_active(SWEEP, &"raise_waiting") or guard_parked():
@@ -219,11 +222,12 @@ func _repair_pose(code: String, status: StringName) -> void:
 		_pose(SWEEP, &"sweep_once", 0.0)
 		_tongs(false)
 		_pose(SWEEP, LOWER_GUARD, 0.0)
-	elif code == "75":
+	elif code == "75" and not guard_parked():
 		# Older recordings can lack the released drop. Keep the
 		# existing pose for their return on RUN.
 		if not _view.driver.is_active(SWEEP, LOWER_GUARD):
-			_parked_time = guard_contact_time()
+			var board := _view._rig_node(BOARD)
+			_parked_time = 0.0 if board.transform.is_equal_approx(_view.driver.rest_transform(board)) else guard_contact_time()
 
 
 func _reset_guard() -> void:
@@ -305,6 +309,12 @@ func sweep_held() -> bool:
 	return is_instance_valid(_grip)
 
 
+## What the board rests on, for the prompts: "pin" or "ball".
+func held_up_by() -> String:
+	var stuck := _view.stuck_object(SWEEP)
+	return "pin" if stuck == null else str(stuck.get_meta(StuckObject.META_KIND, "pin"))
+
+
 ## In the simulator either lane stop control releases the Expert interlock.
 ## Every level needs a paused drive and a pin within reach.
 func _sweep_refusal() -> InteractionResult:
@@ -318,7 +328,7 @@ func _sweep_refusal() -> InteractionResult:
 	elif not _view.driver.paused:
 		reason = "Wait for the sweep to stop."
 	elif not InteractionSystem.find(get_tree()).reach_refusal(_view.part_id(SWEEP)).is_empty():
-		reason = "Move closer to the pin under the sweep."
+		reason = "Move closer to the %s under the sweep." % held_up_by()
 		reason_id = InteractionSystem.OUT_OF_REACH
 	else:
 		return null
@@ -335,7 +345,7 @@ func sweep_prompt(hit: Dictionary) -> String:
 	if refusal != null:
 		return refusal.reason
 	var pull := sweep_held() or ComponentRegistry.base_id(hit.component_id) == SWEEP
-	return "[%s] %s" % [MechanicUiText.key_name(&"interact"), "Pull out the pin" if pull else "Lift the sweep"]
+	return "[%s] %s" % [MechanicUiText.key_name(&"interact"), "Pull out the %s" % held_up_by() if pull else "Lift the sweep"]
 
 
 func grab_sweep(hit: Dictionary, action: InteractionSystem, hand: HandGrab) -> void:
@@ -559,7 +569,9 @@ static func _pin_crown(pin: Node3D) -> Vector3:
 
 
 func _fit_guard_pin(pin: Node3D) -> void:
-	Pin.keep_stripes_visible(pin)
+	var ball := str(pin.get_meta(StuckObject.META_KIND, "")) == "ball"
+	if not ball:
+		Pin.keep_stripes_visible(pin)
 	var board := _view._rig_node(BOARD) as MeshInstance3D
 	var section := _plank_section(board)
 	var clips := _view.driver.clips_of_motion(SWEEP, LOWER_GUARD)
@@ -590,6 +602,8 @@ func _fit_guard_pin(pin: Node3D) -> void:
 	var contact := Vector3(lane.x + PIN_CONTACT_X_M, height, edge.z)
 	pin.global_transform = Transform3D(yaw, contact - yaw * top)
 	_view.driver.set_travel_limit(SWEEP, LOWER_GUARD, _contact_time)
+	if ball:
+		return # It brings its own shadow (BallFinish).
 	# The deck spotlight faces the rack, away from the sweep. Approximate
 	# ambient occlusion only in a thin slice of the boards under the belly.
 	var shade := GradientTexture2D.new()

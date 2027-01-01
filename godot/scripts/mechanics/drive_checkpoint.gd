@@ -83,7 +83,7 @@ static func _valid_clips(stroke: Dictionary) -> bool:
 		if stroke.action == "lower_to_detect":
 			allowed["table_pin_detector_plate_%02d__lift_on_pin" % spot] = true
 			allowed["table_pinholder_switch_finger_%02d__push_by_plate" % spot] = true
-		if stroke.action in ["lower_to_detect", "respot"]:
+		if stroke.action in ["lower_to_detect", "respot", "lower_to_set"]:
 			tongs["table_spotting_tong_%02d__close" % spot] = true
 	for clip: Variant in stroke.extra_clips:
 		if not clip is String or not allowed.erase(clip):

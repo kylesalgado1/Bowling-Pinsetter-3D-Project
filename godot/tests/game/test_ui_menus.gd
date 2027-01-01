@@ -4,6 +4,7 @@ extends GutTest
 ## assertions are on the game state (GameSession, SaveService, SandboxTools, LaneController).
 
 const MAIN: String = "res://scenes/bowling_center/main.tscn"
+const TrainingCauses := preload("res://scripts/session/training_causes.gd")
 var _save_dir := "user://test_ui_menus_saves_%d" % OS.get_process_id()
 const MAX_S: float = 40.0
 
@@ -96,6 +97,13 @@ func _pick(picker: OptionButton, value: String) -> void:
 	fail_test("%s has no item %s" % [picker.name, value])
 
 
+## Clicks one of the cause buttons under the code.
+func _choose(cause: String) -> void:
+	var button := _menu().cause_grid.get_node(cause) as Button
+	button.button_pressed = true
+	button.pressed.emit()
+
+
 func _remove_saves() -> void:
 	var dir: DirAccess = DirAccess.open(_save_dir)
 	if dir == null:
@@ -155,6 +163,7 @@ func test_j1_start_as_mechanic_has_a_pin_at_the_table_without_a_throw() -> void:
 	_pick(menu.mode_picker, String(Config.MODE_MECHANIC_TRAINING))
 	_pick(menu.level_picker, "beginner")
 	_pick(menu.scenario_picker, "J1")
+	_choose("pin_in_table")
 	menu.mechanic_button.pressed.emit()
 	await wait_physics_frames(4)
 	var lane := center.lane.controller
@@ -276,104 +285,84 @@ func _pick_training(code: String = "09") -> void:
 	menu.seed_box.value = 93
 
 
-func test_ba_picker_only_appears_for_training_and_keeps_random_cause_available() -> void:
+func test_the_causes_only_appear_for_training_and_start_on_random() -> void:
 	var menu := _menu()
-	assert_false(menu.ba_target_row.visible)
+	assert_false(menu.cause_box.visible)
 	_pick_training("BA")
-	assert_true(menu.ba_target_picker.is_visible_in_tree())
-	assert_eq(menu.selected_ba_target(), 1)
-	assert_eq(menu.ba_target_picker.text, "Lane 01")
+	assert_true(menu.cause_grid.is_visible_in_tree())
+	assert_eq(menu.selected_cause(), TrainingCauses.RANDOM)
 	assert_string_contains(menu._mode_note.text, "4 seconds")
-	_pick(menu.ba_target_picker, "0")
-	assert_eq(menu.ba_target_picker.text, "Random cause")
-	assert_string_contains(menu._mode_note.text, "first throw")
+	_choose("ball_lane_02")
+	assert_string_contains(menu.cause_note.text, "lane 02")
 	_pick(menu.mode_picker, String(Config.MODE_EXPERT_CHALLENGE))
-	assert_false(menu.ba_target_row.visible)
+	assert_false(menu.cause_box.visible)
+	assert_eq(menu.selected_cause(), "")
 	_pick_training("EL")
-	assert_false(menu.ba_target_row.visible)
+	_choose("cpu_pcb_defective")
 	_pick(menu.scenario_picker, "BA")
-	assert_eq(menu.selected_ba_target(), 0)
+	assert_eq(menu.selected_cause(), TrainingCauses.RANDOM, "every newly picked code starts on Random")
 	menu.start_button.pressed.emit()
-	assert_eq(center.session.ba_target, 0)
-	assert_true(center.lane.controller.sim.faults.has_forced(), "the random bowler exercise waits for a delivery")
+	assert_eq(center.session.cause, TrainingCauses.RANDOM)
+	assert_eq(released, 0)
 	await _press(&"cancel")
 	assert_false(menu.has_new_setup())
-	assert_eq(menu.ba_target_picker.text, "Random cause")
+	assert_eq(menu.selected_cause(), TrainingCauses.RANDOM)
 
 
-func test_ba_start_save_and_resume_distinguish_the_target_even_with_the_same_seed() -> void:
+func test_ba_start_save_and_resume_distinguish_the_cause_even_with_the_same_seed() -> void:
 	var lane := center.lane.controller
 	lane.clock_running = false
 	var menu := _menu()
 	_pick_training("BA")
+	_choose("ball_lane_01")
 	menu.mechanic_button.pressed.emit()
-	assert_eq(center.session.ba_target, 1)
+	assert_eq(center.session.cause, "ball_lane_01")
 	assert_true(lane.pair.link.blocked())
 	lane.advance_clock(2.0)
 	await _press(&"cancel")
 	assert_false(menu.has_new_setup())
-	assert_string_contains(menu.session_label.text, "Lane 01")
+	assert_string_contains(menu.session_label.text, "lane 01")
 	var resets := lane_resets
-	_pick(menu.ba_target_picker, "2")
+	_choose("ball_lane_02")
 	assert_true(menu.has_new_setup())
 	assert_eq(menu.start_button.text, "Start training")
 	menu.resume_button.pressed.emit()
-	assert_eq(center.session.ba_target, 1)
+	assert_eq(center.session.cause, "ball_lane_01")
 	assert_eq(lane_resets, resets)
 	await _press(&"cancel")
-	assert_eq(menu.ba_target_picker.text, "Lane 02", "the new choice stays a draft on Resume")
+	assert_eq(menu.selected_cause(), "ball_lane_02", "the new choice stays a draft on Resume")
 	menu.save_load_button.pressed.emit()
 	var panel := _saves_panel()
-	assert_string_contains(panel._target.text, "Lane 02")
-	assert_string_contains(panel._save_current.text, "Lane 01")
+	assert_string_contains(panel._target.text, "lane 02")
+	assert_string_contains(panel._save_current.text, "lane 01")
 	panel._save_current.button_pressed = true
 	panel.save_buttons[1].pressed.emit()
 	assert_eq(lane_resets, resets)
-	assert_string_contains(panel.slot_labels[1].text, "BA · Lane 01")
+	assert_string_contains(panel.slot_labels[1].text, "BA · Ball stuck, lane 01")
 	panel._save_current.button_pressed = false
 	assert_eq(panel.save_buttons[2].text, "Start & save")
 	panel.save_buttons[2].pressed.emit()
 	assert_eq(lane_resets, resets + 1)
-	assert_eq(center.session.ba_target, 2)
-	assert_string_contains(panel.slot_labels[2].text, "BA · Lane 02")
+	assert_eq(center.session.cause, "ball_lane_02")
+	assert_string_contains(panel.slot_labels[2].text, "BA · Ball stuck, lane 02")
 	lane.advance_clock(4.0)
 	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["", "BA"]))
 	panel.load_buttons[1].pressed.emit()
 	panel.back_button.pressed.emit()
-	assert_eq(menu.ba_target_picker.text, "Lane 01")
+	assert_eq(menu.selected_cause(), "ball_lane_01")
 	assert_false(menu.has_new_setup())
 	menu.resume_button.pressed.emit()
 	lane.advance_clock(2.0)
 	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["BA", ""]), "the first two seconds survived the save")
 	await _press(&"cancel")
-	_pick(menu.ba_target_picker, "3")
-	assert_eq(menu.ba_target_picker.text, "Both lanes")
+	_choose("ball_both_lanes")
 	menu.start_button.pressed.emit()
-	assert_eq(center.session.ba_target, 3)
+	assert_eq(center.session.cause, "ball_both_lanes")
 	lane.advance_clock(3.999)
 	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["", ""]))
 	lane.advance_clock(0.001)
 	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["BA", "BA"]))
 	assert_eq(released, 0, "all three targeted exercises run without bowling")
-
-
-func test_random_ba_pin_exercise_as_mechanic_feeds_a_ball_before_heating() -> void:
-	var lane := center.lane.controller
-	var feed := center.lane.ball_return
-	_pick_training("BA")
-	var menu := _menu()
-	_pick(menu.ba_target_picker, "0")
-	menu.seed_box.value = 7419
-	menu.mechanic_button.pressed.emit()
-	assert_not_null(lane.accelerator.jammed_pin())
-	assert_false(lane.pair.link.blocked())
-	assert_eq(lane.pair.link.heat_fraction(), 0.0)
-	assert_true(feed.on_rack, "the bowler's own ball is still available")
-	assert_true(await wait_until(func() -> bool: return lane.pair.link.blocked(), 6.0))
-	assert_true(lane.accelerator.pin_contact() is BowlingBall)
-	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["", ""]))
-	assert_true(await wait_until(func() -> bool: return lane.pair.link.thermal_open(), 4.2))
-	assert_eq(lane.pair.displayed_codes(), PackedStringArray(["BA", "BA"]))
 
 
 func test_ba_pin_jam_traps_the_delivery_and_keeps_heating_across_a_save() -> void:
@@ -382,8 +371,8 @@ func test_ba_pin_jam_traps_the_delivery_and_keeps_heating_across_a_save() -> voi
 	lane.clock_running = false
 	_pick_training("BA")
 	var menu := _menu()
-	_pick(menu.ba_target_picker, "4")
-	assert_string_contains(menu._mode_note.text.to_lower(), "pin")
+	_choose("ball_behind_pin")
+	assert_string_contains(menu.cause_note.text.to_lower(), "pin")
 	menu.mechanic_button.pressed.emit()
 	assert_eq(released, 0)
 	assert_not_null(lane.accelerator.stuck_pin())
@@ -397,7 +386,7 @@ func test_ba_pin_jam_traps_the_delivery_and_keeps_heating_across_a_save() -> voi
 	assert_null(lane.accelerator.stuck_pin())
 	assert_eq(center.saves.load_slot(1), "")
 	await wait_physics_frames(2)
-	assert_eq(center.session.ba_target, 4)
+	assert_eq(center.session.cause, "ball_behind_pin")
 	assert_not_null(lane.accelerator.stuck_pin())
 	assert_same(lane.accelerator.waiting_ball(), belt.ball)
 	lane.advance_clock(1.999)
@@ -415,9 +404,8 @@ func test_ba_two_ball_jam_keeps_latest_delivery_nearest_the_door_across_a_save()
 	lane.clock_running = false
 	_pick_training("BA")
 	var menu := _menu()
-	_pick(menu.ba_target_picker, "5")
-	assert_eq(menu.ba_target_picker.text, "Two-ball jam")
-	assert_string_contains(menu._mode_note.text.to_lower(), "newest")
+	_choose("two_balls")
+	assert_string_contains(menu.cause_note.text.to_lower(), "newest")
 	menu.mechanic_button.pressed.emit()
 	assert_eq(released, 0)
 	assert_true(lane.deliveries.is_empty())
@@ -434,7 +422,7 @@ func test_ba_two_ball_jam_keeps_latest_delivery_nearest_the_door_across_a_save()
 	assert_true(belt.on_rack)
 	assert_eq(center.saves.load_slot(1), "")
 	await wait_physics_frames(8)
-	assert_eq(center.session.ba_target, 5)
+	assert_eq(center.session.cause, "two_balls")
 	assert_false(belt.on_rack)
 	assert_eq(service._pending.size(), 2)
 	assert_same(service.door_target(), belt.ball)
@@ -454,6 +442,7 @@ func test_training_el_jams_the_shark_without_a_throw_and_restores_the_five_secon
 	var lights := CenterBuilding.find(get_tree()).pin_lights
 	lane.clock_running = false
 	_pick_training("EL")
+	_choose("pin_jam_at_shark_guides")
 	_menu().mechanic_button.pressed.emit()
 	assert_eq(center.session.scenario_label(), "EL")
 	assert_eq(center.lane.deck.shark_pins().size(), 2)

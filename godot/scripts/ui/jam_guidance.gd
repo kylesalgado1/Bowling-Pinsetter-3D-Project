@@ -2,6 +2,8 @@ extends RefCounted
 ## Gameplay prompts only. The repair validator, safety controller and service
 ## objects own the checks. A dark display or RESET does not close a case.
 
+const Locator := preload("res://scripts/highlighting/fault_locator.gd")
+
 
 static func case_lane(lane: LaneController, focus: int) -> int:
 	var partner := focus + 1 if focus % 2 else focus - 1
@@ -71,22 +73,30 @@ static func next_action(lane: LaneController, number: int) -> String:
 		if not resisted and (lane.verification_status(number) == DiagnosticEngine.STATUS_PENDING or (rig != null and not staged)):
 			title += "Sweep clear\n"
 			if hand != null and hand.is_holding():
+				if hand.held is BowlingBall:
+					return title + "[%s] Put the ball on the pit belt, or down clear of the sweep." % key
 				return title + "[%s] Put the %s down away from the sweep." % [key, MechanicUiText.held_name(hand)]
+			if lane.verification_status(number) != DiagnosticEngine.STATUS_PENDING and Locator.circuits_suspected(lane, number):
+				# Which parts to test is a repair hint. Expert has none.
+				return title + "Nothing blocks the bar." + ("" if Config.assistance_level == &"expert" else " Test the release solenoid, the G switch and their wiring.")
 			return title + restart(lane, first, number, operate)
 		var ball := resisted and rig != null and rig.guard_probe.contact_body is BowlingBall
-		title += ("Ball under sweep\n" if ball else "Pin under sweep\n") + retry
+		var under := "ball" if ball else "pin"
+		if staged:
+			under = rig.code_visuals.held_up_by()
+		title += "%s under sweep\n" % under.capitalize() + retry
 		if lane.enforces_safety() and not lane.is_isolated(number):
 			return title + "[%s] Set lane %02d to STOP at the rear box or catwalk." % [operate, number]
 		if ball:
 			return title + "[%s] Grab the ball. Carry it clear of the bar and put it on the pit belt." % key
 		if rig != null and rig.code_visuals.sweep_held():
-			return title + "Sweep raised. [%s] Pull the pin by aiming at the pin or the bar." % key
+			return title + "Sweep raised. [%s] Pull the %s by aiming at the %s or the bar." % [key, under, under]
 		var player := PlayerController.find(lane.get_tree())
 		var approach := "Face the bar across the lane. "
 		if player != null and not player.is_prone():
 			var taps := "again" if player.crawl_on_next_tap() else "twice"
 			approach = "Press [%s] %s to crawl under the front catwalk. " % [MechanicUiText.key_name(&"crouch"), taps]
-		return title + approach + "[%s] Lift the sweep bar or grab the exposed pin." % key
+		return title + approach + "[%s] Lift the sweep bar or grab the exposed %s." % [key, under]
 	var cases: Array[int] = []
 	for side: int in [first, first + 1]:
 		if lane.is_case_open(side) and lane.case_code(side) == "BA":

@@ -118,8 +118,13 @@ func snapshot() -> Dictionary:
 func _refresh(id: StringName, field: StringName, _value: Variant) -> void:
 	if field == ComponentStore.FIELD_CONNECTION and _value == "connected" and _state.has(id):
 		_state[id].erase("unseat")
-	if field in [ComponentStore.FIELD_ELECTRICAL, ComponentStore.FIELD_CONNECTION] and id in ids():
+	if field not in [ComponentStore.FIELD_ELECTRICAL, ComponentStore.FIELD_CONNECTION]:
+		return
+	if id in ids():
 		_notify()
+	elif _wires.find_key(id) in MOTORS + COILS:
+		# A cut supply wire stops its motor or coil just as the workshop's cut conductor does.
+		changed.emit()
 
 
 func _notify() -> void:
@@ -400,11 +405,10 @@ func apply(id: StringName, action: String) -> String:
 				state.erase("open_winding")
 				state.erase("open_coil")
 				state.erase("short_coil")
-				# Exchange only the winding on a drive. External mechanical
-				# hardware and a separate legacy obstruction stay in place.
-				if id not in MOTORS:
-					_store.set_field(id, ComponentStore.FIELD_ELECTRICAL, "ok")
-					_store.set_field(id, ComponentStore.FIELD_MECHANICAL, "ok")
+				# The belt, brake, bearing and linkage of a drive are parts of their own (DriveCondition).
+				# A trapped object stays where it is.
+				_store.set_field(id, ComponentStore.FIELD_ELECTRICAL, "ok")
+				_store.set_field(id, ComponentStore.FIELD_MECHANICAL, "ok")
 		"closer", "farther":
 			var value := offset(id) + (-1 if action == "closer" else 1)
 			if absi(value) > 2:

@@ -22,7 +22,7 @@ static func label(id: StringName) -> String:
 		return Shelf.part_name(base)
 	if String(base).begins_with("table.pin_detector_plate."):
 		return "Detector plate %d" % int(String(base).get_slice(".", 2))
-	return SHORT_NAMES.get(base, ComponentRegistry.display_name(base))
+	return SHORT_NAMES.get(base, Locator.SHORT_LABELS.get(String(base), ComponentRegistry.display_name(base)))
 
 
 ## The F menu owns input while it is open. The world markers may be hidden,
@@ -47,6 +47,9 @@ static func for_selection(lane: LaneController, interaction: InteractionSystem, 
 		elif ComponentRegistry.base_id(target) == NexgenCycle.G and target in ActionMenu.fittings_for(component):
 			cue.fitting = target
 			cue.text = "The sweep release covers the G switch. Choose Mounted parts → G switch just below it."
+		elif target in ActionMenu.fittings_for(component):
+			cue.fitting = target
+			cue.text = "Choose Mounted parts → %s." % label(target)
 		elif ComponentRegistry.base_id(target) == NexgenCycle.G and ComponentRegistry.base_id(component) == &"wiring.switch_g":
 			cue.text = "Close [F]. Press [E] again on the wire to select the G switch."
 		elif ComponentRegistry.base_id(component) == MachineCodeVisuals.BOARD and ComponentRegistry.base_id(target) == NexgenCycle.SWEEP:
@@ -64,23 +67,28 @@ static func for_selection(lane: LaneController, interaction: InteractionSystem, 
 	var hand := HandGrab.find(lane.get_tree())
 	if step.action == &"replace" and hand != null and not hand.spare_id.is_empty() and hand.spare_id != ComponentRegistry.base_id(target):
 		cue.action = &""
-		cue.text = "Return the spare at the shelf with [E]. Take %s from bin %s." % [label(target), Shelf.slot_name(target)]
+		cue.text = "Return the spare at the shelf with [E]. "
+		cue.text += "Take %s from bin %s." % [label(target), Shelf.slot_name(target)] if Shelf.STOCK.has(ComponentRegistry.base_id(target)) else "Then choose Replace here."
 	return cue
 
 
-## Resolve a player-selected suspect first. After a negative reading the locator
-## removes that point and we advance to the next test, leaving selection alone.
+## Resolve a player-selected suspect first, or one mounted behind the selected part.
+## After a negative reading the locator removes that point and we advance to the next
+## test, leaving selection alone.
 static func next(lane: LaneController, number: int, points: Array[Dictionary], selected: StringName) -> Dictionary:
 	if Config.assistance_level != &"beginner" or points.is_empty():
 		return {}
 	var code := lane.case_code(number)
-	if NexgenCycle.is_load(code) or lane.verification_status(number) == DiagnosticEngine.STATUS_PENDING:
+	if lane.verification_status(number) == DiagnosticEngine.STATUS_PENDING:
 		return {}
 	var point: Dictionary = points[0]
+	var behind := ActionMenu.fittings_for(selected)
 	for candidate: Dictionary in points:
 		if candidate.id == selected:
 			point = candidate
 			break
+		if candidate.id in behind and not point.id in behind:
+			point = candidate
 	var id := ComponentRegistry.base_id(point.id)
 	if point.body and id != MachineCodeVisuals.AS_CABLE and not NexgenCycle.is_interruption(code):
 		return {} # Visible jams use the live grab, cover and ladder prompts.
@@ -97,9 +105,9 @@ static func next(lane: LaneController, number: int, points: Array[Dictionary], s
 			return visible
 		if point.node == visuals.unplugged_plug():
 			values.connection_status = "disconnected"
-	var step := _decision(id, values)
-	if step.is_empty():
-		return {}
+	var step := _decision(id, values, point.get("needs", PackedStringArray()))
+	if NexgenCycle.is_load(code) and point.needs.is_empty() and step.action in [&"inspect", &"measure"]:
+		return {} # The circuit is fine and the holder only waits for a pin.
 	step.target = point.id
 	if step.result.is_empty() and not history.is_empty():
 		step.result = _feedback(history.back(), id, step.action)
@@ -110,19 +118,22 @@ static func _finding(action: StringName, reason: String, result := "") -> Dictio
 	return {"action": action, "reason": reason, "result": result}
 
 
-static func _decision(id: StringName, values: Dictionary) -> Dictionary:
+## `needs`: the observations that still separate the suspects at this part.
+static func _decision(id: StringName, values: Dictionary, needs: PackedStringArray) -> Dictionary:
 	var name := label(id)
 	var mechanical: String = values.get("mechanical_condition", "")
 	var electrical: String = values.get("electrical_condition", "")
 	if id == MachineCodeVisuals.AS_CABLE and values.get("connection_status") == "disconnected":
 		return _finding(&"connect", "The AS plug is loose. Choose Connect to seat it.", "AS cable unplugged.")
+	if values.get("connection_status") == "disconnected":
+		return _finding(&"connect", "Choose Connect to seat the plug.", "%s is unplugged." % name)
 	if electrical in ["shorted", "open_circuit"] or mechanical == "broken":
-		if not Shelf.STOCK.has(id):
-			return {}
 		var fault := "broken" if mechanical == "broken" else ("short circuit" if electrical == "shorted" else "open circuit")
 		var result := "%s · %s." % [name, fault]
 		if id in NexgenCycle.CONTACTS and not electrical.is_empty():
 			return _finding(&"replace", "Ohmmeter   ·   %s\nChoose Replace to fit a new switch here." % result, result)
+		if not Shelf.STOCK.has(id):
+			return _finding(&"replace", result + " Choose Replace.", result)
 		return _finding(&"replace", result + " Choose Replace or get the spare from bin %s." % Shelf.slot_name(id), result)
 	match mechanical:
 		"out_of_adjustment":
@@ -131,13 +142,16 @@ static func _decision(id: StringName, values: Dictionary) -> Dictionary:
 			return _finding(&"adjust", "The belt is loose. Choose Adjust to tighten it.", "%s is loose." % name)
 		"binding":
 			return _finding(&"adjust", "The part is sticking. Choose Adjust to free it.", "%s is binding." % name)
+	# A loose plug can be seen, so look before testing the circuit.
+	if needs.has("connection_status"):
+		return _finding(&"inspect", "Choose Inspect to check whether it is plugged in.")
 	# The distributor motor can have an electrical OR mechanical fault.
 	# A normal reading in either test leaves the other one to do.
 	if id == &"distributor.motor" and mechanical.is_empty():
 		return _finding(&"inspect", "Choose Inspect to check the motor for visible damage.")
 	if id == MachineCodeVisuals.AS_CABLE and values.get("connection_status") == null:
 		return _finding(&"inspect", "Choose Inspect to check whether the AS cable is plugged in.")
-	if id in NexgenCycle.CONTACTS or id == &"table.switch_ts1" or id == &"nexgen.cpu_pcb" or id == &"distributor.motor" or id == MachineCodeVisuals.AS_CABLE or String(id).begins_with("wiring."):
+	if needs.has("electrical_condition") or id in NexgenCycle.CONTACTS or id == &"table.switch_ts1" or id == &"nexgen.cpu_pcb" or id == &"distributor.motor" or id == MachineCodeVisuals.AS_CABLE or String(id).begins_with("wiring."):
 		return _finding(&"measure", "Choose Measure to check for a short or an open circuit.")
 	return _finding(&"inspect", "Choose Inspect to check alignment and movement.")
 

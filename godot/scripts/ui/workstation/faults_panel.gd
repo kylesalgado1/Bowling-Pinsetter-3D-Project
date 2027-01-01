@@ -202,5 +202,5 @@ func _steps(at: Rect2, y: float, n: int, code: String, completed: Array) -> void
 				break
 			var ticked: bool = done.has("%s/%s" % [procedure["procedure_id"], step["step_id"]])
 			lamp(Vector2(at.position.x + 6.0, y + 9.0), ticked)
-			y += write_wrapped(Vector2(at.position.x + 20.0, y), str(step.get("description", "")), at.size.x - 20.0, UiTheme.DIM_TEXT_COLOR if ticked else UiTheme.TEXT_COLOR, SMALL, 2) + 4.0
+			y += write_wrapped(Vector2(at.position.x + 20.0, y), str(step.get("description", "")), at.size.x - 20.0, UiTheme.DIM_TEXT_COLOR if ticked else UiTheme.TEXT_COLOR, SMALL, 3) + 4.0
 		y += 6.0

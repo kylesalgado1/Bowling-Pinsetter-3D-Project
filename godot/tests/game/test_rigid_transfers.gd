@@ -165,6 +165,38 @@ func test_a_pin_whose_head_leans_on_a_cord_closes_its_slot() -> void:
 		assert_eq(hall.views[i].deck.loaded_mask(), PinDeck.FULL_RACK, "lane %d" % (i + 1))
 
 
+## A pin that falls into its slot can come to rest against the side of the flap of the slot ahead. When
+## a mechanic then takes only the pin of that slot, the flap rises past it and the slot fills again.
+func test_a_pin_that_leans_on_the_flap_ahead_does_not_hold_it_down(pair: Variant = use_parameters([[1, 2], [6, 9], [2, 5]])) -> void:
+	await wait_physics_frames(30)
+	var ahead: int = pair[0]
+	var behind: int = pair[1]
+	var fed: Array[Pin] = []
+	for view: PinsetterView in hall.views:
+		fed.append(TestPhysicsWorld.open_slot(view.deck, behind))
+	await wait_physics_frames(60)
+	for i: int in fed.size():
+		var at := TestPhysicsWorld.ride(hall.views[i].deck, fed[i], -1 if behind in Layout.LEFT else 1, -19.42 + 0.01 * i, 0.90 + 0.07 * i)
+		assert_gt(at.y, 1.0)
+		fed[i].global_position.x += 0.004 * (i - 2)
+	await wait_physics_frames(540)
+	var leaning := 0
+	for view: PinsetterView in hall.views:
+		var pin := view.deck.next_pin(behind)
+		assert_not_null(pin, "lane %d: slot %d is full again" % [view.number, behind])
+		if pin == null:
+			continue
+		var flap: RigidBody3D = view.deck.transfers._stations._bows[ahead - 1].feeler
+		if absf(pin.to_global(Vector3.UP * 0.1143).x - flap.global_position.x) < 0.0999:
+			leaning += 1
+		TestPhysicsWorld.open_slot(view.deck, ahead)
+	assert_gt(leaning, 0, "at least one pin lies against the flap")
+	await wait_physics_frames(60)
+	for view: PinsetterView in hall.views:
+		var bow: RefCounted = view.deck.transfers._stations._bows[ahead - 1]
+		assert_almost_eq(bow.feeler.rotation.x, bow._lift, 0.01, "lane %d: the flap of slot %d is up" % [view.number, ahead])
+
+
 func test_belts_that_stand_still_carry_no_pin_and_the_same_pin_goes_on_when_they_run() -> void:
 	var deck := hall.deck
 	var pin := TestPhysicsWorld.open_slot(deck, 2)

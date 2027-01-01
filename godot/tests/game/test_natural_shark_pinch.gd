@@ -114,9 +114,10 @@ func test_a_real_delivery_can_pinch_two_rack_pins_and_recover_after_both_are_rem
 	lane.machine_input(1, &"stop_run_changed", {"run": true})
 	assert_true(lane.request_restart(1))
 	# Let the waiting pins through, and those that come up behind them.
-	# A second stuck body would trigger EL again.
+	# A second stuck body would trigger EL again. A pin that lies askew in its shovel drags along the
+	# guides, and the lift then takes twice as long.
 	var due := {}
-	for tick: int in 1800:
+	for tick: int in 3000:
 		for pin: Pin in deck._on_path:
 			if not deck._on_path[pin].get("pulsed_shark", false):
 				due[pin] = true

@@ -93,13 +93,13 @@ Either key resumes a paused cycle. If the machine was idle, **SET** restores the
 
 ## Find the J1 pin in the simulator
 
-Choose **Mechanic Training → J1 → Start as mechanic** to begin with a jammed pin. Starting as the bowler triggers the jam on your first ball.
+Choose **Mechanic Training → J1 → Pin in the table → Start as mechanic** to begin with a jammed pin. Starting as the bowler triggers the jam on your first ball.
 
 1. Facing down the lane, look under the back-left corner of the setting table above the 7-pin spot. The stuck pin angles down through the opening. On Beginner, tap **C** twice to crawl and aim up at its striped neck. You can also crouch on the ramp beside the table.
 2. When the prompt reads **Grab stuck pin**, press **E**. Put the pin down away from the table and leave the machine.
 3. With power ready and both switches at **RUN**, press **SET** or **RESET**. Each press rechecks TS1. If the display reports **J1 detected again**, the machine and pin light stay off. You can retry without cycling either switch.
 
-Other modes can produce J1 from an adjustment or electrical fault. If there is no obstruction, inspect the TS1 mechanism, switch and wiring in the simulator.
+The other J1 buttons, **Random** and the other modes can produce J1 from an adjustment or an electrical fault. If there is no obstruction, inspect the TS1 mechanism, switch and wiring in the simulator.
 
 ## Clear code 75 in the simulator
 
@@ -109,6 +109,8 @@ The sweep is the red bar across the front of the lane. A ball or pin in its path
 2. At the front of the lane, tap **C** twice to crawl under the catwalk. Aim at the trapped ball or pin and press **E**. For a hidden pin, aim at the bar just above it, press **E** to lift the bar and press **E** again to pull the pin out.
 3. Use **E** to place a ball on the pit belt or put a pin down clear of the sweep. A ball that hit the sweep stays in the scene through a change of role. It can roll to the door while the lane is off. Restart the lane to send it back to the rack.
 4. To check the other side, face the middle of the stationary bar with empty hands. Press **J** when the crossing prompt appears. Leave the machine and follow the [restart steps](#restart-a-stopped-lane) for each stopped lane.
+
+With nothing under the bar, look at where it stands. A bar that stayed up has a dead release solenoid or broken solenoid wiring. A bar that lies all the way down has a broken wire at the G switch. Test these parts from the side aisle beside the distributor ([list](#test-the-part-behind-a-code)).
 
 ## Take a pin from the machine
 
@@ -284,6 +286,30 @@ For the rear elevator guard, look down at the panel on the floor and press
 **E** to pick it back up. Face the empty mount and press **E** to refit it.
 After loading a save, look behind that lane on the mechanic room floor.
 
+### Test the part behind a code
+
+One code can come from different parts. In Mechanic Training each cause has its own button, and **Random** leaves it to you to find the one that is broken. Nothing in the way? Test the parts below with the ohmmeter (**F → Measure**). Use **F → Replace** on the part that reads `shorted` or `open_circuit`, and **F → Connect** on a loose plug.
+
+| Code | Also test | Where you reach it |
+|---|---|---|
+| 01–10 | Holder switch, holder solenoid | Under or beside the table: **E** on the detector plate with the number of the code, then **F → Mounted parts** |
+| P0 | OOR switch | Platform over the shared ball return |
+| P0, 67 | OOR wiring | Crouched on the distributor |
+| 60 | Table motor | Side of the table, standing |
+| 60, 70 | A switch wiring | Under the table |
+| 61, 62, 71 | B or C switch wiring | Platform over the shared ball return |
+| 63, 73 | D switch wiring | Under the table |
+| 64 | Sweep motor and its plug | Side aisle beside the distributor |
+| 64 | Sweep motor wiring | Front catwalk |
+| 64 | SM switch wiring | Under the table |
+| 65, 75 | G switch wiring | Side aisle beside the distributor |
+| 66 | Spotting tong solenoid | Crouched beside the table |
+| 66, 76 | ST switch wiring, ST switch plug (76) | Under the table |
+| 75 | Release solenoid and its wiring | Side aisle beside the distributor, standing |
+| 90 | SM switch, when the sweep already stands at the front | Under the front of the table, near the sweep drive |
+
+The repair guide (**I**) lists the same steps for the code on the display.
+
 ### Code 65 and the G switch
 
 The simulator reports 65 when the controller reads the sweep as down while it expects the sweep to be up.
@@ -311,15 +337,15 @@ travels under the lane and stops balls near the lift, the result is a
 [ball jam](../docs/NATIVE_RETURN.md#underfloor-ball-return) with no error
 code. Use the plunger by the rack for that jam in the simulator.
 
-In **Mechanic Training**, choose **BA** and set **BA exercise** to **Lane 01**,
-**Lane 02** or **Both lanes** for a lodged ball. Choose **Two-ball jam**
+In **Mechanic Training**, choose **BA** and **Ball stuck, lane 01**, **lane 02**
+or **both lanes** for a lodged ball. Choose **Two balls stuck**
 to practice removing a new delivery trapped behind an older ball.
 Choose **Ball blocked by a pin**
 for a stray pin trapping lane 01’s ball. Four seconds of
 stalling under power overheats the simulated drive and triggers BA.
-**Random cause** also includes AS cable faults, which can occur with an
-empty channel. In Sandbox, use **F9** and choose the lane beside
-**Lodge a ball in the return**.
+**AS cable unplugged** and **AS cable broken** trip BA with an
+empty channel. **Random** draws one of all seven. In Sandbox, use **F9** and
+choose the lane beside **Lodge a ball in the return**.
 
 In the simulator, an overload at one entrance can stop just that lane. Its partner
 can keep running, but the two lanes share a return and balls can queue up

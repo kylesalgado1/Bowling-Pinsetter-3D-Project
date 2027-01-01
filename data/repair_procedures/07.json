@@ -62,6 +62,128 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 8
       }
+    },
+    {
+      "procedure_id": "gs_07_pinholder_switch",
+      "cause_id": "pinholder_switch",
+      "title": "Service the switch of pin holder 7",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_switch",
+          "order": 1,
+          "description": "Replace the broken switch of pin holder 7. A working switch closes when the holder has its pin.",
+          "precondition": {
+            "component_id": "table.pinholder_switch.07",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "open_circuit"
+          },
+          "tool": null,
+          "target_component_id": "table.pinholder_switch.07",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "table.pinholder_switch.07",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-8",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 8
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.pinholder_switch.07",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      }
+    },
+    {
+      "procedure_id": "gs_07_pinholder_solenoid",
+      "cause_id": "pinholder_solenoid",
+      "title": "Service the solenoid of pin holder 7",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_solenoid",
+          "order": 1,
+          "description": "Replace the solenoid of pin holder 7 that no longer energizes.",
+          "precondition": {
+            "component_id": "table.pinholder_solenoid.07",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "open_circuit"
+          },
+          "tool": null,
+          "target_component_id": "table.pinholder_solenoid.07",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "table.pinholder_solenoid.07",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-8",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 8
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.pinholder_solenoid.07",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-8",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 8
+      }
     }
   ]
 }

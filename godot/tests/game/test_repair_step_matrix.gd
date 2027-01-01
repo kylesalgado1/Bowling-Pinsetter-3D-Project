@@ -3,6 +3,10 @@ extends GutTest
 ## in the main scene. Asking for a hint must never perform a diagnostic test.
 
 const Steps := preload("res://scripts/ui/repair_steps.gd")
+const TrainingCauses := preload("res://scripts/session/training_causes.gd")
+const CauseRepair := preload("res://tests/game/cause_repair.gd")
+## With these codes the plug of the part can be out, so the hint is to look before measuring.
+const PLUGS := {"64": &"sweep.motor", "76": NexgenCycle.ST}
 
 var hall: BowlingCenter
 var lane: LaneController
@@ -50,11 +54,12 @@ func _suggestion(id: StringName) -> StringName:
 	return hint.get("action", &"")
 
 
-func _check_repair(id: StringName, probe: StringName, repair: StringName) -> void:
+func _check_repair(id: StringName, probes: Array[StringName], repair: StringName) -> void:
 	var label := "%s on %s" % [lane.displayed_code(), id]
-	assert_true(actions.set_tool(&"ohmmeter" if probe == &"measure" else &""))
-	assert_eq(_suggestion(id), probe, label)
-	assert_true(actions.perform(probe).allowed, label)
+	for probe: StringName in probes:
+		assert_true(actions.set_tool(&"ohmmeter" if probe == &"measure" else &""))
+		assert_eq(_suggestion(id), probe, label)
+		assert_true(actions.perform(probe).allowed, label)
 	assert_eq(_suggestion(id), repair, label)
 	assert_true(actions.perform(repair).validated, label)
 	assert_ne(_suggestion(id), repair, "No stale repair after " + label)
@@ -68,30 +73,28 @@ func _time_out_load() -> void:
 			lane.machine_input(number, &"elevator_pulsed")
 
 
-func test_numeric_switches_plates_and_sweep_positions() -> void:
+func test_every_cause_of_a_numbered_code_leads_to_its_repair() -> void:
 	for code: String in GameSession.training_codes():
-		if not code.is_valid_int():
+		if not code.is_valid_int() and code != "P0":
 			continue
-		assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 180, code), "", code)
-		if ControllerMonitors.has_monitor(code):
-			_time_out_load()
-		else:
-			lane.machine_input(1, &"ball_detected")
-		await wait_physics_frames(1)
-		assert_eq(lane.displayed_code(), code)
-		var step: Dictionary = lane.procedures(code)[0].steps[0]
-		var id := StringName(step.target_component_id)
-		match step.interaction_type:
-			"replace":
-				_check_repair(id, &"measure", &"replace")
-			"adjust":
-				_check_repair(id, &"inspect", &"adjust")
-			"clear_obstruction":
-				assert_ne(_suggestion(id), &"replace", code)
+		for cause: String in TrainingCauses.ids(code):
+			var label := "%s %s" % [code, cause]
+			assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 180, code, true, 1, false, cause), "", label)
+			if ControllerMonitors.has_monitor(code):
+				_time_out_load()
+			assert_true(await wait_until(func() -> bool: return lane.displayed_code() == code, 20.0, label))
+			await wait_physics_frames(1)
+			var repair := CauseRepair.of(code, cause)
+			var id: StringName = repair.target
+			if repair.action == &"clear_obstruction":
+				assert_ne(_suggestion(id), &"replace", label)
 				if NexgenCycle.is_load(code):
-					assert_ne(_suggestion(NexgenCycle.holder(int(code))), &"replace", code)
-			_:
-				fail_test("Unhandled training step for " + code)
+					assert_ne(_suggestion(NexgenCycle.holder(int(code))), &"replace", label)
+				continue
+			var probes: Array[StringName] = [repair.probe]
+			if PLUGS.get(code) == id and repair.probe == &"measure":
+				probes.push_front(&"inspect")
+			_check_repair(id, probes, repair.action)
 
 
 func test_empty_holder_without_a_stuck_pin_needs_no_replacement() -> void:
@@ -103,6 +106,14 @@ func test_empty_holder_without_a_stuck_pin_needs_no_replacement() -> void:
 	assert_null(hall.lane.view.stuck_object(NexgenCycle.station(9)))
 	assert_ne(_suggestion(NexgenCycle.holder(9)), &"replace")
 	assert_ne(_suggestion(NexgenCycle.station(9)), &"replace")
+	# In training the holder's own parts come into question only while a pin waits above it.
+	for waiting: bool in [true, false]:
+		assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 439, "09", true, 1, false, "gs_09_pinholder_switch"), "")
+		if not waiting:
+			TestPhysicsWorld.open_slot(hall.lane.deck, 9)
+		_time_out_load()
+		assert_eq(lane.displayed_code(), "09")
+		assert_eq(_suggestion(NexgenCycle.holder(9)), &"measure" if waiting else &"")
 
 
 func test_belt_tension_requires_adjustment_and_a_stuck_pin_does_not_need_a_motor() -> void:
@@ -113,7 +124,7 @@ func test_belt_tension_requires_adjustment_and_a_stuck_pin_does_not_need_a_motor
 		await wait_physics_frames(2)
 		assert_eq(lane.displayed_code(), "EJ")
 		if variant == "belt_loose":
-			_check_repair(&"distributor.motor_belt", &"inspect", &"adjust")
+			_check_repair(&"distributor.motor_belt", [&"inspect"], &"adjust")
 		else:
 			assert_ne(_suggestion(&"elevator.assembly"), &"replace")
 			assert_ne(_suggestion(&"distributor.motor"), &"replace")

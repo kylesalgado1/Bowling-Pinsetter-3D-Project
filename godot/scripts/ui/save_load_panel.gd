@@ -10,6 +10,8 @@ extends Control
 ## Opened from the main menu (open(return_to)): "Back" and cancel return to it. close() only
 ## hides the panel (UiRoot.close_all uses it), so it never reopens anything.
 
+const TrainingCauses := preload("res://scripts/session/training_causes.gd")
+
 var rows_box: VBoxContainer = null
 var status_label: Label = null
 var back_button: Button = null
@@ -152,7 +154,7 @@ func _refresh_target() -> void:
 	var session := GameSession.find(get_tree())
 	var current := str(Config.MODE_TITLES[session.mode]) if session != null else ""
 	if session != null and not session.scenario_label().is_empty():
-		current += "  ·  " + MainMenu.scenario_text(session.scenario_label(), session.ba_target)
+		current += "  ·  " + TrainingCauses.title(session.scenario_label(), session.cause)
 	if session != null and session.manual_timing:
 		current += "  ·  Manual timing"
 	_save_current.text = "Save current game instead  ·  " + current
@@ -161,7 +163,7 @@ func _refresh_target() -> void:
 	elif start_new:
 		var choice := str(Config.MODE_TITLES[_return_to.selected_mode()])
 		if not _return_to.selected_scenario().is_empty():
-			choice += "  ·  " + MainMenu.scenario_text(_return_to.selected_scenario(), _return_to.selected_ba_target())
+			choice += "  ·  " + TrainingCauses.title(_return_to.selected_scenario(), _return_to.selected_cause())
 		if _return_to.selected_manual_timing():
 			choice += "  ·  Manual timing"
 		_target.text = "New game  ·  %s  /  %s  /  Seed %d\nStart & save replaces the current game. Save your progress first to keep it." % [
@@ -229,7 +231,7 @@ static func slot_text(info: Dictionary) -> String:
 	var mode: String = str(info.get("mode", ""))
 	var title: String = str(Config.MODE_TITLES.get(StringName(mode), mode))
 	if mode == String(Config.MODE_MECHANIC_TRAINING) and not str(info.get("scenario", "")).is_empty():
-		title += " " + MainMenu.scenario_text(str(info.scenario), int(info.get("ba_target", 0)))
+		title += " " + TrainingCauses.title(str(info.scenario), str(info.get("cause", "")))
 	var saved_at: int = int(float(info.get("saved_at_unix", 0.0)))
 	var when: String = Time.get_datetime_string_from_unix_time(saved_at, true) + " UTC" if saved_at > 0 else "unknown time"
 	return "Slot %d: %s, %s  ·  %s" % [slot, title, str(info.get("level", "")).capitalize(), when]

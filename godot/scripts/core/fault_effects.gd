@@ -12,6 +12,12 @@ extends RefCounted
 ## The five multi-cause families below are combined with the playable
 ## preconditions in data/repair_procedures for the additional cycle cases.
 ##
+## There are two pools. A random fault draws from the first one: every cause of the
+## five families and one cause of each additional code. The practice pool holds all
+## causes with a repair. Mechanic Training lets the player pick one of those by name.
+## The practice pool starts with the draw pool in the same order, so an index means
+## the same variant in both and a new practice cause never shifts a seeded draw.
+##
 ## Every variant has a variant_id, unique within its code, so a variant can be named
 ## (force_variant / inject_variant on LaneSimulation, e.g. "EJ"/"pin_at_top_bracket"). The event
 ## log still records the variant_index. variant_notes carry each variant's provenance tag
@@ -282,9 +288,15 @@ const DIRECT_FAULTS: Dictionary = {
 ## The product profile is immutable after first use. Resolve it lazily so tests
 ## and packaged builds have their data roots mounted before reading JSON.
 static var _profiles: Dictionary = {}
+static var _practice: Dictionary = {}
 
 
-static func _all() -> Dictionary:
+static func _all(practice: bool = false) -> Dictionary:
+	if practice:
+		if _practice.is_empty():
+			_practice = DIRECT_FAULTS.duplicate(true)
+			_practice.merge(NexgenCycle.profiles(CoreData.load_from(CoreData.default_root()), true))
+		return _practice
 	if _profiles.is_empty():
 		_profiles = DIRECT_FAULTS.duplicate(true)
 		_profiles.merge(NexgenCycle.profiles(CoreData.load_from(CoreData.default_root())))
@@ -293,11 +305,12 @@ static func _all() -> Dictionary:
 
 ## A deep copy of the table in the shape FaultEngine consumes: code -> cause_id -> variants
 ## (Array of Array of effect Dictionaries).
-static func table() -> Dictionary:
+static func table(practice: bool = false) -> Dictionary:
 	var result: Dictionary = {}
-	for code: String in _all():
+	var source: Dictionary = _all(practice)
+	for code: String in source:
 		var causes: Dictionary = {}
-		var source_causes: Dictionary = _all()[code]
+		var source_causes: Dictionary = source[code]
 		for cause_id: String in source_causes:
 			var cause: Dictionary = source_causes[cause_id]
 			causes[cause_id] = (cause["variants"] as Array).duplicate(true)
@@ -326,7 +339,7 @@ static func is_modelled_in(effects: Dictionary, code: String, entry: Dictionary)
 	for cause: Dictionary in causes:
 		var cause_id: String = str(cause.get("cause_id", ""))
 		if not modelled.has(cause_id):
-			if cause.has("repair_procedure_id"):
+			if cause.has("repair_procedure_id") and not practice_only(code, cause_id):
 				return false
 			continue
 		var variants: Variant = modelled[cause_id]
@@ -336,25 +349,30 @@ static func is_modelled_in(effects: Dictionary, code: String, entry: Dictionary)
 	return count > 0 and count == modelled.size()
 
 
+## A cause the player can pick, which a random fault never draws.
+static func practice_only(code: String, cause_id: String) -> bool:
+	return _cause(code, cause_id).is_empty() and not _cause(code, cause_id, true).is_empty()
+
+
 ## The variants of one cause (deep copy), or [] when unknown.
-static func variants(code: String, cause_id: String) -> Array:
-	var cause: Dictionary = _cause(code, cause_id)
+static func variants(code: String, cause_id: String, practice: bool = false) -> Array:
+	var cause: Dictionary = _cause(code, cause_id, practice)
 	if cause.is_empty():
 		return []
 	return (cause["variants"] as Array).duplicate(true)
 
 
 ## The variant ids of one cause, in variant order, or [] when unknown.
-static func variant_ids(code: String, cause_id: String) -> PackedStringArray:
-	var cause: Dictionary = _cause(code, cause_id)
+static func variant_ids(code: String, cause_id: String, practice: bool = false) -> PackedStringArray:
+	var cause: Dictionary = _cause(code, cause_id, practice)
 	if cause.is_empty():
 		return PackedStringArray()
 	return PackedStringArray(cause.get("variant_ids", []))
 
 
-## The id of one variant, or "" when unknown.
+## The id of one variant, or "" when unknown. Names and finds the variants of both pools.
 static func variant_id(code: String, cause_id: String, variant_index: int) -> String:
-	var ids: PackedStringArray = variant_ids(code, cause_id)
+	var ids: PackedStringArray = variant_ids(code, cause_id, true)
 	if variant_index < 0 or variant_index >= ids.size():
 		return ""
 	return ids[variant_index]
@@ -362,7 +380,7 @@ static func variant_id(code: String, cause_id: String, variant_index: int) -> St
 
 ## The notes of one variant ({"source_tag", optional "location", "visual"}), or {} when unknown.
 static func variant_note(code: String, cause_id: String, variant_index: int) -> Dictionary:
-	var cause: Dictionary = _cause(code, cause_id)
+	var cause: Dictionary = _cause(code, cause_id, true)
 	if cause.is_empty():
 		return {}
 	var notes: Array = cause.get("variant_notes", [])
@@ -373,11 +391,11 @@ static func variant_note(code: String, cause_id: String, variant_index: int) -> 
 
 ## {"cause_id", "variant_index"} of a named variant of `code`, or {} when no variant has that id.
 static func find_variant(code: String, wanted_id: String) -> Dictionary:
-	if not _all().has(code):
+	if not _all(true).has(code):
 		return {}
-	var causes: Dictionary = _all()[code]
+	var causes: Dictionary = _all(true)[code]
 	for cause_id: String in causes:
-		var ids: PackedStringArray = variant_ids(code, cause_id)
+		var ids: PackedStringArray = variant_ids(code, cause_id, true)
 		var index: int = ids.find(wanted_id)
 		if index >= 0:
 			return {"cause_id": cause_id, "variant_index": index}
@@ -385,18 +403,18 @@ static func find_variant(code: String, wanted_id: String) -> Dictionary:
 
 
 ## Every variant id of `code`, in table order.
-static func all_variant_ids(code: String) -> PackedStringArray:
+static func all_variant_ids(code: String, practice: bool = false) -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	for cause_id: String in cause_ids(code):
-		result.append_array(variant_ids(code, cause_id))
+	for cause_id: String in cause_ids(code, practice):
+		result.append_array(variant_ids(code, cause_id, practice))
 	return result
 
 
 ## Cause ids with effects for `code`, in table order.
-static func cause_ids(code: String) -> PackedStringArray:
+static func cause_ids(code: String, practice: bool = false) -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	if _all().has(code):
-		var causes: Dictionary = _all()[code]
+	if _all(practice).has(code):
+		var causes: Dictionary = _all(practice)[code]
 		for cause_id: String in causes:
 			result.append(cause_id)
 	return result
@@ -404,7 +422,7 @@ static func cause_ids(code: String) -> PackedStringArray:
 
 ## The citation of a cause's effects, or {} when unknown.
 static func source_of(code: String, cause_id: String) -> Dictionary:
-	var cause: Dictionary = _cause(code, cause_id)
+	var cause: Dictionary = _cause(code, cause_id, true)
 	if cause.is_empty():
 		return {}
 	return (cause["source"] as Dictionary).duplicate(true)
@@ -422,8 +440,9 @@ static func supported_codes() -> PackedStringArray:
 ## Every component id named by an effect, sorted (for data-integrity tests).
 static func all_component_ids() -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	for code: String in _all():
-		for id: String in component_ids_in(table(), code):
+	var effects: Dictionary = table(true)
+	for code: String in effects:
+		for id: String in component_ids_in(effects, code):
 			if not result.has(id):
 				result.append(id)
 	result.sort()
@@ -446,10 +465,10 @@ static func component_ids_in(effects: Dictionary, code: String) -> PackedStringA
 	return result
 
 
-static func _cause(code: String, cause_id: String) -> Dictionary:
-	if not _all().has(code):
+static func _cause(code: String, cause_id: String, practice: bool = false) -> Dictionary:
+	if not _all(practice).has(code):
 		return {}
-	var causes: Dictionary = _all()[code]
+	var causes: Dictionary = _all(practice)[code]
 	if not causes.has(cause_id):
 		return {}
 	return causes[cause_id]

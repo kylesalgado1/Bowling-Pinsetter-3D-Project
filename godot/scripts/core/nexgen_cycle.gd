@@ -91,25 +91,49 @@ static func is_load(code: String) -> bool:
 	return code.is_valid_int() and int(code) >= 1 and int(code) <= 10
 
 
-## One reproducible cause per additional entry. Derive effects from the
-## abnormal physical preconditions of the registered service steps. The rest
-## of the manual's candidate causes stay visible as diagnostic references.
-static func profiles(data: CoreData) -> Dictionary:
+## The causes of the additional entries, from the abnormal physical preconditions
+## of the registered service steps. The rest of the manual's candidate causes stay
+## visible as diagnostic references.
+##
+## A random fault always draws the first procedure's first step, one reproducible
+## cause per code. With `practice` every procedure is a cause, and every step that
+## shares the first step's order is a variant of it: one part or the other can fail.
+static func profiles(data: CoreData, practice: bool = false) -> Dictionary:
 	var result: Dictionary = {}
 	for code: String in data.code_order:
 		if not (is_cycle_code(code) or is_interruption(code) or is_load(code)):
 			continue
 		var entry: Dictionary = data.error_codes[code]
+		var causes: Dictionary = {}
 		for procedure: Dictionary in data.procedures.get(code, []):
-			var step: Dictionary = procedure["steps"][0]
-			var prec: Dictionary = step["precondition"]
-			var effect: Dictionary = {"component_id": prec["component_id"], "field": prec["field"], "value": prec["value"]}
-			result[code] = {str(procedure["cause_id"]): {
-				"source": entry["source"], "variants": [[effect]],
-				"variant_ids": ["gs_" + code.to_lower() + "_" + str(procedure["cause_id"])],
-				"variant_notes": [{"source_tag": "gameplay_assumption"}],
-			}}
+			var cause_id := str(procedure["cause_id"])
+			var named := _registered_variants(entry, cause_id)
+			var cause: Dictionary = {"source": entry["source"], "variants": [], "variant_ids": [], "variant_notes": []}
+			var steps: Array = procedure["steps"]
+			for step: Dictionary in steps:
+				if step["order"] != steps[0]["order"]:
+					continue
+				var index: int = cause.variants.size()
+				var prec: Dictionary = step["precondition"]
+				cause.variants.append([{"component_id": prec["component_id"], "field": prec["field"], "value": prec["value"]}])
+				cause.variant_ids.append(named[index]["variant_id"] if index < named.size() else "gs_" + code.to_lower() + "_" + cause_id)
+				cause.variant_notes.append({"source_tag": named[index]["source_tag"] if index < named.size() else "gameplay_assumption"})
+				if not practice:
+					break
+			causes[cause_id] = cause
+			if not practice:
+				break
+		if not causes.is_empty():
+			result[code] = causes
 	return result
+
+
+## The variants error_codes.json lists for one cause, in step order. [] when it has only one.
+static func _registered_variants(entry: Dictionary, cause_id: String) -> Array:
+	for cause: Dictionary in entry["causes"]:
+		if str(cause["cause_id"]) == cause_id:
+			return cause.get("variants", [])
+	return []
 
 
 func standing_mask() -> int:

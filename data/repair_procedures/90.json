@@ -62,6 +62,67 @@
         "section": "Section 6: Error Code Description and Causes",
         "pdf_page": 12
       }
+    },
+    {
+      "procedure_id": "gs_90_sm_switch_check",
+      "cause_id": "sm_switch_check",
+      "title": "Service the SM switch",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_switch",
+          "order": 1,
+          "description": "Check the SM switch with the sweep forward and replace it when it does not close.",
+          "precondition": {
+            "component_id": "sweep.switch_sm",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "open_circuit"
+          },
+          "tool": null,
+          "target_component_id": "sweep.switch_sm",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "sweep.switch_sm",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-12",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 12
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "sweep.switch_sm",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-12",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 12
+      }
     }
   ]
 }

@@ -50,18 +50,36 @@ func test_spares_and_meter_readings_match_the_repair_data() -> void:
 		var steps := _steps(code)
 		for procedure: Dictionary in Config.core_data().procedures[code]:
 			for step: Dictionary in procedure.steps:
+				var id := StringName(step.target_component_id)
+				var label := "%s %s" % [code, id]
+				if step.interaction_type == "connect":
+					assert_true(steps.to_lower().contains("connect"), label)
 				if step.interaction_type != "replace":
 					continue
-				var id := StringName(step.target_component_id)
-				listed[id] = true
-				assert_false(Shelf.slot_name(id).is_empty(), "%s has a bin for %s" % [code, id])
-				assert_string_contains(steps, "bin %s (%s)" % [Shelf.slot_name(id), Shelf.part_name(id)])
+				var bin := Shelf.slot_name(id)
+				if bin.is_empty():
+					# Leads, motors, solenoids and holder parts come without a bin. The page has to name them.
+					assert_true(steps.contains(_plain_name(id)), label)
+				else:
+					listed[id] = true
+					assert_true(steps.contains("bin %s (%s)" % [bin, Shelf.part_name(id)]), label)
 				if code.is_valid_int():
-					assert_eq(Pages.page(code).title, Shelf.part_name(id), code)
-					assert_string_contains(steps, step.precondition.value)
-					assert_string_contains(steps, "ohmmeter")
-					assert_string_contains(steps, "measure")
+					assert_true(steps.contains(step.precondition.value), label)
+					assert_true(steps.contains("ohmmeter"), label)
+					assert_true(steps.contains("measure"), label)
+		if code.is_valid_int() and int(code) / 10 in [6, 7] and code != "75":
+			assert_eq(Pages.page(code).title, Shelf.part_name(NexgenCycle.CONTACTS[int(code) % 10]), code)
 	assert_eq(listed.size(), Shelf.STOCK.size())
+
+
+func _plain_name(id: StringName) -> String:
+	var part := String(id).get_slice(".", 1)
+	if part.begins_with("pinholder_"):
+		return "Pin holder %s %d" % [part.trim_prefix("pinholder_"), int(String(id).get_slice(".", 2))]
+	for word: String in ["motor", "solenoid"]:
+		if part.contains(word) and not String(id).begins_with("wiring."):
+			return word
+	return "wiring"
 
 
 func test_hidden_parts_and_special_restarts_are_explained() -> void:

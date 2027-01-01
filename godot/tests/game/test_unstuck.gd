@@ -187,7 +187,7 @@ func test_unstuck_interrupts_ball_service_without_carrying_it_away(in_door: Vari
 	assert_eq(lane.displayed_code(2), "BA")
 	assert_eq(center.session.mode, Config.MODE_MECHANIC_TRAINING)
 	assert_eq(center.session.scenario_label(), "BA")
-	assert_eq(center.session.ba_target, 2)
+	assert_eq(center.session.cause, "ball_lane_02")
 
 
 func test_bowler_cannot_teleport_and_front_mechanic_stays_in_front() -> void:

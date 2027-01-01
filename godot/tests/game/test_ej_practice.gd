@@ -49,6 +49,9 @@ func test_ej_training_stalls_the_elevator_and_trips_after_six_seconds(as_mechani
 	_pick(menu.scenario_picker, "EJ")
 	assert_string_contains(menu._mode_note.text, "6 seconds")
 	assert_string_contains(menu._mode_note.text, "No throw")
+	var button := menu.cause_grid.get_node("pin_at_bottom") as Button
+	button.button_pressed = true
+	button.pressed.emit()
 	if as_mechanic:
 		menu.mechanic_button.pressed.emit()
 	else:
@@ -77,21 +80,23 @@ func test_ej_training_stalls_the_elevator_and_trips_after_six_seconds(as_mechani
 	assert_eq(lane.machine_state(2), &"running")
 
 
-func test_each_new_start_puts_the_pin_in_the_other_place() -> void:
+## The player picks where the pin is stuck. A restart of the exercise stays there.
+func test_the_pin_is_stuck_where_the_chosen_cause_says() -> void:
+	const PLACES := {"pin_at_bottom": &"elevator.assembly", "pin_at_top_bracket": &"elevator.top_bracket"}
 	var lane := center.lane.controller
 	var view := center.lane.view
-	for id: StringName in [&"elevator.assembly", &"elevator.top_bracket", &"elevator.assembly", &"elevator.top_bracket"]:
+	for cause: String in ["pin_at_bottom", "pin_at_bottom", "pin_at_top_bracket", "pin_at_top_bracket"]:
 		# The exercise follows a game in which a pin was riding up.
 		assert_eq(center.session.start(Config.MODE_FREE_BOWLING, &"beginner", 20261211), "")
 		UiRoot.find(get_tree()).close_all()
 		assert_true(await wait_until(func() -> bool: return view.elevator._pan_load_kg > 0.0, 10.0), "a pin rides up")
-		assert_eq(center.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 20261211, "EJ", true), "")
+		assert_eq(center.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 20261211, "EJ", true, 1, false, cause), "")
 		await wait_physics_frames(60)
-		var pin := view.stuck_object(id) as Pin
-		assert_not_null(pin, String(id))
+		var pin := view.stuck_object(PLACES[cause]) as Pin
+		assert_not_null(pin, cause)
 		if pin == null:
 			return
 		assert_true(view.elevator.touches(pin), "a shovel presses on it")
 		assert_gt(view.elevator.obstruction_m, 0.0015, "and the pin holds it back")
 		assert_false(lane.elevator_turning())
-		assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "EJ", 8.0))
+		assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "EJ", 8.0), cause)

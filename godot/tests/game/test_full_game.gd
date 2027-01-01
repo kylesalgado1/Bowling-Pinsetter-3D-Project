@@ -28,6 +28,10 @@ var serviced_guide: bool = false
 ## pin then stays at the end of the lane until the next sweep takes it along (docs/adr/0015). A game
 ## may leave one such pin. A second one, one that stays, or any other deadwood is still a fault.
 var ridden_over: Pin = null
+## A pin that the ball knocks down can slip into the ball door with it. A later ball then waits behind
+## that pin, without a code, until a mechanic takes the pin out (docs/adr/0015). A game may need that
+## once. A second pin there, or a ball that waits for any other reason, is still a fault.
+var door_pin: Pin = null
 
 
 func _on_gutter(_side: StringName) -> void:
@@ -41,6 +45,7 @@ func before_each() -> void:
 	recorded = []
 	ready_count = 0
 	ridden_over = null
+	door_pin = null
 	EventBus.delivery_recorded.connect(_on_delivery_recorded)
 	EventBus.ready_to_bowl.connect(_on_ready_to_bowl)
 
@@ -97,6 +102,28 @@ func _cycle_and_return(ready_before: int) -> bool:
 	return ready_count > ready_before and lane.ball_return.on_rack
 
 
+## Stop the machine, take the pin that the ball waits against out of the ball door and put it back in
+## through the chute.
+func _clear_ball_door() -> bool:
+	if door_pin != null:
+		return false
+	var at := lane.ball.global_position
+	for pin: Pin in lane.deck.pins:
+		var near := Geometry3D.get_closest_point_to_segment(at, pin.global_position, pin.to_global(Vector3.UP * Pin.HEIGHT_M))
+		if pin.state != Pin.State.OUT_OF_PLAY or near.distance_to(at) > BowlingBall.RADIUS_M + PinDeck.PIN_RADIUS_M + 0.02:
+			continue
+		door_pin = pin
+		gut.p("ball %d: %s lay in the ball door" % [recorded.size() - 1, pin.name])
+		controls.set_stop_run(false)
+		lane.deck.take_carried_pin(pin)
+		pin.place(lane.deck.sock_entry(1.0))
+		assert_true(lane.deck.feed_sock(pin, 1.0))
+		controls.set_stop_run(true)
+		assert_eq(controls.operate(OperatorControls.RESET), "")
+		return true
+	return false
+
+
 func _bowl_and_cycle(throw: Array) -> bool:
 	var before: int = recorded.size()
 	var ready_before: int = ready_count
@@ -110,7 +137,10 @@ func _bowl_and_cycle(throw: Array) -> bool:
 	if recorded.size() == before:
 		fail_test("no delivery was recorded")
 		return false
-	assert_true(await wait_until(_cycle_and_return.bind(ready_before), MAX_CYCLE_S, "cycle and ball return"), "cycle and ball return")
+	var returned: bool = await wait_until(_cycle_and_return.bind(ready_before), MAX_CYCLE_S, "cycle and ball return")
+	if not returned and ready_count > ready_before and _clear_ball_door():
+		returned = await wait_until(_cycle_and_return.bind(ready_before), MAX_CYCLE_S, "ball return with the door clear")
+	assert_true(returned, "cycle and ball return")
 	assert_eq(recorded.size(), before + 1, "one score for this ball")
 	assert_eq(ready_count, ready_before + 1, "one completed cycle")
 	assert_eq(lane.deck.pins, original, "all original pins retained")

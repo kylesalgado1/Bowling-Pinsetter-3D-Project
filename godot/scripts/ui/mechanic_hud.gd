@@ -318,14 +318,16 @@ func _guide_dot(view: Dictionary, job: Dictionary) -> void:
 	if not job.has("target"):
 		return
 	var target: StringName = job.target
-	var via_release := ComponentRegistry.base_id(target) == NexgenCycle.G and target in ActionMenu.fittings_for(aimed)
-	if aimed != target and not via_release:
+	# Switch A has its own route behind the cluster.
+	var behind := ComponentRegistry.base_id(target) != NexgenCycle.A and target in ActionMenu.fittings_for(aimed)
+	if aimed != target and not behind:
 		return
 	view.guided = true
-	if via_release and _interaction.selected_id != target:
-		view.prompt = "[F] Mounted parts → G switch" if _interaction.selected_id == aimed else "[E] Select sweep release to reach G switch"
-		return
 	var part := RepairSteps.label(target)
+	if behind and _interaction.selected_id != target:
+		var cover := "sweep release" if ComponentRegistry.base_id(aimed) == &"sweep.release" else RepairSteps.label(aimed)
+		view.prompt = "[F] Mounted parts → %s" % part if _interaction.selected_id == aimed else "[E] Select %s to reach %s" % [cover, part]
+		return
 	_markers.install_target = target
 	if _interaction.selected_id != target:
 		view.prompt = "[E] Select %s" % part

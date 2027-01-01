@@ -27,8 +27,8 @@ func test_fault_effect_component_ids_exist() -> void:
 func test_fault_effect_values_are_in_domain() -> void:
 	var store: ComponentStore = ComponentStore.new(data.components)
 	for code: String in FaultEffects.supported_codes():
-		for cause_id: String in FaultEffects.cause_ids(code):
-			for variant: Array in FaultEffects.variants(code, cause_id):
+		for cause_id: String in FaultEffects.cause_ids(code, true):
+			for variant: Array in FaultEffects.variants(code, cause_id, true):
 				for effect: Dictionary in variant:
 					assert_true(ComponentStore.ROOT_FIELDS.has(StringName(str(effect["field"]))), "effects change root conditions only")
 					assert_true(store.set_field(StringName(str(effect["component_id"])), StringName(str(effect["field"])), effect["value"]), str(effect))
@@ -42,8 +42,11 @@ func test_fault_effect_causes_match_the_registry() -> void:
 			if cause.has("repair_procedure_id"):
 				registry.append(str(cause["cause_id"]))
 			else:
-				assert_true(FaultEffects.variants(code, str(cause["cause_id"])).is_empty(), "reference-only causes cannot be drawn")
-		assert_eq(FaultEffects.cause_ids(code), registry, code)
+				assert_true(FaultEffects.variants(code, str(cause["cause_id"]), true).is_empty(), "reference-only causes cannot be staged")
+		var staged: PackedStringArray = FaultEffects.cause_ids(code, true)
+		staged.sort()
+		registry.sort()
+		assert_eq(staged, registry, code)
 	assert_eq(FaultEffects.variants("J1", "foreign_object").size(), 3, "a pin, broken part or tool (p.6-12)")
 	assert_eq(FaultEffects.variants("J1", "ts1_short").size(), 2, "the switch or its wiring (p.6-12)")
 	assert_eq(FaultEffects.variants("J2", "wedged_object").size(), 3, "a pin, broken part or tool (p.6-12)")
@@ -62,6 +65,27 @@ func test_fault_effect_causes_match_the_registry() -> void:
 		assert_eq(CoreTestSupport.cases_of(code).size(), case_count, "%s: a test case per variant" % code)
 
 
+## A random fault draws from the first causes only. Each of the 42 additional codes has one there. The
+## others follow after them, so the indices in old recordings and seeded games keep their meaning.
+func test_the_practice_causes_follow_the_drawn_ones() -> void:
+	var drawn := 0
+	var practised := 0
+	for code: String in FaultEffects.supported_codes():
+		var draws: PackedStringArray = FaultEffects.cause_ids(code)
+		var all: PackedStringArray = FaultEffects.cause_ids(code, true)
+		assert_eq(all.slice(0, draws.size()), draws, code)
+		for cause_id: String in all:
+			var ids: PackedStringArray = FaultEffects.variant_ids(code, cause_id)
+			assert_eq(FaultEffects.variant_ids(code, cause_id, true).slice(0, ids.size()), ids, "%s %s" % [code, cause_id])
+			assert_eq(FaultEffects.practice_only(code, cause_id), not draws.has(cause_id), "%s %s" % [code, cause_id])
+		if code.is_valid_int() or code == "P0":
+			assert_eq(FaultEffects.all_variant_ids(code).size(), 1, code)
+		drawn += FaultEffects.all_variant_ids(code).size()
+		practised += FaultEffects.all_variant_ids(code, true).size()
+	assert_eq(drawn, 72)
+	assert_eq(practised, 117)
+
+
 ## error_codes.json root-cause "variants" (contract edit 2026-12-11, Kyle approved) list the same
 ## variant ids as FaultEffects, in the same order, so seeded draws and the data agree.
 func test_registry_variants_match_fault_effects() -> void:
@@ -73,18 +97,18 @@ func test_registry_variants_match_fault_effects() -> void:
 			var ids: PackedStringArray = PackedStringArray()
 			for variant: Dictionary in cause["variants"]:
 				ids.append(str(variant["variant_id"]))
-			assert_eq(ids, FaultEffects.variant_ids(code, str(cause["cause_id"])), "%s %s" % [code, cause["cause_id"]])
+			assert_eq(ids, FaultEffects.variant_ids(code, str(cause["cause_id"]), true), "%s %s" % [code, cause["cause_id"]])
 			checked += 1
 	assert_gt(checked, 10, "EL, EJ, BA and J2 table_height carry variants")
 
 
 func test_variant_ids_are_unique_and_named() -> void:
 	for code: String in FaultEffects.supported_codes():
-		var ids: PackedStringArray = FaultEffects.all_variant_ids(code)
+		var ids: PackedStringArray = FaultEffects.all_variant_ids(code, true)
 		var count: int = 0
-		for cause_id: String in FaultEffects.cause_ids(code):
-			count += FaultEffects.variants(code, cause_id).size()
-			assert_eq(FaultEffects.variant_ids(code, cause_id).size(), FaultEffects.variants(code, cause_id).size(), "%s/%s" % [code, cause_id])
+		for cause_id: String in FaultEffects.cause_ids(code, true):
+			count += FaultEffects.variants(code, cause_id, true).size()
+			assert_eq(FaultEffects.variant_ids(code, cause_id, true).size(), FaultEffects.variants(code, cause_id, true).size(), "%s/%s" % [code, cause_id])
 		assert_eq(ids.size(), count, code)
 		for id: String in ids:
 			assert_eq(ids.count(id), 1, "%s: %s is unique" % [code, id])
@@ -110,7 +134,7 @@ func test_effect_components_belong_to_their_cause() -> void:
 		var entry: Dictionary = data.error_codes[code]
 		for cause: Dictionary in entry["causes"]:
 			var listed: Array = cause["component_ids"]
-			for variant: Array in FaultEffects.variants(code, str(cause["cause_id"])):
+			for variant: Array in FaultEffects.variants(code, str(cause["cause_id"]), true):
 				for effect: Dictionary in variant:
 					assert_true(listed.has(effect["component_id"]), "%s/%s lists %s" % [code, cause["cause_id"], effect["component_id"]])
 
@@ -125,7 +149,7 @@ func test_registry_links_every_cause_to_its_procedure() -> void:
 		for cause: Dictionary in entry["causes"]:
 			var linked: String = str(cause.get("repair_procedure_id", ""))
 			if linked.is_empty():
-				assert_false(FaultEffects.cause_ids(code).has(str(cause["cause_id"])))
+				assert_false(FaultEffects.cause_ids(code, true).has(str(cause["cause_id"])))
 				continue
 			assert_true(procedure_ids.has(linked), "%s/%s -> %s" % [code, cause["cause_id"], linked])
 			for procedure: Dictionary in data.procedures[code]:
@@ -177,11 +201,14 @@ func test_procedures_match_causes_and_components() -> void:
 
 func _check_procedures(code: String) -> void:
 	var store: ComponentStore = ComponentStore.new(data.components)
-	var causes: PackedStringArray = FaultEffects.cause_ids(code)
+	var causes: PackedStringArray = FaultEffects.cause_ids(code, true)
 	var covered: PackedStringArray = PackedStringArray()
 	for procedure: Dictionary in data.procedures[code]:
 		covered.append(str(procedure["cause_id"]))
+		var step_ids: Dictionary = {}
 		for step: Dictionary in procedure["steps"]:
+			assert_false(step_ids.has(step["step_id"]), "%s has two steps %s" % [procedure["procedure_id"], step["step_id"]])
+			step_ids[step["step_id"]] = true
 			assert_true(data.components.has(str(step["target_component_id"])), str(step["step_id"]))
 			assert_true(data.interaction_types.has(str(step["interaction_type"])))
 			assert_true(RepairValidator.EFFECTS.has(str(step["interaction_type"])), "the interaction has a physical effect")

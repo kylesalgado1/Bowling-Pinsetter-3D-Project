@@ -9,7 +9,7 @@ Four Brunswick GS-Series pinsetters in a bowling centre that you can bowl in, wa
 | | |
 |---|---|
 | **The machines** | Four pinsetters in two lane pairs, about 1,000 moving bodies at 120 physics ticks a second. Mechanics in C++20 with Jolt, lane controllers in Rust, scenes and player in Godot 4.7 |
-| **Faults and repairs** | 47 error codes of the real controller, each caused by a physical fault. Diagnose with a meter, clear jams, change parts, prove the repair with a restart. A reset repairs nothing. On the easier levels a panel can also service a worn motor or a blown fuse |
+| **Faults and repairs** | 47 error codes of the real controller, each caused by a physical fault. In training you pick the cause or let the game draw one. Diagnose with a meter, clear jams, change parts, prove the repair with a restart. A reset repairs nothing. On the easier levels a panel can also service a worn motor or a blown fuse |
 | **The workstation** | Ten instruments on the number keys: live drives, switches, faults, cycles and history of all lanes, in the look of a score sheet |
 | **The assistant** | Questions in your own words, answers in checked statements with the page of the manual, ten safe actions that mark, open or draw something |
 | **The history** | PostgreSQL with pgvector keeps every stop, cycle and repair, and 1,088 passages of four official manuals |

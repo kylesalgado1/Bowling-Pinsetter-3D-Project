@@ -18,7 +18,7 @@ To isolate the effect, leave all fault rates at zero, use 0% wear on lane 01 and
 
 ## Checking code 09
 
-For a quick check, select **Mechanic Training**, choose **09** and start as mechanic. The blocked feed starts immediately. Leave the machine running for 40 simulation seconds. No throw is needed.
+For a quick check, select **Mechanic Training**, choose **09** and the cause **Pin stuck at the station**, and start as mechanic. The blocked feed starts immediately. Leave the machine running for 40 simulation seconds. No throw is needed.
 
 To test the same fault with **F6**, enable only **09** at 100% on lane 01 and start practice. The distributor first has to send a pin to holder 9. Count 40 seconds in Training or 90 in Manual from the blocked transfer. The initial cycle and pin travel add time before this wait starts.
 
@@ -26,7 +26,7 @@ At timeout the display shows **09**, the pinsetter stops and its pin light goes 
 
 ## Checking EJ
 
-Choose **Mechanic Training** and **EJ**. Either start button puts a stuck pin into the elevator immediately, the first time underneath it and the next time at the top, between a shovel and the gray bracket. Each new start switches the place. No throw is needed. Press **F3** to follow the EC timer. Beginner and Intermediate also locate the pin automatically. The count switch at the shark remains open. [Free a pin stuck in the elevator](../godot/MAINTENANCE.md#free-a-pin-stuck-in-the-elevator) explains how to take it out.
+Choose **Mechanic Training** and **EJ**, then **Pin stuck underneath** or **Pin caught at the top**. The second one sits between a shovel and the gray bracket. Either start button puts the pin into the elevator immediately. No throw is needed. The other buttons are the drive faults the manual lists, and **Random** draws one of all. Press **F3** to follow the EC timer. Beginner and Intermediate also locate the pin automatically. The count switch at the shark remains open. [Free a pin stuck in the elevator](../godot/MAINTENANCE.md#free-a-pin-stuck-in-the-elevator) explains how to take it out.
 
 After **6 seconds** without an elevator pulse under drive, the controller displays **EJ**, stops that lane and turns off its pin light. The sweep stays in place. In assisted practice the player can pull the pin clear before the timer expires. After a shutdown, restoring power leaves the lane idle until **SET** or **RESET**. If a pin still blocks travel the controller can detect EJ again. With **F6**, the exercise waits for a pickup opportunity during play. It stops the chain as a pin arrives at the lower shovel, so that pin lies on the shovel and is not wedged.
 
@@ -36,7 +36,7 @@ In the simulator, aim at the rear elevator cover during EJ and press **E**. The 
 
 ## Checking EL
 
-Choose **Mechanic Training** and **EL** to start with two pins wedged at the shark guides. No throw is needed. For a jam during a live cycle, enable only **EL** at 100% on one lane in **F6** and start practice. Allow time for the elevator to bring a pin to the shark.
+Choose **Mechanic Training**, **EL** and **Pin at the shark guides** to start with two pins wedged there. No throw is needed. For a jam during a live cycle, enable only **EL** at 100% on one lane in **F6** and start practice. Allow time for the elevator to bring a pin to the shark.
 
 Watch the next pin stop against the jam. The controller displays **EL**, stops that lane and turns off its pin light after the count switch stays closed for **5 seconds**. An impact can dislodge either pin. As long as one remains in the guide it holds the switch closed. A blocked pin never counts as a passage. Once the guide is clear, retry the simulated machine to resume the feed.
 

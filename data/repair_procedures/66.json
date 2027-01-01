@@ -5,7 +5,7 @@
     {
       "procedure_id": "gs_66_switch_or_wiring",
       "cause_id": "switch_or_wiring",
-      "title": "Service the ST switch",
+      "title": "Service the ST switch or its wiring",
       "safety_prerequisites": [
         {
           "safety_flag": "stop_run_at_stop",
@@ -46,11 +46,104 @@
             "section": "Section 6: Error Code Description and Causes",
             "pdf_page": 10
           }
+        },
+        {
+          "step_id": "repair_wiring",
+          "order": 1,
+          "description": "Repair or replace the shorted ST switch wiring to the Nexgen Controller: inspect the connections on each end for bent or broken pins and loose crimped connections; ribbon cables generally cannot be repaired and must be replaced.",
+          "precondition": {
+            "component_id": "wiring.switch_st",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "shorted"
+          },
+          "tool": null,
+          "target_component_id": "wiring.switch_st",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "wiring.switch_st",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-7",
+            "section": "Section 6: Cable Repair",
+            "pdf_page": 7
+          }
         }
       ],
       "verification": [
         {
           "component_id": "table.switch_st",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        },
+        {
+          "component_id": "wiring.switch_st",
+          "field": "electrical_condition",
+          "op": "eq",
+          "value": "ok"
+        }
+      ],
+      "source": {
+        "doc_id": "GS-TS-47-902739-000",
+        "page": "6-10",
+        "section": "Section 6: Error Code Description and Causes",
+        "pdf_page": 10
+      }
+    },
+    {
+      "procedure_id": "gs_66_solenoid",
+      "cause_id": "solenoid",
+      "title": "Service the spotting tong solenoid",
+      "safety_prerequisites": [
+        {
+          "safety_flag": "stop_run_at_stop",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_off",
+          "value": true
+        },
+        {
+          "safety_flag": "main_power_locked_out",
+          "value": true
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "replace_solenoid",
+          "order": 1,
+          "description": "Replace the spotting tong solenoid that no longer energizes.",
+          "precondition": {
+            "component_id": "table.tong_solenoid",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "open_circuit"
+          },
+          "tool": null,
+          "target_component_id": "table.tong_solenoid",
+          "interaction_type": "replace",
+          "validation": {
+            "component_id": "table.tong_solenoid",
+            "field": "electrical_condition",
+            "op": "eq",
+            "value": "ok"
+          },
+          "source": {
+            "doc_id": "GS-TS-47-902739-000",
+            "page": "6-10",
+            "section": "Section 6: Error Code Description and Causes",
+            "pdf_page": 10
+          }
+        }
+      ],
+      "verification": [
+        {
+          "component_id": "table.tong_solenoid",
           "field": "electrical_condition",
           "op": "eq",
           "value": "ok"

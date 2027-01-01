@@ -7,6 +7,14 @@ const JamGuidance := preload("res://scripts/ui/jam_guidance.gd")
 const Steps := preload("res://scripts/ui/repair_steps.gd")
 
 
+## The parts to test at each motor while the drive stands still without supply.
+const SUPPLY := {
+	PinDeck.DISTRIBUTOR_MOTOR: [PinDeck.DISTRIBUTOR_MOTOR],
+	NexgenCycle.SWEEP: [&"sweep.motor", &"wiring.sweep_motor"],
+	NexgenCycle.TABLE: [&"table.motor"],
+}
+
+
 static func current(lane: LaneController, focus: int, targets: Array[Dictionary], hand: HandGrab) -> Dictionary:
 	if Config.assistance_level == AssistanceFilter.LEVEL_EXPERT:
 		return {}
@@ -45,10 +53,10 @@ static func _job(lane: LaneController, number: int, targets: Array[Dictionary], 
 			motor = NexgenCycle.TABLE
 		if not motor.is_empty():
 			var status := lane.drive_condition(number, motor)
-			# The EJ motor is already one of the marked inspection points.
+			# The motor is already one of the marked inspection points.
 			# Preserve the guided Inspect → Measure → Replace sequence.
-			var guided: bool = code == "EJ" and status.get("status") == "No supply" and points.any(
-				func(item: Dictionary) -> bool: return ComponentRegistry.base_id(item.id) == PinDeck.DISTRIBUTOR_MOTOR)
+			var guided: bool = status.get("status") == "No supply" and points.any(
+				func(item: Dictionary) -> bool: return ComponentRegistry.base_id(item.id) in SUPPLY[motor])
 			if status.get("faulted", false) and not guided:
 				job.drive = motor
 				job.inspection = true
@@ -86,8 +94,9 @@ static func _job(lane: LaneController, number: int, targets: Array[Dictionary], 
 	job.part = part
 	if part.is_empty():
 		var instruction := _first_step(code, point)
-		if point.confirmed and observations.get("mechanical_condition") in ["binding", "loose", "out_of_adjustment"]:
-			instruction = "[E] Select %s. [F] Adjust." % point.label
+		var repair := _repair(observations) if point.confirmed else ""
+		if not repair.is_empty():
+			instruction = "%s [F] %s." % [_select(id, point.label), repair]
 			if binding:
 				instruction += " Optional replacement in bin " + Shelf.slot_name(id) + "."
 		if not instruction.is_empty():
@@ -105,6 +114,23 @@ static func _job(lane: LaneController, number: int, targets: Array[Dictionary], 
 	else:
 		job.text = lead + "Follow the teal marker to the mechanic room. [E] Take %s from bin %s, left of the workbench." % [label, bin]
 	return job
+
+
+## The repair for what the player observed at the part.
+static func _repair(observed: Dictionary) -> String:
+	if observed.get("connection_status") == "disconnected":
+		return "Connect"
+	if observed.get("electrical_condition") in ["shorted", "open_circuit"]:
+		return "Replace"
+	return "Adjust" if observed.get("mechanical_condition") in ["binding", "loose", "out_of_adjustment"] else ""
+
+
+## A detector plate covers the switch and the solenoid of its holder.
+static func _select(id: StringName, label: String) -> String:
+	for family: String in ["table.pinholder_switch.", "table.pinholder_solenoid."]:
+		if String(id).begins_with(family):
+			return "[E] Select %s. [F] Mounted parts → %s." % [Steps.label(StringName("table.pin_detector_plate." + String(id).get_slice(".", 2))), label]
+	return "[E] Select %s." % label
 
 
 static func _guide(job: Dictionary, step: Dictionary, interaction: InteractionSystem, carrying: StringName) -> void:
@@ -126,10 +152,13 @@ static func _guide(job: Dictionary, step: Dictionary, interaction: InteractionSy
 			job.text = lead + "Return this spare with [E] at the shelf. Take %s from bin %s." % [name, bin]
 		elif id == NexgenCycle.G:
 			job.text = lead + ("[F] → Replace to fit a working switch here." if selected else "Select the G switch with [E], then [F] → Replace.")
+		elif bin.is_empty():
+			job.part = &""
+			job.text = lead + ("" if selected else _select(id, name) + " ") + "[F] → Replace."
 		else:
 			job.text = lead + "[E] Take %s from bin %s left of the workbench, then [E] to install. Or use [F] → Replace." % [name, bin]
 		return
-	var select := "" if selected else "[E] Select %s. " % name
+	var select := "" if selected else _select(id, name) + " "
 	if id == NexgenCycle.A and not selected:
 		select = "[E] Select B, C or D. [F] Mounted parts → Switch A. "
 	if id == NexgenCycle.SWEEP and not selected:
@@ -162,7 +191,7 @@ static func _guide(job: Dictionary, step: Dictionary, interaction: InteractionSy
 			if id == SharkDrive.SWITCH:
 				job.text += " Optional replacement in bin %s." % bin
 		&"connect":
-			job.text = lead + "[E] Reconnect the plug or choose [F] → Connect on the cable."
+			job.text = lead + ("[E] Reconnect the plug or choose [F] → Connect on the cable." if id == MachineCodeVisuals.AS_CABLE else select + "[F] → Connect.")
 
 
 static func _replacement(lane: LaneController, number: int, code: String, points: Array[Dictionary], observed: Dictionary) -> StringName:

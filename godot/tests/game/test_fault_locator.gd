@@ -2,6 +2,7 @@ extends GutTest
 
 const Locator := preload("res://scripts/highlighting/fault_locator.gd")
 const MAIN := preload("res://scenes/bowling_center/main.tscn")
+const CauseRepair := preload("res://tests/game/cause_repair.gd")
 var hall: BowlingCenter
 var lane: LaneController
 var _mode: StringName
@@ -51,54 +52,48 @@ func _watchdog(code: String) -> void:
 func test_every_modelled_variant_points_to_an_existing_part_or_body() -> void:
 	assert_eq(GameSession.training_codes().size(), 47)
 	for code: String in GameSession.training_codes():
-		for variant: String in FaultEffects.all_variant_ids(code):
-			if FaultEffects.DIRECT_FAULTS.has(code):
+		for variant: String in FaultEffects.all_variant_ids(code, true):
+			var label := "%s %s" % [code, variant]
+			var numbered := not FaultEffects.DIRECT_FAULTS.has(code)
+			if numbered:
+				assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 180, code, true, 1, false, variant), "", label)
+			else:
 				assert_eq(hall.session.start(Config.MODE_SANDBOX, &"beginner", 180), "")
-				assert_true(lane.inject_variant(code, variant), variant)
+				assert_true(lane.inject_variant(code, variant), label)
 				if variant == "pin_in_accelerator":
 					assert_eq(lane.displayed_code(), "")
 					assert_true(Locator.targets(lane, 1).is_empty())
 					assert_true(hall.lane.ball_return.feed_spare(2))
 					assert_true(await wait_until(func() -> bool: return lane.pair.link.blocked(), 6.0))
 					lane.advance_clock(4.0)
-			else:
-				assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 180, code), "")
-				if not ControllerMonitors.has_monitor(code):
-					lane.machine_input(1, &"ball_detected")
 			_watchdog(code)
 			await wait_physics_frames(1)
-			if code == "J1":
-				assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "J1", 2.0))
-			assert_eq(lane.displayed_code(), code, variant)
+			assert_true(await wait_until(func() -> bool: return lane.displayed_code() == code, 20.0, label))
 			var found := Locator.targets(lane, 1)
-			assert_false(found.is_empty(), variant)
+			assert_false(found.is_empty(), label)
 			for target: Dictionary in found:
-				assert_true(target.node.is_inside_tree(), variant)
-				assert_false(target.node.is_queued_for_deletion(), variant)
+				assert_true(target.node.is_inside_tree(), label)
+				assert_false(target.node.is_queued_for_deletion(), label)
 				assert_true(ComponentRegistry.has_component(target.id), str(target.id))
-				assert_false(target.label.is_empty(), variant)
-				assert_false(target.confirmed, variant)
+				assert_false(target.label.is_empty(), label)
+				assert_false(target.confirmed, label)
 				if not target.body:
 					assert_false(ComponentRegistry.meshes_of(target.id).is_empty(), "drawable " + str(target.id))
-			var index := FaultEffects.find_variant(code, variant)
-			var effects: Array = FaultEffects.variants(code, index.cause_id)[index.variant_index]
-			var expected := StringName(effects[0].component_id)
-			assert_true(found.any(func(target: Dictionary) -> bool: return target.id == expected), "%s should include %s" % [variant, expected])
-			if effects[0].field == "obstruction":
+			var repair := CauseRepair.of(code, variant)
+			var expected: StringName = repair.target
+			assert_true(found.any(func(target: Dictionary) -> bool: return target.id == expected), "%s should include %s" % [label, expected])
+			if repair.action == &"clear_obstruction":
 				for target: Dictionary in found:
-					assert_true(target.body, variant)
-			if code == "EL" and index.cause_id == "shark_jam":
-				assert_eq(found.size(), 2)
-			if not FaultEffects.DIRECT_FAULTS.has(code):
-				assert_eq(found.size(), 1, code)
-				var step: Dictionary = lane.procedures(code)[0].steps[0]
-				var electrical: bool = step.interaction_type == "replace"
-				var inspection := lane.interact(expected, &"measure" if electrical else &"inspect", &"ohmmeter" if electrical else &"")
-				assert_true(inspection.allowed, variant)
+					assert_true(target.body, label)
+				if variant == "pin_jam_at_shark_guides":
+					assert_eq(found.size(), 2)
+			if numbered:
+				# One reading at the right part ends the search.
+				assert_true(lane.interact(expected, repair.probe, repair.tool).allowed, label)
 				var verified := Locator.targets(lane, 1)
-				assert_true(verified.size() == 1 and verified[0].confirmed, variant)
-				assert_true(lane.interact(expected, StringName(step.interaction_type)).validated, variant)
-				assert_true(Locator.targets(lane, 1).is_empty(), "cleared " + code)
+				assert_true(verified.size() == 1 and verified[0].id == expected and verified[0].confirmed, label)
+				assert_true(lane.interact(expected, repair.action).validated, label)
+				assert_true(Locator.targets(lane, 1).is_empty(), "cleared " + label)
 
 
 func test_a_real_switch_and_its_wiring_need_evidence_to_tell_apart() -> void:
@@ -289,3 +284,29 @@ func test_empty_holder_timeout_points_to_the_position_without_inventing_a_jam() 
 		assert_false(ComponentRegistry.meshes_of(target[0].id).is_empty())
 	lane.machine_input(1, &"pin_loaded", {"position": 9})
 	assert_true(Locator.targets(lane, 1).is_empty(), "closed switch while the LCD still holds 09")
+
+
+## A pin that turned around on the belts can wedge in a slot that has already let go of it. It lies
+## in plain view, so the circuits of its holder are no suspects.
+func test_a_pin_wedged_in_an_open_slot_is_marked_before_the_circuits_of_its_holder() -> void:
+	assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 180, "07", true, 1, false, "gs_07_pinholder_solenoid"), "")
+	_watchdog("07")
+	assert_eq(lane.displayed_code(), "07")
+	var deck := lane.machine_view(1).deck
+	assert_true(await wait_until(func() -> bool: return deck.next_pin(7) != null, 5.0), "a pin waits above the holder")
+	var pin := deck.next_pin(7)
+	if pin == null:
+		return
+	var ids := func() -> Array: return Locator.targets(lane, 1).map(func(target: Dictionary) -> StringName: return target.id)
+	assert_eq(ids.call(), [&"table.pinholder_switch.07", &"table.pinholder_solenoid.07"])
+	deck.transfers._targets[7] = pin
+	deck.transfers._stations._bows[6].opening = true
+	pin.freeze = true
+	var found := Locator.targets(lane, 1)
+	assert_eq(found.size(), 1)
+	assert_same(found[0].node, pin)
+	assert_true(found[0].body)
+	assert_eq(found[0].id, NexgenCycle.station(7))
+	assert_eq(found[0].label, "Pin at station 7")
+	deck.take_carried_pin(pin)
+	assert_eq(ids.call(), [&"table.pinholder_switch.07"], "then the holder only waits for its next pin")

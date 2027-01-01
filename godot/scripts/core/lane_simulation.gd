@@ -218,6 +218,7 @@ func _init(core_data: CoreData, seed_value: int, game_mode: StringName = &"cente
 	safety = SafetyState.new()
 	faults = FaultEngine.new(data, seed_value, game_mode)
 	diagnostics = DiagnosticEngine.new(data)
+	diagnostics.practice_causes = game_mode == &"mechanic_training"
 	state_machine = MachineStateMachine.new(data, start_state)
 	validator = RepairValidator.new(data)
 	monitors = ControllerMonitors.new(data, manual_timing, start_state)
@@ -856,8 +857,10 @@ func _apply_mechanical_condition(fault: ActiveFault) -> void:
 	elif NexgenCycle.is_interruption(fault.code):
 		var entry: Dictionary = data.error_codes[fault.code]
 		var pose: Dictionary = entry["state_signature"]
+		# With a broken "SM" switch (p.6-12, 90 item 4) the sweep did get forward. Only the reading is missing.
+		var forward: bool = pose["sweep_forward"] or str(store.get_field(NexgenCycle.SWEEP, ComponentStore.FIELD_MECHANICAL)) == "ok"
 		cycle.interrupted_pose(pose["table_position"] == "home", pose["sweep_position"] == "down",
-				pose["st_switch"] == "closed", bool(pose["sweep_forward"]))
+				pose["st_switch"] == "closed", forward)
 
 
 func _apply_scenario(fault: ActiveFault, staged: bool) -> void:
@@ -1351,7 +1354,7 @@ static func travel_error(event: StringName, payload: Dictionary) -> String:
 			var fingers: Variant = payload.fingers
 			if str(payload.get("action", "")) != "lower_to_detect" or not (fingers is int or fingers is float) or int(fingers) != fingers or fingers < 0 or fingers > 1023:
 				return "invalid detector finger mask"
-		if payload.has("tong_open") and (not payload.tong_open is bool or str(payload.get("action", "")) not in ["lower_to_detect", "respot"]):
+		if payload.has("tong_open") and (not payload.tong_open is bool or str(payload.get("action", "")) not in ["lower_to_detect", "respot", "lower_to_set"]):
 			return "invalid tong observation"
 		var required: Dictionary = INPUT_EVENTS[event]
 		for field: Variant in payload:

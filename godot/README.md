@@ -48,6 +48,8 @@ backend is not part of it (the app's assistant answers offline unless a backend 
 localhost:8765). Or open `godot/` in Godot 4.7.2 (after `tools/setup.sh` has copied the assets) and run the main
 scene, `scenes/bowling_center/main.tscn`. On the main menu, pick a mode (Free Bowling,
 Center Operations, Mechanic Training, Expert Challenge, Sandbox), a difficulty and a seed.
+In Mechanic Training, pick an error code and then one of its causes. **Random** is chosen until you
+press another button. It draws a cause at the start and does not tell which one.
 **Start bowling** starts on the approach. **Start as mechanic** (**Explore as mechanic** in Free Bowling) puts you at the entrance to
 the left service aisle. The field of view defaults to 49° and can be adjusted from the menu.
 
@@ -61,7 +63,7 @@ to the simulator. Expert Challenge always runs at Expert. To change
 difficulty during practice, press **Esc**, choose a level and click **Apply level**.
 The change applies to the next action without resetting the lane.
 
-To save a new **Mechanic Training** exercise, select the mode and a code, then open
+To save a new **Mechanic Training** exercise, select the mode, a code and a cause, then open
 **Save / Load** and choose **Start & save** on a slot. That starts the selected game
 and saves it. To keep your current progress first, check **Save current game instead**
 and use a separate slot. **Esc** returns to the menu with your selection intact.
@@ -315,13 +317,17 @@ released bar drops under its own weight, even with the virtual power off.
 Another pin or ball can catch it. G closes at the bottom. The wagon and
 table wait for the normal restart before continuing.
 
+Nothing under the bar? If it never came down, the release solenoid or its
+wiring is dead. If it lies all the way down, the wiring of the G switch is
+broken. Mechanic Training has a button for each of these causes.
+
 **BA · Ball accelerator.** In Mechanic Training, select **BA** and choose
-**Lane 01**, **Lane 02** or **Both lanes** for a lodged ball. Choose
-**Two-ball jam** to pull a new delivery out ahead of an older ball or
+**Ball stuck, lane 01**, **lane 02** or **both lanes** for a lodged ball. Choose
+**Two balls stuck** to pull a new delivery out ahead of an older ball or
 **Ball blocked by a pin** to trap lane 01’s ball against a stray pin. After four
 seconds of stalling under power, the simulated drive overheats and the
-affected lanes show BA. The pin exercise stops both lanes. An AS cable
-fault also stops both lanes and can occur with an empty channel.
+affected lanes show BA. The pin exercise stops both lanes. **AS cable unplugged**
+and **AS cable broken** also stop both lanes, with an empty channel.
 
 In Sandbox, press **F9**, choose the affected lane or both lanes, then
 select **Lodge a ball in the return**. To begin
@@ -456,21 +462,22 @@ unscored cycles, a detector test and the session history. See the
 [practice guide](../docs/FAULT_PROBABILITIES.md) for examples, seed behavior
 and the difference between a jam and an overload.
 
-For an elevator jam, choose **Mechanic Training** and **EJ**. Either start
-button stages a stuck pin without a throw, underneath the elevator or at
-the top. Each new start switches the place. See [how to free
+For an elevator jam, choose **Mechanic Training**, **EJ** and then **Pin stuck
+underneath** or **Pin caught at the top**. Either start button stages the pin
+without a throw. See [how to free
 it](MAINTENANCE.md#free-a-pin-stuck-in-the-elevator). Press **F3** to
 see the EC timer. After six seconds without an EC pulse under drive,
 EJ stops the lane and switches off the pin light. The sweep stays in place.
 
-For a shark jam, choose **Mechanic Training**, select **EL** and start as
-mechanic. A pin sticks out across the entrance to the shark fin. The next
+For a shark jam, choose **Mechanic Training**, select **EL** and **Pin at the
+shark guides** and start as mechanic. A pin sticks out across the entrance to the shark fin. The next
 pin presses against it and holds up the white count rod. The lane stops
 after five seconds. In F6 practice, a returning pin must reach the guides
 first. Other pins wait behind the jam until you clear it and restart.
 
 To try **09** without throwing a ball, choose **Mechanic Training**, select
-**09** and start as mechanic. The blocked feed starts immediately. In F6
+**09** and **Pin stuck at the station** and start as mechanic. The blocked feed
+starts immediately. In F6
 practice the clock starts when the transfer to holder 9 is blocked, so the
 initial pin travel adds time. Select **Pin timing** before starting. **Training** keeps both checks at 40 seconds. **Manual** gives 01–10 the documented 90 seconds and checks 50–59 at the diagnostic sample. The latter is inferred. Saves include this choice. Press **F3** for the controller type, timing, sensor readings and drive travel. See [per-code evidence and limits](../docs/GS_TRACEABILITY.md).
 

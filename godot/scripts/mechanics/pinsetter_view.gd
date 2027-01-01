@@ -421,7 +421,7 @@ func _on_shaft_sample(motion: Dictionary, stalled: bool, lift_bind: bool = false
 		return
 	var cpu := lane.machine(number).monitors.native
 	var mask := NexgenCycle.ShaftContacts.contacts(cpu, NexgenCycle.ShaftContacts.axis(action), phase, travel)
-	var with_tongs: bool = not motion.timing.is_empty() and action in [&"lower_to_detect", &"respot"]
+	var with_tongs: bool = not motion.timing.is_empty() and action in [&"lower_to_detect", &"respot", &"lower_to_set"]
 	var tongs_open := with_tongs and stroke_probe.tongs_open()
 	var tong_edge: bool = with_tongs and motion.get("tong_open", not tongs_open) != tongs_open
 	var reverse := bool(motion.get("backing", false))
@@ -478,7 +478,7 @@ func _on_motion_finished(component_id: StringName, action: StringName, readings:
 		else:
 			lane.report_playable_motion(component_id, action, readings)
 	if component_id == NexgenCycle.SWEEP and action == &"lower_guard":
-		guard_held = physical(component_id, ComponentStore.FIELD_OBSTRUCTION) == "pin"
+		guard_held = physical(component_id, ComponentStore.FIELD_OBSTRUCTION) in ["pin", "ball"]
 		if guard_held:
 			return
 	motion_completed_local.emit(component_id, action)

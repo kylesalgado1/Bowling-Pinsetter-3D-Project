@@ -12,6 +12,7 @@ const PROBABILITY_STEP: float = 0.0005
 const MULTIPLIER_MAX: float = 100.0
 const MULTIPLIER_STEP: float = 0.05
 const SEED_MAX: float = 2147483647.0
+const RETURN_LANES := {1: "Lane 01", 2: "Lane 02", 3: "Both lanes"}
 const DRIVE_HELP := "Arm a stroke, then use SET. Shift+F3 shows switch timing. Use STOP before service. Release the jam or restore the drive feed, then restart."
 
 var status_label: Label = null
@@ -224,8 +225,8 @@ func _build_tools() -> void:
 	tools_box.add_child(return_row)
 	return_target.name = "ReturnTarget"
 	return_target.tooltip_text = "Choose which lane reports BA if the ball stays lodged."
-	for target: int in [1, 2, 3]:
-		return_target.add_item(MainMenu.BA_TARGETS[target], target)
+	for target: int in RETURN_LANES:
+		return_target.add_item(RETURN_LANES[target], target)
 	return_row.add_child(return_target)
 	var jam := Button.new()
 	jam.name = "ColdJam"

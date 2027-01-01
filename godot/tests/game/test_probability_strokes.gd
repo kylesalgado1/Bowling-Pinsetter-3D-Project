@@ -205,6 +205,8 @@ func test_returning_pins_trigger_elevator_shark_and_missing_station() -> void:
 	assert_eq(sim.displayed_code(), "")
 	# The pin actually missed its holder. Step the remaining watchdog wait
 	# through the game clock so other machines still get their EC pulses.
+	# A pin that is just passing the shark would hold its switch through that jump.
+	assert_true(await wait_until(func() -> bool: return control.sensor_reading(SharkDrive.SWITCH, 4) == "open", 3.0))
 	control.clock_running = false
 	control.flush_clock()
 	var remaining := ControllerMonitors.LOAD_MS - sim.monitors.elapsed_ms("01")

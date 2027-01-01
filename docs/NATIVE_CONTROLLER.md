@@ -6,7 +6,7 @@ This build targets **GS-X with Nexgen**, selected Advanced (CE) guarding and the
 
 ## Try a repair
 
-1. Start **Mechanic Training**, select **09**, choose **Pin timing → Manual** and start as mechanic. The exercise blocks station 9. A throw is unnecessary.
+1. Open **Mechanic Training**, select **09** and **Pin stuck at the station**, choose **Pin timing → Manual** and start as mechanic. The exercise blocks station 9. A throw is unnecessary.
 2. Press **F3** to see the engine, profile and elapsed time for the oldest waiting holder. **F2** selects a lane. Holder 09 stays empty. After 90 simulated seconds the controller stops lane 01. The other machines retain their own timers.
 3. Use the game's start key without correcting the obstruction. A retry gives the holder another interval. The station still blocks transfer. Use the [in-game maintenance controls](../godot/MAINTENANCE.md) to inspect and clear the station and restart the machine.
 4. Verification remains pending until the matching holder contact closes. A different holder loading cannot pass the test. The [scene test](../godot/tests/game/test_manual_timing.gd) checks the retry and physical transfer with the original lane controls. For an elevator repair the evidence is an accepted EC pulse under drive.

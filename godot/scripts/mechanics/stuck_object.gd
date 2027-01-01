@@ -23,9 +23,9 @@ extends RefCounted
 ##
 ## EL (SharkDrive) and EJ (ElevatorContact) use individual deck pins.
 ## - LAYOUT_CENTERED: a pin lying along X, such as BA's pin in the accelerator.
-## - kind "ball": a house ball stuck in the ball accelerator (BA item 1, "Ball or pin stuck in
-##   accelerator"); 8.5 in (0.216 m) across, USBC maximum diameter, gameplay_assumption on which
-##   ball. It never becomes the bowler's ball.
+## - kind "ball": a house ball under the sweep (75 item 1, GS-TS p.6-11, "Sweep down on top of a pin
+##   or ball"). Which ball is a gameplay_assumption. It never becomes the bowler's ball. In the hand
+##   it is a real BowlingBall, which returns to the rack (HandGrab).
 ## - work_handle(): a grab handle on a part that is worked on in place (the rear elevator guard's
 ##   handles, a flipped shovel, the AS cable's unplugged connector). Grabbing it is the named
 ##   interaction on that part (META_WORK), and nothing comes loose (HandGrab.KIND_WORK).
@@ -47,6 +47,8 @@ const META_WORK: StringName = &"grab_in_place"
 ## A house ball (USBC maximum 8.595 in; 0.216 m used, gameplay_assumption) and its mass (14 lb).
 const BALL_DIAMETER_M: float = 0.216
 const BALL_MASS_KG: float = 6.35
+## The ball under the sweep, the same as the house balls of the other lanes.
+const BALL_WEIGHT_LB: int = 12
 ## Where the pin's widest part is along it, from its base (metres; read off the pin model's
 ## outline, gameplay_assumption): the wedged pin bears on the table there.
 const PIN_WIDEST_FROM_BASE_M: float = 0.114
@@ -63,10 +65,10 @@ const HANDLE_MARGIN_M: float = 0.015
 
 ## The object stuck at a component. Without a component id it is visual only (no handle).
 static func build(kind: String, component_id: StringName = &"", interaction: StringName = &"", layout: StringName = LAYOUT_TRAY) -> Node3D:
-	# Under the sweep a wedged pin can be struck by live balls and
-	# deadwood. Keep its own imported collision separate from the
-	# generous interaction handle. Other jams are outside the pin deck.
-	var on_boards := kind == "pin" and ComponentRegistry.base_id(component_id) == NexgenCycle.SWEEP
+	# Under the sweep a wedged pin or ball can be struck by live balls and
+	# deadwood. Keep its own collision separate from the generous
+	# interaction handle. Other jams are outside the pin deck.
+	var on_boards := kind in ["pin", "ball"] and ComponentRegistry.base_id(component_id) == NexgenCycle.SWEEP
 	var root: Node3D = _centered_visual(kind, true) if on_boards else _visual(kind, layout)
 	root.name = NAME_PREFIX + kind
 	root.set_meta(META_KIND, kind)
@@ -237,17 +239,22 @@ static func _wedged_visual(kind: String) -> Node3D:
 static func _centered_visual(kind: String, solid: bool = false) -> Node3D:
 	var root: Node3D = Node3D.new()
 	if kind == "ball":
-		var sphere: SphereMesh = SphereMesh.new()
-		sphere.radius = BALL_DIAMETER_M * 0.5
-		sphere.height = BALL_DIAMETER_M
-		var material: StandardMaterial3D = StandardMaterial3D.new()
-		material.albedo_color = Color(0.12, 0.2, 0.55)
-		material.roughness = 0.25
-		sphere.material = material
-		var ball: MeshInstance3D = MeshInstance3D.new()
+		var ball := BowlingBall.model_of(BALL_WEIGHT_LB)
 		ball.name = "HouseBall"
-		ball.mesh = sphere
 		root.add_child(ball)
+		var finish := BallFinish.new(ball, BALL_WEIGHT_LB, 0)
+		finish.rest()
+		root.set_meta(&"finish", finish) # Its material must outlive the meshes.
+		if solid:
+			var body := StaticBody3D.new()
+			body.collision_layer = PhysicsLayers.BALL
+			body.collision_mask = 0
+			var round_shape := CollisionShape3D.new()
+			var sphere := SphereShape3D.new()
+			sphere.radius = BowlingBall.RADIUS_M
+			round_shape.shape = sphere
+			body.add_child(round_shape)
+			root.add_child(body)
 		return root
 	if kind == "pin":
 		var pin := (load(PIN_GLB) as PackedScene).instantiate() as Node3D

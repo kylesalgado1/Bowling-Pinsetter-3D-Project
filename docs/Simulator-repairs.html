@@ -162,7 +162,7 @@ BowlingSim2027 <span>Mechanic training</span>
 <span><i style="background:#42b562"></i>Green · verified</span>
 </div>
 <div class="intro">
-<p><strong>First repair?</strong> Choose <b>Mechanic Training</b> and <b>Beginner</b>. Press <kbd>M</kbd> if you’re bowling, then <kbd>I</kbd> for the guide. Follow the arrow for your lane. Aim the center dot at the marked object and move close.</p>
+<p><strong>First repair?</strong> Choose <b>Mechanic Training</b> and <b>Beginner</b>. Pick a code and one of its causes, or leave the cause on <b>Random</b> and find it yourself. Press <kbd>M</kbd> if you’re bowling, then <kbd>I</kbd> for the guide. Follow the arrow for your lane. Aim the center dot at the marked object and move close.</p>
 <p><strong>Follow NEXT.</strong> Press <kbd>E</kbd> to grab an obstruction or select a part. In Beginner, press <kbd>F</kbd> and follow the teal arrow. Read the result in the top left. A normal reading can point to a different part or another test on the same one.</p>
 <p>Reopen <kbd>F</kbd> for the suggested repair. For example, <b>Adjust</b> tightens a loose belt or realigns a detector. Then <a href="#restart">restart to check your work</a>. On lane 01 the <kbd>N</kbd> panel highlights restart controls after service.</p>
 </div>
@@ -201,7 +201,7 @@ BowlingSim2027 <span>Mechanic training</span>
 <article id="BA" data-code="BA" data-terms="congestion jam chute return accelerator thermal overheat drag mouse pin ball door cushion">
 <div class="eyebrow">Rear · shared ball return</div>
 <h2><span class="badge">BA</span> Ball accelerator stopped</h2>
-<p>Lanes 01/02 share a channel. So do 03/04. A pin can cause BA only if it traps a ball and the accelerator motor overheats. From cold this takes four seconds of powered stall in the simulator. In <strong>Mechanic Training → BA</strong>, choose <strong>Two-ball jam</strong> to practice pulling out a new delivery ahead of an older ball, or <strong>Ball blocked by a pin</strong> for a stray pin blocking the ball.</p>
+<p>Lanes 01/02 share a channel. So do 03/04. A pin can cause BA only if it traps a ball and the accelerator motor overheats. From cold this takes four seconds of powered stall in the simulator. In <strong>Mechanic Training → BA</strong>, choose <strong>Two balls stuck</strong> to practice pulling out a new delivery ahead of an older ball, or <strong>Ball blocked by a pin</strong> for a stray pin blocking the ball.</p>
 <p>A pin that travels under the lane can cause a <strong>ball jam</strong> at the lift with no error code. Use the plunger beside the players’ rack at the floor hatch.</p>
 <ol>
 <li><strong>Look behind the pair.</strong> For a trapped ball, set both lanes to STOP at the rear NEXGEN switches or the catwalk. Wait for motion to stop. This applies to every BA cause and difficulty. Press <kbd>E</kbd> on the red ladder and again over open floor beyond the rear grating. Crouch with <kbd>C</kbd> beside the channel.</li>
@@ -242,6 +242,7 @@ BowlingSim2027 <span>Mechanic training</span>
 <p>Tap <kbd>C</kbd> twice to crawl at the front of the lane. Aim directly at the pin under the sweep and press <kbd>E</kbd>. If the red bar covers it, aim at the bar just above the pin and press <kbd>E</kbd> to lift it. Keep the dot there and press <kbd>E</kbd> again to pull the pin free.</p>
 <p>Turn away and press <kbd>E</kbd> to put the pin down clear of the sweep. For a blocked ball, aim directly at the ball and press <kbd>E</kbd>. Carry it to the pit belt and press <kbd>E</kbd> to release it. The powered belt takes it back to the return.</p>
 <p>A ball can also bounce off a lowered bar and roll away without triggering 75. It stays where it comes to rest. To check the other side of the bar, face its center with empty hands and press <kbd>J</kbd> when the crossing prompt appears. Retry and watch the bar come down fully.</p>
+<p><strong>Nothing under the bar?</strong> Stand in the aisle beside the distributor. If the bar never came down, look down and <a href="#parts">measure</a> the sweep release solenoid and its wiring. If the bar lies all the way down, test the G switch wiring from the same aisle. Choose <kbd>F</kbd> → <b>Replace</b> on the part that measures open circuit.</p>
 <div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
 </article>
 
@@ -250,6 +251,7 @@ BowlingSim2027 <span>Mechanic training</span>
 <h2><span class="badge">P0</span> Pin off its spot</h2>
 <p>Check the pins standing under the table. Look for one away from its painted spot. Aim at that pin and press <kbd>E</kbd>. A live off-spot pin can return to its mark. If the training pin comes into your hand, <a href="#pins">return it</a>.</p>
 <p>You can also select the lane’s playing surface with <kbd>E</kbd> and choose <kbd>F</kbd> → <b>Clear obstruction</b>. Retry and check that the table reaches the pins.</p>
+<p><strong>Every pin on its spot?</strong> <a href="#parts">Measure</a> the OOR switch from the platform above the ball return. If it’s an open circuit, replace it from bin <b>08</b>. If it reads normal, crouch on the distributor and test its wiring. Use <kbd>F</kbd> → <b>Replace</b> on the wiring.</p>
 <div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
 </article>
 <article id="loading" data-terms="loading slot pin timeout empty jam">
@@ -273,6 +275,7 @@ BowlingSim2027 <span>Mechanic training</span>
 </table>
 <p><strong>Pin jammed at the slot?</strong> Pull it with <kbd>E</kbd>. You can also select the station and choose <kbd>F</kbd> → <b>Clear obstruction</b>. Hold the pin near that lane’s <a href="#pins">sock chute</a> and right-click or press <kbd>Q</kbd> to send it back.</p>
 <p><strong>Only an empty holder marked?</strong> Look for loose pins you took out earlier. Each lane has 22. Return its pins through the chute or onto its pit belt. Retry and watch the empty holder refill. If it times out again, check the station and supply.</p>
+<p><strong>Pin in the holder, or waiting right above it?</strong> Then the holder itself is broken. Under or beside the table, press <kbd>E</kbd> on the detector plate with your number. Choose <kbd>F</kbd> → <b>Mounted parts</b> and <a href="#parts">measure</a> the pin holder switch and the pin holder solenoid. Choose <kbd>F</kbd> → <b>Replace</b> on the one that measures open circuit.</p>
 <div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
 </article>
 
@@ -323,16 +326,42 @@ BowlingSim2027 <span>Mechanic training</span>
 <tr data-code="76"><th scope="row">76</th><td>ST switch</td><td>Under table center</td><td>Open circuit</td><td>07</td></tr>
 </tbody>
 </table>
+<h3>The switch reads normal?</h3>
+<p>The same code can come from the wiring or the drive behind the switch. Test these parts too. Select a loose plug and choose <kbd>F</kbd> → <b>Connect</b>. These parts have no bin, so use <kbd>F</kbd> → <b>Replace</b> on the one that matches the reading.</p>
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">Also test</th><th scope="col">Location</th><th scope="col">Reading</th></tr></thead>
+<tbody>
+<tr data-code="60"><th scope="row">60</th><td>A switch wiring</td><td>Under the table</td><td>Shorted</td></tr>
+<tr data-code="60"><th scope="row">60</th><td>Table motor</td><td>Side of the table, standing</td><td>Open circuit</td></tr>
+<tr data-code="61"><th scope="row">61</th><td>B switch wiring</td><td>Platform above the ball return</td><td>Shorted</td></tr>
+<tr data-code="62"><th scope="row">62</th><td>C switch wiring</td><td>Platform above the ball return</td><td>Shorted</td></tr>
+<tr data-code="63"><th scope="row">63</th><td>D switch wiring</td><td>Under the table</td><td>Shorted</td></tr>
+<tr data-code="64"><th scope="row">64</th><td>SM switch wiring</td><td>Under the table</td><td>Shorted</td></tr>
+<tr data-code="64"><th scope="row">64</th><td>Sweep motor or its plug</td><td>Aisle beside the distributor</td><td>Open circuit or unplugged</td></tr>
+<tr data-code="64"><th scope="row">64</th><td>Sweep motor wiring</td><td>Front catwalk</td><td>Open circuit</td></tr>
+<tr data-code="65"><th scope="row">65</th><td>G switch wiring</td><td>Aisle beside the distributor</td><td>Shorted</td></tr>
+<tr data-code="66"><th scope="row">66</th><td>ST switch wiring</td><td>Under the table</td><td>Shorted</td></tr>
+<tr data-code="66"><th scope="row">66</th><td>Spotting tong solenoid</td><td>Beside the table, crouched</td><td>Open circuit</td></tr>
+<tr data-code="67"><th scope="row">67</th><td>OOR switch wiring</td><td>On the distributor, crouched</td><td>Shorted</td></tr>
+<tr data-code="70"><th scope="row">70</th><td>A switch wiring</td><td>Under the table</td><td>Open circuit</td></tr>
+<tr data-code="71"><th scope="row">71</th><td>B switch wiring</td><td>Platform above the ball return</td><td>Open circuit</td></tr>
+<tr data-code="72"><th scope="row">72</th><td colspan="3">The game has no other cause for this code yet.</td></tr>
+<tr data-code="73"><th scope="row">73</th><td>D switch wiring</td><td>Under the table</td><td>Open circuit</td></tr>
+<tr data-code="74"><th scope="row">74</th><td colspan="3">The game has no other cause for this code yet.</td></tr>
+<tr data-code="76"><th scope="row">76</th><td>ST switch plug</td><td>Under the table</td><td>Unplugged</td></tr>
+<tr data-code="76"><th scope="row">76</th><td>ST switch wiring</td><td>Under the table</td><td>Open circuit</td></tr>
+</tbody>
+</table>
 <p><strong>Switch A is hidden.</strong> Look above the table beside the distributor. Aim at switch B, C or D and press <kbd>E</kbd>. Keep your aim there. Choose <kbd>F</kbd> → <b>Mounted parts</b> → <b>Switch A</b> to test it. Carry the spare from bin 01 and press <kbd>E</kbd> on B, C or D to install it behind the cluster. With A selected, you can also use <kbd>F</kbd> → <b>Replace</b>.</p>
 <p><strong>65 · G switch.</strong> Crouch on the front catwalk, facing the pins at the left side of the affected lane. Look down and press <kbd>E</kbd> on the bracket below the sweep release. If you select the release, keep aiming there and choose <kbd>F</kbd> → <b>Mounted parts</b> → <b>G switch</b>. In Beginner, choose <b>Equip ohmmeter</b>, then <b>Measure</b>. If the reading shows a short circuit, choose <b>Replace</b>. Return the lane switches to RUN and press SET or RESET to verify the repair.</p>
-<p class="note">For ST, crawl and look up. For OOR, stand on the platform above the ball return. Retry and watch the machine pass that point in its cycle. If the reading looks normal, check the lane and selected switch before replacing anything.</p>
+<p class="note">For ST, crawl and look up. For OOR, stand on the platform above the ball return. Retry and watch the machine pass that point in its cycle. If everything reads normal, check the lane and the selected part before replacing anything.</p>
 <div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
 </article>
 
 <article id="position" data-terms="invalid machine state interrupted">
 <div class="eyebrow">Front · position check</div>
 <h2><span class="badge">90–95</span> Sweep stopped short</h2>
-<p>The table, guard and tongs can be in six different starting positions. All six codes use the same adjustment in the game.</p>
+<p>The table, guard and tongs can be in six different starting positions. All six codes use the same adjustment in the game. Code 90 can also come from a broken SM switch.</p>
 <table>
 <thead><tr><th scope="col">Code</th><th scope="col">Table</th><th scope="col">Guard</th><th scope="col">Tongs</th></tr></thead>
 <tbody>
@@ -345,6 +374,7 @@ BowlingSim2027 <span>Mechanic training</span>
 </tbody>
 </table>
 <p>Approach the long sweep board from the side aisle. Press <kbd>E</kbd> on the board. Press <kbd>E</kbd> again on the same spot to select the <strong>sweep assembly</strong>. Choose <kbd>F</kbd> → <b>Inspect</b>, then <kbd>F</kbd> → <b>Adjust</b>.</p>
+<p><strong>Code 90 and the sweep already at the front?</strong> Crawl under the front of the table and <a href="#parts">measure</a> the SM switch near the sweep drive. If it’s an open circuit, replace it from bin <b>05</b>.</p>
 <p class="note">Look for the sweep forward, guard up, table home and tongs open. If the board stays put, check that the selected name says sweep assembly.</p>
 <div class="finish"><a href="#restart">Restart the lane →</a><a href="#top">↑ Find another code</a></div>
 </article>
@@ -410,7 +440,7 @@ BowlingSim2027 <span>Mechanic training</span>
 <li>When you identify the bad part, follow the Beginner guide’s teal marker to the bins on the rear wall left of the workbench. Put any tool in your hand down with <kbd>E</kbd> over the bench. Press <kbd>E</kbd> on the matching bin.</li>
 <li>Carry the spare back. Get close and press <kbd>E</kbd> on the faulty part. If the matching part is selected, you can use <kbd>F</kbd> → <b>Replace</b>. Return an unused spare with <kbd>E</kbd> at the shelf.</li>
 </ol>
-<p class="tip"><strong>Quick practice</strong> · With empty hands, select the faulty part, then choose <kbd>F</kbd> → <b>Replace</b> to skip the trip to the shelf.</p>
+<p class="tip"><strong>Quick practice</strong> · With empty hands, select the faulty part, then choose <kbd>F</kbd> → <b>Replace</b> to skip the trip to the shelf. Parts without a bin are always replaced this way.</p>
 <table aria-label="Spare parts by bin">
 <thead><tr><th scope="col">Bin</th><th scope="col">Spare</th></tr></thead>
 <tbody>

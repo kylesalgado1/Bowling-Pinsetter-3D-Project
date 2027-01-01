@@ -54,7 +54,7 @@ func _distance_to_edge(board: MeshInstance3D, target: Vector3) -> float:
 	return distance
 
 
-func _contact(number: int) -> void:
+func _contact(number: int, height: float = 0.12108) -> void:
 	var rig := lane.machine_view(number)
 	var stuck := rig.stuck_object(SWEEP)
 	assert_not_null(stuck)
@@ -70,9 +70,9 @@ func _contact(number: int) -> void:
 				highest = p
 	var board := rig._rig_node(BOARD) as MeshInstance3D
 	var gap := _distance_to_edge(board, highest)
-	assert_almost_eq(bottom, rig.deck.deck_y, EPS_M, "pin rests on lane %02d" % number)
-	assert_almost_eq(highest.y - bottom, 0.12108, EPS_M)
-	assert_lt(gap, EPS_M, "plank touching pin on lane %02d at %s" % [number, highest])
+	assert_almost_eq(bottom, rig.deck.deck_y, EPS_M, "it rests on lane %02d" % number)
+	assert_almost_eq(highest.y - bottom, height, EPS_M)
+	assert_lt(gap, EPS_M, "plank touching it on lane %02d at %s" % [number, highest])
 	assert_eq(lane.sensor_reading(NexgenCycle.G, number), "open")
 	assert_eq(lane.displayed_code(number), "75")
 	assert_true(rig.driver.paused)
@@ -301,16 +301,22 @@ func _crawl_at(feet: Vector3) -> void:
 
 
 func _face_board(number: int) -> void:
+	await _aim_over(number, 0.12)
+	var action := InteractionSystem.find(get_tree())
+	var hit := action.pick_from_camera()
+	var player := PlayerController.find(get_tree())
+	assert_eq(hit.get("component_id"), lane.machine_view(number).part_id(BOARD), "%s from %s" % [hit, player.eye.global_position])
+	assert_lte(action.hit_distance(hit), InteractionSystem.HAND_REACH_M)
+
+
+## Lies in front of the sweep and looks at the point `above` the middle of the pin or the ball.
+func _aim_over(number: int, above: float) -> void:
 	var pin := lane.machine_view(number).stuck_object(SWEEP)
 	await _crawl_at(pin.global_position + Vector3(0.0, -0.03, 0.85))
 	var player := PlayerController.find(get_tree())
-	var offset := pin.global_position + Vector3.UP * 0.12 - player.eye.global_position
+	var offset := pin.global_position + Vector3.UP * above - player.eye.global_position
 	player.set_look(atan2(-offset.x, -offset.z), atan2(offset.y, Vector2(offset.x, offset.z).length()))
 	await wait_physics_frames(5)
-	var action := InteractionSystem.find(get_tree())
-	var hit := action.pick_from_camera()
-	assert_eq(hit.get("component_id"), lane.machine_view(number).part_id(BOARD), "%s from %s to %s" % [hit, player.eye.global_position, pin.global_position])
-	assert_lte(action.hit_distance(hit), InteractionSystem.HAND_REACH_M)
 
 
 func test_crawl_lift_and_pull_from_the_board_without_a_menu(number: Variant = use_parameters([1, 4])) -> void:
@@ -350,6 +356,70 @@ func test_crawl_lift_and_pull_from_the_board_without_a_menu(number: Variant = us
 	assert_eq(HandGrab.find(get_tree()).held_kind, HandGrab.KIND_LOOSE)
 	assert_eq(lane.completed_steps(number).size(), 1)
 	await _assert_dropped(number)
+
+
+## GS-TS p.6-11, 75 item 1, names a pin or a ball. The ball comes out by hand like the pin. In the hand
+## it is a real house ball, which a saved game keeps and the pit belt takes back to the rack.
+func test_pull_the_ball_from_under_the_sweep(how: Variant = use_parameters([[&"beginner", true], [&"expert", true], [&"beginner", false]])) -> void:
+	var level: StringName = how[0]
+	var lift: bool = how[1]
+	assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, level, 745, "75", true, 1, false, "gs_75_ball"), "")
+	UiRoot.find(get_tree()).close_all()
+	assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "75", 3.0))
+	await wait_physics_frames(48)
+	_contact(1, BowlingBall.DIAMETER_M)
+	var rig := lane.machine_view(1)
+	var stuck := rig.stuck_object(SWEEP)
+	var solid := stuck.find_children("*", "StaticBody3D", true, false).filter(
+		func(body: StaticBody3D) -> bool: return body.collision_layer == PhysicsLayers.BALL)
+	assert_eq(solid.size(), 1, "a thrown ball cannot pass through it")
+	if level == &"expert":
+		_operate(1, OperatorControls.STOP_RUN)
+	await _aim_over(1, 0.15 if lift else 0.05)
+	var hud := UiRoot.find(get_tree()).panel("mechanic_hud") as MechanicHud
+	if lift:
+		assert_string_contains(hud.crosshair_view().prompt, "Lift")
+		await _interact()
+		await wait_physics_frames(24)
+	assert_string_contains(hud.crosshair_view().prompt, "Pull out the ball")
+	await _interact()
+	var hand := HandGrab.find(get_tree())
+	var ball := hand.held as BowlingBall
+	assert_not_null(ball, InteractionSystem.find(get_tree()).last_blocked_reason)
+	if ball == null:
+		return
+	assert_eq(hand.held_kind, HandGrab.KIND_BALL)
+	assert_ne(ball, hall.lane.ball, "the bowler keeps the scored ball")
+	assert_eq(lane.completed_steps().size(), 1)
+	await _assert_dropped(1)
+	await _interact()
+	assert_false(hand.is_holding())
+	await wait_physics_frames(30)
+	assert_almost_eq(ball.global_position.y, rig.deck.deck_y + BowlingBall.RADIUS_M, 0.002, "it lies on the boards")
+	assert_gt(ball.global_position.z, rig._rig_node(BOARD).global_position.z + BowlingBall.RADIUS_M, "in front of the sweep")
+	var at := ball.global_position
+	var save: Dictionary = JSON.parse_string(JSON.stringify(lane.to_save()))
+	assert_true(lane.load_save(save))
+	await wait_physics_frames(6)
+	var kept: Array[BowlingBall] = []
+	for each: BowlingBall in get_tree().get_nodes_in_group(BowlingBall.GROUP):
+		if each != hall.lane.ball and not each.is_queued_for_deletion():
+			kept.append(each)
+	assert_eq(kept.size(), 1, "the saved game has the ball")
+	if kept.size() != 1:
+		return
+	assert_almost_eq(kept[0].global_position, at, Vector3.ONE * 0.05, "it may still roll a little")
+	kept[0].launch(Vector3(MachinePairAssembly.center(0), -0.05, -19.75), Vector3.ZERO, Vector3.ZERO)
+	PlayerController.find(get_tree()).global_position = Vector3(0.0, 0.1, -12.0)
+	await wait_physics_frames(6)
+	if level == &"expert":
+		# The hands on the sweep broke the front beam.
+		for control: StringName in [OperatorControls.PHOTOSENSOR_RESTART, OperatorControls.SAFETY_RESTART, OperatorControls.STOP_RUN]:
+			_operate(1, control)
+	_operate(1, OperatorControls.RESET)
+	assert_true(await wait_until(hall.lane.cycle.is_ready, 10.0))
+	assert_eq(lane.verification_status(1), &"passed")
+	assert_true(await wait_until(func() -> bool: return kept[0].global_position.z > -17.0, 6.0), "the return takes the ball to the rack")
 
 
 func test_lift_and_pull_without_stop_or_lockout(level: Variant = use_parameters([&"beginner", &"intermediate"])) -> void:
@@ -615,6 +685,17 @@ func test_pin_meeting_a_moving_guard_holds_the_wagon_until_descent_finishes() ->
 	assert_true(await wait_until(func() -> bool: return rig.driver.is_active(SWEEP, &"sweep_once"), 0.5))
 	assert_eq(lane.sensor_reading(NexgenCycle.G, 3), "closed")
 	assert_true(lane.deliveries.is_empty())
+
+
+## The drop that meets a pin or a ball is not finished, so the cycle behind it has to wait.
+func test_the_cycle_waits_for_a_guard_that_a_pin_or_a_ball_holds_up(cause: Variant = use_parameters(["gs_75_obstruction", "gs_75_ball"])) -> void:
+	assert_eq(hall.session.start(Config.MODE_MECHANIC_TRAINING, &"beginner", 745, "75", false, 1, false, cause), "")
+	EventBus.ball_detected.emit()
+	assert_true(await wait_until(func() -> bool: return lane.displayed_code() == "75", 3.0))
+	await wait_physics_frames(60)
+	var rig := lane.machine_view(1)
+	assert_true(rig.guard_held, cause)
+	assert_false(rig.driver.is_active(SWEEP, &"sweep_once"))
 
 
 func test_reloading_a_released_drop_reaches_g_and_waits_for_one_restart() -> void:

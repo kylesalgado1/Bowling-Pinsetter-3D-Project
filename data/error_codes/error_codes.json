@@ -73,7 +73,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_01_distributor_jam"
+          "repair_procedure_id": "gs_01_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_01_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -84,6 +91,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_01_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_01_pinholder_switch",
+              "description": "The switch of pin holder 1 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -96,6 +111,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_01_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_01_pinholder_solenoid",
+              "description": "The coil of the pin holder 1 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -353,7 +376,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_01_distributor_jam"
+        "gs_01_distributor_jam",
+        "gs_01_pinholder_switch",
+        "gs_01_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -402,7 +427,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_02_distributor_jam"
+          "repair_procedure_id": "gs_02_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_02_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -413,6 +445,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_02_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_02_pinholder_switch",
+              "description": "The switch of pin holder 2 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -425,6 +465,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_02_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_02_pinholder_solenoid",
+              "description": "The coil of the pin holder 2 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -682,7 +730,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_02_distributor_jam"
+        "gs_02_distributor_jam",
+        "gs_02_pinholder_switch",
+        "gs_02_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -731,7 +781,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_03_distributor_jam"
+          "repair_procedure_id": "gs_03_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_03_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -742,6 +799,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_03_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_03_pinholder_switch",
+              "description": "The switch of pin holder 3 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -754,6 +819,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_03_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_03_pinholder_solenoid",
+              "description": "The coil of the pin holder 3 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -1011,7 +1084,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_03_distributor_jam"
+        "gs_03_distributor_jam",
+        "gs_03_pinholder_switch",
+        "gs_03_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -1060,7 +1135,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_04_distributor_jam"
+          "repair_procedure_id": "gs_04_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_04_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -1071,6 +1153,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_04_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_04_pinholder_switch",
+              "description": "The switch of pin holder 4 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -1083,6 +1173,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_04_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_04_pinholder_solenoid",
+              "description": "The coil of the pin holder 4 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -1340,7 +1438,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_04_distributor_jam"
+        "gs_04_distributor_jam",
+        "gs_04_pinholder_switch",
+        "gs_04_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -1389,7 +1489,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_05_distributor_jam"
+          "repair_procedure_id": "gs_05_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_05_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -1400,6 +1507,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_05_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_05_pinholder_switch",
+              "description": "The switch of pin holder 5 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -1412,6 +1527,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_05_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_05_pinholder_solenoid",
+              "description": "The coil of the pin holder 5 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -1669,7 +1792,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_05_distributor_jam"
+        "gs_05_distributor_jam",
+        "gs_05_pinholder_switch",
+        "gs_05_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -1718,7 +1843,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_06_distributor_jam"
+          "repair_procedure_id": "gs_06_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_06_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -1729,6 +1861,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_06_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_06_pinholder_switch",
+              "description": "The switch of pin holder 6 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -1741,6 +1881,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_06_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_06_pinholder_solenoid",
+              "description": "The coil of the pin holder 6 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -1998,7 +2146,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_06_distributor_jam"
+        "gs_06_distributor_jam",
+        "gs_06_pinholder_switch",
+        "gs_06_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -2047,7 +2197,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_07_distributor_jam"
+          "repair_procedure_id": "gs_07_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_07_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -2058,6 +2215,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_07_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_07_pinholder_switch",
+              "description": "The switch of pin holder 7 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -2070,6 +2235,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_07_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_07_pinholder_solenoid",
+              "description": "The coil of the pin holder 7 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -2327,7 +2500,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_07_distributor_jam"
+        "gs_07_distributor_jam",
+        "gs_07_pinholder_switch",
+        "gs_07_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -2376,7 +2551,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_08_distributor_jam"
+          "repair_procedure_id": "gs_08_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_08_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -2387,6 +2569,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_08_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_08_pinholder_switch",
+              "description": "The switch of pin holder 8 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -2399,6 +2589,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_08_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_08_pinholder_solenoid",
+              "description": "The coil of the pin holder 8 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -2656,7 +2854,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_08_distributor_jam"
+        "gs_08_distributor_jam",
+        "gs_08_pinholder_switch",
+        "gs_08_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -2705,7 +2905,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_09_distributor_jam"
+          "repair_procedure_id": "gs_09_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_09_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -2716,6 +2923,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_09_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_09_pinholder_switch",
+              "description": "The switch of pin holder 9 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -2728,6 +2943,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_09_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_09_pinholder_solenoid",
+              "description": "The coil of the pin holder 9 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -2985,7 +3208,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_09_distributor_jam"
+        "gs_09_distributor_jam",
+        "gs_09_pinholder_switch",
+        "gs_09_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -3034,7 +3259,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_10_distributor_jam"
+          "repair_procedure_id": "gs_10_distributor_jam",
+          "variants": [
+            {
+              "variant_id": "gs_10_distributor_jam",
+              "description": "Pins jammed in one of the distributor lanes, so the pin station does not receive a pin.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "pinholder_switch",
@@ -3045,6 +3277,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_10_pinholder_switch",
+          "variants": [
+            {
+              "variant_id": "gs_10_pinholder_switch",
+              "description": "The switch of pin holder 10 is broken. It stays open with a pin in the holder.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -3057,6 +3297,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_10_pinholder_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_10_pinholder_solenoid",
+              "description": "The coil of the pin holder 10 solenoid is open. The gripper never opens for the next pin.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -3314,7 +3562,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_10_distributor_jam"
+        "gs_10_distributor_jam",
+        "gs_10_pinholder_switch",
+        "gs_10_pinholder_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -3362,7 +3612,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_p0_pin_off_spot"
+          "repair_procedure_id": "gs_p0_pin_off_spot",
+          "variants": [
+            {
+              "variant_id": "gs_p0_pin_off_spot",
+              "description": "The ball knocked a pin off its spot and the table came down resting on top of it.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "oor_switch_not_actuated",
@@ -3376,6 +3633,19 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_p0_oor_switch_not_actuated",
+          "variants": [
+            {
+              "variant_id": "gs_p0_oor_switch",
+              "description": "The OOR switch is broken and never closes, also with the table all the way down.",
+              "source_tag": "gameplay_assumption"
+            },
+            {
+              "variant_id": "gs_p0_oor_wiring",
+              "description": "The wiring between the OOR switch and P-1/P-23 is broken.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -3550,7 +3820,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_p0_pin_off_spot"
+        "gs_p0_pin_off_spot",
+        "gs_p0_oor_switch_not_actuated"
       ],
       "sensor_conditions": [
         {
@@ -3598,7 +3869,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_50_detector_plate"
+          "repair_procedure_id": "gs_50_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_50_detector_plate",
+              "description": "The detector plate of pin 10 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -3861,7 +4139,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_51_detector_plate"
+          "repair_procedure_id": "gs_51_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_51_detector_plate",
+              "description": "The detector plate of pin 1 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -4123,7 +4408,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_52_detector_plate"
+          "repair_procedure_id": "gs_52_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_52_detector_plate",
+              "description": "The detector plate of pin 2 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -4385,7 +4677,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_53_detector_plate"
+          "repair_procedure_id": "gs_53_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_53_detector_plate",
+              "description": "The detector plate of pin 3 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -4647,7 +4946,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_54_detector_plate"
+          "repair_procedure_id": "gs_54_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_54_detector_plate",
+              "description": "The detector plate of pin 4 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -4909,7 +5215,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_55_detector_plate"
+          "repair_procedure_id": "gs_55_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_55_detector_plate",
+              "description": "The detector plate of pin 5 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -5171,7 +5484,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_56_detector_plate"
+          "repair_procedure_id": "gs_56_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_56_detector_plate",
+              "description": "The detector plate of pin 6 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -5433,7 +5753,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_57_detector_plate"
+          "repair_procedure_id": "gs_57_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_57_detector_plate",
+              "description": "The detector plate of pin 7 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -5695,7 +6022,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_58_detector_plate"
+          "repair_procedure_id": "gs_58_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_58_detector_plate",
+              "description": "The detector plate of pin 8 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -5957,7 +6291,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_59_detector_plate"
+          "repair_procedure_id": "gs_59_detector_plate",
+          "variants": [
+            {
+              "variant_id": "gs_59_detector_plate",
+              "description": "The detector plate of pin 9 is out of position. It is not level from left to right.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "stroke_limiter",
@@ -6218,6 +6559,14 @@
           ],
           "manual_items": [
             1
+          ],
+          "repair_procedure_id": "gs_60_table_motor_brake",
+          "variants": [
+            {
+              "variant_id": "gs_60_table_motor",
+              "description": "The table motor is defective and does not turn. The table stays at home on the A switch.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -6230,6 +6579,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_60_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_60_wiring",
+              "description": "The wiring between the A switch and P-1/P-23 is shorted.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -6423,7 +6780,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_60_switch"
+        "gs_60_switch",
+        "gs_60_table_motor_brake",
+        "gs_60_wiring"
       ],
       "sensor_conditions": [
         {
@@ -6471,7 +6830,19 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_61_switch_shorted"
+          "repair_procedure_id": "gs_61_switch_shorted",
+          "variants": [
+            {
+              "variant_id": "gs_61_switch_shorted",
+              "description": "The B switch itself is shorted.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_61_wiring_shorted",
+              "description": "The wiring of the B switch is shorted.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "table_motor_brake",
@@ -6675,7 +7046,19 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_62_switch_shorted"
+          "repair_procedure_id": "gs_62_switch_shorted",
+          "variants": [
+            {
+              "variant_id": "gs_62_switch_shorted",
+              "description": "The C switch itself is shorted.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_62_wiring_shorted",
+              "description": "The wiring of the C switch is shorted.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "cpu",
@@ -6902,7 +7285,19 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_63_switch_shorted"
+          "repair_procedure_id": "gs_63_switch_shorted",
+          "variants": [
+            {
+              "variant_id": "gs_63_switch_shorted",
+              "description": "The D switch itself is shorted.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_63_wiring_shorted",
+              "description": "The wiring of the D switch is shorted.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "table_motor_brake",
@@ -7127,6 +7522,14 @@
           ],
           "manual_items": [
             1
+          ],
+          "repair_procedure_id": "gs_64_sweep_motor",
+          "variants": [
+            {
+              "variant_id": "gs_64_sweep_motor",
+              "description": "The sweep motor is defective and does not turn. The sweep stays forward on the SM switch.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -7149,6 +7552,19 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_64_no_power",
+          "variants": [
+            {
+              "variant_id": "gs_64_motor_unplugged",
+              "description": "The sweep motor is not plugged in.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_64_motor_wiring",
+              "description": "The wiring to the sweep motor is broken.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -7161,7 +7577,19 @@
           "manual_items": [
             4
           ],
-          "repair_procedure_id": "gs_64_switch_shorted"
+          "repair_procedure_id": "gs_64_switch_shorted",
+          "variants": [
+            {
+              "variant_id": "gs_64_switch_shorted",
+              "description": "The SM switch itself is shorted.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_64_wiring_shorted",
+              "description": "The wiring between the Nexgen Controller and the SM switch is shorted.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "wagon_bind",
@@ -7360,7 +7788,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_64_switch_shorted"
+        "gs_64_switch_shorted",
+        "gs_64_sweep_motor",
+        "gs_64_no_power"
       ],
       "sensor_conditions": [
         {
@@ -7453,7 +7883,19 @@
           "manual_items": [
             4
           ],
-          "repair_procedure_id": "gs_65_switch_shorted"
+          "repair_procedure_id": "gs_65_switch_shorted",
+          "variants": [
+            {
+              "variant_id": "gs_65_switch_shorted",
+              "description": "The G switch itself is shorted.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_65_wiring_shorted",
+              "description": "The wiring between the Nexgen Controller and the G switch is shorted.",
+              "source_tag": "manual"
+            }
+          ]
         }
       ],
       "source": {
@@ -7688,6 +8130,14 @@
           ],
           "manual_items": [
             1
+          ],
+          "repair_procedure_id": "gs_66_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_66_solenoid",
+              "description": "The coil of the spotting tong solenoid is open. The tongs never close.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -7726,12 +8176,25 @@
           "description": "\"ST\" shorted, or the wiring on the table damaged.",
           "component_ids": [
             "table.switch_st",
-            "wiring.table_harness"
+            "wiring.table_harness",
+            "wiring.switch_st"
           ],
           "manual_items": [
             5
           ],
-          "repair_procedure_id": "gs_66_switch_or_wiring"
+          "repair_procedure_id": "gs_66_switch_or_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_66_switch_or_wiring",
+              "description": "The ST switch itself is shorted.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_66_wiring_shorted",
+              "description": "The ST switch wiring on the table is damaged and shorted.",
+              "source_tag": "gameplay_assumption"
+            }
+          ]
         }
       ],
       "source": {
@@ -7916,7 +8379,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_66_switch_or_wiring"
+        "gs_66_switch_or_wiring",
+        "gs_66_solenoid"
       ],
       "sensor_conditions": [
         {
@@ -7963,7 +8427,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_67_switch"
+          "repair_procedure_id": "gs_67_switch",
+          "variants": [
+            {
+              "variant_id": "gs_67_switch",
+              "description": "The OOR switch is shorted.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "wiring",
@@ -7973,6 +8444,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_67_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_67_wiring",
+              "description": "The wiring from the OOR switch to the Nexgen Controller is shorted.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -8139,7 +8618,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_67_switch"
+        "gs_67_switch",
+        "gs_67_wiring"
       ],
       "sensor_conditions": [
         {
@@ -8208,6 +8688,14 @@
           ],
           "manual_items": [
             3
+          ],
+          "repair_procedure_id": "gs_70_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_70_wiring",
+              "description": "The wiring from the A switch to the Nexgen Controller is broken.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -8389,7 +8877,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_70_switch"
+        "gs_70_switch",
+        "gs_70_wiring"
       ],
       "sensor_conditions": [
         {
@@ -8446,6 +8935,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_71_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_71_wiring",
+              "description": "The wiring from the B switch to the Nexgen Controller is broken.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -8661,7 +9158,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_71_switch"
+        "gs_71_switch",
+        "gs_71_wiring"
       ],
       "sensor_conditions": [
         {
@@ -9017,6 +9515,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_73_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_73_wiring",
+              "description": "The wiring from the D switch to the Nexgen Controller is broken. The manual prints shorted here. A short shows 63 in this machine.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -9231,7 +9737,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_73_switch"
+        "gs_73_switch",
+        "gs_73_wiring"
       ],
       "sensor_conditions": [
         {
@@ -9524,7 +10031,19 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_75_obstruction"
+          "repair_procedure_id": "gs_75_obstruction",
+          "variants": [
+            {
+              "variant_id": "gs_75_obstruction",
+              "description": "The sweep is down on top of a pin.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_75_ball",
+              "description": "The sweep is down on top of a ball.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "solenoid",
@@ -9534,6 +10053,14 @@
           ],
           "manual_items": [
             2
+          ],
+          "repair_procedure_id": "gs_75_solenoid",
+          "variants": [
+            {
+              "variant_id": "gs_75_solenoid",
+              "description": "The coil of the sweep release solenoid is open. The sweep is never released.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -9565,6 +10092,19 @@
           ],
           "manual_items": [
             5
+          ],
+          "repair_procedure_id": "gs_75_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_75_release_wiring",
+              "description": "The wiring between the Nexgen Controller and the sweep release solenoid is broken.",
+              "source_tag": "gameplay_assumption"
+            },
+            {
+              "variant_id": "gs_75_switch_wiring",
+              "description": "The wiring between the Nexgen Controller and the G switch is broken.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -9777,7 +10317,9 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_75_obstruction"
+        "gs_75_obstruction",
+        "gs_75_solenoid",
+        "gs_75_wiring"
       ],
       "sensor_conditions": [
         {
@@ -9850,10 +10392,24 @@
           "cause_id": "wiring",
           "description": "The wiring between the Nexgen Controller and the switch is loose or damaged.",
           "component_ids": [
-            "wiring.switch_st"
+            "wiring.switch_st",
+            "table.switch_st"
           ],
           "manual_items": [
             4
+          ],
+          "repair_procedure_id": "gs_76_wiring",
+          "variants": [
+            {
+              "variant_id": "gs_76_switch_unplugged",
+              "description": "The ST switch is not plugged in.",
+              "source_tag": "manual"
+            },
+            {
+              "variant_id": "gs_76_wiring",
+              "description": "The wiring between the Nexgen Controller and the ST switch is broken.",
+              "source_tag": "manual"
+            }
           ]
         },
         {
@@ -10070,7 +10626,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_76_switch"
+        "gs_76_switch",
+        "gs_76_wiring"
       ],
       "sensor_conditions": [
         {
@@ -10119,7 +10676,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_90_position_check"
+          "repair_procedure_id": "gs_90_position_check",
+          "variants": [
+            {
+              "variant_id": "gs_90_position_check",
+              "description": "The sweep stopped short of its fully forward position.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "sm_not_made",
@@ -10149,6 +10713,14 @@
           ],
           "manual_items": [
             4
+          ],
+          "repair_procedure_id": "gs_90_sm_switch_check",
+          "variants": [
+            {
+              "variant_id": "gs_90_sm_switch",
+              "description": "The SM switch is broken. It stays open with the sweep all the way forward.",
+              "source_tag": "gameplay_assumption"
+            }
           ]
         },
         {
@@ -10463,7 +11035,8 @@
         }
       ],
       "repair_procedure_ids": [
-        "gs_90_position_check"
+        "gs_90_position_check",
+        "gs_90_sm_switch_check"
       ],
       "generation_conditions": [
         {
@@ -10496,7 +11069,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_91_position_check"
+          "repair_procedure_id": "gs_91_position_check",
+          "variants": [
+            {
+              "variant_id": "gs_91_position_check",
+              "description": "The sweep stopped short of its fully forward position.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "sm_not_made",
@@ -10873,7 +11453,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_92_position_check"
+          "repair_procedure_id": "gs_92_position_check",
+          "variants": [
+            {
+              "variant_id": "gs_92_position_check",
+              "description": "The sweep stopped short of its fully forward position.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "sm_not_made",
@@ -11250,7 +11837,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_93_position_check"
+          "repair_procedure_id": "gs_93_position_check",
+          "variants": [
+            {
+              "variant_id": "gs_93_position_check",
+              "description": "The sweep stopped short of its fully forward position.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "sm_not_made",
@@ -11627,7 +12221,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_94_position_check"
+          "repair_procedure_id": "gs_94_position_check",
+          "variants": [
+            {
+              "variant_id": "gs_94_position_check",
+              "description": "The sweep stopped short of its fully forward position.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "sm_not_made",
@@ -12004,7 +12605,14 @@
           "manual_items": [
             1
           ],
-          "repair_procedure_id": "gs_95_position_check"
+          "repair_procedure_id": "gs_95_position_check",
+          "variants": [
+            {
+              "variant_id": "gs_95_position_check",
+              "description": "The sweep stopped short of its fully forward position.",
+              "source_tag": "manual"
+            }
+          ]
         },
         {
           "cause_id": "sm_not_made",

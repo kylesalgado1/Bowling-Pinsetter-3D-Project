@@ -33,12 +33,20 @@ func _interact() -> void:
 
 
 func test_each_replaceable_component_has_one_stocked_bin_for_all_lanes() -> void:
+	# The shelf keeps the parts behind the faults that come up by themselves. A part that
+	# breaks only in Mechanic Training is replaced at the machine with the F menu.
 	var components := {}
-	for cases: Array in Config.core_data().procedures.values():
-		for procedure: Dictionary in cases:
+	var training := {}
+	var procedures := Config.core_data().procedures
+	for code: String in procedures:
+		for procedure: Dictionary in procedures[code]:
+			var drawn := {}
+			for variant: Array in FaultEffects.variants(code, procedure.cause_id):
+				for effect: Dictionary in variant:
+					drawn[effect.component_id] = true
 			for step: Dictionary in procedure.steps:
 				if step.interaction_type == "replace":
-					components[StringName(step.target_component_id)] = true
+					(components if drawn.has(step.target_component_id) else training)[StringName(step.target_component_id)] = true
 	assert_eq(SpareShelf.STOCK.size(), components.size())
 	assert_eq(get_tree().get_node_count_in_group(SpareShelf.GROUP), 1)
 	assert_not_null(shelf)
@@ -57,6 +65,11 @@ func test_each_replaceable_component_has_one_stocked_bin_for_all_lanes() -> void
 			assert_same(shelf.part(mounted), shelf.part(id))
 			assert_eq(SpareShelf.slot_name(mounted), key)
 		assert_eq(SpareShelf.part_of(shelf.part(id)), id)
+	assert_gt(training.size(), 0)
+	for id: StringName in training:
+		if not components.has(id):
+			assert_eq(SpareShelf.slot_name(id) + SpareShelf.part_name(id), "", str(id))
+			assert_null(shelf.take(id), str(id))
 	assert_eq(SpareShelf.part_name(&"table.assembly"), "")
 	assert_null(shelf.take(&"table.assembly"))
 	assert_eq(SpareShelf.part_of(ComponentRegistry.prop_node(&"parts_shelf")), &"")

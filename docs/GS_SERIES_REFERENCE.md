@@ -105,7 +105,7 @@ The [diagnostic reference](GS_NEXGEN_DIAGNOSTICS.md#display-and-trigger-crosswal
 
 ![The two channels of one Nexgen panel after loss of AS continuity](images/gs-panel.jpg)
 
-Use **Mechanic Training** for a known condition or **Sandbox** and **F9** to select a component incident or a cold blockage. The game checks evidence, physical state, safety prerequisites and completion of repair before verification. Fault selection changes an underlying condition. The displayed indication depends on the resulting readings. Staged tests can sample a complete stroke without waiting for a delivery. The timing diagrams are ordered contact samples, not a motor-current or firmware emulation.
+Use **Mechanic Training** for a code with one of its causes, picked or random ([ADR 0017](adr/0017-a-button-for-each-cause.md)), or **Sandbox** and **F9** to select a component incident or a cold blockage. The game checks evidence, physical state, safety prerequisites and completion of repair before verification. Fault selection changes an underlying condition. The displayed indication depends on the resulting readings. Staged tests can sample a complete stroke without waiting for a delivery. The timing diagrams are ordered contact samples, not a motor-current or firmware emulation.
 
 ### The sweep of a machine that is off
 
@@ -131,7 +131,7 @@ GODOT="$(godot/tools/setup.sh | tail -1)"
 ```
 
 - [Pair layout tests](../godot/tests/game/test_accelerator_layout.gd) check installed geometry, exclusive hardware, power domains and replay. [Machine feedback tests](../godot/tests/game/test_machine_feedback.gd) exercise four simultaneous SET strokes, one-lane stop/resume, four pit routes, carrier motion, displaced pins and delayed faults.
-- [Service tests](../godot/tests/game/test_nexgen_service.gd) exercise one full repair and restart per code with the main scene and controller. [Reach tests](../godot/tests/game/test_procedure_reach.gd) separately use player input, including grabs of staged obstructions. The new 42 codes have one reproducible cause per code. Additional suspects in the registry are reference information.
+- [Service tests](../godot/tests/game/test_nexgen_service.gd) exercise a full repair and restart for every cause with a button in Mechanic Training, except the ball exercises of BA, which [their own tests](../godot/tests/game/test_ba_scene.gd) play. [Reach tests](../godot/tests/game/test_procedure_reach.gd) separately use player input, including grabs of staged obstructions. A random fault of the 42 newer codes always has the same cause. [ADR 0017](adr/0017-a-button-for-each-cause.md) lists the causes without a button. Those are reference information.
 - [Maintenance routes](../godot/tests/game/test_maintenance_routes.gd) use simulated movement and camera input. The images here are gameplay geometry rendered from fixed review cameras, with the HUD hidden. No real technician or installed-machine comparison has been performed.
 - Pins move by contact, friction and grips. [Rigid-body machine](RIGID_MACHINE.md) says what drives each part and which rates are estimates. The sweep uses a simplified contact hull. Wiring stands in for discrete inputs. The game lacks full circuit simulation, flexible cable dynamics, moving masking interlocks and arbitrary loose-object jams. See [geometry limitations](GS_ASSET_NOTES.md#verification-and-limits) for boundaries of the clearance checks.
 

@@ -1350,6 +1350,8 @@ func _on_stuck_object_cleared(component_id: StringName, kind: String, layout: St
 				take_pin(debris)
 				return_pin_source = detector
 			return
+	if debris == null and kind == "ball":
+		debris = _house_ball(ComponentRegistry.instance_lane(component_id), where)
 	if debris == null:
 		debris = StuckObject.build_debris(kind, layout)
 		_items_parent().add_child(debris)
@@ -1358,6 +1360,9 @@ func _on_stuck_object_cleared(component_id: StringName, kind: String, layout: St
 		debris.global_transform = where
 	if is_holding() or not _mechanic():
 		debris.sleeping = false
+		return
+	if debris is BowlingBall:
+		_take_ball(debris as BowlingBall, null, null)
 		return
 	var layer: int = debris.collision_layer
 	var mask: int = debris.collision_mask
@@ -1370,6 +1375,18 @@ func _on_stuck_object_cleared(component_id: StringName, kind: String, layout: St
 	elif kind == "pin" and ComponentRegistry.base_id(component_id) == AcceleratorJam.ASSEMBLY:
 		_pulling_pin = true
 		return_pin_source = _lane().controller.service_for(ComponentRegistry.instance_lane(component_id))
+
+
+## The ball that was under the sweep, as a house ball of that lane. On the pit belt it goes back to
+## the rack, and a saved game keeps it.
+func _house_ball(number: int, where: Transform3D) -> BowlingBall:
+	var lane := _lane()
+	var ball := BowlingBall.create(StuckObject.BALL_WEIGHT_LB)
+	ball.name = "HouseBall"
+	lane.add_child(ball)
+	ball.global_transform = where
+	lane.controller.service_for(maxi(1, number)).track_house_ball(ball)
+	return ball
 
 
 func _connect_views() -> void:

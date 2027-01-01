@@ -55,9 +55,15 @@ The machine has 22 pins. With ten on the lane and ten in the slots, two are left
 
 The 88 lanes ran with the final version. The 1,360 balls, the 48 tries and the rounds with STOP and RUN below came before the last correction, which set the shafts of the two short pairs of belts square to their cords.
 
+## Later correction
+2027-01-01: when a single slot let go of its pin, its flap could stay down. A pin in the slot behind leaned lightly on the lowered flap, and the hinge at its lower stop was too soft to lift it. The pins then rode past the empty slot until the lane stopped with the code of that holder. In 17 of 100 tries the flap stayed down (slots 1, 2, 3, 5 and 6, which each have another slot right behind them). The stop now gives way a little while the spring lifts, so it takes nothing from the spring, and the flap rose in 100 of 100 tries (`test_rigid_transfers.gd`). A full rack is not affected, because then all ten slots are empty.
+
+2027-01-01, approved by Kyle on the condition that it follows the manual: a standing pin can fall before the tongs reach it. The tongs closed all the same, and the next stroke of the table set the missing pin from its holder without opening them. The next ball then stopped the lane with code 76. This happened once in 524 random balls (seed 207, ball 19). Service 4-11, steps 12 to 14, opens the tongs between D and B on the clockwise turn after a pickup. It names no case for a pin that is gone, so the solenoid now does the same on that stroke too, and ST reads it. Code 76 still comes when the tongs really stay closed (`test_lost_pin.gd`). With it, 523 random balls with the seeds 201 to 211 stopped no lane. That the table replaces the lost pin is unchanged and a `gameplay_assumption`.
+
 ## Known
 New with this table:
 - Two pins that ride close together can bump into each other at an open slot. In the 88 lanes above this threw one pin into slot 7 the wrong way round. The pins behind it jammed, and the lane stopped with code 07. A mechanic pulls the pins out.
+- A stop can leave a pin lying across the change from one belt to the next. When the belts started again after the repair of 08, such a pin turned around on its way and wedged in slot 7 while that slot was letting go. The lane stopped with code 07. This happened in 1 of 226 repairs, with the table from before the correction as well. The marker points at the pin, and a mechanic pulls it out.
 - A pin can fall into its slot with the base only and keep its crown up on a cord. The next pins can jam behind it, and the lane stops with EL. This happened once in an earlier run of 88 lanes, and to none of about 7,250 pins in the run above.
 
 Perhaps by chance:

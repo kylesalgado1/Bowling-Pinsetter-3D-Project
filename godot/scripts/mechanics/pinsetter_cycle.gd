@@ -253,7 +253,10 @@ func run_cycle(next_mask: int, detect_first: bool = false, keep_full_rack: bool 
 			if generation != _generation:
 				return
 		deck.hold_rack()
-		if not await _motion(TABLE, &"lower_to_set", generation):
+		# The solenoid opens the tongs on every clockwise turn that follows a pickup (Service 4-11
+		# steps 12 to 14). It does not know that a tong missed its pin.
+		var reopening := _tong_timing(next_mask, true, &"lower_to_set") if respot else {}
+		if not await _motion(TABLE, &"lower_to_set", generation, PackedStringArray(), reopening):
 			return
 		if wanted != FULL_RACK:
 			# The ball thrown at a partial rack is followed by a full one, as after a respot. The
@@ -349,8 +352,8 @@ func _gripped_mask() -> int:
 
 ## Scale the imported hinge to the energized portion of the shaft turn.
 ## A stall, reversal or speed change then moves the solenoid linkage with the cam.
-func _tong_timing(mask: int, opening: bool) -> Dictionary:
-	var action := &"respot" if opening else &"lower_to_detect"
+func _tong_timing(mask: int, opening: bool, stroke: StringName = &"respot") -> Dictionary:
+	var action := stroke if opening else &"lower_to_detect"
 	var seconds := view.driver.duration_of(view.driver.clips_of_motion(TABLE, action))
 	var start := RESPOT_D if opening else DETECT_B
 	var finish := RESPOT_B if opening else DETECT_D

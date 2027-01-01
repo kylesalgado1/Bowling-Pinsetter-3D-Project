@@ -36,7 +36,9 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _config: Dictionary = {}
 var _codes: Dictionary = {}
 var _order: PackedStringArray = PackedStringArray()
+## What a draw can pick, and every cause that can be asked for by name.
 var _effects: Dictionary = {}
+var _named: Dictionary = {}
 var _forced: Dictionary = {}
 
 
@@ -56,6 +58,7 @@ func _init(data: CoreData, rng_seed_value: int, game_mode: StringName, probabili
 		for code: Variant in code_entries:
 			_order.append(str(code))
 	_effects = effects if not effects.is_empty() else FaultEffects.table()
+	_named = effects if not effects.is_empty() else FaultEffects.table(true)
 	_validate_config()
 
 
@@ -219,7 +222,7 @@ func inject(code: String, cause_id: String, variant_index: int, machine_state: S
 func apply(draw: FaultDraw, store: ComponentStore) -> ActiveFault:
 	if not draw.ok or draw.code.is_empty():
 		return null
-	var causes: Dictionary = _effects.get(draw.code, {})
+	var causes: Dictionary = _named.get(draw.code, {})
 	var variants: Array = causes.get(draw.cause_id, [])
 	if draw.variant_index < 0 or draw.variant_index >= variants.size():
 		push_error("FaultEngine: no effects for %s/%s variant %d" % [draw.code, draw.cause_id, draw.variant_index])
@@ -315,8 +318,8 @@ func _pick_cause_and_variant(draw: FaultDraw, cause_id: String, variant_index: i
 			draw.cause_id = str(picked.get("cause_id", ""))
 	else:
 		draw.cause_id = cause_id
-	var code_effects: Dictionary = _effects.get(draw.code, {})
-	var variants: Array = code_effects.get(draw.cause_id, [])
+	var pool: Dictionary = available if available.has(draw.cause_id) else _named.get(draw.code, {})
+	var variants: Array = pool.get(draw.cause_id, [])
 	if variant_index >= 0:
 		draw.variant_index = variant_index
 	elif variants.is_empty():
@@ -337,10 +340,10 @@ func _check_choice(code: String, cause_id: String, variant_index: int) -> String
 			known = true
 	if not known:
 		return "code %s has no cause '%s'" % [code, cause_id]
-	if not (_effects.get(code, {}) as Dictionary).has(cause_id):
+	if not (_named.get(code, {}) as Dictionary).has(cause_id):
 		return "cause %s/%s has no playable variant" % [code, cause_id]
 	if variant_index >= 0:
-		var code_effects: Dictionary = _effects.get(code, {})
+		var code_effects: Dictionary = _named.get(code, {})
 		var variants: Array = code_effects.get(cause_id, [])
 		if variant_index >= variants.size():
 			return "cause %s/%s has no variant %d" % [code, cause_id, variant_index]

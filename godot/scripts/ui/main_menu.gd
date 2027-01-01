@@ -6,8 +6,8 @@ extends Control
 ## - Mode, assistance level and seed pickers start a session through GameSession: check_start
 ##   first (its refusal is shown verbatim), then start(mode, level, seed, scenario).
 ## - Mechanic Training: a scenario picker over GameSession.training_codes() (supported codes
-##   only), each with its Nexgen extended code from data/error_codes/error_codes.json.
-##   BA also lets the player pick which lanes stop or practise a random cause.
+##   only), each with its Nexgen extended code from data/error_codes/error_codes.json. Below it
+##   one button per cause (TrainingCauses). A newly picked code starts on Random.
 ## - Expert Challenge: no scenario picker (GameSession draws it hidden) and the expert level.
 ## - The beginner-only "reveal root cause" toggle goes through GameSession.set_reveal_root_cause.
 ## - GameSession.set_level changes hints and safety checks without restarting the lane.
@@ -16,12 +16,11 @@ extends Control
 ## The disclaimer is Config.DISCLAIMER (SPEC section 25). Nothing here touches the lane directly.
 
 const SEED_MAX: float = 2147483647.0
-const BA_TARGETS := {
-	1: "Lane 01", 2: "Lane 02", 3: "Both lanes",
-	GameSession.BA_PIN_JAM: "Ball blocked by a pin",
-	GameSession.BA_TWO_BALL_JAM: "Two-ball jam",
-	0: "Random cause",
-}
+const EDGE_MARGIN := 16.0
+const SPACING := 8
+## As wide as the title. The scroll bar fits beside it.
+const WIDTH := 441.0
+const TrainingCauses := preload("res://scripts/session/training_causes.gd")
 
 var mode_picker: OptionButton = null
 var level_picker: OptionButton = null
@@ -30,8 +29,9 @@ var level_note: Label
 var seed_box: SpinBox = null
 var scenario_row: HBoxContainer = null
 var scenario_picker: OptionButton = null
-var ba_target_row: HBoxContainer
-var ba_target_picker: OptionButton
+var cause_box: VBoxContainer
+var cause_grid: GridContainer
+var cause_note: Label
 var reveal_check: CheckBox = null
 var start_button: Button = null
 var resume_button: Button = null
@@ -56,7 +56,12 @@ var sideways_button: Button
 var sideways_reset: Button
 var _key_note: Label
 var _scroll: ScrollContainer
+var _setup: VBoxContainer
+var _footer: VBoxContainer
 var _listening_for_key: bool = false
+var _causes := ButtonGroup.new()
+## The code whose causes the grid shows.
+var _cause_code: String = ""
 
 
 func _ready() -> void:
@@ -75,24 +80,26 @@ func _ready() -> void:
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	board.draw.connect(_draw_board.bind(board))
 	add_child(board)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	column.offset_left = 55.0
+	column.offset_right = 502.0
+	column.offset_top = EDGE_MARGIN
+	column.offset_bottom = -EDGE_MARGIN
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override(&"separation", SPACING)
+	add_child(column)
 	_scroll = ScrollContainer.new()
-	_scroll.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	_scroll.offset_left = 55.0
-	_scroll.offset_right = 502.0
-	_scroll.offset_top = 16.0
-	_scroll.offset_bottom = -16.0
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
-	add_child(_scroll)
-	var align: CenterContainer = CenterContainer.new()
-	align.size_flags_vertical = SIZE_EXPAND_FILL
-	_scroll.add_child(align)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.custom_minimum_size.x = 422.0
-	box.size_flags_vertical = SIZE_SHRINK_CENTER
-	box.add_theme_constant_override(&"separation", 8)
-	align.add_child(box)
-	_build(box)
+	column.add_child(_scroll)
+	_setup = _stack(_scroll)
+	_footer = _stack(column)
+	_build(_setup)
+	_build_footer(_footer)
+	for changed: Signal in [resized, _setup.minimum_size_changed, _footer.minimum_size_changed]:
+		changed.connect(_fit)
+	_fit()
 	_session = GameSession.find(get_tree())
 	if _session != null:
 		_session.session_changed.connect(_on_session_changed)
@@ -102,6 +109,22 @@ func _ready() -> void:
 		saves.loaded.connect(_on_loaded)
 	_sync_pickers()
 	open()
+
+
+func _stack(parent: Control) -> VBoxContainer:
+	var stack := VBoxContainer.new()
+	stack.custom_minimum_size.x = WIDTH
+	stack.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	stack.add_theme_constant_override(&"separation", SPACING)
+	parent.add_child(stack)
+	return stack
+
+
+## A code with many causes is taller than a small window. The settings scroll then, and the start
+## buttons below them stay in view.
+func _fit() -> void:
+	var room := size.y - EDGE_MARGIN * 2.0 - SPACING - _footer.get_combined_minimum_size().y
+	_scroll.custom_minimum_size.y = clampf(_setup.get_combined_minimum_size().y, 0.0, maxf(0.0, room))
 
 
 func _build(box: VBoxContainer) -> void:
@@ -227,18 +250,18 @@ func _build(box: VBoxContainer) -> void:
 		scenario_picker.set_item_metadata(scenario_picker.item_count - 1, code)
 	scenario_picker.item_selected.connect(_on_pickers_changed)
 	scenario_row.add_child(scenario_picker)
-	ba_target_row = HBoxContainer.new()
-	ba_target_row.name = "BATargetRow"
-	box.add_child(ba_target_row)
-	ba_target_row.add_child(UiTheme.label("BA exercise"))
-	ba_target_picker = OptionButton.new()
-	ba_target_picker.name = "BATarget"
-	ba_target_picker.size_flags_horizontal = SIZE_EXPAND_FILL
-	for target: int in BA_TARGETS:
-		ba_target_picker.add_item(BA_TARGETS[target])
-		ba_target_picker.set_item_metadata(ba_target_picker.item_count - 1, target)
-	ba_target_picker.item_selected.connect(_on_pickers_changed)
-	ba_target_row.add_child(ba_target_picker)
+	cause_box = VBoxContainer.new()
+	cause_box.name = "CauseBox"
+	box.add_child(cause_box)
+	cause_box.add_child(UiTheme.label("Cause"))
+	cause_grid = GridContainer.new()
+	cause_grid.name = "Causes"
+	cause_grid.columns = 2
+	cause_box.add_child(cause_grid)
+	cause_note = UiTheme.label("", UiTheme.DIM_TEXT_COLOR, 14)
+	cause_note.name = "CauseNote"
+	cause_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cause_box.add_child(cause_note)
 	reveal_check = CheckBox.new()
 	reveal_check.name = "Reveal"
 	reveal_check.text = "Reveal the root cause"
@@ -253,6 +276,8 @@ func _build(box: VBoxContainer) -> void:
 	practice_button.tooltip_text = "Enter as a mechanic and run one unscored cycle with your saved probabilities."
 	fault_button.tooltip_text = "Edit lane and pair settings for Sandbox and Bowling Center Operations."
 
+
+func _build_footer(box: VBoxContainer) -> void:
 	var actions: HBoxContainer = HBoxContainer.new()
 	box.add_child(actions)
 	start_button = _button(actions, "Start", "Start bowling", start_session)
@@ -520,6 +545,7 @@ func open() -> void:
 		resume_button.grab_focus()
 	else:
 		start_button.grab_focus()
+	_reveal_causes()
 
 
 ## Hides the menu and gives the input back to the lane.
@@ -590,12 +616,48 @@ func selected_scenario() -> String:
 	return str(scenario_picker.get_selected_metadata())
 
 
-func selected_ba_target() -> int:
-	return int(ba_target_picker.get_selected_metadata()) if selected_scenario() == "BA" else 1
+## The pressed cause button of the picked code, "" without a code.
+func selected_cause() -> String:
+	if selected_scenario().is_empty():
+		return ""
+	return str(_causes.get_pressed_button().get_meta(&"cause"))
 
 
-static func scenario_text(code: String, ba_target: int) -> String:
-	return "BA · " + str(BA_TARGETS[ba_target]) if code == "BA" else code
+func select_cause(id: String) -> void:
+	for button: Button in cause_grid.get_children():
+		button.set_pressed_no_signal(button.get_meta(&"cause") == id)
+
+
+## One button per cause of `code`. The player picks one and then starts.
+func _show_causes(code: String) -> void:
+	if code == _cause_code:
+		return
+	_cause_code = code
+	for old: Node in cause_grid.get_children():
+		old.free()
+	if code.is_empty():
+		return
+	var choices := PackedStringArray([TrainingCauses.RANDOM])
+	choices.append_array(TrainingCauses.ids(code))
+	for id: String in choices:
+		var button := _button(cause_grid, id, TrainingCauses.label(code, id), _on_pickers_changed.bind(0))
+		button.toggle_mode = true
+		button.button_group = _causes
+		button.set_meta(&"cause", id)
+		button.add_theme_font_size_override(&"font_size", 14)
+		for state: StringName in [&"pressed", &"hover_pressed"]:
+			button.add_theme_stylebox_override(state, UiTheme.action_style(UiTheme.ACCENT, UiTheme.ACCENT))
+		for state: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+			button.add_theme_color_override(state, UiTheme.INK_COLOR)
+	select_cause(TrainingCauses.RANDOM)
+	_reveal_causes()
+
+
+## The buttons can lie below the edge. They have their place after the next layout.
+func _reveal_causes() -> void:
+	await get_tree().process_frame
+	if cause_box.is_visible_in_tree():
+		_scroll.ensure_control_visible(cause_box)
 
 
 func selected_seed() -> int:
@@ -611,7 +673,12 @@ func has_new_setup() -> bool:
 	return session_active() and (selected_mode() != _session.mode \
 		or selected_scenario() != _session.scenario_label() or selected_seed() != _session.seed_value \
 		or selected_manual_timing() != _session.manual_timing \
-		or (selected_scenario() == "BA" and selected_ba_target() != _session.ba_target))
+		or (not selected_scenario().is_empty() and selected_cause() != _running_cause()))
+
+
+## A session started without a cause, or saved before there was a choice, counts as Random.
+func _running_cause() -> String:
+	return _session.cause if not _session.cause.is_empty() else TrainingCauses.RANDOM
 
 
 ## Both Start and Start & save use the same validated session startup.
@@ -628,7 +695,11 @@ func start_selection(as_mechanic: bool = false) -> String:
 		return "No game session service in this scene."
 	var reveal := reveal_check.button_pressed
 	var level := selected_level()
-	var problem := _session.start(selected_mode(), level, selected_seed(), selected_scenario(), as_mechanic, selected_ba_target(), selected_manual_timing())
+	# From the pause menu a mechanic stays at the machine, with nobody to throw the ball.
+	var player := PlayerController.find(get_tree())
+	if not _opening and player != null and player.role == PlayerController.ROLE_MECHANIC:
+		as_mechanic = true
+	var problem := _session.start(selected_mode(), level, selected_seed(), selected_scenario(), as_mechanic, 1, selected_manual_timing(), selected_cause())
 	if not problem.is_empty():
 		return problem
 	if level == &"beginner":
@@ -735,7 +806,9 @@ func _sync_pickers() -> void:
 	var scenario: String = _session.scenario_label() if session_active() else ""
 	if not _select_metadata(scenario_picker, scenario):
 		scenario_picker.select(0)
-	_select_metadata(ba_target_picker, str(_session.ba_target if scenario == "BA" else 1))
+	_show_causes(selected_scenario())
+	if not selected_scenario().is_empty():
+		select_cause(_running_cause())
 	reveal_check.set_pressed_no_signal(Config.reveal_root_cause)
 	_update_picker_rows()
 
@@ -755,6 +828,7 @@ func _on_pickers_changed(_index: int) -> void:
 
 func _update_picker_rows() -> void:
 	var mode: StringName = selected_mode()
+	_show_causes(selected_scenario())
 	var practice_lane := _session.profiles.practice_lane() if _opening and _session != null else 0
 	practice_button.visible = practice_lane > 0 and (mode == Config.MODE_FREE_BOWLING or mode in FaultProfiles.MODES)
 	practice_button.text = "Start fault practice  ·  %02d" % practice_lane
@@ -770,34 +844,16 @@ func _update_picker_rows() -> void:
 		Config.MODE_CENTER_OPERATIONS:
 			_mode_note.text = "Run a live lane. Handle customer incidents and diagnose faults between deliveries."
 		Config.MODE_MECHANIC_TRAINING:
-			if selected_scenario() == "BA":
-				if selected_ba_target() == 0:
-					_mode_note.text = "Practise a random accelerator fault. Start as mechanic or bowl your first throw. A pin can trigger BA only if it traps a ball and the motor overheats."
-				elif selected_ba_target() == GameSession.BA_PIN_JAM:
-					_mode_note.text = "A pin traps a ball in the accelerator. After 4 seconds of powered stall the motor overheats and both lanes show BA."
-				elif selected_ba_target() == GameSession.BA_TWO_BALL_JAM:
-					_mode_note.text = "Two balls stall the accelerator. Both lanes show BA after 4 seconds under power. Drag the newest ball through the open mini door first."
-				else:
-					_mode_note.text = "A ball stalls the accelerator. The motor overheats after 4 seconds under power and BA appears. No throw needed."
-			elif selected_scenario() == "EJ":
-				_mode_note.text = "A pin is stuck underneath the elevator or against the structure on top. Each new start switches the place. EJ appears after 6 seconds without an EC pulse. No throw needed."
-			elif selected_scenario() == "EL":
-				_mode_note.text = "A pin sticks out in front of the shark fin and blocks the next pin. EL appears after 5 seconds. No throw needed."
-			elif selected_scenario() == "J1":
-				_mode_note.text = "Choose Start as mechanic for an immediate J1. If you start as bowler, J1 occurs on your first ball."
-			elif NexgenCycle.is_load(selected_scenario()) or NexgenCycle.is_detector_test(selected_scenario()):
-				_mode_note.text = MechanicUiText.timing_note(selected_manual_timing()) + " No throw needed."
-			elif not _opening and has_new_setup():
-				_mode_note.text = "Choose a code, then Start training or Save / Load. Resume keeps the current game."
-			else:
-				_mode_note.text = "Choose a code to practise. " + MechanicUiText.timing_note(selected_manual_timing())
+			_mode_note.text = _training_note(selected_scenario())
 		Config.MODE_EXPERT_CHALLENGE:
 			_mode_note.text = "Find and repair a hidden fault against the clock. The seed sets the scenario."
 		Config.MODE_SANDBOX:
 			_mode_note.text = "Experiment with the machines. Press F9 for sandbox tools and fault controls."
 	var challenge: bool = mode == Config.MODE_EXPERT_CHALLENGE
 	scenario_row.visible = mode == Config.MODE_MECHANIC_TRAINING
-	ba_target_row.visible = selected_scenario() == "BA"
+	cause_box.visible = not selected_scenario().is_empty()
+	if cause_box.visible:
+		cause_note.text = TrainingCauses.note(selected_scenario(), selected_cause())
 	level_picker.disabled = challenge
 	if challenge:
 		_select_metadata(level_picker, String(GameSession.CHALLENGE_LEVEL))
@@ -809,6 +865,22 @@ func _update_picker_rows() -> void:
 		&"expert":
 			level_note.text = "No repair hints. Safety steps are required before repairs."
 	reveal_check.visible = selected_level() == &"beginner"
+
+
+## When the code of an exercise appears.
+func _training_note(code: String) -> String:
+	if code.is_empty():
+		return "Choose a code to practise, then its cause." + ("" if _opening else " Resume keeps the current game.")
+	if NexgenCycle.is_load(code) or NexgenCycle.is_detector_test(code):
+		return MechanicUiText.timing_note(selected_manual_timing()) + " No throw needed."
+	match code:
+		"BA":
+			return "A stuck ball stalls the accelerator motor, which overheats after 4 seconds under power. A bad AS cable shows BA right away. No throw needed."
+		"EJ":
+			return "EJ appears after 6 seconds without an EC pulse. No throw needed."
+		"EL":
+			return "EL appears after the pin count switch has been closed for 5 seconds. No throw needed."
+	return "As a mechanic you see %s right away. As a bowler you get it with your first ball." % code
 
 
 func _on_session_changed() -> void:
@@ -832,7 +904,7 @@ func _refresh() -> void:
 		var text: String = "%s   /   %s   /   Seed %d" % [str(state.get("mode_title", "")), str(state.get("level", "")).capitalize(), int(state.get("seed", 0))]
 		var scenario: String = str(state.get("scenario", ""))
 		if not scenario.is_empty():
-			text += "   /   " + scenario_text(scenario, _session.ba_target)
+			text += "   /   " + TrainingCauses.title(scenario, _session.cause)
 		text += "   /   " + ("Manual timing" if state.manual_timing else "Training timing")
 		session_label.text = "Playing  ·  " + text
 	else:

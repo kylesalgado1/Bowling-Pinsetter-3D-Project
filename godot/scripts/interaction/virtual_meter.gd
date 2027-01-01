@@ -176,7 +176,7 @@ func sample(lane: LaneController, number: int, id: StringName, ccw: bool = false
 				var phase := float(motion.time) / maxf(0.001, motion.to)
 				if motion.action == "lower_to_detect":
 					demand = phase >= PinsetterCycle.DETECT_B and phase <= PinsetterCycle.DETECT_D
-				elif motion.action == "respot":
+				elif motion.action == "respot" or (motion.action == "lower_to_set" and motion.moves_tongs):
 					demand = phase >= PinsetterCycle.RESPOT_D and phase <= PinsetterCycle.RESPOT_B
 		source = 26.0 if running and demand else 0.0
 		load = INF if circuit.terminal_open(id) else (26.0 if holder >= 0 else 12.0)

@@ -39,6 +39,7 @@ const HEAD_FLAP_RIB := Vector2(-0.015, 0.002)
 const PRONG := Vector3(-0.038, 0.014, 0.7) # beyond the far cord, higher than the edge, part of the length
 const HEAD_PRONG := Vector3(-0.038, 0.016, 0.5)
 const HINGE := 0.0175 # half the width between the two rails
+const LIFT_OFF := 0.02 # of the rise, how far the lower stop gives way while the spring lifts the flap
 var leaves: Array[RigidBody3D] = [] # the retaining bow
 var feeler: RigidBody3D # the ejector flap
 var center: Vector3
@@ -218,7 +219,9 @@ func step(delta: float, jammed: bool) -> void:
 		_seated = opening or jammed or _off_the_belts(delta)
 	if not _seated:
 		_flap.goal = _lift
-		_flap.other = 0.0
+		# The flap leaves its lower stop here. The stop must not take a part of the spring, or the
+		# light touch of a pin in the slot behind is enough to hold the flap down.
+		_flap.other = -_lift * LIFT_OFF
 		_flap.torque = 0.10
 		# The link is over centre, so a pin cannot press the raised flap down.
 		if not feeler.freeze and absf(feeler.rotation.x - _lift) < 0.03:

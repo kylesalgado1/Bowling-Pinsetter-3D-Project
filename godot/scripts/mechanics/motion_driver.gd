@@ -300,7 +300,8 @@ func has_drive_command() -> bool:
 func active_motions() -> Array:
 	var result: Array = []
 	for motion: Dictionary in _active:
-		result.append({"component_id": String(motion["component_id"]), "action": String(motion["action"]), "time": motion["time"], "to": motion["to"], "hold": motion["hold"]})
+		result.append({"component_id": String(motion["component_id"]), "action": String(motion["action"]), "time": motion["time"], "to": motion["to"], "hold": motion["hold"],
+			"moves_tongs": not (motion["timing"] as Dictionary).is_empty()})
 	return result
 
 

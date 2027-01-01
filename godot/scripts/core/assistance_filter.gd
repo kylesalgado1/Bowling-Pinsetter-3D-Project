@@ -50,9 +50,8 @@ static func build(level: StringName, reveal_toggle: bool, machine_state: StringN
 	var revealed: Variant = null
 	if reveal and diagnostics.actual_fault != null:
 		var fault: ActiveFault = diagnostics.actual_fault
-		var ids: PackedStringArray = FaultEffects.variant_ids(fault.code, fault.cause_id)
-		var variant_id: Variant = ids[fault.variant_index] if fault.variant_index >= 0 and fault.variant_index < ids.size() else null
-		revealed = {"code": fault.code, "cause_id": fault.cause_id, "variant_id": variant_id}
+		var variant_id := FaultEffects.variant_id(fault.code, fault.cause_id, fault.variant_index)
+		revealed = {"code": fault.code, "cause_id": fault.cause_id, "variant_id": null if variant_id.is_empty() else variant_id}
 	return {
 		"lane_id": _snake(scene_info.get("lane_id"), DEFAULT_LANE_ID),
 		"assistance_level": String(effective_level),

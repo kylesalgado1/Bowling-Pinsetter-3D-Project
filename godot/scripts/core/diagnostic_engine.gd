@@ -65,6 +65,9 @@ var case_number: int = 0
 ## The lane's watchdog timers (set by LaneSimulation); null for an engine used on its own.
 var monitors: ControllerMonitors = null
 var cycle: NexgenCycle = null
+## True when the fault can be any practice cause (Mechanic Training). An observation
+## then also decides about the causes a random fault never draws.
+var practice_causes: bool = false
 
 var _data: CoreData
 var _code_order: PackedStringArray = PackedStringArray()
@@ -327,7 +330,7 @@ func _evaluate_causes() -> void:
 	var matching: PackedStringArray = PackedStringArray()
 	for cause: Dictionary in _causes_of(case_code):
 		var cause_id: String = str(cause.get("cause_id", ""))
-		var variants: Array = FaultEffects.variants(case_code, cause_id)
+		var variants: Array = FaultEffects.variants(case_code, cause_id, practice_causes)
 		if variants.is_empty():
 			continue
 		var all_contradicted: bool = true

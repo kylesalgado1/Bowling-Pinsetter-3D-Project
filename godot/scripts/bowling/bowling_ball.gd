@@ -124,6 +124,15 @@ func _ready() -> void:
 	lane.use_rolling_surface(self)
 
 
+## The imported ball without its collision body.
+static func model_of(weight: int) -> Node3D:
+	var scene := (load("res://assets/models/ball_%dlb.glb" % weight) as PackedScene).instantiate() as Node3D
+	for body: Node in scene.find_children("*", "CollisionObject3D", true, false):
+		body.get_parent().remove_child(body)
+		body.free()
+	return scene
+
+
 ## Changes the ball (mass and look). Only while the ball rests on the rack.
 func set_weight(weight: int) -> void:
 	if not MASS_BY_WEIGHT.has(weight):
@@ -141,10 +150,7 @@ func set_weight(weight: int) -> void:
 		inertia = Vector3.ONE * (mass * RADIUS_M * RADIUS_M * core)
 	if _mesh_root != null:
 		_mesh_root.queue_free()
-	var scene: Node3D = (load("res://assets/models/ball_%dlb.glb" % weight) as PackedScene).instantiate() as Node3D
-	for body: Node in scene.find_children("*", "CollisionObject3D", true, false):
-		body.get_parent().remove_child(body)
-		body.free()
+	var scene := model_of(weight)
 	_mesh_root = scene
 	add_child(scene)
 	_set_core()

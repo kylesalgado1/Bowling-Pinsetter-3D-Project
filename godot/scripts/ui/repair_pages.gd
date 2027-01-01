@@ -15,6 +15,26 @@ const SWITCH_LOCATIONS := {
 	NexgenCycle.OOR: "Look at the guide tower from the platform over the shared ball return.",
 }
 
+## Where the lead of each switch can be reached. These leads have no bin of their own.
+const LEADS := {
+	NexgenCycle.A: "from under the table",
+	NexgenCycle.B: "from the platform over the shared ball return",
+	NexgenCycle.C: "from the platform over the shared ball return",
+	NexgenCycle.D: "from under the table",
+	NexgenCycle.SM: "from under the table",
+	NexgenCycle.G: "from the side aisle beside the distributor",
+	NexgenCycle.ST: "from under the table",
+	NexgenCycle.OOR: "from a crouch on the distributor",
+}
+
+## What else the manual names for a switch that stays closed or open, when the drive behind it is at fault.
+const DRIVES := {
+	"60": "If the table never left home, test the table motor too. Press [E] on it from the side of the table, standing. For open_circuit, use [F] → replace.",
+	"64": "If the sweep never moved, test its motor from the side aisle beside the distributor and the motor wiring from the front catwalk. If the plug is out, use [F] → connect. For open_circuit, use [F] → replace.",
+	"66": "If the tongs never closed, crouch beside the table and test the spotting tong solenoid. For open_circuit, use [F] → replace.",
+	"76": "If the plug of the ST switch is out, use [F] → connect.",
+}
+
 ## The six sweep interruptions share one adjustment. The switch positions
 ## distinguish their starting poses (docs/GS_NEXGEN_DIAGNOSTICS.md).
 const POSES := {
@@ -47,7 +67,7 @@ static func page(code: String, timers: ControllerMonitors = null) -> Dictionary:
 	if NexgenCycle.is_detector_test(code):
 		return _detector(10 if code == "50" else int(code) - 50, timers.detector_ms if timers != null else ControllerMonitors.LOAD_MS)
 	if NexgenCycle.is_cycle_code(code):
-		return _switch(NexgenCycle.CONTACTS[int(code) % 10], int(code) < 70)
+		return _switch(code)
 	return {}
 
 
@@ -63,6 +83,17 @@ static func _spare(id: StringName) -> String:
 	return "In the mechanic room, use [E] on %s left of the workbench." % _bin(id)
 
 
+## The step for the lead of a switch, for the codes that have this cause.
+static func _lead(code: String, id: StringName) -> String:
+	var lead := StringName("wiring." + String(id).get_slice(".", 1))
+	for procedure: Dictionary in Config.core_data().procedures.get(code, []):
+		for step: Dictionary in procedure.steps:
+			if StringName(step.target_component_id) == lead:
+				return "If the switch itself tests OK, test its wiring %s. Use [F] → measure, and for %s use [F] → replace." % [
+						LEADS[id], step.precondition.value]
+	return ""
+
+
 static func _load_pin(spot: int, load_ms: int) -> Dictionary:
 	return _entry("Empty holder %d" % spot,
 		"Holder %d waited %d seconds for a pin." % [spot, load_ms / 1000], [
@@ -70,6 +101,8 @@ static func _load_pin(spot: int, load_ms: int) -> Dictionary:
 			"If a pin is wedged in the slot, aim at the pin and press [E] to pull it free.",
 			"Only the holder marked? Check for loose pins missing from this lane and pick them up with [E].",
 			"Carry each pin near a sock chute beside the distributor. Right-click or press [Q] when the feed prompt appears.",
+			"If a pin lies in the holder, or waits in the slot above it, test the holder itself. From below the table, press [E] on detector plate %d and choose [F] → Mounted parts → Pin holder switch %d or Pin holder solenoid %d." % [spot, spot, spot],
+			"Select the ohmmeter with [T] or [G] and use [F] → measure. For open_circuit, use [F] → replace.",
 		], "Watch holder %d fill after restart. If it stays empty, check the slot and pin supply again." % spot)
 
 
@@ -94,10 +127,13 @@ static func _g_switch() -> Dictionary:
 			"In Beginner, open [F] and choose Equip ohmmeter. At any level you can also select the ohmmeter with [T/G] before opening [F].",
 			"Choose Measure. If the measurement shows a short circuit, choose Replace to swap the shorted switch. Reopen [F] if needed.",
 			"To carry a spare instead, take the switch from %s left of the workbench with [E]. Press [E] at the G switch to fit it." % _bin(NexgenCycle.G),
+			_lead("65", NexgenCycle.G),
 		], "Press [R] on SET or RESET at the rear box or catwalk. Check that 65 clears.")
 
 
-static func _switch(id: StringName, shorted: bool) -> Dictionary:
+static func _switch(code: String) -> Dictionary:
+	var id: StringName = NexgenCycle.CONTACTS[int(code) % 10]
+	var shorted := int(code) < 70
 	var part := SpareShelf.part_name(id)
 	var reading := "shorted" if shorted else "open_circuit"
 	var steps := [SWITCH_LOCATIONS[id] + " Cycle [T] or [G] to the ohmmeter."]
@@ -114,6 +150,9 @@ static func _switch(id: StringName, shorted: bool) -> Dictionary:
 		steps.append("With the Switch A spare in hand, press [E] on B, C or D to fit it behind the cluster. You can also use [F] → replace with A selected.")
 	else:
 		steps.append("Carry the spare back and press [E] on %s to install it." % part)
+	for more: String in [_lead(code, id), DRIVES.get(code, "")]:
+		if not more.is_empty():
+			steps.append(more)
 	return _entry(part,
 		"%s stayed %s when the controller expected it to %s." % [
 			part, "closed" if shorted else "open", "open" if shorted else "close"],
@@ -121,12 +160,16 @@ static func _switch(id: StringName, shorted: bool) -> Dictionary:
 
 
 static func _interrupted(code: String) -> Dictionary:
+	var steps := [
+		"Approach the long sweep board across the lane from the side aisle.",
+		"Press [E] on the board. Press [E] again on the same spot to select the sweep assembly.",
+		"Use [F] → inspect, then [F] → adjust. This returns the linked parts to their starting positions.",
+	]
+	if code == "90":
+		steps.append("If the sweep is already all the way forward, test the SM switch. " + SWITCH_LOCATIONS[NexgenCycle.SM]
+				+ " Use the ohmmeter and [F] → measure. For open_circuit, get a spare. " + _spare(NexgenCycle.SM) + " Press [E] on the switch to install it.")
 	return _entry("Sweep out of position",
-		"The sweep stopped short of its forward position with %s." % POSES[code], [
-			"Approach the long sweep board across the lane from the side aisle.",
-			"Press [E] on the board. Press [E] again on the same spot to select the sweep assembly.",
-			"Use [F] → inspect, then [F] → adjust. This returns the linked parts to their starting positions.",
-		], "Check for the sweep forward, guard up, table home and tongs open. If stuck, confirm the assembly was selected.")
+		"The controller did not see the sweep at the front with %s." % POSES[code], steps, "Check for the sweep forward, guard up, table home and tongs open. If stuck, confirm the assembly was selected.")
 
 
 static func _guard() -> Dictionary:
@@ -136,16 +179,19 @@ static func _guard() -> Dictionary:
 			"Press [E] on the pin or ball under the bar. If the pin is hidden, use [E] on the bar to lift it, then [E] to pull the pin.",
 			"Press [E] to put a ball on the pit belt or a pin clear of the sweep. Check the full width of the bar.",
 			"To check the other side, face the center of the stopped sweep with empty hands. Press [J] when the path is clear.",
-			"If the path is clear, check the release solenoid and G switch connections with [E] then [F] → Field service.",
+			"If nothing is under the bar and it never came down, test the sweep release solenoid and its wiring. Stand in the side aisle beside the distributor and look down at them. Select the ohmmeter with [T] or [G] and use [F] → measure.",
+			"If the bar is all the way down, test the G switch wiring from the side aisle beside the distributor. For open_circuit in any of these parts, use [F] → replace.",
 		], "The bar drops as soon as the pin clears. If it stays up, check for another obstruction. Restart to verify the repair.")
 
 
 static func _off_spot() -> Dictionary:
-	return _entry("Off-spot pin",
-		"A pin away from its spot interrupted the table’s detection stroke.", [
+	return _entry("Table out of range",
+		"The controller did not see the table come down to its detecting height.", [
 			"Approach the pin deck from the side. Tap [C] twice to crawl below the sweep.",
 			"Aim at the marked pin and press [E]. The game can put a standing pin back on its spot for you.",
 			"If the pin comes out in your hand, use [E] away from the deck to put it down. Leave the other standing pins in play.",
+			"If every pin is on its spot, test the OOR switch. " + SWITCH_LOCATIONS[NexgenCycle.OOR] + " Use the ohmmeter and [F] → measure. For open_circuit, get a spare. " + _spare(NexgenCycle.OOR) + " Press [E] on the switch to install it.",
+			_lead("P0", NexgenCycle.OOR),
 		], "The table should read the remaining pins. Check for more loose pins if P0 returns.")
 
 
